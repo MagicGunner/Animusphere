@@ -3,5 +3,14 @@
 *.tsv text eol=lf
 *.json text eol=lf
 *.py text eol=lf
+*.cs text eol=lf
+*.csproj text eol=lf
+*.props text eol=lf
+*.slnx text eol=lf
+*.axaml text eol=lf
+*.config text eol=lf
+*.Config text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
 reference/licenses/* text eol=lf
 *.mat binary

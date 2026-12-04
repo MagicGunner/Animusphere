@@ -1,0 +1,35 @@
+using Avalonia;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Animusphere.Desktop.Bootstrap;
+
+public static class Program
+{
+    [STAThread]
+    public static int Main(string[] args)
+    {
+        if (args.Contains("--smoke-test", StringComparer.OrdinalIgnoreCase))
+        {
+            return RunStartupSmokeTest();
+        }
+
+        BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
+        return 0;
+    }
+
+    public static AppBuilder BuildAvaloniaApp()
+        => AppBuilder.Configure<App>()
+            .UsePlatformDetect()
+            .WithInterFont()
+            .LogToTrace();
+
+    private static int RunStartupSmokeTest()
+    {
+        using ServiceProvider services = DesktopCompositionRoot.BuildServiceProvider();
+        MainWindowViewModel viewModel = services.GetRequiredService<MainWindowViewModel>();
+        _ = BuildAvaloniaApp();
+
+        Console.WriteLine($"Animusphere.Desktop smoke-test OK | Schema={viewModel.ContractSchemaVersion} | Upstream={viewModel.PinnedUpstreamCommit}");
+        return 0;
+    }
+}

@@ -1,0 +1,45 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Animusphere.Desktop.Bootstrap"
+        x:Class="Animusphere.Desktop.Bootstrap.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="{Binding WindowTitle}"
+        Width="780"
+        Height="440"
+        MinWidth="640"
+        MinHeight="360">
+  <ScrollViewer Padding="24">
+    <StackPanel Spacing="12">
+      <TextBlock Text="Animusphere"
+                 FontSize="24"
+                 FontWeight="SemiBold" />
+      <TextBlock Text="Cross-Platform Structural Engineering · CUFSM Elastic Buckling MVP"
+                 Opacity="0.8" />
+
+      <Border BorderThickness="1"
+              CornerRadius="6"
+              Padding="16">
+        <StackPanel Spacing="8">
+          <TextBlock Text="Frozen Contract Baseline"
+                     FontWeight="SemiBold" />
+          <TextBlock Text="{Binding ContractSchemaVersion, StringFormat='Contract Schema Version: {0}'}" />
+          <TextBlock Text="{Binding PinnedUpstreamCommit, StringFormat='Pinned CUFSM Commit: {0}'}" />
+          <TextBlock Text="{Binding InternalUnitsSummary}" TextWrapping="Wrap" />
+          <TextBlock Text="{Binding DefaultSteelSummary}" TextWrapping="Wrap" />
+          <TextBlock Text="{Binding CoordinateSummary}" TextWrapping="Wrap" />
+        </StackPanel>
+      </Border>
+
+      <Border BorderThickness="1"
+              CornerRadius="6"
+              Padding="16">
+        <StackPanel Spacing="6">
+          <TextBlock Text="Current Scope Status"
+                     FontWeight="SemiBold" />
+          <TextBlock Text="{Binding ImplementationBoundaryNote}"
+                     TextWrapping="Wrap" />
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</Window>

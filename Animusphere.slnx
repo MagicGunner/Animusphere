@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Animusphere.Cufsm/Animusphere.Cufsm.csproj" />
+    <Project Path="src/Animusphere.Desktop/Animusphere.Desktop.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Animusphere.Cufsm.Tests/Animusphere.Cufsm.Tests.csproj" />
+  </Folder>
+</Solution>
