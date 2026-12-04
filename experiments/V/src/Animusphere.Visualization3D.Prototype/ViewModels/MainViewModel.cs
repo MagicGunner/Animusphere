@@ -94,9 +94,9 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
     public IReadOnlyList<NamedOption<ColorMapKind>> ColorMapOptions { get; } =
     [
-        new(ColorMapKind.Turbo, "Turbo (结构工程彩虹)"),
-        new(ColorMapKind.Viridis, "Viridis (感知均匀)"),
-        new(ColorMapKind.Coolwarm, "Coolwarm (蓝白红对称)")
+        new(ColorMapKind.Turbo, "Turbo 彩虹"),
+        new(ColorMapKind.Viridis, "Viridis"),
+        new(ColorMapKind.Coolwarm, "Coolwarm")
     ];
 
     public IReadOnlyList<NamedOption<DisplacementComponent>> ComponentOptions { get; } =

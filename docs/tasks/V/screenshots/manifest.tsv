@@ -1,0 +1,8 @@
+﻿file	capture_kind	width	height	size_bytes	sha256	description
+01-ui-csection-local-10k.png	FullAvaloniaWindow	3120	1840	1055264	42213da5a8f06e898dc810edd0cda60ea2220fd92af626d71a79b8d3e2a2594e	Avalonia 桌面完整界面：C 型钢 C200x75x20 模拟局部屈曲 (10k 三角形, Turbo 位移云图, 网格线 + 原始未变形叠加)
+02-ui-hat-distortional-10k.png	FullAvaloniaWindow	3120	1840	735391	5cd0c6eb9746460b1124dc94547b24f8f73cd2d73f5af38f3457999145fae95d	Avalonia 桌面完整界面：几字型钢 Hat140x80x30 模拟畸变屈曲 (10k 三角形, S-C 边界, Viridis 色带 + 原始形状叠加)
+03-ui-st170-local-10k.png	FullAvaloniaWindow	3120	1840	700779	d8f484aef4c685c81d136e8d3c466ddb7715b430811a5758d54ee9ba09186a2d	Avalonia 桌面完整界面：ST170x170 R40 大圆角方管模拟局部屈曲 (10k 三角形, 闭口截面深度遮挡与大圆角着色)
+04-ui-st170-slice-occlusion.png	FullAvaloniaWindow	3120	1840	1212555	c17beacb6f235316e2c18b5692ba37c786eab3080ef1d2f62a4fde5cb6bafbf1	Avalonia 桌面完整界面：ST170x170 R40 纵向截面切片 (y/L=0.52) 端部特写，验证闭口管内外壁 Z-buffer 深度遮挡与切割轮廓
+05-viewport-csection-scale-comparison.png	ViewportExport1080p	1920	1080	473537	df83302e3a2566ca03ebcb1a2a3c0e3e1f4a6d6dbd6e6c978e550438884ff3c8	1920x1080 变形放大系数对比导出 (模拟 C 型钢畸变屈曲)：左 0.4x vs 右 2.5x，均叠加原始未变形线框
+06-viewport-animation-4phase.png	ViewportExport1080p	1920	1080	471448	fae46ce89266ee4c3516a4233ca44b4c094c5779c2760fcc7a76a46f63bf9cd0	1920x1080 屈曲谐波动画四相位合成导出 (模拟 C 型钢弯扭屈曲, sin=0 / +1.0 / -0.5 / -1.0, Turbo |u| + 原始未变形叠加)
+07-viewport-st170-100k-stress.png	ViewportExport1080p	1920	1080	312283	210c21f1a78ff382fe337b1a7eb8548bcf05da5d156d5d483bbc15e5184e4453	1920x1080 压力网格导出：ST170x170 R40 闭口方管 100,000 三角形模拟局部屈曲 + 原始未变形线框叠加

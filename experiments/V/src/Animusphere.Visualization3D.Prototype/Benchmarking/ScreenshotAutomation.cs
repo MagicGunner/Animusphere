@@ -65,8 +65,13 @@ public static class ScreenshotAutomation
         Directory.CreateDirectory(config.BenchmarkOutputDir);
         Directory.CreateDirectory(config.ScreenshotOutputDir);
 
-        // Allow Avalonia layout & initial paint to settle
+        // Allow Avalonia layout & initial paint to settle, then warm up & reset rolling telemetry
         await WaitUiFramesAsync(6);
+        for (int w = 0; w < 4; w++)
+        {
+            window.Viewport.RequestRenderNow();
+        }
+        window.Viewport.ResetTelemetry();
 
         var vm = window.ViewModel;
         var vp = window.Viewport;
@@ -315,13 +320,14 @@ public static class ScreenshotAutomation
         var mesh = SyntheticSectionFactory.Create(SectionKind.CSection, SyntheticModeKind.DistortionalBuckling, BoundaryConditionKind.SimplySupported, MeshDensityTier.Target10k);
         var camera = new Camera3D();
         camera.FitToMesh(mesh, CameraPreset.Isometric);
+        camera.Distance *= 1.38f;
 
         var r = new CpuSoftwareRasterizer();
         var leftBuf = new FrameBuffers();
         var rightBuf = new FrameBuffers();
 
         r.Render(mesh, camera, new RenderOptions { DeformationScale = 0.4f, ShowUndeformedOverlay = true, ColorMap = ColorMapKind.Turbo }, leftBuf, 960, 1080);
-        r.Render(mesh, camera, new RenderOptions { DeformationScale = 2.4f, ShowUndeformedOverlay = true, ColorMap = ColorMapKind.Turbo }, rightBuf, 960, 1080);
+        r.Render(mesh, camera, new RenderOptions { DeformationScale = 2.5f, ShowUndeformedOverlay = true, ColorMap = ColorMapKind.Turbo }, rightBuf, 960, 1080);
 
         var combined = new uint[1920 * 1080];
         BlitPanel(combined, 1920, leftBuf.ColorBuffer, 960, 1080, 0, 0);
@@ -337,14 +343,15 @@ public static class ScreenshotAutomation
         string path = Path.Combine(dir, fileName);
         PngWriter.SaveBgra(path, combined, 1920, 1080);
         manifest.Add(BuildManifestEntry(path, fileName, "ViewportExport1080p", 1920, 1080,
-            "1920x1080 变形放大系数对比导出 (模拟 C 型钢畸变屈曲)：左 0.4x vs 右 2.4x，均叠加原始未变形线框"));
+            "1920x1080 变形放大系数对比导出 (模拟 C 型钢畸变屈曲)：左 0.4x vs 右 2.5x，均叠加原始未变形线框"));
     }
 
     private static void ExportAnimationFourPhasePng(string dir, string fileName, List<ScreenshotManifestEntry> manifest)
     {
-        var mesh = SyntheticSectionFactory.Create(SectionKind.HatSection, SyntheticModeKind.LocalBuckling, BoundaryConditionKind.ClampedClamped, MeshDensityTier.Target10k);
+        var mesh = SyntheticSectionFactory.Create(SectionKind.CSection, SyntheticModeKind.GlobalFlexuralTorsional, BoundaryConditionKind.SimplySupported, MeshDensityTier.Target10k);
         var camera = new Camera3D();
         camera.FitToMesh(mesh, CameraPreset.Isometric);
+        camera.Distance *= 0.92f;
 
         var r = new CpuSoftwareRasterizer();
         var combined = new uint[1920 * 1080];
@@ -361,11 +368,12 @@ public static class ScreenshotAutomation
         {
             r.Render(mesh, camera, new RenderOptions
             {
-                DeformationScale = 1.6f,
+                DisplayMode = SurfaceDisplayMode.SolidOnly,
+                DeformationScale = 2.6f,
                 AnimationFactor = factor,
                 ShowUndeformedOverlay = true,
-                ColorMap = ColorMapKind.Coolwarm,
-                Component = DisplacementComponent.Uz
+                ColorMap = ColorMapKind.Turbo,
+                Component = DisplacementComponent.Magnitude
             }, panelBuf, 960, 540);
             BlitPanel(combined, 1920, panelBuf.ColorBuffer, 960, 540, ox, oy);
         }
@@ -377,7 +385,7 @@ public static class ScreenshotAutomation
         string path = Path.Combine(dir, fileName);
         PngWriter.SaveBgra(path, combined, 1920, 1080);
         manifest.Add(BuildManifestEntry(path, fileName, "ViewportExport1080p", 1920, 1080,
-            "1920x1080 屈曲谐波动画四相位合成导出 (模拟几字型钢 C-C 局部屈曲, sin=0 / +1.0 / -0.5 / -1.0, Coolwarm Uz)"));
+            "1920x1080 屈曲谐波动画四相位合成导出 (模拟 C 型钢弯扭屈曲, sin=0 / +1.0 / -0.5 / -1.0, Turbo |u| + 原始未变形叠加)"));
     }
 
     private static void ExportSt170Stress100kPng(string dir, string fileName, List<ScreenshotManifestEntry> manifest)
