@@ -1,0 +1,95 @@
+﻿{
+  "GeneratedAtUtc": "2026-12-04T18:05:32.4821047Z",
+  "RuntimeIdentifier": "win-x64",
+  "OsDescription": "Microsoft Windows 10.0.26300",
+  "WindowRenderScaling": 2,
+  "WindowLogicalWidth": 1560,
+  "WindowLogicalHeight": 920,
+  "ViewportPhysicalWidth": 2440,
+  "ViewportPhysicalHeight": 1662,
+  "Live10kRasterAvgMs": 3.384,
+  "Live10kBitmapCopyAvgMs": 1.663,
+  "Live10kTotalP95Ms": 5.535,
+  "Live100kRasterAvgMs": 11.362,
+  "Live100kBitmapCopyAvgMs": 1.445,
+  "Live100kTotalP95Ms": 13.976,
+  "SwitchIterations": 100,
+  "SwitchP95Ms": 31.702,
+  "WorkingSetBeforeMb": 361.42,
+  "WorkingSetPeakMb": 435.98,
+  "WorkingSetAfterGcMb": 421.02,
+  "ManagedHeapBeforeMb": 93.52,
+  "ManagedHeapAfterGcMb": 78.56,
+  "HandleCountBefore": 997,
+  "HandleCountAfter": 998,
+  "BitmapAllocationsDuringRun": 2,
+  "BitmapDisposalsDuringRun": 0,
+  "ActiveBitmapsAtEnd": 2,
+  "DepthOcclusionPickVerified": true,
+  "DepthOcclusionPickDetail": "Hit Strip #36 (\u53F3\u677F\u76F4\u6BB5 (Right Flat)), avgX=83.50 mm (\u003E40mm front wall), Z=0.99619",
+  "Screenshots": [
+    {
+      "FileName": "01-ui-csection-local-10k.png",
+      "CaptureKind": "FullAvaloniaWindow",
+      "Width": 3120,
+      "Height": 1840,
+      "SizeBytes": 1055264,
+      "Sha256": "42213da5a8f06e898dc810edd0cda60ea2220fd92af626d71a79b8d3e2a2594e",
+      "Description": "Avalonia \u684C\u9762\u5B8C\u6574\u754C\u9762\uFF1AC \u578B\u94A2 C200x75x20 \u6A21\u62DF\u5C40\u90E8\u5C48\u66F2 (10k \u4E09\u89D2\u5F62, Turbo \u4F4D\u79FB\u4E91\u56FE, \u7F51\u683C\u7EBF \u002B \u539F\u59CB\u672A\u53D8\u5F62\u53E0\u52A0)"
+    },
+    {
+      "FileName": "02-ui-hat-distortional-10k.png",
+      "CaptureKind": "FullAvaloniaWindow",
+      "Width": 3120,
+      "Height": 1840,
+      "SizeBytes": 735391,
+      "Sha256": "5cd0c6eb9746460b1124dc94547b24f8f73cd2d73f5af38f3457999145fae95d",
+      "Description": "Avalonia \u684C\u9762\u5B8C\u6574\u754C\u9762\uFF1A\u51E0\u5B57\u578B\u94A2 Hat140x80x30 \u6A21\u62DF\u7578\u53D8\u5C48\u66F2 (10k \u4E09\u89D2\u5F62, S-C \u8FB9\u754C, Viridis \u8272\u5E26 \u002B \u539F\u59CB\u5F62\u72B6\u53E0\u52A0)"
+    },
+    {
+      "FileName": "03-ui-st170-local-10k.png",
+      "CaptureKind": "FullAvaloniaWindow",
+      "Width": 3120,
+      "Height": 1840,
+      "SizeBytes": 700779,
+      "Sha256": "d8f484aef4c685c81d136e8d3c466ddb7715b430811a5758d54ee9ba09186a2d",
+      "Description": "Avalonia \u684C\u9762\u5B8C\u6574\u754C\u9762\uFF1AST170x170 R40 \u5927\u5706\u89D2\u65B9\u7BA1\u6A21\u62DF\u5C40\u90E8\u5C48\u66F2 (10k \u4E09\u89D2\u5F62, \u95ED\u53E3\u622A\u9762\u6DF1\u5EA6\u906E\u6321\u4E0E\u5927\u5706\u89D2\u7740\u8272)"
+    },
+    {
+      "FileName": "04-ui-st170-slice-occlusion.png",
+      "CaptureKind": "FullAvaloniaWindow",
+      "Width": 3120,
+      "Height": 1840,
+      "SizeBytes": 1212555,
+      "Sha256": "c17beacb6f235316e2c18b5692ba37c786eab3080ef1d2f62a4fde5cb6bafbf1",
+      "Description": "Avalonia \u684C\u9762\u5B8C\u6574\u754C\u9762\uFF1AST170x170 R40 \u7EB5\u5411\u622A\u9762\u5207\u7247 (y/L=0.52) \u7AEF\u90E8\u7279\u5199\uFF0C\u9A8C\u8BC1\u95ED\u53E3\u7BA1\u5185\u5916\u58C1 Z-buffer \u6DF1\u5EA6\u906E\u6321\u4E0E\u5207\u5272\u8F6E\u5ED3"
+    },
+    {
+      "FileName": "05-viewport-csection-scale-comparison.png",
+      "CaptureKind": "ViewportExport1080p",
+      "Width": 1920,
+      "Height": 1080,
+      "SizeBytes": 473537,
+      "Sha256": "df83302e3a2566ca03ebcb1a2a3c0e3e1f4a6d6dbd6e6c978e550438884ff3c8",
+      "Description": "1920x1080 \u53D8\u5F62\u653E\u5927\u7CFB\u6570\u5BF9\u6BD4\u5BFC\u51FA (\u6A21\u62DF C \u578B\u94A2\u7578\u53D8\u5C48\u66F2)\uFF1A\u5DE6 0.4x vs \u53F3 2.5x\uFF0C\u5747\u53E0\u52A0\u539F\u59CB\u672A\u53D8\u5F62\u7EBF\u6846"
+    },
+    {
+      "FileName": "06-viewport-animation-4phase.png",
+      "CaptureKind": "ViewportExport1080p",
+      "Width": 1920,
+      "Height": 1080,
+      "SizeBytes": 471448,
+      "Sha256": "fae46ce89266ee4c3516a4233ca44b4c094c5779c2760fcc7a76a46f63bf9cd0",
+      "Description": "1920x1080 \u5C48\u66F2\u8C10\u6CE2\u52A8\u753B\u56DB\u76F8\u4F4D\u5408\u6210\u5BFC\u51FA (\u6A21\u62DF C \u578B\u94A2\u5F2F\u626D\u5C48\u66F2, sin=0 / \u002B1.0 / -0.5 / -1.0, Turbo |u| \u002B \u539F\u59CB\u672A\u53D8\u5F62\u53E0\u52A0)"
+    },
+    {
+      "FileName": "07-viewport-st170-100k-stress.png",
+      "CaptureKind": "ViewportExport1080p",
+      "Width": 1920,
+      "Height": 1080,
+      "SizeBytes": 312283,
+      "Sha256": "210c21f1a78ff382fe337b1a7eb8548bcf05da5d156d5d483bbc15e5184e4453",
+      "Description": "1920x1080 \u538B\u529B\u7F51\u683C\u5BFC\u51FA\uFF1AST170x170 R40 \u95ED\u53E3\u65B9\u7BA1 100,000 \u4E09\u89D2\u5F62\u6A21\u62DF\u5C40\u90E8\u5C48\u66F2 \u002B \u539F\u59CB\u672A\u53D8\u5F62\u7EBF\u6846\u53E0\u52A0"
+    }
+  ]
+}

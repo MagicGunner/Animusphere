@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Animusphere.Visualization3D.Prototype/Animusphere.Visualization3D.Prototype.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Animusphere.Visualization3D.Prototype.Tests/Animusphere.Visualization3D.Prototype.Tests.csproj" />
+  </Folder>
+</Solution>
