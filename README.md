@@ -1,0 +1,27 @@
+# 结构工程软件路线图与 CUFSM 首版规划
+
+当前仓库是规划基线，尚无业务代码、项目骨架或已通过的算法测试。首版服务个人开发和内部工程验证。核心计算可独立离线运行，桌面优先 Windows x64 与 macOS ARM64，Linux x64 验证无界面核心。
+
+## 阅读与执行
+
+- [仓库规则](AGENTS.md)
+- [项目需求](docs/01-requirements.md)
+- [总体架构与决策](docs/02-architecture.md)
+- [CUFSM 源码与算法移植](docs/03-port.md)
+- [三维模态重构与显示技术验证](docs/04-visualization.md)
+- [工程数据模型与接口契约](docs/05-contracts.md)
+- [MATLAB 对标与工程验收](docs/06-validation.md)
+- [阶段交付、任务清单和依赖](docs/07-roadmap.md)
+- [待核验事项、风险和许可证](docs/08-risks.md)
+- [17 份独立任务书及首批可复制指令](docs/agents/README.md)
+- [原始 CUFSM 许可证与版权](reference/licenses/CUFSM-MIT.txt)
+
+## 关键验收边界
+
+先复现官方 MATLAB 原例，再对标 ST170 标准化工况。纯弯 861 组、轴压 27 组、三档压弯各 27 组，共 969 组。实际工程内力与图纸另建验收集。算法对标、离散收敛、工程验收和模态分类分别记录。
+
+当前未执行 MATLAB、构建或数值测试。缺少基准阻塞对标通过，不阻塞独立开发。未完成工程验证不得作为正式工程设计功能。ST170 可在分类未验证时发布其余通过项，明确标记“未分类”。
+
+## 协作基点
+
+本地 Git 是实施依据。[规划页](https://chatgpt.com/space/page_01365a2507608191ac15708dc202a351)保留讨论与评审摘要。实施中的决策变更先记录 ADR 再同步摘要。首批可并行启动 A、C0、B、V，任务书说明各自的运行和冻结条件。
