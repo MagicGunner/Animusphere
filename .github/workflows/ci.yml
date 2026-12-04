@@ -1,0 +1,103 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - master
+      - "codex/**"
+  pull_request:
+    branches:
+      - master
+      - "codex/**"
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: "true"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "true"
+  ContinuousIntegrationBuild: "true"
+
+jobs:
+  desktop-and-core:
+    name: Build & Test (${{ matrix.rid }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            rid: win-x64
+            expected_arch: X64
+          - os: macos-latest
+            rid: osx-arm64
+            expected_arch: Arm64
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10 SDK from global.json
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Verify locked .NET 10 SDK and runner architecture
+        shell: pwsh
+        run: |
+          $sdk = (dotnet --version).Trim()
+          Write-Host "Active SDK: $sdk"
+          if (-not $sdk.StartsWith("10.0.")) {
+            throw "Expected .NET 10.0.x SDK from global.json, but got '$sdk'."
+          }
+          $arch = [System.Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture.ToString()
+          $osDesc = [System.Runtime.InteropServices.RuntimeInformation]::OSDescription
+          Write-Host "ProcessArchitecture: $arch | OS: $osDesc | TargetRID: ${{ matrix.rid }}"
+          if ($arch -ne "${{ matrix.expected_arch }}") {
+            throw "Expected process architecture '${{ matrix.expected_arch }}', but got '$arch'."
+          }
+
+      - name: Restore solution (locked mode)
+        run: dotnet restore Animusphere.slnx --locked-mode
+
+      - name: Build full solution (Release)
+        run: dotnet build Animusphere.slnx -c Release --no-restore
+
+      - name: Run core & contract tests (Release)
+        run: dotnet test tests/Animusphere.Cufsm.Tests/Animusphere.Cufsm.Tests.csproj -c Release --no-build --verbosity normal
+
+      - name: Desktop bootstrap smoke test
+        run: dotnet run --project src/Animusphere.Desktop/Animusphere.Desktop.csproj -c Release --no-build -- --smoke-test
+
+  linux-headless-core:
+    name: Headless Core & Tests (linux-x64)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10 SDK from global.json
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Verify locked .NET 10 SDK and Linux x64 architecture
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdk="$(dotnet --version | tr -d '\r\n')"
+          arch="$(uname -m)"
+          echo "Active SDK: ${sdk} | Arch: ${arch} | TargetRID: linux-x64"
+          [[ "${sdk}" == 10.0.* ]] || { echo "Expected .NET 10.0.x SDK, got ${sdk}"; exit 1; }
+          [[ "${arch}" == "x86_64" ]] || { echo "Expected x86_64 runner, got ${arch}"; exit 1; }
+
+      - name: Restore headless core & test projects (locked mode)
+        run: dotnet restore tests/Animusphere.Cufsm.Tests/Animusphere.Cufsm.Tests.csproj --locked-mode
+
+      - name: Build headless core & test projects (Release)
+        run: dotnet build tests/Animusphere.Cufsm.Tests/Animusphere.Cufsm.Tests.csproj -c Release --no-restore
+
+      - name: Run headless core & contract tests (Release)
+        run: dotnet test tests/Animusphere.Cufsm.Tests/Animusphere.Cufsm.Tests.csproj -c Release --no-build --verbosity normal
