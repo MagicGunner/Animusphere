@@ -1,14 +1,16 @@
-# 总体架构与技术决策
+# Animusphere · 总体架构与技术决策
 
-首版默认三个生产与测试项目，源码、基准和临时技术试验按目录隔离。项目名称、持久化格式和渲染后端可按验证结果调整。
+首版默认三个生产与测试项目，源码、基准和临时技术试验按目录隔离。持久化格式和渲染后端可按验证结果调整。
 
 ## 项目与依赖
 
+根解决方案固定为 Animusphere.slnx。项目、程序集和根命名空间同名。首批为 Animusphere.Cufsm、Animusphere.Desktop、Animusphere.Cufsm.Tests。将来确需独立提取时使用 Animusphere.Core、Animusphere.Sections、Animusphere.Visualization3D。暂不新建这些项目。
+
 | 目录 | 责任与允许依赖 |
 |---|---|
-| src/Cufsm.Core | Engineering、Geometry、Section、Loading、Longitudinal、Elements、Assembly、Numerics、Analysis、Classification。仅依赖 .NET 与选定数值库，无文件或外部服务依赖。 |
-| src/Design.Desktop | Avalonia、MVVM、启动处依赖注入。负责项目编辑、绘图、批算调度、文件与 Excel。单向引用 Core。 |
-| tests/Cufsm.Tests | xUnit 直接引用 Core，覆盖单元、契约、基准与回归。桌面文件往返及实机验收单列，确有需要再建桌面测试项目。 |
+| src/Animusphere.Cufsm | Engineering、Geometry、Section、Loading、Longitudinal、Elements、Assembly、Numerics、Analysis、Classification。仅依赖 .NET 与选定数值库，无文件或外部服务依赖。 |
+| src/Animusphere.Desktop | Avalonia、MVVM、启动处依赖注入。负责项目编辑、绘图、批算调度、文件与 Excel。单向引用 Core。 |
+| tests/Animusphere.Cufsm.Tests | xUnit 直接引用 Core，覆盖单元、契约、基准与回归。桌面文件往返及实机验收单列，确有需要再建桌面测试项目。 |
 | reference、benchmarks、docs、.github | 只读上游、基准导出与数据、架构决策及方法文档、三平台 CI。均为普通目录。 |
 
 桌面编辑模型 → 校验并冻结输入 → 单工况求解 → 结果和诊断 → 曲线、模态、保存与导出。核心按工况重入，无全局可变状态。第二个业务模块真正需要共享单位或材料时，再提取 Engineering。避免为将来的网络、数据库、插件和求解器预建空项目。
@@ -16,7 +18,7 @@
 ## 依赖方向
 
 ```text
-Design.Desktop ─────► Cufsm.Core ◄───── Cufsm.Tests
+Animusphere.Desktop ─────► Animusphere.Cufsm ◄───── Animusphere.Cufsm.Tests
   Editor                  Contracts / Engineering
   Batch                   Geometry / Section / Loading
   Results                 Longitudinal / Elements / Assembly

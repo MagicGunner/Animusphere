@@ -1,17 +1,17 @@
-# O 发布审核
+# Animusphere · O 发布审核
 
 推荐模型 `gpt-6.2-sol`，推理等级 `high`，分支 `codex/o`。模型建议可按可用性替换，验收标准不变。
 
 - 前置依赖为I、M、N、P4 独立复核材料。
 - 输入 I、M、N 和独立工程证据。依据[架构](../02-architecture.md)、[移植](../03-port.md)、[三维](../04-visualization.md)、[契约](../05-contracts.md)、[验收](../06-validation.md)与[风险](../08-risks.md)。
 - 交付平台与依赖清单、发布审查。
-- 只允许修改 docs/release、tests/Cufsm.Tests/O、docs/tasks/O。其他路径只读。
+- 只允许修改 docs/release、tests/Animusphere.Cufsm.Tests/O、docs/tasks/O。其他路径只读。
 - 验收要求为干净机器断网复算，依赖许可齐备，工程负责人签署范围与限制。缺少依赖或平台的部分必须报告受阻。
 
 ## 新会话执行指令
 
 ```text
-在本地结构工程软件仓库执行任务 O（发布审核）。先读 AGENTS.md、docs/agents/O.md 和其中引用的规划。核对 Git 状态，从包含所需前置成果的提交使用独立工作树和 codex/o 分支。已有同名分支先核对，不覆盖。前置条件为I、M、N、P4 独立复核材料。
+在本地 Animusphere 仓库执行任务 O（发布审核）。先读 AGENTS.md、docs/agents/O.md 和其中引用的规划。核对 Git 状态，从包含所需前置成果的提交使用独立工作树和 codex/o 分支。已有同名分支先核对，不覆盖。前置条件为I、M、N、P4 独立复核材料。
 核查内部发布包断网复算、第三方声明及验证范围。区分内部验证版和 E1 正式工程适用范围。只能提交审查意见，不能代替人工签字。
 只修改任务书白名单。逐项报告验收证据、未执行项和阻塞。仅提交本任务到本地分支，不推送、不合并，不启动其他任务。
 ```
