@@ -1,4 +1,5 @@
 """GR1 strict comparison. Run at repository root after Release build. --raw exports all observations."""
+from fractions import Fraction
 import hashlib
 import json
 import os
@@ -7,7 +8,7 @@ import subprocess
 import sys
 
 from compare_qz import (BLOCKED_K, KINDS, check, compare_modes, ilaver,
-                        negative_controls, norm, np, qz, scipy)
+                        dggev, negative_controls, norm, np, qz, scipy)
 
 FIX = Path("benchmarks/fixtures")
 OFF = FIX / "official_batchcufsm5"
@@ -52,7 +53,7 @@ def frozen(name, n):
 
 def observations():
     args = ["dotnet", "test", "tests/Animusphere.Cufsm.Tests", "-c", "Release", "--no-build",
-            "--filter", "FullyQualifiedName~G.RefinedTests.ConstructedPencil|FullyQualifiedName~G.RefinedFrozenTests",
+            "--filter", "FullyQualifiedName~G.RefinedTests|FullyQualifiedName~G.RefinedFrozenTests",
             "--logger", "console;verbosity=detailed"]
     run = subprocess.run(args, env={**os.environ, "ANIMUSPHERE_GR_EXPORT": "1"}, stdout=subprocess.PIPE, check=True)
     rows = {}
@@ -67,6 +68,23 @@ def observations():
     expected = {(name, "GR1") for name in KINDS} | {(name, "G1") for name in FROZEN}
     check(rows.keys() == expected, "Missing or unexpected test records")
     return rows
+
+
+def negative_modes(spec, ordered):
+    # Negative roots are rejected by contract (no cluster id). Check signs,
+    # absolute magnitudes and the corresponding spaces in increasing |lambda|.
+    ref, modes = [], []
+    cluster, previous = 0, 0
+    for (kind, value, x, _), m in reversed(list(zip(spec, ordered))):
+        if kind != "n":
+            continue
+        measured = -m["root"]
+        if measured - previous > 1e-6 * measured:
+            cluster += 1
+        ref.append((-value, x))
+        modes.append(dict(m, cluster=cluster))
+        previous = measured
+    return compare_modes(ref, modes)
 
 
 def compare(row, k, g, spec, matlab, vectors, legacy):
@@ -114,6 +132,9 @@ def compare(row, k, g, spec, matlab, vectors, legacy):
     mac = angle = mmac = None
     if not legacy or row["status"] == "Completed":
         mac, angle = compare_modes(ref, positives)
+        nmac, nangle = negative_modes(spec, ordered)
+        mac = min((v for v in (mac, nmac) if v is not None), default=None)
+        angle = max((v for v in (angle, nangle) if v is not None), default=None)
         if len(vectors):
             mmac, _ = compare_modes(list(zip(matlab, vectors)), positives[:len(vectors)])
         if not legacy:
@@ -135,8 +156,39 @@ def compare(row, k, g, spec, matlab, vectors, legacy):
           row["missing"], len(ref)-matched, valid-matched, *("-" if v is None else f"{v:.8g}" for v in metrics))
 
 
+def dense_stress():
+    # Same nonorthogonal congruence as DenseTinyCongruenceAndInputRankLoss.
+    # The unreduced DGGEV result is diagnostic: beta itself is ill-conditioned.
+    # A = 3 T^-1. Apply A in exact arithmetic to the supplied binary64 values.
+    a = np.array([[2, 1], [1, -1]], dtype=object)
+    raw_passed = True
+    for power in (-52, -58):
+        d = 2.**power
+        k = np.array([[2., -1.], [-1., 5.]])
+        g = np.array([[1+d, 1-2*d], [1-2*d, 1+4*d]])
+        kk, gg = (np.asarray(a @ np.vectorize(Fraction)(m) @ a.T, dtype=float) for m in (k, g))
+        check(np.array_equal(kk, 9*np.eye(2)) and
+              np.array_equal(gg, np.diag([9, 9*d if power == -52 else 0])), "Congruence failed")
+        for label, u, v in [("raw", k, g), ("exact_congruence", kk, gg)]:
+            ar, ai, beta, _, vr, _, info = dggev(u, v, compute_vl=0, compute_vr=1)
+            check(info == 0 and not ai.any() and np.all(ar != 0), "Invalid stress QZ")
+            j = np.argmin(np.abs(beta/ar))
+            rel = abs(ar[j]/beta[j]*d-1) if power == -52 and beta[j] else None
+            good = (rel is not None and rel <= 0.001) if power == -52 else beta[j] == 0
+            x = vr[:, j] if label == "raw" else np.asarray(a.T @ vr[:, j], dtype=float)
+            r = norm(beta[j]*(k @ x) - ar[j]*(g @ x)) / ((abs(beta[j])*norm(k)+abs(ar[j])*norm(g))*norm(x))
+            print(f"stress 2^{power} {label} alpha={ar[j]:.16g} beta={beta[j]:.16g} "
+                  f"r={r:.5g} relAnalytic={rel} {'Passed' if good else 'Failed'}")
+            if label == "raw":
+                raw_passed &= good and r <= 1e-8
+            else:
+                check(good and r <= 1e-8, "Reduced QZ failed analytic stress comparison")
+    return raw_passed
+
+
 def main():
     negative_controls()
+    raw_passed = dense_stress()
     print("Python", sys.version.split()[0], "SciPy", scipy.__version__, "NumPy", np.__version__, "LAPACK", ilaver())
     KINDS.update(FROZEN)
     rows = observations()
@@ -151,9 +203,18 @@ def main():
             roots, vectors = [], []
         spec = qz(k, g, name)
         if name in FROZEN:
-            compare(rows[name, "G1"], k, g, spec, roots, vectors, True)
+            old = rows[name, "G1"]
+            compare(old, k, g, spec, roots, vectors, True)
+            before, after = (sorted(r["candidates"], key=lambda m: m["root"]) for r in (old, row))
+            for rank, (u, v) in enumerate(zip(before, after), 1):
+                if u["kind"] == "RejectedResidualTooHigh":
+                    print(name, f"GR1 recovered rank={rank} lambda={v['root']:.12g} r={v['residual']:.6g}")
         compare(row, k, g, spec, roots, vectors, False)
     print("GR1: 10 constructed spectra (4 exhausted), 4 unsafe K refusals, 9 strict frozen spectra.")
+    if not raw_passed:
+        print("Failed: supplementary raw DGGEV vs analytic dense stress. See exact congruence above.")
+        if "--require-raw-stress" in sys.argv:
+            sys.exit(1)
 
 
 if __name__ == "__main__":

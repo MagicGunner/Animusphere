@@ -137,6 +137,8 @@ public sealed class RefinedTests(ITestOutputHelper output)
         Assert.Equal(ExecutionStatus.Completed, finite.ExecutionStatus);
         Assert.Equal(1, finite.AcceptedPositiveModes[0].RealPart, 12);
         Assert.Equal(1, Math.ScaleB(finite.AcceptedPositiveModes[1].RealPart, -52), 12);
+        var large = finite.AcceptedPositiveModes[1].ReducedEigenvector!.Value.Span;
+        Assert.Equal(1, Math.Pow(large[0] - large[1], 2) / 2, 12);
         Assert.Contains(finite.Diagnostics, d => d.Code == "VerifiedNullity" && d.NumericValue == 0);
         // All four entries now round to 1. The supplied matrix has lost rank.
         var rounded = Solve(Math.ScaleB(1, -58), 2);
