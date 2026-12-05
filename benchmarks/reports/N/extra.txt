@@ -1,0 +1,30 @@
+inputsSHA256 b0dd30ae546c6efa6868cb78252e2669505720ec221701a950ba2bdf18641bd8
+case solve count gap selected ms bytes codes
+d-52s-700 Completed 2 0 [0.9999999999999998, 4503599627370496] 12.9934 10808 TransformAveraged RefinedSpectrum UnresolvedReciprocal VerifiedNullity
+comparison Passed relRoot res refRes MAC_loss angle 2.220446049250313e-16 9.278390024458424e-17 2.9340845496674013e-17 4.440892098500626e-16 0.0
+d-52s0 Completed 2 0 [0.9999999999999998, 4503599627370496] 0.1532 9584 TransformAveraged RefinedSpectrum UnresolvedReciprocal VerifiedNullity
+rawQZ Failed 5732146505273198.0 0.27279220613578614 2.462431702392274e-16
+comparison Passed relRoot res refRes MAC_loss angle 2.220446049250313e-16 9.278390024458424e-17 2.9340845496674013e-17 4.440892098500626e-16 0.0
+d-52s700 Completed 2 0 [0.9999999999999998, 4503599627370496] 0.0401 9584 TransformAveraged RefinedSpectrum UnresolvedReciprocal VerifiedNullity
+comparison Passed relRoot res refRes MAC_loss angle 2.220446049250313e-16 9.278390024458424e-17 2.9340845496674013e-17 4.440892098500626e-16 0.0
+d-58s-700 Failed 2 1 [1] 0.1082 6544 RefinedSpectrum UnresolvedReciprocal VerifiedNullity InsufficientRoots
+comparison Passed relRoot res refRes MAC_loss angle 0.0 2.9340845496674013e-17 2.9340845496674013e-17 4.440892098500626e-16 0.0
+d-58s0 Failed 2 1 [1] 0.0326 6544 RefinedSpectrum UnresolvedReciprocal VerifiedNullity InsufficientRoots
+comparison Passed relRoot res refRes MAC_loss angle 0.0 2.9340845496674013e-17 2.9340845496674013e-17 4.440892098500626e-16 0.0
+d-58s700 Failed 2 1 [1] 0.0148 6544 RefinedSpectrum UnresolvedReciprocal VerifiedNullity InsufficientRoots
+comparison Passed relRoot res refRes MAC_loss angle 0.0 2.9340845496674013e-17 2.9340845496674013e-17 4.440892098500626e-16 0.0
+block16-null Completed 1 0 [0.0625] 10.7497 1174968 RefinedSpectrum UnresolvedReciprocal VerifiedNullity
+comparison Passed relRoot res refRes MAC_loss angle 0.0 0.0 0.0 4.440892098500626e-16 0.0
+block16-tiny Completed 1 0 [0.0625] 8.7168 1329088 RefinedSpectrum UnresolvedReciprocal VerifiedNullity
+comparison Passed relRoot res refRes MAC_loss angle 2.220446049250313e-16 1.3458349725903384e-17 3.025921552075293e-18 4.440892098500626e-16 0.0
+block17-null Failed 1 1 [] 0.8272 29552 RefinedSpectrum UnresolvedReciprocal UncertifiedSpectrum
+block17-tiny Failed 1 1 [] 0.3425 29552 RefinedSpectrum UnresolvedReciprocal UncertifiedSpectrum
+block64-null Failed 1 1 [] 10.8404 344440 RefinedSpectrum UnresolvedReciprocal UncertifiedSpectrum
+block64-tiny Failed 1 1 [] 8.8877 344440 RefinedSpectrum UnresolvedReciprocal UncertifiedSpectrum
+ssUniformCompressionA200mm Completed 6 0 [456.9261873217768, 726.3018789505992, 726.3018789506011, 1207.0433324868477, 4076.04432686243, 6650.488811814054, 6650.488811814076] 3.7505 82648 TransformAveraged
+comparison Passed relRoot res refRes MAC_loss angle 1.0910225704754254e-13 2.373911962052727e-16 3.841220813099638e-15 4.440892098500626e-16 3.974717866267052e-13
+ccUniformCompressionL3000mmM123 Completed 6 0 [3575.6865177183154, 3667.956662294924, 3667.9566622971583, 5293.968405215902, 5636.501443275976, 6018.210369591851, 6018.210369593189] 23.5735 636296 TransformAveraged
+comparison Passed relRoot res refRes MAC_loss angle 2.309345416224726e-12 9.57760923534568e-16 1.910634394813504e-15 4.440892098500626e-16 9.071306169304415e-12
+ssPureBending1kNmL3000mmM123 Failed 6 6 [] 15.2843 841080 TransformAveraged RefinedSpectrum UnresolvedReciprocal UncertifiedSpectrum
+box Kg numerical rank 84 of 96 QZ finite positives 42
+Failed rawQZ block17-null block17-tiny block64-null block64-tiny ssPureBending1kNmL3000mmM123
