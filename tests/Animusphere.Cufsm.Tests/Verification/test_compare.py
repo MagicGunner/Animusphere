@@ -41,6 +41,34 @@ class Faults(unittest.TestCase):
         with self.assertRaises(ValueError):
             n.modes([1, 1.0002, 3], v, v[:, [1, 0, 2]], w)
 
+    def test_polynomial(self):
+        from box_certificate import polynomial, exact_rank
+        k = np.diag([2., 3., 4.])
+        g = np.diag([1., 2.**-52, 0.])
+        degree, p, _ = polynomial(k,g)
+        self.assertEqual(degree, 2)
+        self.assertEqual(p(3*2**52), 0)
+        self.assertEqual(p(2), 0)
+        self.assertEqual(p(0), 24)
+        self.assertEqual(exact_rank([[1., 2.], [2., 4.]]), 1)
+        # Row swap and a singular evaluation point.
+        _, det, _ = polynomial(np.array([[0., 1.], [1., 0.]]), np.eye(2))
+        self.assertEqual(det(3), 8)
+
+    def test_false_publication(self):
+        from backend import check
+        k = np.eye(2)
+        row = dict(name="duplicate",selected=[1,1],missing=0,status="Completed",
+                   candidates=[dict(root=1,kind="AcceptedPositiveReal",residual=0,
+                                    cluster=1,vector=v) for v in k.tolist()])
+        check(row,k,k,1,np.ones(2),k)
+        for bad in [dict(selected=[1]),dict(missing=1),dict(status="Failed")]:
+            with self.assertRaises(ValueError):
+                check(dict(row,**bad),k,k,1,np.ones(2),k)
+        row["candidates"][1]["cluster"] = 2
+        with self.assertRaises(ValueError):
+            check(row,k,k,1,np.ones(2),k)
+
     def test_original_residual(self):
         for scale in (1e-250, 1., 1e250):
             k, g = np.eye(3)*scale, np.diag([1, 1e-16, 0])*scale

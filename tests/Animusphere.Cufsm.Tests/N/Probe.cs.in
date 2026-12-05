@@ -1,0 +1,48 @@
+using System.Diagnostics;
+using System.Text.Json;
+using Animusphere.Cufsm.Contracts;
+using Animusphere.Cufsm.Engineering;
+using Animusphere.Cufsm.Numerics;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Animusphere.Cufsm.Tests.N;
+
+// Compile only in a disposable backend snapshot. Transport only, no oracle.
+public sealed class Probe(ITestOutputHelper output)
+{
+    [Fact]
+    public void ExportPencils()
+    {
+        string path = Environment.GetEnvironmentVariable("N_PENCILS")
+            ?? throw new InvalidOperationException("Missing N_PENCILS");
+        var solver = new RefinedEigenSolver();
+        foreach (var line in File.ReadLines(path))
+        {
+            using var doc = JsonDocument.Parse(line);
+            var row = doc.RootElement;
+            double[] Read(string key) => row.GetProperty(key).Deserialize<double[]>()!;
+            var problem = new GeneralizedEigenProblem(row.GetProperty("n").GetInt32(), Read("k"),
+                Read("g"), MatrixStorageOrder.RowMajor, new(row.GetProperty("count").GetInt32()));
+            Assert.Equal(ExecutionStatus.Cancelled, solver.Solve(problem, new CancellationToken(true)).ExecutionStatus);
+            long bytes = GC.GetAllocatedBytesForCurrentThread(), start = Stopwatch.GetTimestamp();
+            var result = solver.Solve(problem);
+            double ms = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+            bytes = GC.GetAllocatedBytesForCurrentThread() - bytes;
+            Assert.All(result.AcceptedPositiveModes, x => Assert.Contains(x, result.AllInspectedCandidates));
+            output.WriteLine("NPROBE " + JsonSerializer.Serialize(new
+            {
+                name = row.GetProperty("name").GetString(), ms, bytes,
+                status = result.ExecutionStatus.ToString(), missing = result.MissingRootCount,
+                codes = result.Diagnostics.Select(d => d.Code),
+                selected = result.AcceptedPositiveModes.Select(x => x.RealPart),
+                candidates = result.AllInspectedCandidates.Select(x => new
+                {
+                    root = double.IsPositiveInfinity(x.RealPart) ? (double?)null : x.RealPart,
+                    kind = x.Disposition.ToString(), residual = x.NormalizedResidual,
+                    cluster = x.ClusterId, vector = x.ReducedEigenvector?.ToArray()
+                })
+            }));
+        }
+    }
+}
