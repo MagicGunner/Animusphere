@@ -18,6 +18,15 @@ public sealed class ResourceTests(ITestOutputHelper output)
     [Fact]
     public void Order384() => Measure(384);
 
+    [Fact]
+    public void RefinedOrder64() => Measure(64, new RefinedEigenSolver());
+
+    [Fact]
+    public void RefinedOrder192() => Measure(192, new RefinedEigenSolver());
+
+    [Fact]
+    public void RefinedOrder384() => Measure(384, new RefinedEigenSolver());
+
     // A = adjacency of a path; K = 3I - A, Kg = A. Sine vectors diagonalize both.
     private static GeneralizedEigenProblem PathPencil(int n)
     {
@@ -34,9 +43,9 @@ public sealed class ResourceTests(ITestOutputHelper output)
         return new(n, k, g, MatrixStorageOrder.RowMajor, new(10));
     }
 
-    private void Measure(int n)
+    private void Measure(int n, IGeneralizedEigenSolver? backend = null)
     {
-        var solver = new ReciprocalEigenSolver();
+        var solver = backend ?? new ReciprocalEigenSolver();
         Assert.Equal(ExecutionStatus.Completed, solver.Solve(PathPencil(24)).ExecutionStatus);
         var input = PathPencil(n);
         using var host = Process.GetCurrentProcess();

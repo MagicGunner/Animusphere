@@ -23,22 +23,7 @@ public sealed class ReciprocalTests(ITestOutputHelper output)
         return matrix;
     }
 
-    [Theory]
-    [InlineData("Mixed")]
-    [InlineData("Singular")]
-    [InlineData("Repeated")]
-    [InlineData("Near")]
-    [InlineData("Truncation")]
-    [InlineData("Short")]
-    [InlineData("Tension")]
-    [InlineData("Unloaded")]
-    [InlineData("Floor")]
-    [InlineData("TinyMu")]
-    [InlineData("Zero")]
-    [InlineData("Complex")]
-    [InlineData("IndefiniteK")]
-    [InlineData("SmallPivot")]
-    public void ConstructedPencil(string name)
+    internal static (double[], double[], int, double[], string?) Sample(string name)
     {
         double[] identity = [1, 0, 0, 1];
         double[] mixed = Mix([1, 1, 1, 1]);
@@ -61,6 +46,27 @@ public sealed class ReciprocalTests(ITestOutputHelper output)
             "SmallPivot" => ([1, 0, 0, 1e-14], [2, 0, 0, 1e-14], 1, [], "SmallPivot"),
             _ => throw new ArgumentException(name)
         };
+        return sample;
+    }
+
+    [Theory]
+    [InlineData("Mixed")]
+    [InlineData("Singular")]
+    [InlineData("Repeated")]
+    [InlineData("Near")]
+    [InlineData("Truncation")]
+    [InlineData("Short")]
+    [InlineData("Tension")]
+    [InlineData("Unloaded")]
+    [InlineData("Floor")]
+    [InlineData("TinyMu")]
+    [InlineData("Zero")]
+    [InlineData("Complex")]
+    [InlineData("IndefiniteK")]
+    [InlineData("SmallPivot")]
+    public void ConstructedPencil(string name)
+    {
+        var sample = Sample(name);
         var (k, g, count, expected, error) = sample;
         int n = (int)Math.Sqrt(k.Length);
         var originalK = k.ToArray();
