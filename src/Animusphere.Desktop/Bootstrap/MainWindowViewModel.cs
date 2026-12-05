@@ -4,7 +4,7 @@ namespace Animusphere.Desktop.Bootstrap;
 
 public sealed class MainWindowViewModel
 {
-    public string WindowTitle => "Animusphere · CUFSM Elastic Buckling (Bootstrap)";
+    public string WindowTitle => "Animusphere · CUFSM Elastic Buckling · Input preview";
 
     public string ContractSchemaVersion => ContractMetadata.ContractSchemaVersion;
 
@@ -19,5 +19,5 @@ public sealed class MainWindowViewModel
         "Cross-section (x, z), longitudinal axis y (view -y → +y: +x right, +z up); compression positive; S-C has y=0 S, y=L C.";
 
     public string ImplementationBoundaryNote =>
-        "Task B skeleton active: core contracts and desktop bootstrap only. CUFSM solver (Tasks D–L) and 3D rendering (Task V/M) are not implemented yet.";
+        "Input preview. Solver and principal-axis moments await verification.";
 }

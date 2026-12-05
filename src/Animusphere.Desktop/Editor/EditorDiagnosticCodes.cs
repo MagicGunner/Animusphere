@@ -38,8 +38,7 @@ public static class EditorDiagnosticCodes
         "Use centroidal geometric axes (Mx, Mz) only.";
 
     public const string SolverLockNotice =
-        "Solver execution is locked in Task H. Ordinary FSM solver, reference stress, and benchmark " +
-        "verification (Tasks E, G-R, J, K, N) have not passed acceptance; formal engineering design use is prohibited.";
+        "Solver execution is locked pending independent FSM verification. Input preview only.";
 
     public const string PresetOnlyEditorNotice =
         "First release provides preset section parameter editing only (Channel, Lipped Channel, " +

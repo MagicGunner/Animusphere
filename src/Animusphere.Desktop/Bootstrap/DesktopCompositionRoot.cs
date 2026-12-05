@@ -1,3 +1,4 @@
+using Animusphere.Desktop.Editor;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Animusphere.Desktop.Bootstrap;
@@ -16,7 +17,7 @@ public static class DesktopCompositionRoot
         services.AddTransient<MainWindow>();
 
         // Extension registration points reserved for subsequent desktop tasks:
-        // - Task H: Editor ViewModels and preset input validators
+        services.AddDesktopEditor();
         // - Task I: Versioned project package storage and Open XML Excel export services
         // - Task M: Curve/3D result presentation and bounded-concurrency batch runner
 

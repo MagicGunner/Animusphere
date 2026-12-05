@@ -9,6 +9,12 @@ public partial class MainWindow : Window
     {
     }
 
+    public MainWindow(MainWindowViewModel viewModel, Editor.Views.EditorWorkspaceView editor)
+        : this(viewModel)
+    {
+        Content = editor;
+    }
+
     public MainWindow(MainWindowViewModel viewModel)
     {
         ArgumentNullException.ThrowIfNull(viewModel);

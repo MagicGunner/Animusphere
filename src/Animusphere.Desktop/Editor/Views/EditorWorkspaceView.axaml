@@ -1,14 +1,23 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="using:Animusphere.Desktop.Editor.Views"
              xmlns:editor="using:Animusphere.Desktop.Editor"
              x:Class="Animusphere.Desktop.Editor.Views.EditorWorkspaceView"
              x:DataType="editor:DesktopEditorViewModel">
+  <Grid ColumnDefinitions="*,300">
+    <Border Grid.Column="1" Padding="12" Margin="0,16,16,16" BorderBrush="Gray" BorderThickness="1" CornerRadius="6">
+      <Grid RowDefinitions="Auto,*,Auto">
+        <TextBlock Text="Section midline · +x right, +z up" FontWeight="SemiBold" />
+        <views:MeshPreview Grid.Row="1" Mesh="{Binding Section.BuiltMesh}" />
+        <TextBlock Grid.Row="2" Text="{Binding Section.MeshPreviewSummary}" TextWrapping="Wrap" />
+      </Grid>
+    </Border>
   <ScrollViewer Padding="16">
     <StackPanel Spacing="14">
       <!-- Header & Locked Scope Banner -->
       <Border BorderBrush="DarkGoldenrod" BorderThickness="1" CornerRadius="6" Padding="12">
         <StackPanel Spacing="6">
-          <TextBlock Text="Animusphere · CUFSM Desktop Input Editor (Task H)"
+          <TextBlock Text="CUFSM · Input preview"
                      FontSize="20"
                      FontWeight="SemiBold" />
           <TextBlock Text="{Binding ContractSchemaVersion, StringFormat='Contract Schema: {0}'}"
@@ -100,7 +109,7 @@
             <TextBlock Grid.Row="2" Grid.Column="0" VerticalAlignment="Center"
                        Text="{Binding Material.ModulusUnitSymbol, StringFormat='Youngs Modulus E ({0})'}" />
             <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding Material.YoungsModulusText}" />
-            <TextBlock Grid.Row="2" Grid.Column="2" VerticalAlignment="Center" Text="Poissons Ratio ν (-1 &lt; ν &lt; 0.5)" />
+            <TextBlock Grid.Row="2" Grid.Column="2" VerticalAlignment="Center" TextWrapping="Wrap" Text="Poisson’s ratio ν (-1 &lt; ν &lt; 0.5)" />
             <TextBox Grid.Row="2" Grid.Column="3" Text="{Binding Material.PoissonsRatioText}" />
 
             <CheckBox Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2"
@@ -416,4 +425,5 @@
       </Border>
     </StackPanel>
   </ScrollViewer>
+  </Grid>
 </UserControl>

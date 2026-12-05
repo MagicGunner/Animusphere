@@ -165,7 +165,7 @@ public sealed class EditorResultStateTracker
                 LastBenchmarkStatus: VerificationStatus.NotRun,
                 LastEngineeringStatus: VerificationStatus.NotRun,
                 CanCarryForwardVerificationBadge: false,
-                StatusSummary: "No result attached (solver execution locked pending Tasks E/G-R/J/K/N).",
+                StatusSummary: "No result attached.",
                 InvalidationReasons: []);
         }
 
