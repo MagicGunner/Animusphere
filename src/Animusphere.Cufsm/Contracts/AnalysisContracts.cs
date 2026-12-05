@@ -31,7 +31,7 @@ public enum LengthParameterKind
 
 public sealed record SignatureSweepSpecification
 {
-    private static readonly int[] FixedSingleTerm = [1];
+    private static readonly IReadOnlyList<int> FixedSingleTerm = Array.AsReadOnly(new[] { 1 });
 
     public SignatureSweepSpecification(IReadOnlyList<double> halfWavelengthsMm)
     {
@@ -47,7 +47,7 @@ public sealed record SignatureSweepSpecification
             copy[i] = UnitConverter.RequirePositiveFinite(halfWavelengthsMm[i], nameof(halfWavelengthsMm));
         }
 
-        HalfWavelengthsMm = copy;
+        HalfWavelengthsMm = Array.AsReadOnly(copy);
     }
 
     public IReadOnlyList<double> HalfWavelengthsMm { get; }
@@ -97,7 +97,7 @@ public sealed record MemberAnalysisSpecification
         }
 
         EndCondition = endCondition;
-        LongitudinalTerms = copy;
+        LongitudinalTerms = Array.AsReadOnly(copy);
     }
 
     public double MemberLengthMm { get; }
@@ -203,6 +203,8 @@ public sealed record AnalysisInput
         string? inputHash = null)
     {
         ValidateCommon(caseId, material, mesh, loading, source);
+        if (!Enum.IsDefined(caseOrigin))
+            throw new ArgumentOutOfRangeException(nameof(caseOrigin));
         ArgumentNullException.ThrowIfNull(signatureSweep);
 
         return new AnalysisInput(
@@ -232,6 +234,8 @@ public sealed record AnalysisInput
         string? inputHash = null)
     {
         ValidateCommon(caseId, material, mesh, loading, source);
+        if (!Enum.IsDefined(caseOrigin))
+            throw new ArgumentOutOfRangeException(nameof(caseOrigin));
         ArgumentNullException.ThrowIfNull(memberAnalysis);
 
         return new AnalysisInput(
@@ -269,6 +273,16 @@ public sealed record AnalysisInput
         ArgumentNullException.ThrowIfNull(material);
         ArgumentNullException.ThrowIfNull(mesh);
         ArgumentNullException.ThrowIfNull(loading);
+        if (material.UnitSystem != UnitSystemId.CanonicalMillimeterNewtonMpa)
+            throw new ArgumentException("Convert all upstream quantities to N, mm and MPa before analysis.", nameof(material));
+        if (mesh.Strips.Any(strip => strip.MaterialId != material.Id))
+            throw new ArgumentException("Every strip must reference the analysis material.", nameof(mesh));
+        if (loading.NodalStresses is { } stresses &&
+            (stresses.Count != mesh.Nodes.Count ||
+             stresses.Any(entry => !mesh.ExternalNodeIdToIndex.ContainsKey(entry.NodeId))))
+            throw new ArgumentException("Nodal stresses must cover exactly the mesh node IDs.", nameof(loading));
+        if (loading.CentroidalLoading is { AxisConvention: not MomentAxisConvention.CentroidalGeometricAxes })
+            throw new NotSupportedException("Principal-axis loading is held pending A-01 verification.");
     }
 }
 
@@ -378,7 +392,7 @@ public sealed record ModeClassificationResult
             throw new ArgumentOutOfRangeException(nameof(status), status, "Status must be Classified or Mixed.");
         }
 
-        if (method == ModeClassificationMethod.None)
+        if (!Enum.IsDefined(method) || method == ModeClassificationMethod.None)
         {
             throw new ArgumentException("A concrete classification method must be specified.", nameof(method));
         }
@@ -403,7 +417,8 @@ public sealed record ModeClassificationResult
         UnitConverter.RequireFinite(localContribution, nameof(localContribution));
         UnitConverter.RequireFinite(otherOrEnergyDeviationContribution, nameof(otherOrEnergyDeviationContribution));
 
-        bool eligible = isEligibleForDesignCodeInput && status == ModeClassificationStatus.Classified;
+        if (isEligibleForDesignCodeInput)
+            throw new NotSupportedException("Classification alone cannot authorize design-code input in v1.");
 
         return new ModeClassificationResult(
             status,
@@ -416,7 +431,7 @@ public sealed record ModeClassificationResult
             residualMeaningNote,
             basisDescription,
             unclassifiedReason: null,
-            isEligibleForDesignCodeInput: eligible);
+            isEligibleForDesignCodeInput: false);
     }
 }
 
@@ -477,6 +492,9 @@ public sealed record BucklingMode
                 throw new ArgumentException($"Raw eigenvector contains non-finite value at index {i}.", nameof(rawEigenvector));
             }
         }
+
+        if (!_rawEigenvector.Any(value => value != 0))
+            throw new ArgumentException("Eigenvector must be nonzero.", nameof(rawEigenvector));
 
         ModeIndex = modeIndex;
         DofMap = dofMap;

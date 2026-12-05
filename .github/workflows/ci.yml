@@ -11,6 +11,9 @@ on:
       - "codex/**"
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
@@ -25,6 +28,8 @@ jobs:
   desktop-and-core:
     name: Build & Test (${{ matrix.rid }})
     runs-on: ${{ matrix.os }}
+    env:
+      EXPECTED_ARCH: ${{ matrix.expected_arch }}
     strategy:
       fail-fast: false
       matrix:
@@ -32,15 +37,15 @@ jobs:
           - os: windows-latest
             rid: win-x64
             expected_arch: X64
-          - os: macos-latest
+          - os: macos-15
             rid: osx-arm64
             expected_arch: Arm64
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
       - name: Setup .NET 10 SDK from global.json
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
         with:
           global-json-file: global.json
 
@@ -71,15 +76,25 @@ jobs:
       - name: Desktop bootstrap smoke test
         run: dotnet run --project src/Animusphere.Desktop/Animusphere.Desktop.csproj -c Release --no-build -- --smoke-test
 
+      - name: Restore isolated V experiment
+        working-directory: experiments/V
+        run: dotnet restore --locked-mode
+
+      - name: Build and test V without opening a window
+        working-directory: experiments/V
+        run: dotnet test -c Release --no-restore
+
   linux-headless-core:
     name: Headless Core & Tests (linux-x64)
     runs-on: ubuntu-latest
+    env:
+      EXPECTED_ARCH: X64
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
       - name: Setup .NET 10 SDK from global.json
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
         with:
           global-json-file: global.json
 

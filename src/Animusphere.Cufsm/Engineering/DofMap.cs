@@ -46,7 +46,9 @@ public sealed class DofMap
         Dictionary<int, int> termNumberToSlotIndex)
     {
         _externalNodeIds = externalNodeIds;
+        ExternalNodeIds = Array.AsReadOnly(externalNodeIds);
         _longitudinalTerms = longitudinalTerms;
+        LongitudinalTerms = Array.AsReadOnly(longitudinalTerms);
         _externalNodeIdToIndex = externalNodeIdToIndex;
         _termNumberToSlotIndex = termNumberToSlotIndex;
     }
@@ -56,8 +58,8 @@ public sealed class DofMap
     public int DofsPerTerm => 4 * NodeCount;
     public int TotalDofCount => 4 * NodeCount * TermCount;
 
-    public IReadOnlyList<int> ExternalNodeIds => _externalNodeIds;
-    public IReadOnlyList<int> LongitudinalTerms => _longitudinalTerms;
+    public IReadOnlyList<int> ExternalNodeIds { get; }
+    public IReadOnlyList<int> LongitudinalTerms { get; }
 
     public static DofMap Create(IReadOnlyList<int> externalNodeIds, IReadOnlyList<int> longitudinalTerms)
     {
@@ -73,6 +75,9 @@ public sealed class DofMap
         {
             throw new ArgumentException("At least one positive longitudinal term is required.", nameof(longitudinalTerms));
         }
+
+        if ((long)externalNodeIds.Count * longitudinalTerms.Count > int.MaxValue / 4)
+            throw new ArgumentOutOfRangeException(nameof(longitudinalTerms), "DOF count exceeds index capacity.");
 
         var nodeCopy = new int[externalNodeIds.Count];
         var nodeLookup = new Dictionary<int, int>(externalNodeIds.Count);

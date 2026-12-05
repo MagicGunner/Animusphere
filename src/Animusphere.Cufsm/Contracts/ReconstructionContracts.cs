@@ -30,6 +30,14 @@ public sealed record ModeSamplingRequest
 
         ArgumentNullException.ThrowIfNull(mesh);
         ArgumentNullException.ThrowIfNull(mode);
+        if (!Enum.IsDefined(lengthKind) || !Enum.IsDefined(endCondition))
+            throw new ArgumentException("Unknown length kind or end condition.");
+        if (!mesh.Nodes.Select(node => node.Id).SequenceEqual(mode.DofMap.ExternalNodeIds))
+            throw new ArgumentException("Mode DOF order must match mesh node order.", nameof(mode));
+        if (lengthKind == LengthParameterKind.HalfWavelength &&
+            (endCondition != EndConditionKind.SimplySupported ||
+             mode.DofMap.TermCount != 1 || mode.DofMap.LongitudinalTerms[0] != 1))
+            throw new ArgumentException("Half-wavelength sampling requires S-S and m=1.", nameof(lengthKind));
 
         if (longitudinalSegmentsPerHalfWave < 2)
         {
@@ -65,7 +73,7 @@ public sealed record ModeSamplingRequest
         EndCondition = endCondition;
         LongitudinalSegmentsPerHalfWave = longitudinalSegmentsPerHalfWave;
         TransverseSegmentsPerStrip = transverseSegmentsPerStrip;
-        CrossSectionSlicePositionsXi = slices;
+        CrossSectionSlicePositionsXi = Array.AsReadOnly(slices);
     }
 
     public string CaseId { get; }

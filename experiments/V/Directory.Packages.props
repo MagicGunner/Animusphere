@@ -1,0 +1,6 @@
+<Project>
+  <!-- Keep the disposable V experiment independent of production package versions. -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+</Project>

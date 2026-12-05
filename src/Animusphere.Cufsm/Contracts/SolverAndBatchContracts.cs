@@ -26,6 +26,10 @@ public sealed record GeneralizedEigenProblem
             throw new ArgumentOutOfRangeException(nameof(dimension), dimension, "Matrix dimension must be >= 1.");
         }
 
+        if (!Enum.IsDefined(storageOrder))
+            throw new ArgumentOutOfRangeException(nameof(storageOrder));
+        // Buffers are borrowed for a synchronous solve. The owner must not mutate or
+        // return pooled storage until Solve exits. The backend validates finite values.
         long expectedLength = (long)dimension * dimension;
         if (elasticStiffnessMatrix.Length != expectedLength)
         {
@@ -151,7 +155,7 @@ public sealed record BatchAnalysisRequest
             }
         }
 
-        Cases = cases.ToArray();
+        Cases = Array.AsReadOnly(cases.ToArray());
         MaxDegreeOfParallelism = maxDegreeOfParallelism;
         SolverThreadLimit = solverThreadLimit;
     }

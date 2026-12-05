@@ -336,8 +336,8 @@ public sealed record CustomSectionDefinition
             throw new ArgumentException("Custom section requires at least 1 strip.", nameof(strips));
         }
 
-        Nodes = nodes.ToArray();
-        Strips = strips.ToArray();
+        Nodes = Array.AsReadOnly(nodes.ToArray());
+        Strips = Array.AsReadOnly(strips.ToArray());
         DeclaredTopology = declaredTopology;
         PreserveInputOrdering = preserveInputOrdering;
         SourceNote = sourceNote;
@@ -457,8 +457,8 @@ public sealed record SectionMesh
         TopologyKind = topologyKind;
         TemplateVersion = templateVersion;
         ContentHash = contentHash;
-        Nodes = nodes.ToArray();
-        Strips = strips.ToArray();
+        Nodes = Array.AsReadOnly(nodes.ToArray());
+        Strips = Array.AsReadOnly(strips.ToArray());
 
         IReadOnlyList<Diagnostic> errors = ValidateTopology(Nodes, Strips);
         if (errors.Count > 0)
@@ -485,9 +485,9 @@ public sealed record SectionMesh
             }
         }
 
-        ExternalNodeIdToIndex = nodeMap;
-        ExternalStripIdToIndex = stripMap;
-        CornerStripIds = cornerIds.ToArray();
+        ExternalNodeIdToIndex = new System.Collections.ObjectModel.ReadOnlyDictionary<int, int>(nodeMap);
+        ExternalStripIdToIndex = new System.Collections.ObjectModel.ReadOnlyDictionary<int, int>(stripMap);
+        CornerStripIds = Array.AsReadOnly(cornerIds.ToArray());
     }
 
     public string SectionId { get; }

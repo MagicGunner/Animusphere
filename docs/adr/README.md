@@ -10,7 +10,7 @@
 
 ## 面向后续任务的标准构建与测试命令
 
-所有后续任务（C–O）须在锁定 `.NET 10` SDK（`global.json` 指向 `10.0.115`、`rollForward: latestFeature`）下执行以下命令：
+所有后续任务（C–O）须在锁定 `.NET 10` SDK（`global.json` 指向 `10.0.115`、`rollForward: latestPatch`）下执行以下命令：
 
 ```powershell
 # 1. 核对当前激活 SDK 为 10.0.x（禁止漂移至 11.x）

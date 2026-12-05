@@ -150,7 +150,7 @@ public sealed record LoadingDefinition
             id,
             LoadingInputKind.NodalLongitudinalStress,
             centroidalLoading: null,
-            nodalStresses.ToArray(),
+            Array.AsReadOnly(nodalStresses.ToArray()),
             source,
             description);
     }

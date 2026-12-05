@@ -19,7 +19,7 @@
    - 依赖方向由 `tests/Animusphere.Cufsm.Tests/B/ArchitectureDependencyTests.cs` 强制断言。
 
 3. **.NET 10 SDK 与包锁**：
-   - `global.json` 锁定 `"version": "10.0.115"`、`"rollForward": "latestFeature"`、`"allowPrerelease": false`，防止同时安装 `.NET 11.0.100` 的环境发生主版本漂移，并兼容 GitHub Actions 上的 `10.0.x` 功能更新。
+   - `global.json` 锁定 `"version": "10.0.115"`、`"rollForward": "latestPatch"`、`"allowPrerelease": false`，防止同时安装 `.NET 11.0.100` 的环境发生主版本漂移，并兼容 GitHub Actions 上的 `10.0.x` 功能更新。
    - `Directory.Build.props` 统一启用 `net10.0`、`Nullable=enable`、`TreatWarningsAsErrors=true`、`Deterministic=true`、`RestorePackagesWithLockFile=true`，并在 CI（`ContinuousIntegrationBuild=true`）强制 `RestoreLockedMode=true`。
    - `Directory.Packages.props` 启用中央包管理（CPM）和传递依赖固定（`CentralPackageTransitivePinningEnabled=true`）；`NuGet.Config` 仅允许官方 `nuget.org` v3 源并启用 `packageSourceMapping`。
 
