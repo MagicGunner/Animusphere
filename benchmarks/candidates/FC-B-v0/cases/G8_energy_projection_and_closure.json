@@ -1,0 +1,389 @@
+{
+  "description": "Comparison of upstream backslash [C_L,C_D,C_G]\\phi vs Cholesky-whitened K_B-orthogonal projection; proves 4th column is signed numerical closure error, never an Other mode.",
+  "conditioningSweepSS": [
+    {
+      "lengthMm": 100,
+      "nFree": 256,
+      "lambda1": 1201.4251572144872,
+      "condKB": 37313.160257110612,
+      "condUpstreamCAll": 177886.5036185155,
+      "upstreamBackslash": {
+        "sharesGDLAndClosureErr": [
+          9.4973698936380978E-24,
+          6.82048933025264E-28,
+          99.999999999999361,
+          6.3948846218409017E-13
+        ],
+        "signedClosureErrPct": 6.3948846218409017E-13,
+        "closureErrIsNegative": false,
+        "recErrorEuclid": 9.9538427470363665E-17,
+        "maxNormalizedKBOrthErr": 2.4920956391958374E-19
+      },
+      "choleskyWhitened": {
+        "sharesGDLAndClosureErr": [
+          9.4935117167443549E-24,
+          6.7958506840947506E-28,
+          100,
+          0
+        ],
+        "signedClosureErrPct": 0,
+        "recErrorEuclid": 5.2864641952194307E-16,
+        "recErrorEnergy": 7.1459655529303266E-17,
+        "orthogonalityErrorDG": 1.0927381047259614E-16
+      },
+      "closureErrorReductionFactor": 6394.8846218409017
+    },
+    {
+      "lengthMm": 1000,
+      "nFree": 256,
+      "lambda1": 4255.7073786097844,
+      "condKB": 1.3033251815022456E+6,
+      "condUpstreamCAll": 30299.952981559418,
+      "upstreamBackslash": {
+        "sharesGDLAndClosureErr": [
+          4.0898425437945141E-21,
+          99.903181912886566,
+          0.096818086723629834,
+          3.8980374483799096E-10
+        ],
+        "signedClosureErrPct": 3.8980374483799096E-10,
+        "closureErrIsNegative": false,
+        "recErrorEuclid": 1.9692186284783E-16,
+        "maxNormalizedKBOrthErr": 4.4002972022802619E-19
+      },
+      "choleskyWhitened": {
+        "sharesGDLAndClosureErr": [
+          3.3469470586528315E-21,
+          99.903181913276157,
+          0.096818086723821667,
+          2.8421709430404007E-14
+        ],
+        "signedClosureErrPct": 2.8421709430404007E-14,
+        "recErrorEuclid": 6.62842667941024E-16,
+        "recErrorEnergy": 2.3141572565718115E-18,
+        "orthogonalityErrorDG": 9.0256688897535556E-17
+      },
+      "closureErrorReductionFactor": 13715
+    },
+    {
+      "lengthMm": 3000,
+      "nFree": 256,
+      "lambda1": 947.2069527964095,
+      "condKB": 5.0194424360684693E+7,
+      "condUpstreamCAll": 10407.51723451936,
+      "upstreamBackslash": {
+        "sharesGDLAndClosureErr": [
+          99.719642234908932,
+          3.4789371283052954E-19,
+          0.28035776443134292,
+          6.5972471929853782E-10
+        ],
+        "signedClosureErrPct": 6.5972471929853782E-10,
+        "closureErrIsNegative": false,
+        "recErrorEuclid": 2.4456556422328036E-16,
+        "maxNormalizedKBOrthErr": 4.8688816587470156E-19
+      },
+      "choleskyWhitened": {
+        "sharesGDLAndClosureErr": [
+          99.719642235589362,
+          3.4799547903209286E-19,
+          0.28035776441065235,
+          -1.4210854715202004E-14
+        ],
+        "signedClosureErrPct": -1.4210854715202004E-14,
+        "recErrorEuclid": 3.1532872874966966E-14,
+        "recErrorEnergy": 4.4272574782876662E-18,
+        "orthogonalityErrorDG": 4.1669487823665618E-17
+      },
+      "closureErrorReductionFactor": 46424
+    },
+    {
+      "lengthMm": 9000,
+      "nFree": 256,
+      "lambda1": 107.99186158409677,
+      "condKB": 3.9632760691655126E+9,
+      "condUpstreamCAll": 10858.210978200199,
+      "upstreamBackslash": {
+        "sharesGDLAndClosureErr": [
+          99.996455660374536,
+          5.5385459944696571E-21,
+          0.0035442660404431444,
+          7.3585013637966767E-8
+        ],
+        "signedClosureErrPct": 7.3585013637966767E-8,
+        "closureErrIsNegative": false,
+        "recErrorEuclid": 2.6495305010372223E-16,
+        "maxNormalizedKBOrthErr": 5.8206666799457909E-19
+      },
+      "choleskyWhitened": {
+        "sharesGDLAndClosureErr": [
+          99.996455733948508,
+          5.2150859616101316E-21,
+          0.0035442660516116237,
+          -1.1368683772161603E-13
+        ],
+        "signedClosureErrPct": -1.1368683772161603E-13,
+        "recErrorEuclid": 2.2909159291267793E-14,
+        "recErrorEnergy": 4.2820167457624664E-19,
+        "orthogonalityErrorDG": 1.5021972258240745E-17
+      },
+      "closureErrorReductionFactor": 647260.625
+    },
+    {
+      "lengthMm": 15000,
+      "nFree": 256,
+      "lambda1": 38.954077451510152,
+      "condKB": 3.0520195166672043E+10,
+      "condUpstreamCAll": 25122.309118327859,
+      "upstreamBackslash": {
+        "sharesGDLAndClosureErr": [
+          99.999536201023886,
+          4.6094489274743981E-17,
+          0.00046040239986507806,
+          3.3965762469279071E-6
+        ],
+        "signedClosureErrPct": 3.3965762469279071E-6,
+        "closureErrIsNegative": false,
+        "recErrorEuclid": 3.7973491184618628E-16,
+        "maxNormalizedKBOrthErr": 3.1647908394579642E-19
+      },
+      "choleskyWhitened": {
+        "sharesGDLAndClosureErr": [
+          99.99953959759101,
+          4.5968067720063844E-17,
+          0.00046040240902346,
+          -2.8421709430404007E-14
+        ],
+        "signedClosureErrPct": -2.8421709430404007E-14,
+        "recErrorEuclid": 3.0360222510149778E-14,
+        "recErrorEnergy": 3.8476798321711803E-19,
+        "orthogonalityErrorDG": 2.5022296277959446E-17
+      },
+      "closureErrorReductionFactor": 1.195064025E+8
+    },
+    {
+      "lengthMm": 30000,
+      "nFree": 256,
+      "lambda1": 9.7465981105017736,
+      "condKB": 4.8791589871530774E+11,
+      "condUpstreamCAll": 306958.83671537542,
+      "upstreamBackslash": {
+        "sharesGDLAndClosureErr": [
+          100.00010834877862,
+          4.11728493638882E-17,
+          2.8803796036802819E-5,
+          -0.00013715257466628827
+        ],
+        "signedClosureErrPct": -0.00013715257466628827,
+        "closureErrIsNegative": true,
+        "recErrorEuclid": 1.8350843435556132E-16,
+        "maxNormalizedKBOrthErr": 2.75106949377149E-19
+      },
+      "choleskyWhitened": {
+        "sharesGDLAndClosureErr": [
+          99.999971196208222,
+          3.8275695954843712E-17,
+          2.8803791783267076E-5,
+          0
+        ],
+        "signedClosureErrPct": 0,
+        "recErrorEuclid": 3.5352567391332922E-13,
+        "recErrorEnergy": 1.1969844504661146E-19,
+        "orthogonalityErrorDG": 1.2511148138979723E-17
+      },
+      "closureErrorReductionFactor": 1.3715257466628828E+12
+    },
+    {
+      "lengthMm": 60000,
+      "nFree": 256,
+      "lambda1": 2.4371079688106647,
+      "condKB": 7.80559032296928E+12,
+      "condUpstreamCAll": 4.8865276367019918E+6,
+      "upstreamBackslash": {
+        "sharesGDLAndClosureErr": [
+          99.99961622368582,
+          2.0176838043681809E-16,
+          1.8006391384915786E-6,
+          0.00038197567504028029
+        ],
+        "signedClosureErrPct": 0.00038197567504028029,
+        "closureErrIsNegative": false,
+        "recErrorEuclid": 3.9712137100933804E-16,
+        "maxNormalizedKBOrthErr": 3.220013718957424E-19
+      },
+      "choleskyWhitened": {
+        "sharesGDLAndClosureErr": [
+          99.999998199345924,
+          2.2278695885268521E-16,
+          1.800654128803722E-6,
+          -5.6843418860808015E-14
+        ],
+        "signedClosureErrPct": -5.6843418860808015E-14,
+        "recErrorEuclid": 6.675722450002488E-13,
+        "recErrorEnergy": 1.95808416570214E-20,
+        "orthogonalityErrorDG": 3.4964469463373513E-18
+      },
+      "closureErrorReductionFactor": 6.71978713975E+9
+    }
+  ],
+  "multitermCCAndSC": [
+    {
+      "label": "ST170_CC_L6000_m1_6_axial",
+      "nFree": 768,
+      "condKB": 4.8081645713849552E+7,
+      "condUpstreamCAll": 202117.03138167653,
+      "lambda1": 968.24430493020316,
+      "upstreamMode1Shares": [
+        99.787894538891052,
+        9.4873691183028036E-21,
+        0.21210547174780761,
+        -1.0638856906552974E-8
+      ],
+      "choleskyMode1Shares": [
+        99.787894528256516,
+        9.4673196242806837E-21,
+        0.21210547174338659,
+        9.9475983006414026E-14
+      ],
+      "choleskyOrthErrorDG": 2.9158601388132034E-16,
+      "choleskyMaxClosureErrAll6Pct": 9.9475983006414026E-14
+    },
+    {
+      "label": "ST170_SC_L6000_m1_6_axial",
+      "nFree": 768,
+      "condKB": 1.1272966354884002E+8,
+      "condUpstreamCAll": 1.2483391940995746E+6,
+      "lambda1": 525.08594901712468,
+      "upstreamMode1Shares": [
+        99.9286089084096,
+        4.8812887635461108E-21,
+        0.071391123043030441,
+        -3.1452628945771721E-8
+      ],
+      "choleskyMode1Shares": [
+        99.928608876953362,
+        4.9074153194249981E-21,
+        0.071391123046656221,
+        -1.4210854715202004E-14
+      ],
+      "choleskyOrthErrorDG": 3.1077378337093175E-16,
+      "choleskyMaxClosureErrAll6Pct": 7.1054273576010019E-14
+    },
+    {
+      "label": "ST170_CC_L6000_m1_6_bend",
+      "nFree": 768,
+      "condKB": 4.8081645713849552E+7,
+      "condUpstreamCAll": 202117.03138167653,
+      "lambda1": 901.484945713535,
+      "upstreamMode1Shares": [
+        59.023728199272739,
+        40.67154012382688,
+        0.30473167639740684,
+        5.0297899178985972E-10
+      ],
+      "choleskyMode1Shares": [
+        59.023728200185722,
+        40.671540123419881,
+        0.30473167639444571,
+        -4.2632564145606011E-14
+      ],
+      "choleskyOrthErrorDG": 2.9158601388132034E-16,
+      "choleskyMaxClosureErrAll6Pct": 5.6843418860808015E-14
+    },
+    {
+      "label": "ST170_SC_L6000_m1_6_bend",
+      "nFree": 768,
+      "condKB": 1.1272966354884002E+8,
+      "condUpstreamCAll": 1.2483391940995746E+6,
+      "lambda1": 810.78763980270253,
+      "upstreamMode1Shares": [
+        65.992128901852169,
+        33.771052592277094,
+        0.23681849761063498,
+        8.2600877249205951E-9
+      ],
+      "choleskyMode1Shares": [
+        65.99212890780916,
+        33.771052594563045,
+        0.23681849762780524,
+        -1.4210854715202004E-14
+      ],
+      "choleskyOrthErrorDG": 3.1077378337093175E-16,
+      "choleskyMaxClosureErrAll6Pct": 1.4210854715202004E-14
+    }
+  ],
+  "officialConstrainedNonTrivialR": {
+    "label": "Official_A5_Constrained_m1_5_L600",
+    "fullDof": 340,
+    "nFree": 330,
+    "subspaceDims": {
+      "L": 305,
+      "D": 10,
+      "G": 15
+    },
+    "dimSumEqualsNFree": true,
+    "orthogonalityErrorDG": 1.9721259600590462E-16,
+    "lambdas": [
+      81.927579549355983,
+      96.352968896966743,
+      132.97897901525809,
+      237.25897183475757,
+      371.32922361668096,
+      419.39886705675832
+    ],
+    "residuals": [
+      2.3211514505605966E-18,
+      1.5743027522754134E-18,
+      1.6589558479094534E-18,
+      5.1903974268764631E-18,
+      9.36392797809746E-18,
+      3.807535815601464E-18
+    ],
+    "choleskySharesAll6": [
+      [
+        0.082521284813110246,
+        0.49608544713278513,
+        99.421393268054089,
+        1.4210854715202004E-14
+      ],
+      [
+        0.14920131878952922,
+        0.94274141708648451,
+        98.908057264124011,
+        -2.8421709430404007E-14
+      ],
+      [
+        0.33932969903594157,
+        2.1883949290918316,
+        97.472275371872243,
+        -1.4210854715202004E-14
+      ],
+      [
+        1.26056610348836,
+        7.099761166031171,
+        91.639672730480484,
+        -1.4210854715202004E-14
+      ],
+      [
+        0.89344886451265537,
+        97.940032539616723,
+        1.1665185958705879,
+        4.2632564145606011E-14
+      ],
+      [
+        0.37488022957482736,
+        0.19429879152075893,
+        99.430820978904393,
+        1.4210854715202004E-14
+      ]
+    ],
+    "maxClosureErrorAbsPct": 4.2632564145606011E-14
+  },
+  "groupId": "G8_energy_projection_and_closure",
+  "status": "CandidatePreliminaryPendingFcReview",
+  "binary_fixture_constrained_R": {
+    "fixtureName": "G8_Official_A5_constrained_m1_2_L600",
+    "relativeDir": "binaries/G8_Official_A5_constrained_m1_2_L600",
+    "nFree": 132
+  }
+}

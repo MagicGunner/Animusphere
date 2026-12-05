@@ -1,0 +1,24 @@
+{
+  "cufsmLockedCommit": "ab449cef8d05bb489df591d2e5b4e74571a793f5",
+  "cufsmReadOnlyVerified": true,
+  "passes": [
+    {
+      "passNumber": 1,
+      "exitCode": 0,
+      "elapsedSeconds": 154.688,
+      "matlabVersion": "26.2.0.3386108 (R2026b)",
+      "maxNumCompThreads": 1,
+      "rngSeed": 0,
+      "commandTemplate": "matlab -batch \"addpath('<FC-B-scripts>'); export_fcb_candidates('<isolated-cufsm-copy>', '<pass-out>', '<timing-out>');\""
+    },
+    {
+      "passNumber": 2,
+      "exitCode": 0,
+      "elapsedSeconds": 145.626,
+      "matlabVersion": "26.2.0.3386108 (R2026b)",
+      "maxNumCompThreads": 1,
+      "rngSeed": 0,
+      "commandTemplate": "matlab -batch \"addpath('<FC-B-scripts>'); export_fcb_candidates('<isolated-cufsm-copy>', '<pass-out>', '<timing-out>');\""
+    }
+  ]
+}
