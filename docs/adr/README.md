@@ -6,6 +6,7 @@
 
 - [ADR-0001：解决方案、三项目边界、SDK 锁定与目标平台](ADR-0001-solution-and-project-boundaries.md)
 - [ADR-0002：公共工程单位、坐标系、自由度映射与 v1.0.0 契约](ADR-0002-units-coordinates-dof-and-contracts.md)
+- [ADR-0004：集成边界与三维渲染决策](ADR-0004-integration.md)
 - [ADR-0003：锁定依赖包、许可证与核心隔离约束](ADR-0003-dependencies-and-licenses.md)
 
 ## 面向后续任务的标准构建与测试命令

@@ -1,5 +1,8 @@
 # Animusphere · Task V macOS ARM64 待验证项与实机测试指南
 
+集成补记见[状态页](../../PROJECT_STATUS.md)。MAC-01 的构建与 14 项测试已在原生 ARM64 CI 通过。下表保留原始交付记录，目标实机复验与交互性能仍待补。
+
+
 > [!IMPORTANT]
 > 当前任务 V 执行主机为 **Windows 11 Pro (`win-x64`, Build 26300)**，本机无可用的 Apple Silicon (`macOS ARM64`) 实机硬件。按照 `AGENTS.md`、`docs/04-visualization.md` 和 `docs/agents/V.md` 的验收纪律，**所有 macOS ARM64 实机运行、Retina HiDPI、交互与性能项目均如实标记为 `Blocked / 待验证`**，不得以 Windows 结果外推或标记为双平台通过。
 

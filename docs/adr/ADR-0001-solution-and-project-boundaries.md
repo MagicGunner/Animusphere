@@ -19,13 +19,13 @@
    - 依赖方向由 `tests/Animusphere.Cufsm.Tests/B/ArchitectureDependencyTests.cs` 强制断言。
 
 3. **.NET 10 SDK 与包锁**：
-   - `global.json` 锁定 `"version": "10.0.115"`、`"rollForward": "latestPatch"`、`"allowPrerelease": false`，防止同时安装 `.NET 11.0.100` 的环境发生主版本漂移，并兼容 GitHub Actions 上的 `10.0.x` 功能更新。
+   - `global.json` 锁定 `"version": "10.0.115"`、`"rollForward": "latestPatch"`、`"allowPrerelease": false`，防止同时安装 `.NET 11.0.100` 的环境发生主版本漂移，仅接受同一 10.0.1xx 功能带内不低于基线的稳定补丁。
    - `Directory.Build.props` 统一启用 `net10.0`、`Nullable=enable`、`TreatWarningsAsErrors=true`、`Deterministic=true`、`RestorePackagesWithLockFile=true`，并在 CI（`ContinuousIntegrationBuild=true`）强制 `RestoreLockedMode=true`。
    - `Directory.Packages.props` 启用中央包管理（CPM）和传递依赖固定（`CentralPackageTransitivePinningEnabled=true`）；`NuGet.Config` 仅允许官方 `nuget.org` v3 源并启用 `packageSourceMapping`。
 
 4. **目标 RID 与跨平台验证矩阵**：
    - `win-x64`（GitHub Actions `windows-latest`）：完整解决方案构建、核心测试与桌面启动自检。
-   - `osx-arm64`（GitHub Actions `macos-latest`）：完整解决方案构建、核心测试与桌面启动自检。
+   - `osx-arm64`（GitHub Actions `macos-15`）：完整解决方案构建、核心测试与桌面启动自检。
    - `linux-x64`（GitHub Actions `ubuntu-latest`）：仅还原、构建并测试 `Animusphere.Cufsm` 与 `Animusphere.Cufsm.Tests`，持续验证核心无界面独立性。
    - `packages.lock.json` 保持 RID 无关的 `net10.0` 依赖图，确保三平台 `--locked-mode` 还原一致；自包含发布时由发布命令显式传 `-r win-x64` 或 `-r osx-arm64`。
 

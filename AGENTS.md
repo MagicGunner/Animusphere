@@ -1,6 +1,6 @@
 # Animusphere · 仓库协作规则
 
-本仓库开发跨平台结构工程软件，首版仅做 CUFSM 弹性屈曲分析。只有接到明确任务才实施对应范围。先读 [规划索引](README.md)、[阶段依赖](docs/07-roadmap.md)和本人[任务书](docs/agents/README.md)。
+本仓库开发跨平台结构工程软件，首版仅做 CUFSM 弹性屈曲分析。只有接到明确任务才实施对应范围。先读 [当前状态](docs/PROJECT_STATUS.md)、[下一批任务](docs/NEXT_TASKS.md)、[规划索引](README.md)、[阶段依赖](docs/07-roadmap.md)和本人[任务书](docs/agents/README.md)。
 
 ## 安全协作
 

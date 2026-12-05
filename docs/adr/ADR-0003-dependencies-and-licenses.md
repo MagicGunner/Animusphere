@@ -14,7 +14,7 @@
 | `Avalonia` | `12.2.1` | `Animusphere.Desktop` | MIT | 跨平台桌面 UI 框架（支持 `net10.0`） |
 | `Avalonia.Desktop` | `12.2.1` | `Animusphere.Desktop` | MIT | Windows / macOS / Linux 桌面宿主支持 |
 | `Avalonia.Themes.Fluent` | `12.2.1` | `Animusphere.Desktop` | MIT | Fluent 基础主题 |
-| `Avalonia.Fonts.Inter` | `12.2.1` | `Animusphere.Desktop` | MIT | 跨平台内置字体（支持离线一致显示） |
+| `Avalonia.Fonts.Inter` | `12.2.1` | `Animusphere.Desktop` | MIT | 封装包 MIT，Inter 字体本体另受 SIL OFL 1.1 约束 |
 | `Microsoft.Extensions.DependencyInjection` | `10.0.15` | `Animusphere.Desktop` | MIT | 桌面组合根依赖注入（与 .NET 10.0.15 运行时对齐） |
 | `DocumentFormat.OpenXml` | `3.5.1` | `Animusphere.Desktop` | MIT | 无 Office 离线 `.xlsx` 导出（为任务 I 预留） |
 | `Microsoft.NET.Test.Sdk` | `18.12.0` | `Animusphere.Cufsm.Tests` | MIT | VSTest 测试宿主 |

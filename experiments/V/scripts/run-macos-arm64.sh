@@ -12,6 +12,16 @@ BENCH_DIR="${REPO_ROOT}/docs/tasks/V/benchmarks"
 SHOT_DIR="${REPO_ROOT}/docs/tasks/V/screenshots-osx-arm64"
 ENV_LOG="${BENCH_DIR}/osx-arm64-environment.txt"
 
+if [[ "$(uname -s)" != "Darwin" || "$(uname -m)" != "arm64" ]]; then
+  echo "Blocked: macOS on native ARM64 is required." >&2
+  exit 1
+fi
+cd "$V_ROOT"
+if [[ "$(dotnet --info | awk '/RID:/ { print $2 }')" != "osx-arm64" ]]; then
+  echo "Blocked: use a native osx-arm64 .NET SDK." >&2
+  exit 1
+fi
+
 mkdir -p "${BENCH_DIR}" "${SHOT_DIR}"
 
 echo "================================================================"
@@ -40,18 +50,17 @@ echo "================================================================"
   echo "--- dotnet --version (inside experiments/V) ---"
   (cd "${V_ROOT}" && dotnet --version)
   echo "--- dotnet --info (head) ---"
-  (cd "${V_ROOT}" && dotnet --info | head -n 30)
+  (cd "${V_ROOT}" && dotnet --info | sed -n '1,30p')
 } | tee "${ENV_LOG}"
 
-if [[ "$(uname -s)" != "Darwin" || "$(uname -m)" != "arm64" ]]; then
-  echo "[WARNING] Current host is $(uname -s)/$(uname -m), not Darwin/arm64 (macOS ARM64)."
-fi
+
 
 cd "${V_ROOT}"
 
 echo ""
 echo "[1/4] Restoring and building Release with pinned .NET 10 SDK..."
-dotnet build Animusphere.Visualization3D.Prototype.slnx -c Release
+dotnet restore Animusphere.Visualization3D.Prototype.slnx --locked-mode
+dotnet build Animusphere.Visualization3D.Prototype.slnx -c Release --no-restore
 
 echo ""
 echo "[2/4] Running deterministic xUnit rendering & occlusion test suite..."
