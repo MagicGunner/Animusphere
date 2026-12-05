@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Animusphere.ModePreview3D/Animusphere.ModePreview3D.csproj" />
+    <Project Path="src/Animusphere.ModePreview3D.App/Animusphere.ModePreview3D.App.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Animusphere.ModePreview3D.Tests/Animusphere.ModePreview3D.Tests.csproj" />
+  </Folder>
+</Solution>
