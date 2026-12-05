@@ -1,0 +1,791 @@
+using System.Globalization;
+using Animusphere.Cufsm.Contracts;
+using Animusphere.Cufsm.Engineering;
+using Animusphere.Cufsm.Geometry;
+
+namespace Animusphere.Desktop.Editor;
+
+/// <summary>
+/// Editor ViewModel for the four v1 preset sections (Channel, Lipped Channel, Rectangular Tube,
+/// Rounded-Corner Square Tube / ST170) and mesh discretization subdivisions.
+/// Delegates midline geometry generation and topological validation directly to <see cref="SectionMeshBuilder"/>.
+/// Does not provide a general manual node-strip editor.
+/// </summary>
+public sealed class PresetSectionEditorViewModel : ObservableEditorObject
+{
+    private static readonly IReadOnlyList<PresetSectionKind> SupportedPresets = Array.AsReadOnly([
+        PresetSectionKind.RoundedCornerSquareTube,
+        PresetSectionKind.RectangularTube,
+        PresetSectionKind.Channel,
+        PresetSectionKind.LippedChannel
+    ]);
+
+    private static readonly IReadOnlyList<CornerRadiusBasis> SupportedCornerBases = Array.AsReadOnly([
+        CornerRadiusBasis.OuterRadius,
+        CornerRadiusBasis.MidlineRadius
+    ]);
+
+    private static readonly IReadOnlyList<LengthDisplayUnit> SupportedLengthUnits = Array.AsReadOnly([
+        LengthDisplayUnit.Millimeter,
+        LengthDisplayUnit.Meter
+    ]);
+
+    private string _sectionId = "sec-st170-t40";
+    private string _sectionName = "ST170x170x4.0 R40";
+    private string _materialId = "steel-default";
+    private PresetSectionKind _selectedPreset = PresetSectionKind.RoundedCornerSquareTube;
+    private LengthDisplayUnit _lengthUnit = LengthDisplayUnit.Millimeter;
+
+    // Shared / preset-specific dimension text fields (in active LengthUnit)
+    private string _primaryHeightOrSideText = "170";
+    private string _secondaryWidthText = "100";
+    private string _lipLengthText = "20";
+    private string _thicknessText = "4";
+    private string _cornerRadiusText = "40";
+    private CornerRadiusBasis _cornerRadiusBasis = CornerRadiusBasis.OuterRadius;
+
+    // Discretization controls
+    private string _straightSubdivisionsText = "8";
+    private string _cornerSubdivisionsText = "8";
+
+    // ST170 integer tenth-mm thickness index (20..60 => 2.0..6.0 mm)
+    private string _st170ThicknessTenthsText = "40";
+
+    private SectionDefinition? _validatedSectionDefinition;
+    private SectionMesh? _builtMesh;
+    private SectionMeshTopologyReport? _topologyReport;
+    private IReadOnlyList<Diagnostic> _diagnostics = [];
+    private bool _suppressChangeNotification;
+
+    public PresetSectionEditorViewModel()
+    {
+        ApplySt170Command = new EditorRelayCommand(ApplySt170FromIndexField);
+        ApplyCoarseMeshCommand = new EditorRelayCommand(() => ApplyMeshDensityPreset(4, 4, "Coarse"));
+        ApplyStandardMeshCommand = new EditorRelayCommand(() => ApplyMeshDensityPreset(8, 8, "Standard"));
+        ApplyFineMeshCommand = new EditorRelayCommand(() => ApplyMeshDensityPreset(16, 16, "Fine"));
+        Revalidate(notifyParent: false, changeReason: null);
+    }
+
+    public event EventHandler<string>? InputChanged;
+
+    public IReadOnlyList<PresetSectionKind> AvailablePresets => SupportedPresets;
+
+    public IReadOnlyList<CornerRadiusBasis> AvailableCornerRadiusBases => SupportedCornerBases;
+
+    public IReadOnlyList<LengthDisplayUnit> AvailableLengthUnits => SupportedLengthUnits;
+
+    public EditorRelayCommand ApplySt170Command { get; }
+
+    public EditorRelayCommand ApplyCoarseMeshCommand { get; }
+
+    public EditorRelayCommand ApplyStandardMeshCommand { get; }
+
+    public EditorRelayCommand ApplyFineMeshCommand { get; }
+
+    public string PresetOnlyNotice => EditorDiagnosticCodes.PresetOnlyEditorNotice;
+
+    public string St170AssumptionNotice => EditorDiagnosticCodes.St170AssumptionNotice;
+
+    public string MeshConvergenceNotice =>
+        "Straight and corner subdivisions can be refined independently. Recommended mesh densities will be frozen after P2 convergence studies.";
+
+    public bool IsCustomSectionEditorAvailable => false;
+
+    public string SectionId
+    {
+        get => _sectionId;
+        set
+        {
+            if (SetProperty(ref _sectionId, value ?? string.Empty))
+            {
+                Revalidate(notifyParent: true, changeReason: "Section ID changed.");
+            }
+        }
+    }
+
+    public string SectionName
+    {
+        get => _sectionName;
+        set
+        {
+            if (SetProperty(ref _sectionName, value ?? string.Empty))
+            {
+                Revalidate(notifyParent: true, changeReason: "Section name changed.");
+            }
+        }
+    }
+
+    public PresetSectionKind SelectedPreset
+    {
+        get => _selectedPreset;
+        set
+        {
+            if (_selectedPreset == value)
+            {
+                return;
+            }
+
+            _selectedPreset = value;
+            ApplyPresetDefaults(value);
+            RaisePresetVisibilityProperties();
+            Revalidate(notifyParent: true, changeReason: $"Preset section type switched to {value}.");
+        }
+    }
+
+    public LengthDisplayUnit LengthUnit
+    {
+        get => _lengthUnit;
+        set
+        {
+            if (_lengthUnit == value)
+            {
+                return;
+            }
+
+            LengthDisplayUnit previousUnit = _lengthUnit;
+            _lengthUnit = value;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(LengthUnitSymbol));
+
+            _suppressChangeNotification = true;
+            try
+            {
+                ConvertLengthField(ref _primaryHeightOrSideText, previousUnit, value, nameof(PrimaryHeightOrSideText));
+                ConvertLengthField(ref _secondaryWidthText, previousUnit, value, nameof(SecondaryWidthText));
+                ConvertLengthField(ref _lipLengthText, previousUnit, value, nameof(LipLengthText));
+                ConvertLengthField(ref _thicknessText, previousUnit, value, nameof(ThicknessText));
+                ConvertLengthField(ref _cornerRadiusText, previousUnit, value, nameof(CornerRadiusText));
+            }
+            finally
+            {
+                _suppressChangeNotification = false;
+            }
+
+            Revalidate(notifyParent: true, changeReason: null);
+        }
+    }
+
+    public string LengthUnitSymbol => EditorUnitConverter.GetSymbol(_lengthUnit);
+
+    public string PrimaryDimensionLabel => _selectedPreset switch
+    {
+        PresetSectionKind.Channel => "Outer Depth H",
+        PresetSectionKind.LippedChannel => "Outer Depth H",
+        PresetSectionKind.RectangularTube => "Outer Height H",
+        PresetSectionKind.RoundedCornerSquareTube => "Outer Side Length B",
+        _ => "Outer Height"
+    };
+
+    public string SecondaryDimensionLabel => _selectedPreset switch
+    {
+        PresetSectionKind.Channel => "Outer Flange Width B",
+        PresetSectionKind.LippedChannel => "Outer Flange Width B",
+        PresetSectionKind.RectangularTube => "Outer Width B",
+        _ => "Outer Width B"
+    };
+
+    public bool ShowSecondaryWidth => _selectedPreset != PresetSectionKind.RoundedCornerSquareTube;
+
+    public bool ShowLipLength => _selectedPreset == PresetSectionKind.LippedChannel;
+
+    public bool ShowCornerRadiusBasis =>
+        _selectedPreset is PresetSectionKind.RectangularTube or PresetSectionKind.RoundedCornerSquareTube;
+
+    public bool ShowSt170Helper => _selectedPreset == PresetSectionKind.RoundedCornerSquareTube;
+
+    public string PrimaryHeightOrSideText
+    {
+        get => _primaryHeightOrSideText;
+        set
+        {
+            if (SetProperty(ref _primaryHeightOrSideText, value ?? string.Empty))
+            {
+                Revalidate(notifyParent: true, changeReason: $"{PrimaryDimensionLabel} changed.");
+            }
+        }
+    }
+
+    public string SecondaryWidthText
+    {
+        get => _secondaryWidthText;
+        set
+        {
+            if (SetProperty(ref _secondaryWidthText, value ?? string.Empty))
+            {
+                Revalidate(notifyParent: true, changeReason: $"{SecondaryDimensionLabel} changed.");
+            }
+        }
+    }
+
+    public string LipLengthText
+    {
+        get => _lipLengthText;
+        set
+        {
+            if (SetProperty(ref _lipLengthText, value ?? string.Empty))
+            {
+                Revalidate(notifyParent: true, changeReason: "Outer lip length D changed.");
+            }
+        }
+    }
+
+    public string ThicknessText
+    {
+        get => _thicknessText;
+        set
+        {
+            if (SetProperty(ref _thicknessText, value ?? string.Empty))
+            {
+                Revalidate(notifyParent: true, changeReason: "Wall thickness t changed.");
+            }
+        }
+    }
+
+    public string CornerRadiusText
+    {
+        get => _cornerRadiusText;
+        set
+        {
+            if (SetProperty(ref _cornerRadiusText, value ?? string.Empty))
+            {
+                Revalidate(notifyParent: true, changeReason: "Corner radius R changed.");
+            }
+        }
+    }
+
+    public CornerRadiusBasis CornerRadiusBasis
+    {
+        get => _cornerRadiusBasis;
+        set
+        {
+            if (SetProperty(ref _cornerRadiusBasis, value))
+            {
+                Revalidate(notifyParent: true, changeReason: $"Corner radius basis changed to {value}.");
+            }
+        }
+    }
+
+    public string StraightSubdivisionsText
+    {
+        get => _straightSubdivisionsText;
+        set
+        {
+            if (SetProperty(ref _straightSubdivisionsText, value ?? string.Empty))
+            {
+                Revalidate(notifyParent: true, changeReason: "Straight segment subdivisions changed.");
+            }
+        }
+    }
+
+    public string CornerSubdivisionsText
+    {
+        get => _cornerSubdivisionsText;
+        set
+        {
+            if (SetProperty(ref _cornerSubdivisionsText, value ?? string.Empty))
+            {
+                Revalidate(notifyParent: true, changeReason: "Corner arc subdivisions changed.");
+            }
+        }
+    }
+
+    public string St170ThicknessTenthsText
+    {
+        get => _st170ThicknessTenthsText;
+        set => SetProperty(ref _st170ThicknessTenthsText, value ?? string.Empty);
+    }
+
+    public SectionDefinition? ValidatedSectionDefinition => _validatedSectionDefinition;
+
+    public SectionMesh? BuiltMesh => _builtMesh;
+
+    public SectionMeshTopologyReport? TopologyReport => _topologyReport;
+
+    public bool IsValid => _builtMesh is not null && _validatedSectionDefinition is not null;
+
+    public IReadOnlyList<Diagnostic> Diagnostics => _diagnostics;
+
+    public string MeshPreviewSummary
+    {
+        get
+        {
+            if (_builtMesh is null || _topologyReport is null)
+            {
+                return "Mesh preview unavailable (fix preset geometry or discretization errors).";
+            }
+
+            string shortHash = string.IsNullOrEmpty(_builtMesh.ContentHash)
+                ? "none"
+                : _builtMesh.ContentHash.Length <= 12 ? _builtMesh.ContentHash : _builtMesh.ContentHash[..12];
+
+            return $"Topology: {_builtMesh.TopologyKind} | Nodes: {_builtMesh.Nodes.Count} | " +
+                   $"Strips: {_builtMesh.Strips.Count} (Corner strips: {_builtMesh.CornerStripIds.Count}) | " +
+                   $"Midline length: {_topologyReport.TotalMidlineLengthMm.ToString("F2", CultureInfo.InvariantCulture)} mm | " +
+                   $"Strip length: [{_topologyReport.MinStripLengthMm.ToString("F3", CultureInfo.InvariantCulture)}, " +
+                   $"{_topologyReport.MaxStripLengthMm.ToString("F3", CultureInfo.InvariantCulture)}] mm | " +
+                   $"Hash: {shortHash}";
+        }
+    }
+
+    public void UpdateMaterialId(string materialId)
+    {
+        string normalized = string.IsNullOrWhiteSpace(materialId) ? "steel-default" : materialId.Trim();
+        if (string.Equals(_materialId, normalized, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        _materialId = normalized;
+        Revalidate(notifyParent: false, changeReason: null);
+    }
+
+    /// <summary>
+    /// Applies standardized ST170x170 R40 geometry using integer tenth-mm thickness index [20..60] (2.0..6.0 mm)
+    /// via <see cref="RoundedCornerSquareTubeParameters.CreateStandardSt170"/> to avoid floating-point step drift.
+    /// </summary>
+    public bool ApplyStandardSt170(int thicknessTenthsMm, int? straightSubdivisions = null, int? cornerSubdivisions = null)
+    {
+        if (thicknessTenthsMm < 20 || thicknessTenthsMm > 60)
+        {
+            var err = Diagnostic.Create(
+                EditorDiagnosticCodes.OutOfRangeValue,
+                DiagnosticSeverity.Error,
+                AnalysisStage.InputValidation,
+                $"ST170 thickness index must be in [20, 60] (2.0 to 6.0 mm); received {thicknessTenthsMm}.",
+                numericValue: thicknessTenthsMm,
+                unit: CanonicalUnits.Dimensionless);
+            _diagnostics = [err];
+            OnPropertyChanged(nameof(Diagnostics));
+            return false;
+        }
+
+        int straight = straightSubdivisions ?? (int.TryParse(_straightSubdivisionsText, NumberStyles.Integer, CultureInfo.InvariantCulture, out int s) && s >= 1 ? s : 8);
+        int corner = cornerSubdivisions ?? (int.TryParse(_cornerSubdivisionsText, NumberStyles.Integer, CultureInfo.InvariantCulture, out int c) && c >= 1 ? c : 8);
+
+        RoundedCornerSquareTubeParameters st170 = RoundedCornerSquareTubeParameters.CreateStandardSt170(
+            thicknessTenthsMm,
+            _materialId,
+            straight,
+            corner);
+
+        _suppressChangeNotification = true;
+        try
+        {
+            _selectedPreset = PresetSectionKind.RoundedCornerSquareTube;
+            _sectionId = $"sec-st170-t{thicknessTenthsMm.ToString(CultureInfo.InvariantCulture)}";
+            _sectionName = $"ST170x170x{st170.ThicknessMm.ToString("F1", CultureInfo.InvariantCulture)} R40";
+            _st170ThicknessTenthsText = thicknessTenthsMm.ToString(CultureInfo.InvariantCulture);
+            _primaryHeightOrSideText = EditorInputParsing.FormatNumber(EditorUnitConverter.FromCanonicalLengthMm(st170.OuterSideLengthMm, _lengthUnit));
+            _cornerRadiusText = EditorInputParsing.FormatNumber(EditorUnitConverter.FromCanonicalLengthMm(st170.CornerRadiusMm, _lengthUnit));
+            _thicknessText = EditorInputParsing.FormatNumber(EditorUnitConverter.FromCanonicalLengthMm(st170.ThicknessMm, _lengthUnit));
+            _cornerRadiusBasis = st170.CornerRadiusBasis;
+            _straightSubdivisionsText = st170.StraightSubdivisions.ToString(CultureInfo.InvariantCulture);
+            _cornerSubdivisionsText = st170.CornerSubdivisions.ToString(CultureInfo.InvariantCulture);
+
+            OnPropertyChanged(nameof(SelectedPreset));
+            OnPropertyChanged(nameof(SectionId));
+            OnPropertyChanged(nameof(SectionName));
+            OnPropertyChanged(nameof(St170ThicknessTenthsText));
+            OnPropertyChanged(nameof(PrimaryHeightOrSideText));
+            OnPropertyChanged(nameof(CornerRadiusText));
+            OnPropertyChanged(nameof(ThicknessText));
+            OnPropertyChanged(nameof(CornerRadiusBasis));
+            OnPropertyChanged(nameof(StraightSubdivisionsText));
+            OnPropertyChanged(nameof(CornerSubdivisionsText));
+            RaisePresetVisibilityProperties();
+        }
+        finally
+        {
+            _suppressChangeNotification = false;
+        }
+
+        Revalidate(notifyParent: true, changeReason: $"Applied standardized ST170 preset (t = {st170.ThicknessMm.ToString("F1", CultureInfo.InvariantCulture)} mm).");
+        return IsValid;
+    }
+
+    public Diagnostic RejectCustomSectionEditorRequest()
+    {
+        return Diagnostic.Create(
+            EditorDiagnosticCodes.CustomSectionEditorUnavailable,
+            DiagnosticSeverity.Error,
+            AnalysisStage.InputValidation,
+            PresetOnlyNotice);
+    }
+
+    private void ApplySt170FromIndexField()
+    {
+        if (!EditorInputParsing.TryParseIntInRange(_st170ThicknessTenthsText, "ST170 thickness index (0.1 mm)", 20, 60, out int index, out Diagnostic? error))
+        {
+            if (error is not null)
+            {
+                _diagnostics = [error];
+                ReplaceErrors(new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal)
+                {
+                    [nameof(St170ThicknessTenthsText)] = [error.Reason]
+                });
+                OnPropertyChanged(nameof(Diagnostics));
+            }
+
+            return;
+        }
+
+        ApplyStandardSt170(index);
+    }
+
+    private void ApplyMeshDensityPreset(int straightSubdivisions, int cornerSubdivisions, string label)
+    {
+        bool hasCornerRadius = EditorInputParsing.TryParseFiniteDouble(_cornerRadiusText, "R", out double rVal, out _) && rVal > 0.0;
+        int effectiveCorner = hasCornerRadius || _selectedPreset == PresetSectionKind.RoundedCornerSquareTube
+            ? cornerSubdivisions
+            : 0;
+
+        _suppressChangeNotification = true;
+        try
+        {
+            _straightSubdivisionsText = straightSubdivisions.ToString(CultureInfo.InvariantCulture);
+            _cornerSubdivisionsText = effectiveCorner.ToString(CultureInfo.InvariantCulture);
+            OnPropertyChanged(nameof(StraightSubdivisionsText));
+            OnPropertyChanged(nameof(CornerSubdivisionsText));
+        }
+        finally
+        {
+            _suppressChangeNotification = false;
+        }
+
+        Revalidate(notifyParent: true, changeReason: $"Applied {label} mesh discretization ({straightSubdivisions} straight / {effectiveCorner} corner).");
+    }
+
+    private void ApplyPresetDefaults(PresetSectionKind preset)
+    {
+        _suppressChangeNotification = true;
+        try
+        {
+            switch (preset)
+            {
+                case PresetSectionKind.Channel:
+                    _sectionId = "sec-channel-default";
+                    _sectionName = "Channel C200x75x2.5";
+                    _primaryHeightOrSideText = FormatFromMm(200.0);
+                    _secondaryWidthText = FormatFromMm(75.0);
+                    _thicknessText = FormatFromMm(2.5);
+                    _cornerRadiusText = FormatFromMm(0.0);
+                    _straightSubdivisionsText = "4";
+                    _cornerSubdivisionsText = "0";
+                    break;
+
+                case PresetSectionKind.LippedChannel:
+                    _sectionId = "sec-lipped-channel-default";
+                    _sectionName = "Lipped Channel C200x75x20x2.5";
+                    _primaryHeightOrSideText = FormatFromMm(200.0);
+                    _secondaryWidthText = FormatFromMm(75.0);
+                    _lipLengthText = FormatFromMm(20.0);
+                    _thicknessText = FormatFromMm(2.5);
+                    _cornerRadiusText = FormatFromMm(5.0);
+                    _straightSubdivisionsText = "4";
+                    _cornerSubdivisionsText = "4";
+                    break;
+
+                case PresetSectionKind.RectangularTube:
+                    _sectionId = "sec-rect-tube-default";
+                    _sectionName = "Rectangular Tube 150x100x4.0";
+                    _primaryHeightOrSideText = FormatFromMm(150.0);
+                    _secondaryWidthText = FormatFromMm(100.0);
+                    _thicknessText = FormatFromMm(4.0);
+                    _cornerRadiusText = FormatFromMm(8.0);
+                    _cornerRadiusBasis = CornerRadiusBasis.OuterRadius;
+                    _straightSubdivisionsText = "6";
+                    _cornerSubdivisionsText = "4";
+                    break;
+
+                case PresetSectionKind.RoundedCornerSquareTube:
+                    _sectionId = "sec-st170-t40";
+                    _sectionName = "ST170x170x4.0 R40";
+                    _primaryHeightOrSideText = FormatFromMm(170.0);
+                    _thicknessText = FormatFromMm(4.0);
+                    _cornerRadiusText = FormatFromMm(40.0);
+                    _cornerRadiusBasis = CornerRadiusBasis.OuterRadius;
+                    _straightSubdivisionsText = "8";
+                    _cornerSubdivisionsText = "8";
+                    _st170ThicknessTenthsText = "40";
+                    break;
+            }
+
+            OnPropertyChanged(nameof(SelectedPreset));
+            OnPropertyChanged(nameof(SectionId));
+            OnPropertyChanged(nameof(SectionName));
+            OnPropertyChanged(nameof(PrimaryHeightOrSideText));
+            OnPropertyChanged(nameof(SecondaryWidthText));
+            OnPropertyChanged(nameof(LipLengthText));
+            OnPropertyChanged(nameof(ThicknessText));
+            OnPropertyChanged(nameof(CornerRadiusText));
+            OnPropertyChanged(nameof(CornerRadiusBasis));
+            OnPropertyChanged(nameof(StraightSubdivisionsText));
+            OnPropertyChanged(nameof(CornerSubdivisionsText));
+            OnPropertyChanged(nameof(St170ThicknessTenthsText));
+        }
+        finally
+        {
+            _suppressChangeNotification = false;
+        }
+    }
+
+    private string FormatFromMm(double mm)
+        => EditorInputParsing.FormatNumber(EditorUnitConverter.FromCanonicalLengthMm(mm, _lengthUnit));
+
+    private void ConvertLengthField(
+        ref string field,
+        LengthDisplayUnit oldUnit,
+        LengthDisplayUnit newUnit,
+        string propertyName)
+    {
+        if (EditorInputParsing.TryParseFiniteDouble(field, propertyName, out double parsed, out _))
+        {
+            double canonicalMm = EditorUnitConverter.ToCanonicalLengthMm(parsed, oldUnit);
+            field = EditorInputParsing.FormatNumber(EditorUnitConverter.FromCanonicalLengthMm(canonicalMm, newUnit));
+            OnPropertyChanged(propertyName);
+        }
+    }
+
+    private void RaisePresetVisibilityProperties()
+    {
+        OnPropertyChanged(nameof(PrimaryDimensionLabel));
+        OnPropertyChanged(nameof(SecondaryDimensionLabel));
+        OnPropertyChanged(nameof(ShowSecondaryWidth));
+        OnPropertyChanged(nameof(ShowLipLength));
+        OnPropertyChanged(nameof(ShowCornerRadiusBasis));
+        OnPropertyChanged(nameof(ShowSt170Helper));
+    }
+
+    private void Revalidate(bool notifyParent, string? changeReason)
+    {
+        var diagnostics = new List<Diagnostic>();
+        var fieldErrors = new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal);
+
+        if (string.IsNullOrWhiteSpace(_sectionId))
+        {
+            AddFieldError(fieldErrors, diagnostics, nameof(SectionId), EditorDiagnosticCodes.InputRequired, "Section ID must be non-empty.");
+        }
+
+        if (string.IsNullOrWhiteSpace(_sectionName))
+        {
+            AddFieldError(fieldErrors, diagnostics, nameof(SectionName), EditorDiagnosticCodes.InputRequired, "Section name must be non-empty.");
+        }
+
+        double primaryMm = ParsePositiveLength(_primaryHeightOrSideText, PrimaryDimensionLabel, nameof(PrimaryHeightOrSideText), fieldErrors, diagnostics);
+        double secondaryMm = ShowSecondaryWidth
+            ? ParsePositiveLength(_secondaryWidthText, SecondaryDimensionLabel, nameof(SecondaryWidthText), fieldErrors, diagnostics)
+            : 0.0;
+        double lipMm = ShowLipLength
+            ? ParsePositiveLength(_lipLengthText, "Outer Lip Length D", nameof(LipLengthText), fieldErrors, diagnostics)
+            : 0.0;
+        double thicknessMm = ParsePositiveLength(_thicknessText, "Wall Thickness t", nameof(ThicknessText), fieldErrors, diagnostics);
+
+        double cornerRadiusMm = 0.0;
+        if (_selectedPreset == PresetSectionKind.RoundedCornerSquareTube)
+        {
+            cornerRadiusMm = ParsePositiveLength(_cornerRadiusText, "Corner Radius R", nameof(CornerRadiusText), fieldErrors, diagnostics);
+        }
+        else if (EditorInputParsing.TryParseNonNegativeDouble(_cornerRadiusText, "Corner Radius R", LengthUnitSymbol, out double parsedR, out Diagnostic? rError))
+        {
+            cornerRadiusMm = EditorUnitConverter.ToCanonicalLengthMm(parsedR, _lengthUnit);
+            if (!double.IsFinite(cornerRadiusMm))
+            {
+                AddFieldError(fieldErrors, diagnostics, nameof(CornerRadiusText), EditorDiagnosticCodes.OutOfRangeValue, "Corner radius overflows canonical mm range.");
+            }
+        }
+        else if (rError is not null)
+        {
+            AddFieldError(fieldErrors, diagnostics, nameof(CornerRadiusText), rError);
+        }
+
+        if (!EditorInputParsing.TryParseIntInRange(_straightSubdivisionsText, "Straight subdivisions", 1, 200, out int straightSubdivisions, out Diagnostic? straightErr) &&
+            straightErr is not null)
+        {
+            AddFieldError(fieldErrors, diagnostics, nameof(StraightSubdivisionsText), straightErr);
+        }
+
+        int minCornerSub = _selectedPreset == PresetSectionKind.RoundedCornerSquareTube ? 1 : 0;
+        if (!EditorInputParsing.TryParseIntInRange(_cornerSubdivisionsText, "Corner subdivisions", minCornerSub, 200, out int cornerSubdivisions, out Diagnostic? cornerErr) &&
+            cornerErr is not null)
+        {
+            AddFieldError(fieldErrors, diagnostics, nameof(CornerSubdivisionsText), cornerErr);
+        }
+
+        SectionDefinition? definition = null;
+        SectionMesh? mesh = null;
+        SectionMeshTopologyReport? topologyReport = null;
+
+        if (!diagnostics.Any(d => d.Severity == DiagnosticSeverity.Error))
+        {
+            try
+            {
+                PresetSectionParameters parameters = _selectedPreset switch
+                {
+                    PresetSectionKind.Channel => new ChannelSectionParameters(
+                        outerDepthMm: primaryMm,
+                        outerFlangeWidthMm: secondaryMm,
+                        thicknessMm: thicknessMm,
+                        materialId: _materialId,
+                        outerCornerRadiusMm: cornerRadiusMm,
+                        straightSubdivisions: straightSubdivisions,
+                        cornerSubdivisions: cornerSubdivisions),
+
+                    PresetSectionKind.LippedChannel => new LippedChannelSectionParameters(
+                        outerDepthMm: primaryMm,
+                        outerFlangeWidthMm: secondaryMm,
+                        outerLipLengthMm: lipMm,
+                        thicknessMm: thicknessMm,
+                        materialId: _materialId,
+                        outerCornerRadiusMm: cornerRadiusMm,
+                        straightSubdivisions: straightSubdivisions,
+                        cornerSubdivisions: cornerSubdivisions),
+
+                    PresetSectionKind.RectangularTube => new RectangularTubeSectionParameters(
+                        outerWidthMm: secondaryMm,
+                        outerHeightMm: primaryMm,
+                        thicknessMm: thicknessMm,
+                        materialId: _materialId,
+                        cornerRadiusMm: cornerRadiusMm,
+                        cornerRadiusBasis: _cornerRadiusBasis,
+                        straightSubdivisions: straightSubdivisions,
+                        cornerSubdivisions: cornerSubdivisions),
+
+                    PresetSectionKind.RoundedCornerSquareTube => new RoundedCornerSquareTubeParameters(
+                        outerSideLengthMm: primaryMm,
+                        cornerRadiusMm: cornerRadiusMm,
+                        thicknessMm: thicknessMm,
+                        materialId: _materialId,
+                        cornerRadiusBasis: _cornerRadiusBasis,
+                        straightSubdivisions: straightSubdivisions,
+                        cornerSubdivisions: cornerSubdivisions),
+
+                    _ => throw new ArgumentOutOfRangeException(nameof(SelectedPreset), _selectedPreset, "Unsupported preset kind.")
+                };
+
+                definition = SectionDefinition.FromPreset(_sectionId.Trim(), _sectionName.Trim(), parameters);
+                OperationResult<SectionMesh> buildResult = SectionMeshBuilder.BuildMesh(definition);
+                diagnostics.AddRange(buildResult.Diagnostics);
+
+                if (buildResult.IsSuccess && buildResult.Value is not null)
+                {
+                    mesh = buildResult.Value;
+                    topologyReport = SectionGeometryValidator.Analyze(mesh);
+                }
+                else
+                {
+                    foreach (Diagnostic err in buildResult.Diagnostics.Where(d => d.Severity == DiagnosticSeverity.Error))
+                    {
+                        string mappedProperty = MapGeometryDiagnosticToProperty(err.Code);
+                        AppendFieldErrorOnly(fieldErrors, mappedProperty, err.Reason);
+                    }
+                }
+            }
+            catch (ArgumentException ex)
+            {
+                AddFieldError(
+                    fieldErrors,
+                    diagnostics,
+                    nameof(ThicknessText),
+                    EditorDiagnosticCodes.PresetParameterInvalid,
+                    ex.Message);
+            }
+        }
+
+        _validatedSectionDefinition = mesh is not null ? definition : null;
+        _builtMesh = mesh;
+        _topologyReport = topologyReport;
+        _diagnostics = Array.AsReadOnly(diagnostics.ToArray());
+        ReplaceErrors(fieldErrors);
+
+        OnPropertyChanged(nameof(ValidatedSectionDefinition));
+        OnPropertyChanged(nameof(BuiltMesh));
+        OnPropertyChanged(nameof(TopologyReport));
+        OnPropertyChanged(nameof(IsValid));
+        OnPropertyChanged(nameof(Diagnostics));
+        OnPropertyChanged(nameof(MeshPreviewSummary));
+
+        if (notifyParent && !_suppressChangeNotification)
+        {
+            InputChanged?.Invoke(this, changeReason ?? string.Empty);
+        }
+    }
+
+    private double ParsePositiveLength(
+        string text,
+        string label,
+        string propertyName,
+        Dictionary<string, IReadOnlyList<string>> fieldErrors,
+        List<Diagnostic> diagnostics)
+    {
+        if (!EditorInputParsing.TryParsePositiveDouble(text, label, LengthUnitSymbol, out double parsed, out Diagnostic? error))
+        {
+            if (error is not null)
+            {
+                AddFieldError(fieldErrors, diagnostics, propertyName, error);
+            }
+
+            return 0.0;
+        }
+
+        double canonicalMm = EditorUnitConverter.ToCanonicalLengthMm(parsed, _lengthUnit);
+        if (!double.IsFinite(canonicalMm) || canonicalMm <= 0.0)
+        {
+            AddFieldError(fieldErrors, diagnostics, propertyName, EditorDiagnosticCodes.OutOfRangeValue, $"{label} overflows canonical mm range.");
+            return 0.0;
+        }
+
+        return canonicalMm;
+    }
+
+    private static string MapGeometryDiagnosticToProperty(string code) => code switch
+    {
+        GeometryDiagnosticCodes.InvalidWallThickness => nameof(ThicknessText),
+        GeometryDiagnosticCodes.InvalidMidlineCornerRadius => nameof(CornerRadiusText),
+        GeometryDiagnosticCodes.InvalidInnerCornerRadius => nameof(CornerRadiusText),
+        GeometryDiagnosticCodes.CornerSubdivisionsRequired => nameof(CornerSubdivisionsText),
+        GeometryDiagnosticCodes.InvalidLipLength => nameof(LipLengthText),
+        GeometryDiagnosticCodes.LipInterference => nameof(LipLengthText),
+        GeometryDiagnosticCodes.NonPositiveFlatLength => nameof(CornerRadiusText),
+        GeometryDiagnosticCodes.StripTooShort => nameof(StraightSubdivisionsText),
+        _ => nameof(PrimaryHeightOrSideText)
+    };
+
+    private static void AddFieldError(
+        Dictionary<string, IReadOnlyList<string>> fieldErrors,
+        List<Diagnostic> diagnostics,
+        string propertyName,
+        string code,
+        string reason)
+    {
+        AddFieldError(
+            fieldErrors,
+            diagnostics,
+            propertyName,
+            Diagnostic.Create(code, DiagnosticSeverity.Error, AnalysisStage.InputValidation, reason));
+    }
+
+    private static void AddFieldError(
+        Dictionary<string, IReadOnlyList<string>> fieldErrors,
+        List<Diagnostic> diagnostics,
+        string propertyName,
+        Diagnostic diagnostic)
+    {
+        diagnostics.Add(diagnostic);
+        AppendFieldErrorOnly(fieldErrors, propertyName, diagnostic.Reason);
+    }
+
+    private static void AppendFieldErrorOnly(
+        Dictionary<string, IReadOnlyList<string>> fieldErrors,
+        string propertyName,
+        string reason)
+    {
+        if (fieldErrors.TryGetValue(propertyName, out IReadOnlyList<string>? existing))
+        {
+            fieldErrors[propertyName] = [.. existing, reason];
+        }
+        else
+        {
+            fieldErrors[propertyName] = [reason];
+        }
+    }
+}
