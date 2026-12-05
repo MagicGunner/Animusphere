@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Animusphere.BucklingCurve.Prototype/Animusphere.BucklingCurve.Prototype.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Animusphere.BucklingCurve.Prototype.Tests/Animusphere.BucklingCurve.Prototype.Tests.csproj" />
+  </Folder>
+</Solution>

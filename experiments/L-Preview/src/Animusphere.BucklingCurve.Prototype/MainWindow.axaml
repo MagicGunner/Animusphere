@@ -1,0 +1,49 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Animusphere.BucklingCurve.Prototype.ViewModels"
+        xmlns:model="using:Animusphere.BucklingCurve.Prototype.Model"
+        xmlns:plot="using:Animusphere.BucklingCurve.Prototype.Plot"
+        x:Class="Animusphere.BucklingCurve.Prototype.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Title="Animusphere L-Preview · Buckling curve display prototype (Synthetic data)"
+        Width="1180"
+        Height="760"
+        MinWidth="820"
+        MinHeight="520">
+  <DockPanel>
+    <Border DockPanel.Dock="Top" Padding="8" Background="#F0F0F0">
+      <WrapPanel>
+        <ComboBox x:Name="DatasetBox" Width="420" Margin="0,0,12,0"
+                  ItemsSource="{Binding Datasets}"
+                  SelectedItem="{Binding SelectedDataset}">
+          <ComboBox.ItemTemplate>
+            <DataTemplate x:DataType="model:BucklingCurveDataset">
+              <TextBlock Text="{Binding Title}" />
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+        <CheckBox Content="Log X" IsChecked="{Binding LogX}" Margin="0,0,8,0" />
+        <CheckBox Content="Log Y" IsChecked="{Binding LogY}" Margin="0,0,8,0" />
+        <CheckBox Content="Candidates" IsChecked="{Binding ShowCandidates}" Margin="0,0,8,0" />
+        <CheckBox Content="Markers" IsChecked="{Binding ShowMarkers}" Margin="0,0,12,0" />
+        <Button Content="Reset view" Click="OnResetView" Margin="0,0,6,0" />
+        <Button Content="Export CSV" Click="OnExportCsv" Margin="0,0,6,0" />
+        <Button Content="Export JSON" Click="OnExportJson" Margin="0,0,6,0" />
+        <Button Content="Export PNG" Click="OnExportPng" />
+      </WrapPanel>
+    </Border>
+    <Border DockPanel.Dock="Bottom" Padding="8" Background="#F0F0F0">
+      <StackPanel Spacing="2">
+        <TextBlock Text="{Binding SelectionText}" TextWrapping="Wrap" />
+        <TextBlock Text="{Binding LinkText}" TextWrapping="Wrap" Foreground="#555555" />
+        <TextBlock x:Name="ExportStatus" Foreground="#555555" />
+      </StackPanel>
+    </Border>
+    <plot:BucklingCurveControl x:Name="Plot"
+                               Dataset="{Binding SelectedDataset}"
+                               LogX="{Binding LogX}"
+                               LogY="{Binding LogY}"
+                               ShowCandidates="{Binding ShowCandidates}"
+                               ShowMarkers="{Binding ShowMarkers}" />
+  </DockPanel>
+</Window>
