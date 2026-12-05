@@ -1,0 +1,52 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Media.Imaging;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
+using Animusphere.Desktop.Bootstrap;
+using Animusphere.Desktop.Editor;
+using Animusphere.Desktop.Editor.Views;
+using Microsoft.Extensions.DependencyInjection;
+
+class Check
+{
+    [STAThread]
+    static void Main(string[] args)
+    {
+        Animusphere.Desktop.Bootstrap.Program.BuildAvaloniaApp().SetupWithoutStarting();
+        using var services = DesktopCompositionRoot.BuildServiceProvider();
+        var window = services.GetRequiredService<MainWindow>();
+        window.Show();
+        var editor = (DesktopEditorViewModel)((EditorWorkspaceView)window.Content!).DataContext!;
+        void Flush()
+        {
+            Dispatcher.UIThread.RunJobs();
+            window.UpdateLayout();
+        }
+        Flush();
+        var preview = window.GetVisualDescendants().OfType<MeshPreview>().Single();
+        foreach (var kind in editor.Section.AvailablePresets)
+        {
+            editor.Section.SelectedPreset = kind;
+            Flush();
+            if (preview.Mesh == null || preview.Mesh != editor.Section.BuiltMesh)
+                throw new Exception("Missing mesh " + kind);
+            Console.WriteLine(kind + " nodes=" + preview.Mesh.Nodes.Count);
+        }
+        editor.Section.ApplySt170Command.Execute(null);
+        var thickness = editor.Section.ThicknessText;
+        editor.Section.ThicknessText = "-1";
+        Flush();
+        if (editor.IsInputValid || preview.Mesh != null) throw new Exception("Invalid thickness accepted");
+        editor.Section.ThicknessText = thickness;
+        Flush();
+        if (preview.Mesh == null || editor.TryRequestSolverExecution().IsSuccess)
+            throw new Exception("Preview or solver lock failed");
+        var size = window.ClientSize;
+        using var image = new RenderTargetBitmap(new PixelSize((int)size.Width,(int)size.Height));
+        image.Render(window);
+        image.Save(args[0]);
+        Console.WriteLine(editor.InputValidationBanner);
+        window.Close();
+    }
+}

@@ -1,5 +1,7 @@
 # Animusphere · J 单元和组装
 
+P2 已通过形心几何轴加载及直接节点应力的前置审查。复用 D:/00-Code/Animusphere-j。主轴入口锁定。独立复核和基点按[最新分配](../NEXT_TASKS.md)执行。
+
 推荐模型 `gpt-6.2-astra`，推理等级 `xhigh`，分支 `codex/j`。模型建议可按可用性替换，验收标准不变。
 
 - 前置依赖为B、C、E、F。
