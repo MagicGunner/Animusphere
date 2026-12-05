@@ -1,0 +1,267 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="using:Animusphere.ModePreview3D.Controls"
+        xmlns:vm="using:Animusphere.ModePreview3D.App.ViewModels"
+        x:Class="Animusphere.ModePreview3D.App.MainWindow"
+        x:DataType="vm:PreviewViewModel"
+        Title="Animusphere · M-Preview 独立三维屈曲模态预览组件 (复用 Task V CPU 渲染 + Task F 模态采样)"
+        Width="1580"
+        Height="940"
+        MinWidth="1100"
+        MinHeight="700"
+        Background="#10141C"
+        FontFamily="Microsoft YaHei UI, PingFang SC, Noto Sans CJK SC, Inter, Segoe UI, sans-serif">
+
+  <Grid ColumnDefinitions="360,*" RowDefinitions="Auto,*,Auto">
+
+    <!-- Top Header + Provenance Warning Banner + View Reset / Camera Presets -->
+    <Border Grid.Row="0" Grid.ColumnSpan="2" Background="#192130" BorderBrush="#2A364B" BorderThickness="0,0,0,1" Padding="14,8">
+      <Grid ColumnDefinitions="*,Auto">
+        <StackPanel Orientation="Vertical" Spacing="3">
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <TextBlock Text="Animusphere · M-Preview 三维屈曲模态预览" FontWeight="Bold" FontSize="15" Foreground="#E9F0FA" />
+            <Border Background="{Binding ProvenanceBadgeBackground}" BorderBrush="{Binding ProvenanceBadgeBorder}" BorderThickness="1" CornerRadius="4" Padding="8,2">
+              <TextBlock Text="{Binding ProvenanceBanner}" FontSize="11" FontWeight="SemiBold" Foreground="{Binding ProvenanceBadgeForeground}" />
+            </Border>
+          </StackPanel>
+          <TextBlock Text="{Binding CurrentSectionDescription}" FontSize="12" Foreground="#9DB0CC" />
+        </StackPanel>
+
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+          <Button Content="重置视角 (R)" Click="OnResetView" Padding="10,5" FontSize="12" Background="#244B73" Foreground="#F0F7FF" FontWeight="SemiBold" />
+          <Button Content="等轴测" Click="OnPresetIsometric" Padding="9,5" FontSize="12" />
+          <Button Content="截面 (-y→+y)" Click="OnPresetFront" Padding="9,5" FontSize="12" />
+          <Button Content="侧视 (+x)" Click="OnPresetSide" Padding="9,5" FontSize="12" />
+          <Button Content="俯视 (+z)" Click="OnPresetTop" Padding="9,5" FontSize="12" />
+          <Button Content="端部特写" Click="OnPresetCloseEnd" Padding="9,5" FontSize="12" />
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <!-- Left Control Panel -->
+    <Border Grid.Row="1" Grid.Column="0" Background="#151B26" BorderBrush="#263144" BorderThickness="0,0,1,0">
+      <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="14" Spacing="11">
+
+          <!-- 1. Data Source & Section / Mode -->
+          <TextBlock Text="1. 薄壁构件与模态数据源 (Task D + Task F)" FontWeight="Bold" FontSize="13" Foreground="#7CC4FA" />
+
+          <StackPanel Spacing="4">
+            <TextBlock Text="算例 / 截面（开口与闭口薄壁构件）" FontSize="12" Foreground="#B9C7DC" />
+            <ComboBox ItemsSource="{Binding CaseOptions}" SelectedItem="{Binding SelectedCase}" HorizontalAlignment="Stretch">
+              <ComboBox.ItemTemplate>
+                <DataTemplate>
+                  <TextBlock Text="{Binding DisplayName}" />
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+          </StackPanel>
+
+          <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+            <StackPanel Grid.Column="0" Spacing="4">
+              <TextBlock Text="模态阶次" FontSize="12" Foreground="#B9C7DC" />
+              <ComboBox ItemsSource="{Binding ModeIndexOptions}" SelectedItem="{Binding SelectedModeIndexOption}" HorizontalAlignment="Stretch">
+                <ComboBox.ItemTemplate>
+                  <DataTemplate>
+                    <TextBlock Text="{Binding Label}" />
+                  </DataTemplate>
+                </ComboBox.ItemTemplate>
+              </ComboBox>
+            </StackPanel>
+            <StackPanel Grid.Column="1" Spacing="4">
+              <TextBlock Text="端部边界" FontSize="12" Foreground="#B9C7DC" />
+              <ComboBox ItemsSource="{Binding BoundaryOptions}" SelectedItem="{Binding SelectedBoundaryOption}" IsEnabled="{Binding IsBoundaryEditable}" HorizontalAlignment="Stretch">
+                <ComboBox.ItemTemplate>
+                  <DataTemplate>
+                    <TextBlock Text="{Binding Label}" />
+                  </DataTemplate>
+                </ComboBox.ItemTemplate>
+              </ComboBox>
+            </StackPanel>
+          </Grid>
+
+          <StackPanel Spacing="4">
+            <TextBlock Text="Task F 显示采样网格密度" FontSize="12" Foreground="#B9C7DC" />
+            <ComboBox ItemsSource="{Binding DensityPresets}" SelectedItem="{Binding SelectedDensityPreset}" HorizontalAlignment="Stretch">
+              <ComboBox.ItemTemplate>
+                <DataTemplate>
+                  <TextBlock Text="{Binding Label}" />
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+          </StackPanel>
+
+          <CheckBox Content="S-C 反向端部显示映射 (y→L-y, dY→-dY)" IsChecked="{Binding ReverseLongitudinalDisplay}" IsEnabled="{Binding CanReverseEndDisplay}" FontSize="12" />
+
+          <Separator Background="#263144" Height="1" />
+
+          <!-- 2. Mesh, Nodes, Overlay, Amplification & Mode Sign -->
+          <TextBlock Text="2. 节点/条带网格、叠加与正负模态方向" FontWeight="Bold" FontSize="13" Foreground="#7CC4FA" />
+
+          <StackPanel Spacing="4">
+            <TextBlock Text="曲面与网格渲染模式" FontSize="12" Foreground="#B9C7DC" />
+            <ComboBox ItemsSource="{Binding DisplayModeOptions}" SelectedItem="{Binding SelectedDisplayModeOption}" HorizontalAlignment="Stretch">
+              <ComboBox.ItemTemplate>
+                <DataTemplate>
+                  <TextBlock Text="{Binding Label}" />
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+          </StackPanel>
+
+          <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+            <CheckBox Grid.Column="0" Content="显示节点 (Nodes)" IsChecked="{Binding ShowSectionNodes}" FontSize="12" />
+            <CheckBox Grid.Column="1" Content="叠加原始未变形" IsChecked="{Binding ShowUndeformedOverlay}" FontSize="12" />
+          </Grid>
+
+          <StackPanel Spacing="2">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Text="变形放大倍数" FontSize="12" Foreground="#B9C7DC" />
+              <TextBlock Grid.Column="1" Text="{Binding DeformationScaleText}" FontSize="12" FontWeight="SemiBold" Foreground="#FFD57E" />
+            </Grid>
+            <Slider Minimum="0.0" Maximum="3.0" Value="{Binding DeformationScale}" TickFrequency="0.1" />
+          </StackPanel>
+
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+            <Button Grid.Column="0" Content="{Binding ModeDirectionButtonLabel}" Click="OnToggleModeDirection" HorizontalAlignment="Stretch" FontSize="12" />
+            <Border Grid.Column="1" Background="#1D2636" BorderBrush="#33435E" BorderThickness="1" CornerRadius="4" Padding="8,6">
+              <TextBlock Text="{Binding ModeDirectionText}" FontSize="11" FontWeight="SemiBold" Foreground="#8DE0B2" VerticalAlignment="Center" />
+            </Border>
+          </Grid>
+
+          <Separator Background="#263144" Height="1" />
+
+          <!-- 3. Colormap, Axes & Slice -->
+          <TextBlock Text="3. 位移幅值颜色映射、坐标轴与切片" FontWeight="Bold" FontSize="13" Foreground="#7CC4FA" />
+
+          <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+            <StackPanel Grid.Column="0" Spacing="4">
+              <TextBlock Text="色带 (Colormap)" FontSize="12" Foreground="#B9C7DC" />
+              <ComboBox ItemsSource="{Binding ColorMapOptions}" SelectedItem="{Binding SelectedColorMapOption}" HorizontalAlignment="Stretch">
+                <ComboBox.ItemTemplate>
+                  <DataTemplate>
+                    <TextBlock Text="{Binding Label}" />
+                  </DataTemplate>
+                </ComboBox.ItemTemplate>
+              </ComboBox>
+            </StackPanel>
+            <StackPanel Grid.Column="1" Spacing="4">
+              <TextBlock Text="位移映射分量" FontSize="12" Foreground="#B9C7DC" />
+              <ComboBox ItemsSource="{Binding ComponentOptions}" SelectedItem="{Binding SelectedComponentOption}" HorizontalAlignment="Stretch">
+                <ComboBox.ItemTemplate>
+                  <DataTemplate>
+                    <TextBlock Text="{Binding Label}" />
+                  </DataTemplate>
+                </ComboBox.ItemTemplate>
+              </ComboBox>
+            </StackPanel>
+          </Grid>
+
+          <StackPanel Spacing="4">
+            <TextBlock Text="相机投影" FontSize="12" Foreground="#B9C7DC" />
+            <ComboBox ItemsSource="{Binding ProjectionOptions}" SelectedItem="{Binding SelectedProjectionOption}" HorizontalAlignment="Stretch">
+              <ComboBox.ItemTemplate>
+                <DataTemplate>
+                  <TextBlock Text="{Binding Label}" />
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+          </StackPanel>
+
+          <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+            <CheckBox Grid.Column="0" Content="角落坐标轴 Triad" IsChecked="{Binding ShowOrientationTriad}" FontSize="12" />
+            <CheckBox Grid.Column="1" Content="构件原点坐标轴" IsChecked="{Binding ShowWorldAxes}" FontSize="12" />
+          </Grid>
+
+          <StackPanel Spacing="2">
+            <CheckBox Content="启用纵向截面切片 (验证闭口内部遮挡)" IsChecked="{Binding ShowSlicePlane}" FontSize="12" />
+            <Grid ColumnDefinitions="*,Auto" IsEnabled="{Binding ShowSlicePlane}">
+              <TextBlock Text="切片位置" FontSize="11" Foreground="#9DB0CC" />
+              <TextBlock Grid.Column="1" Text="{Binding SliceRatioText}" FontSize="11" Foreground="#FFD57E" />
+            </Grid>
+            <Slider Minimum="0.08" Maximum="1.0" Value="{Binding SliceRatioY}" IsEnabled="{Binding ShowSlicePlane}" />
+          </StackPanel>
+
+          <Separator Background="#263144" Height="1" />
+
+          <!-- 4. Animation & CPU Performance -->
+          <TextBlock Text="4. 模态变形动画与 CPU 多核调度" FontWeight="Bold" FontSize="13" Foreground="#7CC4FA" />
+
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+            <Button Content="{Binding AnimationToggleLabel}" Click="OnToggleAnimation" HorizontalAlignment="Stretch" />
+            <Border Grid.Column="1" Background="#1D2636" CornerRadius="4" Padding="8,6">
+              <TextBlock Text="{Binding AnimationPhaseText}" FontSize="11" Foreground="#8DE0B2" VerticalAlignment="Center" />
+            </Border>
+          </Grid>
+
+          <StackPanel Spacing="2">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Text="动画频率" FontSize="12" Foreground="#B9C7DC" />
+              <TextBlock Grid.Column="1" Text="{Binding AnimationSpeedText}" FontSize="12" Foreground="#B9C7DC" />
+            </Grid>
+            <Slider Minimum="0.25" Maximum="2.5" Value="{Binding AnimationSpeedHz}" />
+          </StackPanel>
+
+          <CheckBox Content="多核分带并行光栅化" IsChecked="{Binding EnableParallel}" FontSize="12" />
+          <CheckBox Content="多核并行几何设置 (Parallel SetupTriangles)" IsChecked="{Binding EnableParallelSetup}" FontSize="12" />
+          <CheckBox Content="交互半分辨率降采样 (仅影响显示, 0.5×)" IsChecked="{Binding EnableInteractiveHalfRes}" FontSize="12" />
+
+          <Separator Background="#263144" Height="1" />
+
+          <!-- 5. Export -->
+          <TextBlock Text="5. 截图导出与交互说明" FontWeight="Bold" FontSize="13" Foreground="#7CC4FA" />
+          <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+            <Button Grid.Column="0" Content="导出 1080p 视口" Click="OnExportViewportPng" HorizontalAlignment="Stretch" FontSize="12" />
+            <Button Grid.Column="1" Content="导出完整界面 PNG" Click="OnExportWindowPng" HorizontalAlignment="Stretch" FontSize="12" />
+          </Grid>
+          <TextBlock Text="{Binding ExportStatus}" FontSize="11" Foreground="#8FA3BF" TextWrapping="Wrap" />
+
+          <Border Background="#1B2230" BorderBrush="#2C3950" BorderThickness="1" CornerRadius="6" Padding="10,8">
+            <TextBlock FontSize="11" Foreground="#9AB0CE" TextWrapping="Wrap"
+                       Text="交互：左键拖动=旋转；右键/中键/Shift+左键=平移；滚轮=缩放；双击或按 R=重置视角；悬停=ID 缓冲条带拾取。" />
+          </Border>
+        </StackPanel>
+      </ScrollViewer>
+    </Border>
+
+    <!-- Main 3D Viewport Area -->
+    <Grid Grid.Row="1" Grid.Column="1" Background="#12161E">
+      <controls:BucklingModeViewport3D x:Name="Viewport3D" />
+
+      <!-- Top-Left Case Overlay Badge -->
+      <Border HorizontalAlignment="Left" VerticalAlignment="Top" Margin="14"
+              Background="#CC121722" BorderBrush="#31415C" BorderThickness="1" CornerRadius="6" Padding="12,8"
+              IsHitTestVisible="False">
+        <StackPanel Spacing="2">
+          <TextBlock Text="{Binding CurrentCaseTitle}" FontSize="14" FontWeight="Bold" Foreground="#F0F5FC" />
+          <TextBlock Text="{Binding CurrentModeDescription}" FontSize="12" Foreground="#B4C6E0" />
+          <TextBlock Text="{Binding ClassificationNotice}" FontSize="11" Foreground="#FFD57E" />
+          <TextBlock Text="{Binding PickSummary}" FontSize="11" Foreground="#7CE2B2" />
+        </StackPanel>
+      </Border>
+
+      <!-- Right-Side Displacement Color Legend -->
+      <Border HorizontalAlignment="Right" VerticalAlignment="Center" Margin="16"
+              Background="#CC121722" BorderBrush="#31415C" BorderThickness="1" CornerRadius="6" Padding="10,10"
+              IsHitTestVisible="False">
+        <StackPanel Spacing="6" HorizontalAlignment="Center">
+          <TextBlock Text="{Binding LegendTitle}" FontSize="11" FontWeight="SemiBold" Foreground="#E4ECF7" HorizontalAlignment="Center" />
+          <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="8">
+            <Border x:Name="ColorLegendBar" Width="18" Height="180" CornerRadius="3" BorderBrush="#4C5D7A" BorderThickness="1" />
+            <Grid Grid.Column="1" RowDefinitions="Auto,*,Auto,*,Auto" Height="180">
+              <TextBlock Grid.Row="0" Text="{Binding LegendMaxText}" FontSize="11" Foreground="#E4ECF7" />
+              <TextBlock Grid.Row="2" Text="{Binding LegendMidText}" FontSize="11" Foreground="#B9C7DC" VerticalAlignment="Center" />
+              <TextBlock Grid.Row="4" Text="{Binding LegendMinText}" FontSize="11" Foreground="#E4ECF7" VerticalAlignment="Bottom" />
+            </Grid>
+          </Grid>
+          <TextBlock Text="无量纲相对振型" FontSize="10" Foreground="#98ACC8" HorizontalAlignment="Center" />
+        </StackPanel>
+      </Border>
+    </Grid>
+
+    <!-- Bottom Live Telemetry Status Bar -->
+    <Border Grid.Row="2" Grid.ColumnSpan="2" Background="#131924" BorderBrush="#263144" BorderThickness="0,1,0,0" Padding="14,6">
+      <TextBlock Text="{Binding TelemetrySummary}" FontSize="12" Foreground="#C4D4EA" FontFamily="Consolas, Menlo, monospace" />
+    </Border>
+  </Grid>
+</Window>

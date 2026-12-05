@@ -1,0 +1,9 @@
+﻿file	capture_kind	width	height	bytes	sha256	description
+01-ui-frozen-official-c-local.png	Full Avalonia Window	3160	1880	810023	b33a2fcde5b593309a14ab25fbd9d7bd1285683d146795deda58e24d0ba51b4d	Avalonia 12 完整界面：冻结 MATLAB 官方 C 截面 (official_batchcufsm5, len_020 局部屈曲) + Task F 重构 + 节点/条带网格 + 未变形叠加 + 坐标轴 + Turbo 位移幅值云图
+02-ui-frozen-official-c-distortional.png	Full Avalonia Window	3160	1880	967953	3cada1bf18e9291d253960db08625bf7eb2a1202a8e7171519dea7cd9757836c	Avalonia 12 完整界面：冻结 MATLAB 官方 C 截面 (official_batchcufsm5, len_048 畸变屈曲) + Task F 重构 + 节点/条带网格 + Viridis 位移幅值云图
+03-ui-synthetic-st170-closed-local.png	Full Avalonia Window	3160	1880	876173	296b0b867794a0d269bc61c51c736c1c213d3b26c258e53c48ee72da1a901428	Avalonia 12 完整界面：合成预览闭口大圆角方管 ST170x170 R40 (Task D + Task F, C-C 多项 [1,3,5]) + 节点/条带网格 + 未变形叠加 + 合成数据警示条
+04-ui-synthetic-st170-slice-occlusion.png	Full Avalonia Window	3160	1880	1136170	875cf0798dc8f32b6b9173b17d721bae9dd4d1c51a16001183378d44f3fe252e	Avalonia 12 完整界面：ST170x170 R40 闭口方管纵向切片 (y/L=0.52) 端部特写，验证闭口内外壁 Z-buffer 深度遮挡、节点与切割轮廓
+05-viewport-positive-vs-negative-direction.png	1080p Viewport Export	1920	1080	804005	840a4730c609592f2dcf625a56b82b2c235b4276a8ce3745f21d626f7a89c3ab	正负模态方向切换对比 (左 +1 正向模态 vs 右 -1 反向模态, Coolwarm Ux 色带 + 原始形状叠加 + 节点)
+06-viewport-scale-and-overlay-comparison.png	1080p Viewport Export	1920	1080	541420	cd8f5c6d4379306ea4971995467c68879711149b26604e1a057c88c7aa369bfb	变形放大倍数与原始叠加对比 (左 0.45x vs 右 2.25x, 开口 C 型钢 + 节点 + 未变形参考线框)
+07-viewport-animation-4phase.png	1080p Viewport Export	1920	1080	391586	30aa27c04af92d81482f036b508437cd210cd67d9ed4835cb48de94e0f2d1a46	ST170 闭口方管模态变形动画四相位合成 (sin=0.0 / +1.0 / -0.5 / -1.0, 叠加原始未变形线框)
+08-viewport-st170-100k-stress.png	1080p Viewport Export	1920	1080	389229	dcc95663ff0e108dcc8268cbc1327a4fb56baafacd45d8c9d73d3a105562c6b8	闭口 ST170 压力场景 1080p 导出 (147,456 三角形, Task D + Task F 采样, 节点/条带网格/原始叠加/坐标轴)
