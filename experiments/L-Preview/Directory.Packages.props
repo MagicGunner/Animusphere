@@ -1,0 +1,6 @@
+<Project>
+  <!-- Disposable L-Preview experiment: independent of production central package management. -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+</Project>
