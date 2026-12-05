@@ -127,18 +127,33 @@ internal sealed class RefinedEigenSolver : IGeneralizedEigenSolver
             }
 
             double cutoff = 64 * n * Roundoff * mu.Max(Math.Abs);
-            bool ambiguous = mu.Min(Math.Abs) <= cutoff;
+            // A near mechanism enlarges K-normalized vectors. The geometric
+            // Rayleigh quotient can then lose its sign even above the EVD cutoff.
+            bool UncertainSign()
+            {
+                if (mu.Min(Math.Abs) <= cutoff) return true;
+                if (diagonal) return false;
+                for (int j = 0; j < n; j++)
+                {
+                    double norm2 = 0;
+                    for (int i = 0; i < n; i++) norm2 += z[j * n + i] * z[j * n + i];
+                    if (Math.Abs(mu[j]) <= 64 * n * Roundoff * g.Norm * norm2) return true;
+                }
+                return false;
+            }
+            bool ambiguous = UncertainSign();
             // Reproject the entire basis when a normwise EVD error could be
             // magnified by the spectral spread. Keep the small directions first.
-            if (!diagonal && g.Max > 0 && mu.Min(Math.Abs) <= Math.Max(cutoff, 1e-6 * mu.Max(Math.Abs)))
+            if (!diagonal && g.Max > 0 && (ambiguous || mu.Min(Math.Abs) <= 1e-6 * mu.Max(Math.Abs)))
             {
                 if (!Refine(elastic, geometric, mu, z, provider, cancellationToken))
                     return Fail("RefinementFailure", "Full-basis Rayleigh-Ritz correction failed.");
                 Note("RefinedSpectrum", "Reprojected the original symmetric pencil.", null, DiagnosticSeverity.Info);
                 cutoff = 64 * n * Roundoff * mu.Max(Math.Abs);
+                ambiguous |= UncertainSign();
             }
 
-            if (ambiguous || mu.Min(Math.Abs) <= cutoff)
+            if (ambiguous)
             {
                 Note("UnresolvedReciprocal", "Normwise separation insufficient. Checking rank and finite intervals.",
                     cutoff, DiagnosticSeverity.Warning);
@@ -167,6 +182,11 @@ internal sealed class RefinedEigenSolver : IGeneralizedEigenSolver
                     Math.ScaleB(1 / Math.ScaleB(mu[index], -exponent), k.Exponent - g.Exponent - exponent);
                 if (!infinite && !double.IsNormal(lambda))
                     return Fail("UnsafeRoot", "Finite load factor outside normal range.");
+
+                if (!diagonal && lambda > 0 && !infinite &&
+                    Math.Abs(lambda - options.PositiveEigenvalueFloor) <=
+                        (ambiguous ? 1e-8 : 64 * n * Roundoff) * lambda)
+                    return Fail("UncertainFloor", "Cannot reliably classify a root at the load-factor floor.");
 
                 // Form homogeneous weights from the returned lambda (including its rounding).
                 double residual = Residual(k, g, phi, lambda);
@@ -463,12 +483,15 @@ internal sealed class RefinedEigenSolver : IGeneralizedEigenSolver
 
         public double[] SymmetricCopy(out double deviation)
         {
-            var copy = (double[])rows.Clone();
+            // Both the unaveraged rows and this symmetric view are read-only thereafter.
+            var copy = rows;
             deviation = 0;
             for (int i = 0; i < n; i++)
                 for (int j = 0; j < i; j++)
                 {
                     int a = i * n + j, b = j * n + i;
+                    if (rows[a] == rows[b]) continue;
+                    if (ReferenceEquals(copy, rows)) copy = (double[])rows.Clone();
                     deviation = Math.Max(deviation, Math.Abs(rows[a] - rows[b]));
                     copy[a] = copy[b] = (rows[a] + rows[b]) * 0.5;
                 }

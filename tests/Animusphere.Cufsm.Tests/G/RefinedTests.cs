@@ -192,4 +192,42 @@ public sealed class RefinedTests(ITestOutputHelper output)
         Assert.Contains(result.Diagnostics, d => d.Code == "IllConditionedK");
         Assert.Empty(result.AcceptedPositiveModes);
     }
+
+    [Fact]
+    public void UnreliableIntervalsAndOutOfRangeRootsCannotPublish()
+    {
+        // Determinant of G is -2^-1200. Rounding the Schur complement to
+        // zero would falsely certify a kernel, even with one usable root.
+        double e = Math.ScaleB(1, -600);
+        var result = Solver.Solve(new(2, new double[] { 1, 0, 0, 1 },
+            new[] { 1, e, e, 0 }, MatrixStorageOrder.RowMajor, new(1)));
+        Assert.Equal(ExecutionStatus.Failed, result.ExecutionStatus);
+        Assert.Contains(result.Diagnostics, d => d.Code == "UncertifiedSpectrum");
+        Assert.Empty(result.AcceptedPositiveModes);
+    }
+
+    [Fact]
+    public void DenseBoundaryAndLossyNormalizationAreExplicitFailures()
+    {
+        double[] k = [2, 1, 1, 2];
+        var boundary = Solver.Solve(new(2, k, k, MatrixStorageOrder.RowMajor, new(1, positiveEigenvalueFloor: 1)));
+        Assert.Equal(ExecutionStatus.Failed, boundary.ExecutionStatus);
+        Assert.Contains(boundary.Diagnostics, d => d.Code == "UncertainFloor");
+        var lossy = Solver.Solve(new(2, k, new double[] { 1e200, 0, 0, 1e-200 },
+            MatrixStorageOrder.ColumnMajor, new(1)));
+        Assert.Equal(ExecutionStatus.Failed, lossy.ExecutionStatus);
+        Assert.Contains(lossy.Diagnostics, d => d.Code == "ScaleLoss");
+    }
+
+    [Fact]
+    public void TinyGeometricDirectionAmplifiedByElasticScaling()
+    {
+        // mu = 1e-5 after whitening, far above the global cutoff. The
+        // original geometric energy in this direction is only 1e-16.
+        var result = Solver.Solve(new(3, new double[] { 1, 0, 0, 0, 1, 0, 0, 0, 1e-11 },
+            new double[] { 1, 0.5, 0, 0.5, 1, 0, 0, 0, 1e-16 }, MatrixStorageOrder.RowMajor, new(3)));
+        Assert.Equal(ExecutionStatus.Completed, result.ExecutionStatus);
+        Assert.Contains(result.Diagnostics, d => d.Code == "VerifiedNullity" && d.NumericValue == 0);
+        Assert.Equal(1, result.AcceptedPositiveModes[2].RealPart / 1e5, 12);
+    }
 }
