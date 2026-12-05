@@ -1,0 +1,100 @@
+--- a/analysis/stripmain.m
++++ b/analysis/stripmain.m
+@@ -86,6 +86,17 @@
+ 
+ %GENERATE STRIP WIDTH AND DIRECTION ANGLE
+ [elprop]=elemprop(node,elem,nnodes,nelems);
++global ANIMUSPHERE_OBS
++if isstruct(ANIMUSPHERE_OBS) && isfield(ANIMUSPHERE_OBS,'enabled') && ANIMUSPHERE_OBS.enabled
++    ANIMUSPHERE_OBS.meta.nnodes = nnodes;
++    ANIMUSPHERE_OBS.meta.nelems = nelems;
++    ANIMUSPHERE_OBS.meta.nlengths = nlengths;
++    ANIMUSPHERE_OBS.meta.m_all_sorted = m_all;
++    ANIMUSPHERE_OBS.meta.BCFlag = BCFlag;
++    ANIMUSPHERE_OBS.meta.elprop = elprop;
++    ANIMUSPHERE_OBS.meta.BC = BC;
++    ANIMUSPHERE_OBS.probes = struct('length_index',{},'a',{},'m_a',{},'elements',{},'K',{},'Kg',{},'R',{},'Kff',{},'Kgff',{},'N_req',{},'lf_raw',{},'modes_raw',{},'kept_index',{},'num_pos_modes',{},'nummodes',{},'lf_final',{},'mode_prenorm',{},'mode_final',{},'norm_pivot_index',{});
++end
+ 
+ %SET SWITCH AND PREPARE BASE VECTORS (R) FOR cFSM ANALYSIS
+ if sum(GBTcon.glob)+sum(GBTcon.dist)+sum(GBTcon.local)+sum(GBTcon.other)>0
+@@ -185,6 +196,25 @@
+ 			[k,kg]=trans(alpha,k_l,kg_l,m_a);
+ 			%Add element contribution of k to full matrix K and kg to Kg
+ 			[K,Kg]=assemble(K,Kg,k,kg,nodei,nodej,nnodes,m_a);
++			if isstruct(ANIMUSPHERE_OBS) && isfield(ANIMUSPHERE_OBS,'enabled') && ANIMUSPHERE_OBS.enabled && any(l == ANIMUSPHERE_OBS.probe_indices) && any(i == ANIMUSPHERE_OBS.probe_elems)
++				anim_pidx = find(l == ANIMUSPHERE_OBS.probe_indices, 1);
++				anim_eidx = find(i == ANIMUSPHERE_OBS.probe_elems, 1);
++				ANIMUSPHERE_OBS.probes(anim_pidx).length_index = l;
++				ANIMUSPHERE_OBS.probes(anim_pidx).a = a;
++				ANIMUSPHERE_OBS.probes(anim_pidx).m_a = m_a;
++				ANIMUSPHERE_OBS.probes(anim_pidx).elements(anim_eidx).elem_index = i;
++				ANIMUSPHERE_OBS.probes(anim_pidx).elements(anim_eidx).nodei = nodei;
++				ANIMUSPHERE_OBS.probes(anim_pidx).elements(anim_eidx).nodej = nodej;
++				ANIMUSPHERE_OBS.probes(anim_pidx).elements(anim_eidx).t = t;
++				ANIMUSPHERE_OBS.probes(anim_pidx).elements(anim_eidx).b = b;
++				ANIMUSPHERE_OBS.probes(anim_pidx).elements(anim_eidx).alpha = alpha;
++				ANIMUSPHERE_OBS.probes(anim_pidx).elements(anim_eidx).Ty1 = Ty1;
++				ANIMUSPHERE_OBS.probes(anim_pidx).elements(anim_eidx).Ty2 = Ty2;
++				ANIMUSPHERE_OBS.probes(anim_pidx).elements(anim_eidx).k_l = full(k_l);
++				ANIMUSPHERE_OBS.probes(anim_pidx).elements(anim_eidx).kg_l = full(kg_l);
++				ANIMUSPHERE_OBS.probes(anim_pidx).elements(anim_eidx).k = full(k);
++				ANIMUSPHERE_OBS.probes(anim_pidx).elements(anim_eidx).kg = full(kg);
++			end
+ 			%WAITBAR MESSAGE for assmebly
+ 			%if length(m_a)*length(node(:,1))>=120
+ 			%    info=['Elememt ',num2str(i),' done.'];
+@@ -326,6 +356,20 @@
+     N=max(min(2*neigs,length(Kff(1,:))),1);
+     %SOLVE THE EIGENVALUE PROBLEM    %
+     [modes,lf]=eigs(Kff,(Kgff+Kgff')/2,N,'SM','Display',0);
++    if isstruct(ANIMUSPHERE_OBS) && isfield(ANIMUSPHERE_OBS,'enabled') && ANIMUSPHERE_OBS.enabled && any(l == ANIMUSPHERE_OBS.probe_indices)
++        anim_pidx = find(l == ANIMUSPHERE_OBS.probe_indices, 1);
++        ANIMUSPHERE_OBS.probes(anim_pidx).length_index = l;
++        ANIMUSPHERE_OBS.probes(anim_pidx).a = a;
++        ANIMUSPHERE_OBS.probes(anim_pidx).m_a = m_a;
++        ANIMUSPHERE_OBS.probes(anim_pidx).K = full(K);
++        ANIMUSPHERE_OBS.probes(anim_pidx).Kg = full(Kg);
++        ANIMUSPHERE_OBS.probes(anim_pidx).R = full(R);
++        ANIMUSPHERE_OBS.probes(anim_pidx).Kff = full(Kff);
++        ANIMUSPHERE_OBS.probes(anim_pidx).Kgff = full(Kgff);
++        ANIMUSPHERE_OBS.probes(anim_pidx).N_req = N;
++        ANIMUSPHERE_OBS.probes(anim_pidx).lf_raw = diag(lf);
++        ANIMUSPHERE_OBS.probes(anim_pidx).modes_raw = modes;
++    end
+     
+     %%   %eigs seems now much stable than before
+     %    %Determine which solver to use
+@@ -379,6 +423,14 @@
+     %
+     %FORM THE FULL MODE SHAPE BY BRINGING BACK ELIMINATED DOF
+     mode=R*modes;
++    if isstruct(ANIMUSPHERE_OBS) && isfield(ANIMUSPHERE_OBS,'enabled') && ANIMUSPHERE_OBS.enabled && any(l == ANIMUSPHERE_OBS.probe_indices)
++        anim_pidx = find(l == ANIMUSPHERE_OBS.probe_indices, 1);
++        ANIMUSPHERE_OBS.probes(anim_pidx).kept_index = index;
++        ANIMUSPHERE_OBS.probes(anim_pidx).num_pos_modes = num_pos_modes;
++        ANIMUSPHERE_OBS.probes(anim_pidx).nummodes = nummodes;
++        ANIMUSPHERE_OBS.probes(anim_pidx).lf_final = lf;
++        ANIMUSPHERE_OBS.probes(anim_pidx).mode_prenorm = mode;
++    end
+     %
+     %CLEAN UP NORMALIZATION OF MODE SHAPE
+     %eig and eigs solver use different normalization
+@@ -400,6 +452,17 @@
+     curve{l}(1:nummodes,2)=lf;
+     %shapes(:,l,1:min([nummodes,num_pos_modes]))=modes;
+     shapes{l}=mode;
++    if isstruct(ANIMUSPHERE_OBS) && isfield(ANIMUSPHERE_OBS,'enabled') && ANIMUSPHERE_OBS.enabled && any(l == ANIMUSPHERE_OBS.probe_indices)
++        anim_pidx = find(l == ANIMUSPHERE_OBS.probe_indices, 1);
++        ANIMUSPHERE_OBS.probes(anim_pidx).mode_final = mode;
++        anim_pivots = zeros(1, nummodes);
++        for anim_j = 1:nummodes
++            anim_pre = ANIMUSPHERE_OBS.probes(anim_pidx).mode_prenorm(:, anim_j);
++            anim_mi = find(abs(anim_pre) == max(abs(anim_pre)));
++            anim_pivots(anim_j) = anim_mi(1);
++        end
++        ANIMUSPHERE_OBS.probes(anim_pidx).norm_pivot_index = anim_pivots;
++    end
+     %
+     %
+     %WAITBAR MESSAGE

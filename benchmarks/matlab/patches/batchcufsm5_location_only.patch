@@ -1,0 +1,11 @@
+--- a/examples/batchcufsm5.m
++++ b/examples/batchcufsm5.m
+@@ -21,7 +21,7 @@
+ 
+ %For mac or linux
+ %modify this line
+-location=['/Users/bschafer/Dropbox (CEDJHU)/Ben/CUFSM/cufsm-git/cufsm-git/']; %change this line to your own path
++location=['<ISOLATED_CUFSM_ROOT>/']; %isolated copy path patched by Animusphere Task C
+ addpath([location]);
+ addpath([location,'/abaqusmaker']);
+ addpath([location,'/analysis']);
