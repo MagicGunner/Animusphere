@@ -96,6 +96,10 @@ public static class ReferenceStressBuilder
             ]);
         }
 
+        // A section ID may survive remeshing. Without both fingerprints, recompute.
+        if (string.IsNullOrWhiteSpace(mesh.ContentHash) || string.IsNullOrWhiteSpace(precomputedProperties.MeshContentHash))
+            return BuildReferenceStress(mesh, loading, cancellationToken);
+
         return BuildReferenceStressCore(mesh, loading, precomputedProperties, cancellationToken);
     }
 

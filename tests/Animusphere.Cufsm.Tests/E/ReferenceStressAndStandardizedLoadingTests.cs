@@ -17,6 +17,19 @@ public sealed class ReferenceStressAndStandardizedLoadingTests
     ];
 
     [Fact]
+    public void MissingFingerprintRecomputesPropertiesAfterRemeshing()
+    {
+        SectionMesh Mesh(double height) => new("same-id", SectionGeometrySourceKind.CustomManualMesh,
+            SectionTopologyKind.Open, [new(1, 0, 0), new(2, 0, height), new(3, 50, height)],
+            [new(1, 1, 2, 2, "S", "web"), new(2, 2, 3, 2, "S", "flange")]);
+        var stale = SectionPropertiesCalculator.ComputeProperties(Mesh(100)).Value!;
+        var load = LoadingDefinition.FromCentroidalResultants("axial", new(500, 0, 0), "test");
+        var result = ReferenceStressBuilder.BuildReferenceStress(Mesh(200), load, stale);
+        Assert.True(result.IsSuccess);
+        Assert.All(result.Value!.NodalStresses, node => Assert.Equal(1.0, node.LongitudinalStressMpa, 12));
+    }
+
+    [Fact]
     public void SignConventionsCompressionSidesAndSignFlips_VerifiedOnSymmetricChannelAndAsymmetricZ()
     {
         // 1) Symmetric channel: +Mx compresses +z; +Mz tensions +x; sign flip negates all nodal stresses identically.
