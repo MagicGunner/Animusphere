@@ -1,6 +1,6 @@
 # Animusphere · 结构工程软件路线图与 CUFSM 首版规划
 
-当前为 0.1.0-alpha.1 开发骨架。查看[项目状态](docs/PROJECT_STATUS.md)、[独立复验](docs/reviews/p0/README.md)和[下一批指令](docs/NEXT_TASKS.md)。首版服务个人开发和内部工程验证。核心计算可独立离线运行，桌面优先 Windows x64 与 macOS ARM64，Linux x64 验证无界面核心。
+当前为 0.1.0-alpha.1 开发版本。查看[项目状态](docs/PROJECT_STATUS.md)、[独立复验](docs/reviews/p1/README.md)和[下一批指令](docs/NEXT_TASKS.md)。首版服务个人开发和内部工程验证。核心计算可独立离线运行，桌面优先 Windows x64 与 macOS ARM64，Linux x64 验证无界面核心。
 
 根解决方案为 Animusphere.slnx。换机与进度见[协作指南](docs/handoff.md)。
 
@@ -26,4 +26,4 @@
 
 ## 协作基点
 
-Git 中版本化的文档是实施依据。[规划页](https://chatgpt.com/space/page_01365a2507608191ac15708dc202a351)保留讨论与评审摘要。实施中的决策变更先记录 ADR 再同步摘要。A、C0、B 和 V 的阶段交付已集成。按状态页启动后续任务。
+Git 中版本化的文档是实施依据。[规划页](https://chatgpt.com/space/page_01365a2507608191ac15708dc202a351)保留讨论与评审摘要。实施中的决策变更先记录 ADR 再同步摘要。C、D、F 已完成分层复核，G1 仅供实验，正式求解未通过。按状态页启动后续任务。

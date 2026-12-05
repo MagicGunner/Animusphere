@@ -1,5 +1,7 @@
 # Animusphere 换机协作
 
+换机先读[第二轮审查](reviews/p1/README.md)。C、D、F、G 原始分支不含集成修复，后续工作从[统一基点](NEXT_TASKS.md)派生。无 MATLAB 可跑冻结数据测试，缺 SciPy 时把独立 QZ 复验记为 Blocked。
+
 当前以 D:\00-Code\Animusphere 为 Windows 主仓库。目录名、解决方案和程序集均使用 Animusphere。Codex、Antigravity、Copilot 和 Rider 共用 Git 中的[项目状态](PROJECT_STATUS.md)与[任务分配](NEXT_TASKS.md)。保留原任务工作树和分支，不在其中覆盖他人改动。
 
 ## 恢复上下文
