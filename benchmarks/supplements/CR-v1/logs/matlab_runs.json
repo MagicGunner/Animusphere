@@ -1,0 +1,19 @@
+{
+  "schemaVersion": "1.0.0",
+  "note": "Stored as LF-normalized JSON (*.json text eol=lf) so cross-platform Git checkouts preserve exact SHA-256.",
+  "run1EqualsRun2": true,
+  "run1Lines": [
+    "[C-R] Running case ssUniformCompressionA200mm (BC=S-S, L=200.0 mm, m=[1], ndof=32)...",
+    "[C-R]   ssUniformCompressionA200mm: cluster crossing k=6 closes at rank 7 (escalated up to k=9).",
+    "[C-R] Running case ccUniformCompressionL3000mmM123 (BC=C-C, L=3000.0 mm, m=[1  2  3], ndof=96)...",
+    "[C-R]   ccUniformCompressionL3000mmM123: cluster crossing k=6 closes at rank 7 (escalated up to k=9).",
+    "[C-R] MATLAB supplement export completed cleanly."
+  ],
+  "run2Lines": [
+    "[C-R] Running case ssUniformCompressionA200mm (BC=S-S, L=200.0 mm, m=[1], ndof=32)...",
+    "[C-R]   ssUniformCompressionA200mm: cluster crossing k=6 closes at rank 7 (escalated up to k=9).",
+    "[C-R] Running case ccUniformCompressionL3000mmM123 (BC=C-C, L=3000.0 mm, m=[1  2  3], ndof=96)...",
+    "[C-R]   ccUniformCompressionL3000mmM123: cluster crossing k=6 closes at rank 7 (escalated up to k=9).",
+    "[C-R] MATLAB supplement export completed cleanly."
+  ]
+}

@@ -97,8 +97,8 @@ function Assert-FrozenManifestUnchanged {
     }
 }
 
-function Save-SanitizedLog {
-    param([string]$RawText, [string]$DestPath, [string[]]$SecretPrefixes)
+function Get-SanitizedLogText {
+    param([string]$RawText, [string[]]$SecretPrefixes)
     $clean = $RawText
     foreach ($pair in $SecretPrefixes) {
         $parts = $pair -split '\|', 2
@@ -107,8 +107,7 @@ function Save-SanitizedLog {
             $clean = $clean.Replace(($parts[0] -replace '\\', '/'), $parts[1])
         }
     }
-    $clean = $clean -replace "\r\n", "`n"
-    [IO.File]::WriteAllText($DestPath, $clean, (New-Object Text.UTF8Encoding($false)))
+    return ($clean -replace "\r\n", "`n")
 }
 
 Write-Host "[1/7] Verifying read-only CUFSM repo and frozen 71-file baseline ..."
@@ -193,8 +192,17 @@ $scrubPairs = @(
     "$CufsmRootFull|<CUFSM_ROOT>",
     "$env:USERPROFILE|<USER_PROFILE>"
 )
-Save-SanitizedLog -RawText (Get-Content -LiteralPath $runLogPaths["run1"] -Raw) -DestPath (Join-Path $logsDest "matlab_run1.log") -SecretPrefixes $scrubPairs
-Save-SanitizedLog -RawText (Get-Content -LiteralPath $runLogPaths["run2"] -Raw) -DestPath (Join-Path $logsDest "matlab_run2.log") -SecretPrefixes $scrubPairs
+$log1Clean = Get-SanitizedLogText -RawText (Get-Content -LiteralPath $runLogPaths["run1"] -Raw) -SecretPrefixes $scrubPairs
+$log2Clean = Get-SanitizedLogText -RawText (Get-Content -LiteralPath $runLogPaths["run2"] -Raw) -SecretPrefixes $scrubPairs
+$logBundle = [ordered]@{
+    schemaVersion = "1.0.0"
+    note = "Stored as LF-normalized JSON (*.json text eol=lf) so cross-platform Git checkouts preserve exact SHA-256."
+    run1EqualsRun2 = ($log1Clean -ceq $log2Clean)
+    run1Lines = @($log1Clean.TrimEnd("`n") -split "`n")
+    run2Lines = @($log2Clean.TrimEnd("`n") -split "`n")
+}
+$logJson = ($logBundle | ConvertTo-Json -Depth 5) -replace "\r\n", "`n"
+[IO.File]::WriteAllText((Join-Path $logsDest "matlab_runs.json"), ($logJson + "`n"), (New-Object Text.UTF8Encoding($false)))
 
 Write-Host "[6/7] Running auxiliary SciPy + analytical D4 + optional pyCUFSM cross-check ..."
 $auxJson = Join-Path $OutputDirFull "auxiliary_verification.json"

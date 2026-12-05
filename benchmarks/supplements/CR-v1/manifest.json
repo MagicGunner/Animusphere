@@ -5,7 +5,7 @@
   "status": "CandidatePendingN2Review",
   "supersedesFrozenFixtures": false,
   "promotionPolicy": "Candidate supplement only. Must NOT be treated as official frozen expected benchmark until independent N2 review and integration sign-off.",
-  "generatedUtc": "2026-12-05T17:12:19Z",
+  "generatedUtc": "2026-12-05T17:16:56Z",
   "toleranceVersion": "0.1.0-alpha.1",
   "upstream": {
     "repository": "https://github.com/thinwalled/cufsm-git",
@@ -1182,19 +1182,9 @@
       "role": "constraint_reduction_matrix_R"
     },
     {
-      "path": "logs/matlab_run1.log",
-      "bytes": 433,
-      "sha256": "69c5a4ba79cd8137869a4d1e3649f21d5189e45aaa91cd1f87e3b2b098ccc067",
-      "source": "Isolated MATLAB R2026b batch stdout (sanitized)",
-      "legacyId": "derived_closed_box",
-      "legacyField": "ssUniformCompressionA200mm,ccUniformCompressionL3000mmM123",
-      "caseId": "all",
-      "role": "raw_matlab_log"
-    },
-    {
-      "path": "logs/matlab_run2.log",
-      "bytes": 433,
-      "sha256": "69c5a4ba79cd8137869a4d1e3649f21d5189e45aaa91cd1f87e3b2b098ccc067",
+      "path": "logs/matlab_runs.json",
+      "bytes": 1154,
+      "sha256": "02a36f81334de903af544b5fd608c8c95af70d54223d87813ae413d62a4caf4a",
       "source": "Isolated MATLAB R2026b batch stdout (sanitized)",
       "legacyId": "derived_closed_box",
       "legacyField": "ssUniformCompressionA200mm,ccUniformCompressionL3000mmM123",

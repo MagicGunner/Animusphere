@@ -28,7 +28,7 @@
 | 原矩阵 `K/Kg/R`、DOF 映射与原矩阵残差 | **Passed** | 导出双精度小端列主序 `K.bin`、`Kg.bin`、`R.bin` 与完整振型矩阵；`R == I` 精确成立；两例完整 7 根原矩阵 Frobenius 归一化残差分别 `≤ 4.19e-15`、`≤ 1.44e-17`（远低于 `1e-8` 门槛） |
 | $D_4$ 群对称性解析证明与 SciPy 全谱验证 | **Passed** | 解析构造正方形 90° 旋转矩阵 $P_{90}$：$\|P_{90}^T K P_{90} - K\|_F/\|K\|_F \le 3.04\times 10^{-17}$，证实 `(2,3)`、`(6,7)`（及 C-C 的 `(8,9)`）均属 $D_4$ 的二维不可约表示 $E$（$C_4$ 特征值 $\pm i$，必为精确二重根）；SciPy `eigh` 全谱主夹角均 `≤ 1.95e-10 rad` |
 | 两轮独立隔离重复导出（Run 1 vs Run 2） | **Passed** | 在两份独立 `git archive` 临时目录中分别执行完整 MATLAB 导出，全部 18 个算例二进制/JSON 文件及脱敏日志 **100% 字节一致**（`overallMaxEigenvalueRelDiff = 0`、`overallMaxBinaryAbsDiff = 0`） |
-| 候选清单、一对多映射与 C# 自动化验证 | **Passed** | 产出 `benchmarks/supplements/CR-v1/manifest.json`（21 个候选文件 SHA-256，`status = CandidatePendingN2Review`）；`.NET 10.0.115` Release 0 警告 0 错误，xUnit **224/224** 通过（含 4 项新增 C-R 测试），桌面自检退出 0 |
+| 候选清单、一对多映射与 C# 自动化验证 | **Passed** | 产出 `benchmarks/supplements/CR-v1/manifest.json`（20 个候选文件 SHA-256，全量纳入 Git 跟踪，`status = CandidatePendingN2Review`）；`.NET 10.0.115` Release 0 警告 0 错误，xUnit **224/224** 通过（含 4 项新增 C-R 测试），桌面自检退出 0 |
 | 任务 N2 独立复核与跨平台 CI | **NotRun** | 候选补充基准明确标为 `CandidatePendingN2Review`，等待 N2 独立复核与集成审查后再决定是否晋升；按指令不推送远端 |
 
 ---
@@ -113,8 +113,8 @@
 
 - **候选目录**：`benchmarks/supplements/CR-v1/`
 - **候选清单**：[benchmarks/supplements/CR-v1/manifest.json](../../../benchmarks/supplements/CR-v1/manifest.json)
-  - 清单自身 SHA-256：`3195cb2de3b973e8c348b7e62ecd962e477bc33147d97b2bc2473af0d008721d`
-  - 登记候选文件数：**21 个**（含两例的 `K.bin`、`Kg.bin`、`R.bin`、`modes_eigs_k6..k9.bin`、`modes_full_chol.bin`、`case.json`，以及 `auxiliary_verification.json` 与脱敏 `logs/matlab_run1.log`、`logs/matlab_run2.log`）
+  - 清单自身 SHA-256：`404f16747ffe68b4561d4ae3cc7ea7b0af3c233fb570bdd62aad3002e21f6141`
+  - 登记候选文件数：**20 个**（含两例的 `K.bin`、`Kg.bin`、`R.bin`、`modes_eigs_k6..k9.bin`、`modes_full_chol.bin`、`case.json`，以及 `auxiliary_verification.json` 与 LF JSON 格式脱敏日志 `logs/matlab_runs.json`；全部为 `.json`/`.bin` 以满足 `.gitattributes` 跨平台 SHA-256 一致且不被 `.gitignore` 忽略）
   - 明确状态字段：`"status": "CandidatePendingN2Review"`、`"supersedesFrozenFixtures": false`
 - **旧 ID 到候选文件一对多映射**：
   - `derived_closed_box` (`benchmarks/fixtures/derived_small_suite/closed_box.json` 字段 `ssUniformCompressionA200mm`，6 根) $\rightarrow$ `benchmarks/supplements/CR-v1/ssUniformCompressionA200mm/*`（9 个文件，完整 7 根 + `k=6..9` 递增 + 32 根全谱）
@@ -160,7 +160,7 @@ dotnet run --project src/Animusphere.Desktop/Animusphere.Desktop.csproj -c Relea
 |---|---|---:|---|
 | `git rev-parse HEAD` / `branch --show-current` / `status -sb` | Git / Windows x64 | `0` | 分支 `codex/c-r`，基线 `725b1e3fdd36cf8fd63d088f6ca36f177f9287b3`，初始干净 |
 | `python reference/manifests/audit.py "D:\00-Code\cufsm-git"` | Python 3.11.9 | `0` | `ab449ce` 锁定 438/438 文件全量匹配（导出前后均核验） |
-| `pwsh -NoProfile -File benchmarks/matlab/CR/run_cr_export.ps1 ... -AllowRepoOutput` | MATLAB `R2026b` + Python `3.11.9` + SciPy `1.17.1` | `0` | Run 1 & Run 2 字节完全一致；21 个候选文件哈希写入清单；71 份冻结文件哈希通过 |
+| `pwsh -NoProfile -File benchmarks/matlab/CR/run_cr_export.ps1 ... -AllowRepoOutput` | MATLAB `R2026b` + Python `3.11.9` + SciPy `1.17.1` | `0` | Run 1 & Run 2 字节完全一致；20 个候选文件哈希写入清单；71 份冻结文件哈希通过 |
 | `dotnet --version` | `.NET SDK 10.0.115` | `0` | 精确命中 `10.0.115` |
 | `dotnet restore Animusphere.slnx --locked-mode` | `.NET SDK 10.0.115` | `0` | 三个项目包锁校验通过 |
 | `dotnet build Animusphere.slnx -c Release --no-restore` | `.NET SDK 10.0.115` | `0` | `0 个警告，0 个错误` |
@@ -174,7 +174,7 @@ dotnet run --project src/Animusphere.Desktop/Animusphere.Desktop.csproj -c Relea
 全部新增/修改文件均严格位于任务书允许的四目录内：
 
 - `benchmarks/matlab/CR/`：`run_cr_export.ps1`、`export_cr_supplement.m`、`verify_cr_auxiliary.py`、`finalize_cr_manifest.py`、`README.md`
-- `benchmarks/supplements/CR-v1/`：`manifest.json`、`auxiliary_verification.json`、`logs/matlab_run1.log`、`logs/matlab_run2.log`、`ssUniformCompressionA200mm/*`（9 文件）、`ccUniformCompressionL3000mmM123/*`（9 文件）
+- `benchmarks/supplements/CR-v1/`：`manifest.json`、`auxiliary_verification.json`、`logs/matlab_runs.json`、`ssUniformCompressionA200mm/*`（9 文件）、`ccUniformCompressionL3000mmM123/*`（9 文件）
 - `tests/Animusphere.Cufsm.Tests/CR/`：`ClosedBoxClusterSupplementTests.cs`
 - `docs/tasks/CR/`：`acceptance.md`
 
