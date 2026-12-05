@@ -1,0 +1,1348 @@
+{
+  "schemaVersion": "1.0.0",
+  "manifestKind": "Animusphere.TaskC.MatlabBenchmarks",
+  "generatedUtc": "2026-12-05T01:25:07Z",
+  "toleranceVersion": "0.1.0-alpha.1",
+  "upstream": {
+    "repository": "https://github.com/thinwalled/cufsm-git",
+    "commit": "ab449cef8d05bb489df591d2e5b4e74571a793f5",
+    "tree": "9c786d418b4cd577215898c043a4c9737062db7b",
+    "describe": "v5.70-13-gab449ce",
+    "license": "MIT (Copyright (c) 2023 Benjamin W. Schafer)",
+    "sourceRepoReadOnlyVerified": true
+  },
+  "matlabEnvironment": {
+    "version": "26.2.0.3386108 (R2026b)",
+    "release": "2026b",
+    "architecture": "win64",
+    "maxNumCompThreads": 12,
+    "rngDefaultType": "twister",
+    "rngDefaultSeed": 0,
+    "toolboxCount": 95,
+    "toolboxes": [
+      {
+        "name": "Aerospace Blockset",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "Aerospace Toolbox",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "Antenna Toolbox",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "Audio Toolbox",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "Bioinformatics Toolbox",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "Bluetooth Toolbox",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "C2000 Microcontroller Blockset",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "Communications Toolbox",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "Computer Vision Toolbox",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "Control System Toolbox",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "Curve Fitting Toolbox",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "DSP System Toolbox",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "Data Acquisition Toolbox",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "Database Toolbox",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "Datafeed Toolbox",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "Deep Learning Toolbox",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "Econometrics Toolbox",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "Financial Instruments Toolbox",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "Financial Toolbox",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "Fixed-Point Designer",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "Fuzzy Logic Toolbox",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "Global Optimization Toolbox",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "Image Acquisition Toolbox",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "Image Processing Toolbox",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "Industrial Communication Toolbox",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "Instrument Control Toolbox",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "MATLAB",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "MATLAB Coder",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "MATLAB Copilot",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "MATLAB Report Generator",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "MATLAB Test",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "Mapping Toolbox",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "Medical Imaging Toolbox",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "Mixed-Signal Blockset",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "Model Predictive Control Toolbox",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "Motor Control Blockset",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "Navigation Toolbox",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "Optimization Toolbox",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "Parallel Computing Toolbox",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "Partial Differential Equation Toolbox",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "Phased Array System Toolbox",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "Point Cloud Toolbox",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "Predictive Maintenance Toolbox",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "RF Blockset",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "RF PCB Toolbox",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "RF Toolbox",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "ROS Toolbox",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "Radar Toolbox",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "Raspberry Pi Blockset",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "Reinforcement Learning Toolbox",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "Requirements Toolbox",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "Risk Management Toolbox",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "Robotics System Toolbox",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "Robust Control Toolbox",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "STM32 Microcontroller Blockset",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "Satellite Communications Toolbox",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "Sensor Fusion and Tracking Toolbox",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "Signal Integrity Toolbox",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "Signal Processing Toolbox",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "SimBiology",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "SimEvents",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "Simscape",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "Simscape Battery",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "Simscape Driveline",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "Simscape Electrical",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "Simscape Fluids",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "Simscape Multibody",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "Simulink",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "Simulink 3D Animation",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "Simulink Check",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "Simulink Coder",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "Simulink Control Design",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "Simulink Copilot",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "Simulink Coverage",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "Simulink Design Optimization",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "Simulink Design Verifier",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "Simulink Desktop Real-Time",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "Simulink Fault Analyzer",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "Simulink Report Generator",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "Simulink Test",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "Simulink Variant Manager",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "SoC Blockset",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "Spreadsheet Link",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "Stateflow",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "Statistics and Machine Learning Toolbox",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "Symbolic Math Toolbox",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "System Composer",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "System Identification Toolbox",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "Text Analytics Toolbox",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "UAV Toolbox",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "Vehicle Network Toolbox",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "Visual Inspection Toolbox",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "Wavelet Toolbox",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "Wireless Network Toolbox",
+        "version": "26.2",
+        "release": "(R2026b)"
+      },
+      {
+        "name": "Wireless Testbench",
+        "version": "26.2",
+        "release": "(R2026b)"
+      }
+    ]
+  },
+  "searchPathAndResolution": {
+    "origSearchPathOrder": [
+      "<ISOLATED_CUFSM_ROOT>/plotters",
+      "<ISOLATED_CUFSM_ROOT>/interface",
+      "<ISOLATED_CUFSM_ROOT>/helpers",
+      "<ISOLATED_CUFSM_ROOT>/cutwp",
+      "<ISOLATED_CUFSM_ROOT>/analysis/cFSM",
+      "<ISOLATED_CUFSM_ROOT>/analysis",
+      "<ISOLATED_CUFSM_ROOT>/",
+      "<ISOLATED_CUFSM_ROOT>/examples"
+    ],
+    "obsSearchPathOrder": [
+      "<ISOLATED_CUFSM_ROOT>/plotters",
+      "<ISOLATED_CUFSM_ROOT>/interface",
+      "<ISOLATED_CUFSM_ROOT>/helpers",
+      "<ISOLATED_CUFSM_ROOT>/cutwp",
+      "<ISOLATED_CUFSM_ROOT>/analysis/cFSM",
+      "<ISOLATED_CUFSM_ROOT>/analysis",
+      "<ISOLATED_CUFSM_ROOT>/"
+    ],
+    "whichAll": {
+      "batchcufsm5": {
+        "active": "<ISOLATED_CUFSM_ROOT>/examples/batchcufsm5.m",
+        "activeRelative": "examples/batchcufsm5.m",
+        "allMatches": [
+          "<ISOLATED_CUFSM_ROOT>/examples/batchcufsm5.m"
+        ],
+        "allRelative": [
+          "examples/batchcufsm5.m"
+        ],
+        "shadowedCount": 0
+      },
+      "doubler": {
+        "active": "<ISOLATED_CUFSM_ROOT>/helpers/doubler.m",
+        "activeRelative": "helpers/doubler.m",
+        "allMatches": [
+          "<ISOLATED_CUFSM_ROOT>/helpers/doubler.m",
+          "<ISOLATED_CUFSM_ROOT>/analysis/doubler.m"
+        ],
+        "allRelative": [
+          "helpers/doubler.m",
+          "analysis/doubler.m"
+        ],
+        "shadowedCount": 1
+      },
+      "cutwp_prop2": {
+        "active": "<ISOLATED_CUFSM_ROOT>/helpers/cutwp_prop2.m",
+        "activeRelative": "helpers/cutwp_prop2.m",
+        "allMatches": [
+          "<ISOLATED_CUFSM_ROOT>/helpers/cutwp_prop2.m",
+          "<ISOLATED_CUFSM_ROOT>/analysis/cutwp_prop2.m"
+        ],
+        "allRelative": [
+          "helpers/cutwp_prop2.m",
+          "analysis/cutwp_prop2.m"
+        ],
+        "shadowedCount": 1
+      },
+      "yieldMP": {
+        "active": "<ISOLATED_CUFSM_ROOT>/helpers/yieldMP.m",
+        "activeRelative": "helpers/yieldMP.m",
+        "allMatches": [
+          "<ISOLATED_CUFSM_ROOT>/helpers/yieldMP.m",
+          "<ISOLATED_CUFSM_ROOT>/analysis/yieldMP.m"
+        ],
+        "allRelative": [
+          "helpers/yieldMP.m",
+          "analysis/yieldMP.m"
+        ],
+        "shadowedCount": 1
+      },
+      "stresgen": {
+        "active": "<ISOLATED_CUFSM_ROOT>/helpers/stresgen.m",
+        "activeRelative": "helpers/stresgen.m",
+        "allMatches": [
+          "<ISOLATED_CUFSM_ROOT>/helpers/stresgen.m",
+          "<ISOLATED_CUFSM_ROOT>/analysis/stresgen.m"
+        ],
+        "allRelative": [
+          "helpers/stresgen.m",
+          "analysis/stresgen.m"
+        ],
+        "shadowedCount": 1
+      },
+      "base_properties": {
+        "active": "<ISOLATED_CUFSM_ROOT>/analysis/cFSM/base_properties.m",
+        "activeRelative": "analysis/cFSM/base_properties.m",
+        "allMatches": [
+          "<ISOLATED_CUFSM_ROOT>/analysis/cFSM/base_properties.m"
+        ],
+        "allRelative": [
+          "analysis/cFSM/base_properties.m"
+        ],
+        "shadowedCount": 0
+      },
+      "stripmain": {
+        "active": "<ISOLATED_CUFSM_ROOT>/analysis/stripmain.m",
+        "activeRelative": "analysis/stripmain.m",
+        "allMatches": [
+          "<ISOLATED_CUFSM_ROOT>/analysis/stripmain.m"
+        ],
+        "allRelative": [
+          "analysis/stripmain.m"
+        ],
+        "shadowedCount": 0
+      },
+      "msort": {
+        "active": "<ISOLATED_CUFSM_ROOT>/analysis/msort.m",
+        "activeRelative": "analysis/msort.m",
+        "allMatches": [
+          "<ISOLATED_CUFSM_ROOT>/analysis/msort.m"
+        ],
+        "allRelative": [
+          "analysis/msort.m"
+        ],
+        "shadowedCount": 0
+      },
+      "constr_BCFlag": {
+        "active": "<ISOLATED_CUFSM_ROOT>/analysis/constr_BCFlag.m",
+        "activeRelative": "analysis/constr_BCFlag.m",
+        "allMatches": [
+          "<ISOLATED_CUFSM_ROOT>/analysis/constr_BCFlag.m"
+        ],
+        "allRelative": [
+          "analysis/constr_BCFlag.m"
+        ],
+        "shadowedCount": 0
+      },
+      "elemprop": {
+        "active": "<ISOLATED_CUFSM_ROOT>/analysis/elemprop.m",
+        "activeRelative": "analysis/elemprop.m",
+        "allMatches": [
+          "<ISOLATED_CUFSM_ROOT>/analysis/elemprop.m"
+        ],
+        "allRelative": [
+          "analysis/elemprop.m"
+        ],
+        "shadowedCount": 0
+      },
+      "BC_I1_5": {
+        "active": "<ISOLATED_CUFSM_ROOT>/analysis/BC_I1_5.m",
+        "activeRelative": "analysis/BC_I1_5.m",
+        "allMatches": [
+          "<ISOLATED_CUFSM_ROOT>/analysis/BC_I1_5.m"
+        ],
+        "allRelative": [
+          "analysis/BC_I1_5.m"
+        ],
+        "shadowedCount": 0
+      },
+      "klocal": {
+        "active": "<ISOLATED_CUFSM_ROOT>/analysis/klocal.m",
+        "activeRelative": "analysis/klocal.m",
+        "allMatches": [
+          "<ISOLATED_CUFSM_ROOT>/analysis/klocal.m"
+        ],
+        "allRelative": [
+          "analysis/klocal.m"
+        ],
+        "shadowedCount": 0
+      },
+      "kglocal": {
+        "active": "<ISOLATED_CUFSM_ROOT>/analysis/kglocal.m",
+        "activeRelative": "analysis/kglocal.m",
+        "allMatches": [
+          "<ISOLATED_CUFSM_ROOT>/analysis/kglocal.m"
+        ],
+        "allRelative": [
+          "analysis/kglocal.m"
+        ],
+        "shadowedCount": 0
+      },
+      "trans": {
+        "active": "<ISOLATED_CUFSM_ROOT>/analysis/trans.m",
+        "activeRelative": "analysis/trans.m",
+        "allMatches": [
+          "<ISOLATED_CUFSM_ROOT>/analysis/trans.m"
+        ],
+        "allRelative": [
+          "analysis/trans.m"
+        ],
+        "shadowedCount": 0
+      },
+      "assemble": {
+        "active": "<ISOLATED_CUFSM_ROOT>/analysis/assemble.m",
+        "activeRelative": "analysis/assemble.m",
+        "allMatches": [
+          "<ISOLATED_CUFSM_ROOT>/analysis/assemble.m",
+          "<MATLAB_OR_EXTERNAL>"
+        ],
+        "allRelative": [
+          "analysis/assemble.m",
+          ""
+        ],
+        "shadowedCount": 1
+      },
+      "shapef": {
+        "active": "<ISOLATED_CUFSM_ROOT>/helpers/shapef.m",
+        "activeRelative": "helpers/shapef.m",
+        "allMatches": [
+          "<ISOLATED_CUFSM_ROOT>/helpers/shapef.m",
+          "<ISOLATED_CUFSM_ROOT>/analysis/shapef.m"
+        ],
+        "allRelative": [
+          "helpers/shapef.m",
+          "analysis/shapef.m"
+        ],
+        "shadowedCount": 1
+      },
+      "dispshap": {
+        "active": "<ISOLATED_CUFSM_ROOT>/plotters/dispshap.m",
+        "activeRelative": "plotters/dispshap.m",
+        "allMatches": [
+          "<ISOLATED_CUFSM_ROOT>/plotters/dispshap.m"
+        ],
+        "allRelative": [
+          "plotters/dispshap.m"
+        ],
+        "shadowedCount": 0
+      },
+      "dispshp2": {
+        "active": "<ISOLATED_CUFSM_ROOT>/plotters/dispshp2.m",
+        "activeRelative": "plotters/dispshp2.m",
+        "allMatches": [
+          "<ISOLATED_CUFSM_ROOT>/plotters/dispshp2.m"
+        ],
+        "allRelative": [
+          "plotters/dispshp2.m"
+        ],
+        "shadowedCount": 0
+      },
+      "MxxtoM11": {
+        "active": "<ISOLATED_CUFSM_ROOT>/helpers/MxxtoM11.m",
+        "activeRelative": "helpers/MxxtoM11.m",
+        "allMatches": [
+          "<ISOLATED_CUFSM_ROOT>/helpers/MxxtoM11.m"
+        ],
+        "allRelative": [
+          "helpers/MxxtoM11.m"
+        ],
+        "shadowedCount": 0
+      },
+      "stress_to_action": {
+        "active": "<ISOLATED_CUFSM_ROOT>/helpers/stress_to_action.m",
+        "activeRelative": "helpers/stress_to_action.m",
+        "allMatches": [
+          "<ISOLATED_CUFSM_ROOT>/helpers/stress_to_action.m"
+        ],
+        "allRelative": [
+          "helpers/stress_to_action.m"
+        ],
+        "shadowedCount": 0
+      }
+    },
+    "resolvedFileHashes": {
+      "examples/batchcufsm5.m": {
+        "sha256UpstreamBlob": "be0704f4ae113a0c5bc74d2e53308a479e7dcf280eba4d0d314e5a58e3a7b9e2",
+        "sha256LfNormalized": "be0704f4ae113a0c5bc74d2e53308a479e7dcf280eba4d0d314e5a58e3a7b9e2",
+        "upstreamBlobBytes": "11049"
+      },
+      "helpers/doubler.m": {
+        "sha256UpstreamBlob": "d10a03654737a5b75e1cca6e73e5604b40c19dc87e669dd5a54f0ceb91007590",
+        "sha256LfNormalized": "d10a03654737a5b75e1cca6e73e5604b40c19dc87e669dd5a54f0ceb91007590",
+        "upstreamBlobBytes": "1188"
+      },
+      "analysis/doubler.m": {
+        "sha256UpstreamBlob": "90e5ee37e6faa957d2e5dc9935a17d7827e671510e708f211b94437fab450184",
+        "sha256LfNormalized": "90e5ee37e6faa957d2e5dc9935a17d7827e671510e708f211b94437fab450184",
+        "upstreamBlobBytes": "1186"
+      },
+      "helpers/cutwp_prop2.m": {
+        "sha256UpstreamBlob": "7306a86fa7d82a05d363d33ec9c88e7702a796748cb28230de026916294a7878",
+        "sha256LfNormalized": "7306a86fa7d82a05d363d33ec9c88e7702a796748cb28230de026916294a7878",
+        "upstreamBlobBytes": "14201"
+      },
+      "analysis/cutwp_prop2.m": {
+        "sha256UpstreamBlob": "947027047340c8e28eeb6e56c6e48a0c69d1ea2b9e6156b31d60d6769a97bc33",
+        "sha256LfNormalized": "947027047340c8e28eeb6e56c6e48a0c69d1ea2b9e6156b31d60d6769a97bc33",
+        "upstreamBlobBytes": "10378"
+      },
+      "helpers/yieldMP.m": {
+        "sha256UpstreamBlob": "a65faeb59a0cbcbb14db98e4b9b57fc09f46892bf9454626a6aacecd478ae963",
+        "sha256LfNormalized": "a65faeb59a0cbcbb14db98e4b9b57fc09f46892bf9454626a6aacecd478ae963",
+        "upstreamBlobBytes": "1363"
+      },
+      "analysis/yieldMP.m": {
+        "sha256UpstreamBlob": "aec93025a66e79f2656289e9a3ca46a35d25d0fc39fc58b6d16fc4ae861cd47b",
+        "sha256LfNormalized": "aec93025a66e79f2656289e9a3ca46a35d25d0fc39fc58b6d16fc4ae861cd47b",
+        "upstreamBlobBytes": "1167"
+      },
+      "helpers/stresgen.m": {
+        "sha256UpstreamBlob": "68a34a36ea73c5e98207fcc5272e763d114963866e18e68985b81d618d32b8e8",
+        "sha256LfNormalized": "68a34a36ea73c5e98207fcc5272e763d114963866e18e68985b81d618d32b8e8",
+        "upstreamBlobBytes": "848"
+      },
+      "analysis/stresgen.m": {
+        "sha256UpstreamBlob": "8cbc77f5549986f25470af6eca5dcd7c5b4972b2969787e18c10588f1cff07b6",
+        "sha256LfNormalized": "8cbc77f5549986f25470af6eca5dcd7c5b4972b2969787e18c10588f1cff07b6",
+        "upstreamBlobBytes": "493"
+      },
+      "analysis/cFSM/base_properties.m": {
+        "sha256UpstreamBlob": "e425e1cfcc1ed7a7a2bb0cd4f9c95e20a8b552d833c3ed31efb03768e2a88520",
+        "sha256LfNormalized": "e425e1cfcc1ed7a7a2bb0cd4f9c95e20a8b552d833c3ed31efb03768e2a88520",
+        "upstreamBlobBytes": "1156"
+      },
+      "analysis/stripmain.m": {
+        "sha256UpstreamBlob": "94a3cef0c4200db765f339bcf3e256535fc9465a4bc159bbf6eb5f0e8eb9a828",
+        "sha256LfNormalized": "94a3cef0c4200db765f339bcf3e256535fc9465a4bc159bbf6eb5f0e8eb9a828",
+        "upstreamBlobBytes": "16442"
+      },
+      "analysis/msort.m": {
+        "sha256UpstreamBlob": "018796d46cffcb5827c21fb658cfddd1b677121bcff4c84d685944c79470c59a",
+        "sha256LfNormalized": "018796d46cffcb5827c21fb658cfddd1b677121bcff4c84d685944c79470c59a",
+        "upstreamBlobBytes": "646"
+      },
+      "analysis/constr_BCFlag.m": {
+        "sha256UpstreamBlob": "a3ebb9e642b647954ca44ec0038c18efe08152059699e3bc3c0f7bb904be3e9b",
+        "sha256LfNormalized": "a3ebb9e642b647954ca44ec0038c18efe08152059699e3bc3c0f7bb904be3e9b",
+        "upstreamBlobBytes": "813"
+      },
+      "analysis/elemprop.m": {
+        "sha256UpstreamBlob": "292bafda736a4690ac210ad9e9a5b69d3a0c6edc81d6887475eef6d6dc94d90a",
+        "sha256LfNormalized": "292bafda736a4690ac210ad9e9a5b69d3a0c6edc81d6887475eef6d6dc94d90a",
+        "upstreamBlobBytes": "530"
+      },
+      "analysis/BC_I1_5.m": {
+        "sha256UpstreamBlob": "b020328adedc92ab3a7dfe23435e89cd836d4f5e4c1ec4a551c4bb39aa256fe3",
+        "sha256LfNormalized": "b020328adedc92ab3a7dfe23435e89cd836d4f5e4c1ec4a551c4bb39aa256fe3",
+        "upstreamBlobBytes": "4869"
+      },
+      "analysis/klocal.m": {
+        "sha256UpstreamBlob": "a416a964fad6dceb71222ca51ab9b8d1547ee2861b655ce81a6fedcd3ad7dc65",
+        "sha256LfNormalized": "a416a964fad6dceb71222ca51ab9b8d1547ee2861b655ce81a6fedcd3ad7dc65",
+        "upstreamBlobBytes": "4092"
+      },
+      "analysis/kglocal.m": {
+        "sha256UpstreamBlob": "d1fb7dd0df399ffec954ff2d850092ec9442173ff1e2dfb5ee8986375c99abce",
+        "sha256LfNormalized": "d1fb7dd0df399ffec954ff2d850092ec9442173ff1e2dfb5ee8986375c99abce",
+        "upstreamBlobBytes": "2790"
+      },
+      "analysis/trans.m": {
+        "sha256UpstreamBlob": "775e74d39ab61e069290116d589588da228c8304d2bf9867f41fb9ef22c59767",
+        "sha256LfNormalized": "775e74d39ab61e069290116d589588da228c8304d2bf9867f41fb9ef22c59767",
+        "upstreamBlobBytes": "708"
+      },
+      "analysis/assemble.m": {
+        "sha256UpstreamBlob": "92c41da7f883007306b8745b1e41bf3eb8828354c5c8ca57f0e722d593a2192b",
+        "sha256LfNormalized": "92c41da7f883007306b8745b1e41bf3eb8828354c5c8ca57f0e722d593a2192b",
+        "upstreamBlobBytes": "6674"
+      },
+      "helpers/shapef.m": {
+        "sha256UpstreamBlob": "d5bf114d7abacb52938f9cb4123b1703c1416c39b9fcda417213891a688b6783",
+        "sha256LfNormalized": "d5bf114d7abacb52938f9cb4123b1703c1416c39b9fcda417213891a688b6783",
+        "upstreamBlobBytes": "514"
+      },
+      "analysis/shapef.m": {
+        "sha256UpstreamBlob": "d5bf114d7abacb52938f9cb4123b1703c1416c39b9fcda417213891a688b6783",
+        "sha256LfNormalized": "d5bf114d7abacb52938f9cb4123b1703c1416c39b9fcda417213891a688b6783",
+        "upstreamBlobBytes": "514"
+      },
+      "plotters/dispshap.m": {
+        "sha256UpstreamBlob": "740ae7e3d25f72bb66cb6b85bfa6a000f2201e568408ba726250541718cb3dcb",
+        "sha256LfNormalized": "740ae7e3d25f72bb66cb6b85bfa6a000f2201e568408ba726250541718cb3dcb",
+        "upstreamBlobBytes": "8044"
+      },
+      "plotters/dispshp2.m": {
+        "sha256UpstreamBlob": "21e9ee732299b19611138755fbfd26994530abc96ae250856e6c4b1d3fb4175a",
+        "sha256LfNormalized": "21e9ee732299b19611138755fbfd26994530abc96ae250856e6c4b1d3fb4175a",
+        "upstreamBlobBytes": "26480"
+      },
+      "helpers/MxxtoM11.m": {
+        "sha256UpstreamBlob": "8264829cea25005e46738059e07a18553be69bff8bd0672acb886579e2a46ac5",
+        "sha256LfNormalized": "8264829cea25005e46738059e07a18553be69bff8bd0672acb886579e2a46ac5",
+        "upstreamBlobBytes": "1306"
+      },
+      "helpers/stress_to_action.m": {
+        "sha256UpstreamBlob": "3f647b0527dbb49c35756b960ce7c47d7cbc244573bde0520ad7f5eeb23fe44f",
+        "sha256LfNormalized": "3f647b0527dbb49c35756b960ce7c47d7cbc244573bde0520ad7f5eeb23fe44f",
+        "upstreamBlobBytes": "599"
+      }
+    },
+    "note": "batchcufsm5.m adds analysis before helpers using default addpath (prepend), so helpers/ shadows analysis/ for cutwp_prop2, doubler, shapef, stresgen, yieldMP. Note that orig_copy/examples/batchcufsm5.m had line 24 patched to point to the isolated copy; its unmodified upstream blob hash is audited by reference/manifests/audit.py."
+  },
+  "isolationPatches": {
+    "batchcufsm5_location_only.patch": "b0c82265803294666f59fce40debbe8e829780efdd56acd6266233876a25f9e7",
+    "stripmain_observer.patch": "f5649638f076029cb0ce3e97e536c2441c7bbd01785f8bb74dd96d23ad92973a"
+  },
+  "unitProvenance": {
+    "officialBatchcufsm5Units": {
+      "length": "in",
+      "force": "kip",
+      "stressAndModulus": "ksi",
+      "moment": "kip*in",
+      "evidence": [
+        "interface/template.m:60-61,164-182 (kip&in. vs N&mm toggles)",
+        "helpers/templatecalc.m:176-180 (kipin==1 -> E=29500, else E=203000)",
+        "interface/loading.m:48-55 (E<30000 -> fy=50 ksi; E>199000 -> fy=345 MPa)",
+        "examples/batchcufsm5.m:56,101 (E=29500, G=11346.15 rounded, fy=50)"
+      ],
+      "roundedShearModulusNote": "batchcufsm5.m specifies G=11346.15 instead of 29500/(2*(1+0.3))=11346.153846153846. Benchmarks preserve exact upstream G without recomputing from E and nu."
+    },
+    "siConversionFactorsExact": {
+      "inchToMm": 25.4,
+      "kipToN": 4448.2216152605,
+      "ksiToMPa": 6.894757293168361,
+      "basis": "Exact SI definitions: 1 in = 25.4 mm, 1 lb = 0.45359237 kg, g_n = 9.80665 m/s^2"
+    }
+  },
+  "binaryFormat": {
+    "dataType": "IEEE-754 float64 (double)",
+    "byteOrder": "little-endian",
+    "storageOrder": "column-major (MATLAB native Fortran order)",
+    "dofOrderPerTerm": "[U_1, V_1, ..., U_n, V_n, W_1, R_1, ..., W_n, R_n]"
+  },
+  "verificationSummary": {
+    "officialBatchcufsm5": {
+      "origVsObsMaxCurveRelDiff": 0,
+      "origVsObsMaxShapeAbsDiffAligned": 0,
+      "origVsObsMinMac": 1,
+      "origVsSeed42MaxCurveRelDiff": 0,
+      "origVsSeed42MinMac": 1,
+      "scalarVsVecMaxCurveRelDiff": 2.860976085440533e-07,
+      "scalarVsVecMinMac": 0.9999999999997832,
+      "siUnitEquivMaxCurveRelDiff": 4.3186032766606857e-07,
+      "siUnitEquivMinScaledMac": 0.9999999999982853,
+      "siUnitEquivUnscaledMinMac": 0.35105190438781336,
+      "preStripmainMaxStressDevFrom50": 0,
+      "localMinHalfWavelength": 7.054802310718643,
+      "localMinLF": 0.3527087098554456,
+      "distMinHalfWavelength": 43.287612810830595,
+      "distMinLF": 0.5372837447429574
+    },
+    "derivedSmallSuite": {
+      "bcMultitermCases": 6,
+      "ssSingleTermUnionMaxRelDiff": 3.027559615923297e-12,
+      "pureBendingPositiveRootsAtA5": 20,
+      "pureBendingNegativeRootsAtA5": 20,
+      "closedBoxJ": 18297184.0,
+      "closedBoxXsIsNaN": true
+    },
+    "a01AsymmetricAudit": {
+      "sectionName": "AsymmetricUnequalLippedZ_200x80x60x2",
+      "Ixz": 1538714.285714286,
+      "thetaRad": -0.3346315561749226,
+      "thetaDeg": -19.172975860717987,
+      "helpersVsAnalysisM11MaxAbsDiff": 45.57155807365497,
+      "helpersVsAnalysisM11SignRatio": -1,
+      "helpersM11BackCalcRelErr": 1.164153218269348e-16,
+      "analysisM11BackCalcRelErr": 2,
+      "thetaDegVsRawRadMaxStressDiff": 3.7663643370817734,
+      "mxxToM11RoundTripHelpersMaxDiff": 2.842170943040401e-14,
+      "mxxToM11RoundTripAnalysisMaxDiff": 43.04376656761856
+    }
+  },
+  "cases": [
+    {
+      "caseId": "official_batchcufsm5",
+      "caseKind": "Official",
+      "status": "Passed",
+      "directory": "official_batchcufsm5",
+      "description": "Official examples/batchcufsm5.m reproduced in isolated copy (scalar path ifVec=false, 19 nodes, 18 strips after doubler, uniform axial compression +50 ksi, 100 S-S half-wavelengths 1..1000 in, neigs=10)."
+    },
+    {
+      "caseId": "derived_asymmetric_z_a01",
+      "caseKind": "Derived",
+      "status": "DiscrepancyPreservedForReview",
+      "directory": "derived_asymmetric_z_a01",
+      "description": "Asymmetric lipped Z-section (Ixz != 0, theta != 0) comparing helpers/stresgen.m vs analysis/stresgen.m M11 sign, theta radians vs degrees handling, MxxtoM11 consistency, and exact midline force/moment back-integration."
+    },
+    {
+      "caseId": "derived_bc_multiterm",
+      "caseKind": "Derived",
+      "status": "Passed",
+      "directory": "derived_small_suite",
+      "description": "10-node open channel under S-S, C-C, S-C with consecutive [1,2,3] and sparse [1,3,5] longitudinal terms, exporting BC_I1_5 integrals, assembled K/Kg, eigenvalues, and modes."
+    },
+    {
+      "caseId": "derived_pure_bending_indefinite",
+      "caseKind": "Derived",
+      "status": "Passed",
+      "directory": "derived_small_suite",
+      "description": "10-node open channel under pure Mxx bending (indefinite Kg with tension and compression), comparing upstream eigs against full eig(Kff, Kgff) QZ spectrum."
+    },
+    {
+      "caseId": "derived_closed_box",
+      "caseKind": "Derived",
+      "status": "Passed",
+      "directory": "derived_small_suite",
+      "description": "Single-cell closed 170x170x4 mm box (SI units) verifying cutwp_prop2 closed-section J and NaN fields (Xs, Ys, Cw, B1, B2, w) plus S-S and C-C buckling load factors."
+    }
+  ],
+  "files": [
+    {
+      "path": "derived_asymmetric_z_a01/a01_report.json",
+      "bytes": 20123,
+      "sha256": "93a023bca76022f1fc0c5c7375ba2b5744b352aceb2ea99f09b2dfcb13c57f58"
+    },
+    {
+      "path": "derived_small_suite/bc_cc_135_K.bin",
+      "bytes": 115200,
+      "sha256": "42a81f817ee3a2fbfd1cea62e35b77d3e3aba953914e1eb29f4ffe83372eb570"
+    },
+    {
+      "path": "derived_small_suite/bc_cc_135_Kg.bin",
+      "bytes": 115200,
+      "sha256": "06707d0f53471fa9e7dd9657c309f01ee80985b373762b4f6665de78e6b81c0b"
+    },
+    {
+      "path": "derived_small_suite/bc_multiterm.json",
+      "bytes": 108925,
+      "sha256": "cb5b3bd845ffe5bdba60d01e12d7fd8f1b3ef970b6dce978b8048ee2bcd769ff"
+    },
+    {
+      "path": "derived_small_suite/bc_sc_135_K.bin",
+      "bytes": 115200,
+      "sha256": "c4bae6aa8f90e9b341283eb95d83fb4213afcb976bf3ed6faa5181075f852f62"
+    },
+    {
+      "path": "derived_small_suite/bc_sc_135_Kg.bin",
+      "bytes": 115200,
+      "sha256": "ac15b5171f7c72fa2d5ea20244531f1c84b663119a63c5217d3ae1c44cd68343"
+    },
+    {
+      "path": "derived_small_suite/closed_box.json",
+      "bytes": 3873,
+      "sha256": "eea1371c0a82a3a92605a2d13b2b0980606971de13cb9357790b6cc474cc2fd5"
+    },
+    {
+      "path": "derived_small_suite/pb_a30_K.bin",
+      "bytes": 12800,
+      "sha256": "6867a31e6ed72f2ec452fd52820155f6bbd9e56c14648449fb0c1119af2e28cf"
+    },
+    {
+      "path": "derived_small_suite/pb_a30_Kg.bin",
+      "bytes": 12800,
+      "sha256": "de772910f059545b7d1d7f09d99c6df6c5bac9ce86a9f876d6628b4a859c50b0"
+    },
+    {
+      "path": "derived_small_suite/pb_a5_K.bin",
+      "bytes": 12800,
+      "sha256": "ce3751b79fd08c7c961dcecc76b561f0f600bf2f7cbdcf3e726f49685edd4af7"
+    },
+    {
+      "path": "derived_small_suite/pb_a5_Kg.bin",
+      "bytes": 12800,
+      "sha256": "eaf134b0c090ad305651dfa53a7e8ee33764cfbce7f15bc7dd95d5fc94be5a6d"
+    },
+    {
+      "path": "derived_small_suite/pure_bending_indefinite.json",
+      "bytes": 6876,
+      "sha256": "625e5dc400ba56ebccaba774407db098e872c6769f9f1e6dfbb5c701b1ec88ae"
+    },
+    {
+      "path": "official_batchcufsm5/curve.json",
+      "bytes": 29632,
+      "sha256": "1bf17262760294ac26b687e248148f0a1a7ed03af91518cc8874839d4bde20e7"
+    },
+    {
+      "path": "official_batchcufsm5/metadata.json",
+      "bytes": 11448,
+      "sha256": "b4634f30a8b79e14211d91a028d405e4a3c8c8f4a8f9cc3e75610c298f4076e8"
+    },
+    {
+      "path": "official_batchcufsm5/probes/len_001/elem1_k.bin",
+      "bytes": 512,
+      "sha256": "e1d0675834121db9fd07fc85dc358bfa118926740f3f6fbb11f8d19294bce84a"
+    },
+    {
+      "path": "official_batchcufsm5/probes/len_001/elem1_k_l.bin",
+      "bytes": 512,
+      "sha256": "b676d135fbb20eff779aa2cc00ece151e2ae3f4dc74cebed5e55a8d490ab76af"
+    },
+    {
+      "path": "official_batchcufsm5/probes/len_001/elem1_kg.bin",
+      "bytes": 512,
+      "sha256": "2991249a689263fa4bc5e213c3ae8a2674eebed1aea0c76752459c16c1d93846"
+    },
+    {
+      "path": "official_batchcufsm5/probes/len_001/elem1_kg_l.bin",
+      "bytes": 512,
+      "sha256": "f97a6959cf3f9c825a42aca60ec1d57505129de4373a3f16883fbf318c86c8a6"
+    },
+    {
+      "path": "official_batchcufsm5/probes/len_001/elem9_k.bin",
+      "bytes": 512,
+      "sha256": "a48dd95068d6e915fb1120f6c3ffc8a76e5037bf6969a02e7f93003d91883ca1"
+    },
+    {
+      "path": "official_batchcufsm5/probes/len_001/elem9_k_l.bin",
+      "bytes": 512,
+      "sha256": "f00ee0cadfa6410cbb195e481271a6a11ca5130f012fbd38bac8a009723cf6f9"
+    },
+    {
+      "path": "official_batchcufsm5/probes/len_001/elem9_kg.bin",
+      "bytes": 512,
+      "sha256": "23b167dfb521f9e4ec68881c409efae4cd4473c4bfa631e90c099c6a7a77eed9"
+    },
+    {
+      "path": "official_batchcufsm5/probes/len_001/elem9_kg_l.bin",
+      "bytes": 512,
+      "sha256": "f0a68fa8fe733459f0298b8247da2d9781d66835fe1d09dec2f3b769e5df17e2"
+    },
+    {
+      "path": "official_batchcufsm5/probes/len_001/K.bin",
+      "bytes": 46208,
+      "sha256": "aafbc74e04ecc518d44bea75f9ad7c1df42b776efd4b289f9c42b3efa7514145"
+    },
+    {
+      "path": "official_batchcufsm5/probes/len_001/Kg.bin",
+      "bytes": 46208,
+      "sha256": "65cf94c48e504850f5e8ee665396daa07413425a4c465cf4413452187fa66342"
+    },
+    {
+      "path": "official_batchcufsm5/probes/len_001/probe.json",
+      "bytes": 21447,
+      "sha256": "cd69167466be2fa54554510115f9c8db07ebda800676f967be464303e4da4516"
+    },
+    {
+      "path": "official_batchcufsm5/probes/len_020/elem1_k.bin",
+      "bytes": 512,
+      "sha256": "224e0971fa80c11930aaf491cfed9a8b0a178f109c5d962d792201c1a77baf74"
+    },
+    {
+      "path": "official_batchcufsm5/probes/len_020/elem1_k_l.bin",
+      "bytes": 512,
+      "sha256": "634e2165a6d6232a75de2befb3521a832b6252398f9cb0b1a21a1cfd894fd440"
+    },
+    {
+      "path": "official_batchcufsm5/probes/len_020/elem1_kg.bin",
+      "bytes": 512,
+      "sha256": "174c1c402b4398fee564dbe8c786cc1f568ee4ef260b828f07534fbcc4dbb956"
+    },
+    {
+      "path": "official_batchcufsm5/probes/len_020/elem1_kg_l.bin",
+      "bytes": 512,
+      "sha256": "0dce8f7d026c28e684ee1da2f8cb46a16564dacd529f64ca8c2e7b2c8eb337dd"
+    },
+    {
+      "path": "official_batchcufsm5/probes/len_020/elem9_k.bin",
+      "bytes": 512,
+      "sha256": "a57ccfeaa46f6ce55a654cbbf4f23ad2f5b7667b46c464f820e254e8e8c7c401"
+    },
+    {
+      "path": "official_batchcufsm5/probes/len_020/elem9_k_l.bin",
+      "bytes": 512,
+      "sha256": "702aad7c7c1f589bece9d13acae51d3abb73ee3555003285c90bc0b5ab2f9b7e"
+    },
+    {
+      "path": "official_batchcufsm5/probes/len_020/elem9_kg.bin",
+      "bytes": 512,
+      "sha256": "743dcf021861683c4fed5d39beacc2371f5bb1353bff96bde58eb7122c8b6cb7"
+    },
+    {
+      "path": "official_batchcufsm5/probes/len_020/elem9_kg_l.bin",
+      "bytes": 512,
+      "sha256": "39f17ceaeab65f61c406c47b572f706b19d21f187ee3e31bfb52cc72a3cfdf8b"
+    },
+    {
+      "path": "official_batchcufsm5/probes/len_020/K.bin",
+      "bytes": 46208,
+      "sha256": "7a75dfca79664fa40cede1b568f76cb844429e9c448bd84fc975d7d3b1e594df"
+    },
+    {
+      "path": "official_batchcufsm5/probes/len_020/Kg.bin",
+      "bytes": 46208,
+      "sha256": "56e5871dae4bf1f8b4ff4d1f1dfce944acaadeadeda59b9b270e0da4145e2af2"
+    },
+    {
+      "path": "official_batchcufsm5/probes/len_020/probe.json",
+      "bytes": 21571,
+      "sha256": "4eb6d34618adb9ca3414152211c3da52740947c0d7a7e71ced432d9f7438597f"
+    },
+    {
+      "path": "official_batchcufsm5/probes/len_029/elem1_k.bin",
+      "bytes": 512,
+      "sha256": "f499505119571288b73f5e7f6a5ca16b0eb5069dc460e7509d7f6c5bceb329f8"
+    },
+    {
+      "path": "official_batchcufsm5/probes/len_029/elem1_k_l.bin",
+      "bytes": 512,
+      "sha256": "9a7e87a2492c2e46afcaa61f494eefd9c62c924962cd771e96ae91136f383f00"
+    },
+    {
+      "path": "official_batchcufsm5/probes/len_029/elem1_kg.bin",
+      "bytes": 512,
+      "sha256": "dc753a6d908c19c018acf41a2d8faeb478d7dd72cf44ff8112e46cd2104d9494"
+    },
+    {
+      "path": "official_batchcufsm5/probes/len_029/elem1_kg_l.bin",
+      "bytes": 512,
+      "sha256": "c86dc8a185eb3427c33c589dc4d2bd692f693a2f168e20533043154f1fd4954b"
+    },
+    {
+      "path": "official_batchcufsm5/probes/len_029/elem9_k.bin",
+      "bytes": 512,
+      "sha256": "93480de05ecd3876b952f46c312d759f8da119b00398508863de5c89270f69b4"
+    },
+    {
+      "path": "official_batchcufsm5/probes/len_029/elem9_k_l.bin",
+      "bytes": 512,
+      "sha256": "dbe493abe95fcf339ab670a137f5b9fd889ac42eeb81b52d4eb4185c83a9992c"
+    },
+    {
+      "path": "official_batchcufsm5/probes/len_029/elem9_kg.bin",
+      "bytes": 512,
+      "sha256": "54966bdfbeb13cbee3c7ec07669d50c9c5542ccd25a61162127a23dee71bafbf"
+    },
+    {
+      "path": "official_batchcufsm5/probes/len_029/elem9_kg_l.bin",
+      "bytes": 512,
+      "sha256": "6e3e379e86db56dccba1ba2985aed1deb3b910cb13b30c0e92e23af765310fd5"
+    },
+    {
+      "path": "official_batchcufsm5/probes/len_029/K.bin",
+      "bytes": 46208,
+      "sha256": "120e472073dd4b0a457077e6aa015fe42d9297fb72c092a437c2ec5de5d85ba9"
+    },
+    {
+      "path": "official_batchcufsm5/probes/len_029/Kg.bin",
+      "bytes": 46208,
+      "sha256": "5c7f2f26d5aa311a51c934ee30b05c5c1f3992cebf5750a08e451521da0c0b57"
+    },
+    {
+      "path": "official_batchcufsm5/probes/len_029/probe.json",
+      "bytes": 21546,
+      "sha256": "fe4526b29c2e73bdcdf82b24a0a77633cf81f44f5f76aa5b81b34cb5d70e87ef"
+    },
+    {
+      "path": "official_batchcufsm5/probes/len_055/elem1_k.bin",
+      "bytes": 512,
+      "sha256": "8939de10dbcc65d296f5044a506da004285761be9d16f1aea236134a24ec045a"
+    },
+    {
+      "path": "official_batchcufsm5/probes/len_055/elem1_k_l.bin",
+      "bytes": 512,
+      "sha256": "cbc6ef56fdd82ac5c98c81aedfa873c00e3d41a08f63dc0e46afc9f64784c165"
+    },
+    {
+      "path": "official_batchcufsm5/probes/len_055/elem1_kg.bin",
+      "bytes": 512,
+      "sha256": "65fb29089845a373ddaca5700c9035cf5680791d4c43b621d2f980981e0717f2"
+    },
+    {
+      "path": "official_batchcufsm5/probes/len_055/elem1_kg_l.bin",
+      "bytes": 512,
+      "sha256": "2ecbcdc8d4cda269632ff2ba6718b7b2c02758beaa47602a0d322339c0faf33e"
+    },
+    {
+      "path": "official_batchcufsm5/probes/len_055/elem9_k.bin",
+      "bytes": 512,
+      "sha256": "7fb248978c662c23189217c73387915e9707caf26474d11df6b186aa19b9739c"
+    },
+    {
+      "path": "official_batchcufsm5/probes/len_055/elem9_k_l.bin",
+      "bytes": 512,
+      "sha256": "fa8e05a390b0978ef62496cdf378c8d3a65f623f51de8e4e15ab51005bf18f9b"
+    },
+    {
+      "path": "official_batchcufsm5/probes/len_055/elem9_kg.bin",
+      "bytes": 512,
+      "sha256": "93e42557568b63fc455c2a4a40137264ce73cac7a9a782e921a69b51ad41a558"
+    },
+    {
+      "path": "official_batchcufsm5/probes/len_055/elem9_kg_l.bin",
+      "bytes": 512,
+      "sha256": "f31ae3a05bd307d1c43a68d7d3acf0159270481611be54adf659a58679f73c7f"
+    },
+    {
+      "path": "official_batchcufsm5/probes/len_055/K.bin",
+      "bytes": 46208,
+      "sha256": "fc2b1bde1e22d2a6a01eecb5311ab63aaf64953ebcb00cd8e89c52471394ca69"
+    },
+    {
+      "path": "official_batchcufsm5/probes/len_055/Kg.bin",
+      "bytes": 46208,
+      "sha256": "0a15c74b37339cb3af8c07c01e822fbd0af45703d51eda603fa6dd54fabd41c9"
+    },
+    {
+      "path": "official_batchcufsm5/probes/len_055/probe.json",
+      "bytes": 21189,
+      "sha256": "1980aa5f593f188b58e25756f0364f6186737644fc685239cbf0088113060319"
+    },
+    {
+      "path": "official_batchcufsm5/probes/len_100/elem1_k.bin",
+      "bytes": 512,
+      "sha256": "b41cf39f5e61e768c00d2eba322dd219cdd426afa4aa7f8dd45bcc64b95d4b8b"
+    },
+    {
+      "path": "official_batchcufsm5/probes/len_100/elem1_k_l.bin",
+      "bytes": 512,
+      "sha256": "6cca78f2b2fd6dd1b89d8b85634ff801b44f19838c082715d357565648f8cb7c"
+    },
+    {
+      "path": "official_batchcufsm5/probes/len_100/elem1_kg.bin",
+      "bytes": 512,
+      "sha256": "a13aa1dc6e1d4382697cca379d693f915d3d1eee2f9336281331548164006c83"
+    },
+    {
+      "path": "official_batchcufsm5/probes/len_100/elem1_kg_l.bin",
+      "bytes": 512,
+      "sha256": "53c29a3b18332523cf27628c682ad041179e3e4d6e5993b9e0856eeca0ee5052"
+    },
+    {
+      "path": "official_batchcufsm5/probes/len_100/elem9_k.bin",
+      "bytes": 512,
+      "sha256": "2492b2ab0bd02e107f1e6818de65da27086b8dd474964d7f7c0e1066c6e9f359"
+    },
+    {
+      "path": "official_batchcufsm5/probes/len_100/elem9_k_l.bin",
+      "bytes": 512,
+      "sha256": "8750415f832b822c3f11d4595d5d41c5dcddcebeab18e6d5b8d5e051393e0c16"
+    },
+    {
+      "path": "official_batchcufsm5/probes/len_100/elem9_kg.bin",
+      "bytes": 512,
+      "sha256": "a1bc5c35d4ba6094e37c3adc6ee22957878a4d4d82ff914aa8e1294bc9c18da6"
+    },
+    {
+      "path": "official_batchcufsm5/probes/len_100/elem9_kg_l.bin",
+      "bytes": 512,
+      "sha256": "ac202bd76b720831843627f956e5a72435cf35c64cf8a28bb60687d1d21e50fb"
+    },
+    {
+      "path": "official_batchcufsm5/probes/len_100/K.bin",
+      "bytes": 46208,
+      "sha256": "647599faa7b73ec2370ab1911e86ce0d490b4a7276ac57a91d2a935ce908bbf4"
+    },
+    {
+      "path": "official_batchcufsm5/probes/len_100/Kg.bin",
+      "bytes": 46208,
+      "sha256": "9bcfe4d6d3eb8e7c814bce6d02016c7706ba6e80e0618e837f3a4d3f9ce711b1"
+    },
+    {
+      "path": "official_batchcufsm5/probes/len_100/probe.json",
+      "bytes": 21255,
+      "sha256": "112111dc180102751807227f6105bce7e2c79444311834135726066e4b54a273"
+    },
+    {
+      "path": "official_batchcufsm5/shapes.bin",
+      "bytes": 608000,
+      "sha256": "d3a63beab03f7c21635efcb6140e1d62c50d91670383b9fc170dd09146e4ae5e"
+    },
+    {
+      "path": "official_batchcufsm5/shapes.meta.json",
+      "bytes": 351,
+      "sha256": "7a364effd65f5ee8a40beb5804c79b3c51fd91cf138c4ba878fa72e41977a044"
+    }
+  ]
+}

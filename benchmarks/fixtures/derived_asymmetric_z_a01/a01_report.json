@@ -1,0 +1,890 @@
+{
+  "caseId": "derived_asymmetric_z_a01",
+  "caseKind": "Derived",
+  "sectionName": "AsymmetricUnequalLippedZ_200x80x60x2",
+  "units": {
+    "length": "mm",
+    "force": "N",
+    "stress": "MPa",
+    "moment": "N*mm"
+  },
+  "referenceMomentNmm": 1.0E+6,
+  "node": [
+    [
+      1,
+      -60,
+      20,
+      1,
+      1,
+      1,
+      1,
+      0
+    ],
+    [
+      2,
+      -60,
+      10,
+      1,
+      1,
+      1,
+      1,
+      0
+    ],
+    [
+      3,
+      -60,
+      0,
+      1,
+      1,
+      1,
+      1,
+      0
+    ],
+    [
+      4,
+      -30,
+      0,
+      1,
+      1,
+      1,
+      1,
+      0
+    ],
+    [
+      5,
+      0,
+      0,
+      1,
+      1,
+      1,
+      1,
+      0
+    ],
+    [
+      6,
+      0,
+      100,
+      1,
+      1,
+      1,
+      1,
+      0
+    ],
+    [
+      7,
+      0,
+      200,
+      1,
+      1,
+      1,
+      1,
+      0
+    ],
+    [
+      8,
+      40,
+      200,
+      1,
+      1,
+      1,
+      1,
+      0
+    ],
+    [
+      9,
+      80,
+      200,
+      1,
+      1,
+      1,
+      1,
+      0
+    ],
+    [
+      10,
+      80,
+      187.5,
+      1,
+      1,
+      1,
+      1,
+      0
+    ],
+    [
+      11,
+      80,
+      175,
+      1,
+      1,
+      1,
+      1,
+      0
+    ]
+  ],
+  "elem": [
+    [
+      1,
+      1,
+      2,
+      2,
+      100
+    ],
+    [
+      2,
+      2,
+      3,
+      2,
+      100
+    ],
+    [
+      3,
+      3,
+      4,
+      2,
+      100
+    ],
+    [
+      4,
+      4,
+      5,
+      2,
+      100
+    ],
+    [
+      5,
+      5,
+      6,
+      2,
+      100
+    ],
+    [
+      6,
+      6,
+      7,
+      2,
+      100
+    ],
+    [
+      7,
+      7,
+      8,
+      2,
+      100
+    ],
+    [
+      8,
+      8,
+      9,
+      2,
+      100
+    ],
+    [
+      9,
+      9,
+      10,
+      2,
+      100
+    ],
+    [
+      10,
+      10,
+      11,
+      2,
+      100
+    ]
+  ],
+  "propertiesHelpers": {
+    "A": 770,
+    "xcg": 5.7142857142857144,
+    "zcg": 106.2012987012987,
+    "Ixx": 4.8144721320346314E+6,
+    "Izz": 924190.47619047621,
+    "Ixz": 1.5387142857142859E+6,
+    "thetaRad": -0.33463155617492257,
+    "thetaDeg": -19.172975860717987,
+    "I11": 5.3494955110776117E+6,
+    "I22": 389167.097147497,
+    "J": 1026.6666666666667,
+    "Xs": 7.6600783164630535,
+    "Ys": 145.3215226009826,
+    "Cw": 5.7394379535456352E+9,
+    "B1": -80.683132712758422,
+    "B2": 68.792554133259983,
+    "w": [
+      7291.988760200632,
+      6615.3879770360008,
+      5938.78719387137,
+      1579.1415158418913,
+      -2780.5041621875889,
+      -2014.496330541283,
+      -1248.4884988949771,
+      938.650597065719,
+      3125.7896930264151,
+      4030.0387140706266,
+      4934.2877351148381
+    ],
+    "XsIsNaN": false,
+    "YsIsNaN": false,
+    "CwIsNaN": false,
+    "B1IsNaN": false,
+    "B2IsNaN": false,
+    "wHasNaN": false
+  },
+  "propertiesAnalysis": {
+    "A": 770,
+    "xcg": 5.7142857142857144,
+    "zcg": 106.2012987012987,
+    "Ixx": 4.8144721320346314E+6,
+    "Izz": 924190.47619047621,
+    "Ixz": 1.5387142857142859E+6,
+    "thetaRad": -0.33463155617492257,
+    "thetaDeg": -19.172975860717987,
+    "I11": 5.3494955110776117E+6,
+    "I22": 389167.097147497,
+    "J": 1026.6666666666667,
+    "Xs": 7.6600783164630535,
+    "Ys": 145.3215226009826,
+    "Cw": 5.7394379535456352E+9,
+    "B1": -80.683132712758422,
+    "B2": 68.792554133259983,
+    "w": [
+      7291.988760200632,
+      6615.3879770360008,
+      5938.78719387137,
+      1579.1415158418913,
+      -2780.5041621875889,
+      -2014.496330541283,
+      -1248.4884988949771,
+      938.650597065719,
+      3125.7896930264151,
+      4030.0387140706266,
+      4934.2877351148381
+    ],
+    "XsIsNaN": false,
+    "YsIsNaN": false,
+    "CwIsNaN": false,
+    "B1IsNaN": false,
+    "B2IsNaN": false,
+    "wHasNaN": false
+  },
+  "yieldMPComparison": {
+    "fy": 345,
+    "helpersDegrees": {
+      "Py": 265650,
+      "Mxx_y": 7.5223452851831652E+6,
+      "Mzz_y": 2.8525827949622017E+6,
+      "M11_y": 1.5141022803845951E+7,
+      "M22_y": 2.8224086478023296E+6
+    },
+    "analysisDegrees": {
+      "Py": 265650,
+      "Mxx_y": 7.5223452851831652E+6,
+      "Mzz_y": 2.8525827949622017E+6,
+      "M11_y": 1.5141022803845951E+7,
+      "M22_y": 2.8224086478023296E+6
+    },
+    "helpersRawRadians": {
+      "Py": 265650,
+      "Mxx_y": 7.5223452851831652E+6,
+      "Mzz_y": 2.8525827949622017E+6,
+      "M11_y": 1.7315810460673679E+7,
+      "M22_y": 1.817242258051831E+6
+    }
+  },
+  "mxxToM11Unrestrained": {
+    "inputMxx": 1.0E+6,
+    "inputMzz": 0,
+    "M11": 944531.37849816668,
+    "M22": 328421.18541950494
+  },
+  "stressToActionCheck": {
+    "onHelpersM11Stress": {
+      "P": 5.6712179218725159E-13,
+      "M11": 999999.99999999977,
+      "M22": -5.1444546807106994E-11,
+      "B": -2.8648903811453012E-10,
+      "err": 1.5500240302858997E-14
+    },
+    "onAnalysisM11Stress": {
+      "P": -5.6712179218725159E-13,
+      "M11": -999999.99999999977,
+      "M22": 5.1444546807106994E-11,
+      "B": 2.8648903811453012E-10,
+      "err": 1.5500240302858997E-14
+    }
+  },
+  "scenarios": [
+    {
+      "scenarioId": "centroidal_Mxx_unrestrained_helpers",
+      "implementation": "helpers/stresgen.m",
+      "thetapArgumentPassed": -19.172975860717987,
+      "thetapUnitLabel": "degrees",
+      "unsymm": 1,
+      "applied": {
+        "P": 0,
+        "Mxx": 1.0E+6,
+        "Mzz": 0,
+        "M11": 0,
+        "M22": 0
+      },
+      "nodalStresses": [
+        10.302910983832531,
+        5.8636309002833658,
+        1.4243508167342012,
+        -20.748947411788691,
+        -42.922245640311594,
+        1.4705551951800448,
+        45.863356030671675,
+        16.298958392641151,
+        -13.265439245389384,
+        -18.814539349825839,
+        -24.363639454262291
+      ],
+      "maxCompressionStress": 45.863356030671675,
+      "maxCompressionNode1Based": 7,
+      "maxCompressionCoordXZ": [
+        0,
+        200
+      ],
+      "minStress": -42.922245640311594,
+      "minStressNode1Based": 5,
+      "minStressCoordXZ": [
+        0,
+        0
+      ],
+      "backCalculated": {
+        "P": 4.5474735088646412E-13,
+        "Mxx": 1.0000000000000006E+6,
+        "Mzz": 5.0931703299283981E-11,
+        "M11": 944531.37849816738,
+        "M22": 328421.18541950511
+      }
+    },
+    {
+      "scenarioId": "centroidal_Mxx_unrestrained_analysis",
+      "implementation": "analysis/stresgen.m",
+      "thetapArgumentPassed": -19.172975860717987,
+      "thetapUnitLabel": "degrees",
+      "unsymm": 1,
+      "applied": {
+        "P": 0,
+        "Mxx": 1.0E+6,
+        "Mzz": 0,
+        "M11": 0,
+        "M22": 0
+      },
+      "nodalStresses": [
+        10.302910983832531,
+        5.8636309002833658,
+        1.4243508167342012,
+        -20.748947411788691,
+        -42.922245640311594,
+        1.4705551951800448,
+        45.863356030671675,
+        16.298958392641151,
+        -13.265439245389384,
+        -18.814539349825839,
+        -24.363639454262291
+      ],
+      "maxCompressionStress": 45.863356030671675,
+      "maxCompressionNode1Based": 7,
+      "maxCompressionCoordXZ": [
+        0,
+        200
+      ],
+      "minStress": -42.922245640311594,
+      "minStressNode1Based": 5,
+      "minStressCoordXZ": [
+        0,
+        0
+      ],
+      "backCalculated": {
+        "P": 4.5474735088646412E-13,
+        "Mxx": 1.0000000000000006E+6,
+        "Mzz": 5.0931703299283981E-11,
+        "M11": 944531.37849816738,
+        "M22": 328421.18541950511
+      }
+    },
+    {
+      "scenarioId": "centroidal_Mxx_restrained_helpers",
+      "implementation": "helpers/stresgen.m",
+      "thetapArgumentPassed": -19.172975860717987,
+      "thetapUnitLabel": "degrees",
+      "unsymm": 0,
+      "applied": {
+        "P": 0,
+        "Mxx": 1.0E+6,
+        "Mzz": 0,
+        "M11": 0,
+        "M22": 0
+      },
+      "nodalStresses": [
+        -17.90462097136896,
+        -19.981691878782009,
+        -22.058762786195057,
+        -22.058762786195057,
+        -22.058762786195057,
+        -1.2880537120645834,
+        19.482655362065888,
+        19.482655362065888,
+        19.482655362065888,
+        16.886316727799581,
+        14.289978093533271
+      ],
+      "maxCompressionStress": 19.482655362065888,
+      "maxCompressionNode1Based": 7,
+      "maxCompressionCoordXZ": [
+        0,
+        200
+      ],
+      "minStress": -22.058762786195057,
+      "minStressNode1Based": 3,
+      "minStressCoordXZ": [
+        -60,
+        0
+      ],
+      "backCalculated": {
+        "P": -5.6843418860808015E-14,
+        "Mxx": 1.0E+6,
+        "Mzz": -319601.86776779895,
+        "M11": 1.0494954027727556E+6,
+        "M22": 26547.192686196951
+      }
+    },
+    {
+      "scenarioId": "centroidal_Mzz_unrestrained_helpers",
+      "implementation": "helpers/stresgen.m",
+      "thetapArgumentPassed": -19.172975860717987,
+      "thetapUnitLabel": "degrees",
+      "unsymm": 1,
+      "applied": {
+        "P": 0,
+        "Mxx": 0,
+        "Mzz": 1.0E+6,
+        "M11": 0,
+        "M22": 0
+      },
+      "nodalStresses": [
+        88.258345147391822,
+        80.8672457378842,
+        73.476146328376558,
+        4.0982719642864929,
+        -65.279602399803608,
+        8.631391695272713,
+        82.542385790349044,
+        -9.96144669510442,
+        -102.46527918055789,
+        -111.70415344244243,
+        -120.94302770432697
+      ],
+      "maxCompressionStress": 88.258345147391822,
+      "maxCompressionNode1Based": 1,
+      "maxCompressionCoordXZ": [
+        -60,
+        20
+      ],
+      "minStress": -120.94302770432697,
+      "minStressNode1Based": 11,
+      "minStressCoordXZ": [
+        80,
+        175
+      ],
+      "backCalculated": {
+        "P": 2.2737367544323206E-12,
+        "Mxx": 5.8207660913467407E-10,
+        "Mzz": 1.0000000000000002E+6,
+        "M11": -328421.18541950441,
+        "M22": 944531.37849816715
+      }
+    },
+    {
+      "scenarioId": "principal_M11_deg_helpers",
+      "implementation": "helpers/stresgen.m",
+      "thetapArgumentPassed": -19.172975860717987,
+      "thetapUnitLabel": "degrees",
+      "unsymm": 1,
+      "applied": {
+        "P": 0,
+        "Mxx": 0,
+        "Mzz": 0,
+        "M11": 1.0E+6,
+        "M22": 0
+      },
+      "nodalStresses": [
+        -19.254487622366991,
+        -21.020133329597236,
+        -22.785779036827485,
+        -20.943991237925228,
+        -19.102203439022968,
+        -1.445746366720486,
+        16.210710705582,
+        18.666427770785006,
+        21.122144835988021,
+        18.91508770195021,
+        16.7080305679124
+      ],
+      "maxCompressionStress": 21.122144835988021,
+      "maxCompressionNode1Based": 9,
+      "maxCompressionCoordXZ": [
+        80,
+        200
+      ],
+      "minStress": -22.785779036827485,
+      "minStressNode1Based": 3,
+      "minStressCoordXZ": [
+        -60,
+        0
+      ],
+      "backCalculated": {
+        "P": 1.5347723092418164E-12,
+        "Mxx": 944531.37849816692,
+        "Mzz": -328421.18541950488,
+        "M11": 1.0000000000000001E+6,
+        "M22": 6.5483618527650833E-11
+      }
+    },
+    {
+      "scenarioId": "principal_M11_deg_analysis",
+      "implementation": "analysis/stresgen.m",
+      "thetapArgumentPassed": -19.172975860717987,
+      "thetapUnitLabel": "degrees",
+      "unsymm": 1,
+      "applied": {
+        "P": 0,
+        "Mxx": 0,
+        "Mzz": 0,
+        "M11": 1.0E+6,
+        "M22": 0
+      },
+      "nodalStresses": [
+        19.254487622366991,
+        21.020133329597236,
+        22.785779036827485,
+        20.943991237925228,
+        19.102203439022968,
+        1.445746366720486,
+        -16.210710705582,
+        -18.666427770785006,
+        -21.122144835988021,
+        -18.91508770195021,
+        -16.7080305679124
+      ],
+      "maxCompressionStress": 22.785779036827485,
+      "maxCompressionNode1Based": 3,
+      "maxCompressionCoordXZ": [
+        -60,
+        0
+      ],
+      "minStress": -21.122144835988021,
+      "minStressNode1Based": 9,
+      "minStressCoordXZ": [
+        80,
+        200
+      ],
+      "backCalculated": {
+        "P": -1.5347723092418164E-12,
+        "Mxx": -944531.37849816692,
+        "Mzz": 328421.18541950488,
+        "M11": -1.0000000000000001E+6,
+        "M22": -6.5483618527650833E-11
+      }
+    },
+    {
+      "scenarioId": "principal_M22_deg_helpers",
+      "implementation": "helpers/stresgen.m",
+      "thetapArgumentPassed": -19.172975860717987,
+      "thetapUnitLabel": "degrees",
+      "unsymm": 1,
+      "applied": {
+        "P": 0,
+        "Mxx": 0,
+        "Mzz": 0,
+        "M11": 0,
+        "M22": 1.0E+6
+      },
+      "nodalStresses": [
+        86.746470644614817,
+        78.30739170328718,
+        69.868312761959544,
+        -2.9434474372987105,
+        -75.755207636557,
+        8.6355817767193965,
+        93.0263711899958,
+        -4.0559757423485774,
+        -101.13832267469297,
+        -111.68717135135252,
+        -122.23602002801206
+      ],
+      "maxCompressionStress": 93.0263711899958,
+      "maxCompressionNode1Based": 7,
+      "maxCompressionCoordXZ": [
+        0,
+        200
+      ],
+      "minStress": -122.23602002801206,
+      "minStressNode1Based": 11,
+      "minStressCoordXZ": [
+        80,
+        175
+      ],
+      "backCalculated": {
+        "P": 0,
+        "Mxx": 328421.18541950569,
+        "Mzz": 944531.37849816622,
+        "M11": 9.3132257461547852E-10,
+        "M22": 999999.99999999988
+      }
+    },
+    {
+      "scenarioId": "principal_M22_deg_analysis",
+      "implementation": "analysis/stresgen.m",
+      "thetapArgumentPassed": -19.172975860717987,
+      "thetapUnitLabel": "degrees",
+      "unsymm": 1,
+      "applied": {
+        "P": 0,
+        "Mxx": 0,
+        "Mzz": 0,
+        "M11": 0,
+        "M22": 1.0E+6
+      },
+      "nodalStresses": [
+        86.746470644614817,
+        78.30739170328718,
+        69.868312761959544,
+        -2.9434474372987105,
+        -75.755207636557,
+        8.6355817767193965,
+        93.0263711899958,
+        -4.0559757423485774,
+        -101.13832267469297,
+        -111.68717135135252,
+        -122.23602002801206
+      ],
+      "maxCompressionStress": 93.0263711899958,
+      "maxCompressionNode1Based": 7,
+      "maxCompressionCoordXZ": [
+        0,
+        200
+      ],
+      "minStress": -122.23602002801206,
+      "minStressNode1Based": 11,
+      "minStressCoordXZ": [
+        80,
+        175
+      ],
+      "backCalculated": {
+        "P": 0,
+        "Mxx": 328421.18541950569,
+        "Mzz": 944531.37849816622,
+        "M11": 9.3132257461547852E-10,
+        "M22": 999999.99999999988
+      }
+    },
+    {
+      "scenarioId": "principal_M11_rawRad_helpers",
+      "implementation": "helpers/stresgen.m",
+      "thetapArgumentPassed": -0.33463155617492257,
+      "thetapUnitLabel": "raw_radians_bug_sim",
+      "unsymm": 1,
+      "applied": {
+        "P": 0,
+        "Mxx": 0,
+        "Mzz": 0,
+        "M11": 1.0E+6,
+        "M22": 0
+      },
+      "nodalStresses": [
+        -16.185381471346428,
+        -18.054684740618498,
+        -19.923988009890568,
+        -19.891235075220564,
+        -19.85848214055056,
+        -1.1654494478298856,
+        17.527583244890788,
+        17.571253824450793,
+        17.614924404010797,
+        15.278295317420714,
+        12.941666230830625
+      ],
+      "maxCompressionStress": 17.614924404010797,
+      "maxCompressionNode1Based": 9,
+      "maxCompressionCoordXZ": [
+        80,
+        200
+      ],
+      "minStress": -19.923988009890568,
+      "minStressNode1Based": 3,
+      "minStressCoordXZ": [
+        -60,
+        0
+      ],
+      "backCalculated": {
+        "P": 1.1368683772161603E-12,
+        "Mxx": 901650.76323902,
+        "Mzz": -288641.36281911167,
+        "M11": 946433.37686422991,
+        "M22": 23490.388182235249
+      }
+    },
+    {
+      "scenarioId": "principal_M11_rawRad_analysis",
+      "implementation": "analysis/stresgen.m",
+      "thetapArgumentPassed": -0.33463155617492257,
+      "thetapUnitLabel": "raw_radians_bug_sim",
+      "unsymm": 1,
+      "applied": {
+        "P": 0,
+        "Mxx": 0,
+        "Mzz": 0,
+        "M11": 1.0E+6,
+        "M22": 0
+      },
+      "nodalStresses": [
+        16.185381471346428,
+        18.054684740618498,
+        19.923988009890568,
+        19.891235075220564,
+        19.85848214055056,
+        1.1654494478298856,
+        -17.527583244890788,
+        -17.571253824450793,
+        -17.614924404010797,
+        -15.278295317420714,
+        -12.941666230830625
+      ],
+      "maxCompressionStress": 19.923988009890568,
+      "maxCompressionNode1Based": 3,
+      "maxCompressionCoordXZ": [
+        -60,
+        0
+      ],
+      "minStress": -17.614924404010797,
+      "minStressNode1Based": 9,
+      "minStressCoordXZ": [
+        80,
+        200
+      ],
+      "backCalculated": {
+        "P": -1.1368683772161603E-12,
+        "Mxx": -901650.76323902,
+        "Mzz": 288641.36281911167,
+        "M11": -946433.37686422991,
+        "M22": -23490.388182235249
+      }
+    },
+    {
+      "scenarioId": "mxxToM11_roundtrip_helpers",
+      "implementation": "helpers/stresgen.m",
+      "thetapArgumentPassed": -19.172975860717987,
+      "thetapUnitLabel": "degrees",
+      "unsymm": 1,
+      "applied": {
+        "P": 0,
+        "Mxx": 0,
+        "Mzz": 0,
+        "M11": 944531.37849816668,
+        "M22": 328421.18541950494
+      },
+      "nodalStresses": [
+        10.302910983832504,
+        5.8636309002833435,
+        1.4243508167341865,
+        -20.748947411788684,
+        -42.922245640311566,
+        1.4705551951800422,
+        45.863356030671653,
+        16.298958392641151,
+        -13.265439245389366,
+        -18.814539349825811,
+        -24.363639454262266
+      ],
+      "maxCompressionStress": 45.863356030671653,
+      "maxCompressionNode1Based": 7,
+      "maxCompressionCoordXZ": [
+        0,
+        200
+      ],
+      "minStress": -42.922245640311566,
+      "minStressNode1Based": 5,
+      "minStressCoordXZ": [
+        0,
+        0
+      ],
+      "backCalculated": {
+        "P": 1.0231815394945443E-12,
+        "Mxx": 1.0000000000000002E+6,
+        "Mzz": -1.0913936421275139E-10,
+        "M11": 944531.37849816715,
+        "M22": 328421.185419505
+      }
+    },
+    {
+      "scenarioId": "mxxToM11_roundtrip_analysis",
+      "implementation": "analysis/stresgen.m",
+      "thetapArgumentPassed": -19.172975860717987,
+      "thetapUnitLabel": "degrees",
+      "unsymm": 1,
+      "applied": {
+        "P": 0,
+        "Mxx": 0,
+        "Mzz": 0,
+        "M11": 944531.37849816668,
+        "M22": 328421.18541950494
+      },
+      "nodalStresses": [
+        46.675846456292867,
+        45.571981920322813,
+        44.468117384352766,
+        18.815566418633395,
+        -6.83698454708599,
+        4.2016608126144757,
+        15.240306172314947,
+        -18.963095115310903,
+        -53.166496402936765,
+        -54.546327072899317,
+        -55.926157742861875
+      ],
+      "maxCompressionStress": 46.675846456292867,
+      "maxCompressionNode1Based": 1,
+      "maxCompressionCoordXZ": [
+        -60,
+        20
+      ],
+      "minStress": -55.926157742861875,
+      "minStressNode1Based": 11,
+      "minStressCoordXZ": [
+        80,
+        175
+      ],
+      "backCalculated": {
+        "P": -2.2737367544323206E-13,
+        "Mxx": -784279.04993529408,
+        "Mzz": 620408.22998457379,
+        "M11": -944531.37849816645,
+        "M22": 328421.18541950482
+      }
+    }
+  ],
+  "keyFindings": {
+    "helpersVsAnalysisM11MaxAbsDiff": 45.57155807365497,
+    "helpersVsAnalysisM11SignRatio": -1,
+    "helpersVsAnalysisM11ExactOppositeMaxErr": 0,
+    "helpersM11BackCalcM11": 1.0000000000000001E+6,
+    "helpersM11BackCalcRelErr": 1.1641532182693481E-16,
+    "analysisM11BackCalcM11": -1.0000000000000001E+6,
+    "analysisM11BackCalcRelErr": 2,
+    "thetaDegVsRawRadMaxStressDiff": 3.7663643370817734,
+    "mxxToM11RoundTripHelpersMaxDiff": 2.8421709430404007E-14,
+    "mxxToM11RoundTripAnalysisMaxDiff": 43.043766567618562,
+    "upstreamCallerAudit": {
+      "batchcufsm5Line97ConvertsToDegrees": true,
+      "loadingLine58ConvertsToDegrees": true,
+      "plasticbuildLine72To80OmitsConversionPassesRadians": true,
+      "grospropLine50ReturnsDegreesDirectly": true,
+      "cutwpProp2ReturnsRadians": true,
+      "status": "DiscrepancyPreservedPendingCodexAndEReview"
+    }
+  }
+}
