@@ -1,0 +1,426 @@
+{
+  "schemaVersion": "1.0.0",
+  "manifestKind": "Animusphere.TaskFCB.ClassificationBenchmarkCandidatePreliminary",
+  "candidateVersion": "FC-B-v0",
+  "status": "CandidatePreliminaryPendingFcReview",
+  "governance": {
+    "formalTaskSpecExists": false,
+    "fcIndependentCodexReviewCompleted": false,
+    "productionClassificationApproved": false,
+    "supersedesFrozenFixtures": false,
+    "st170ProductionStatus": "Unclassified",
+    "st170IsEligibleForDesignCodeInput": false,
+    "promotionPolicy": "Preliminary candidate benchmark and numerical experiment data only. Requires independent Codex review of Task FC, formal FC-B task specification, and independent 3D shell FE verification before any production classification approval or lifting of ST170 Unclassified status."
+  },
+  "generatedUtc": "2026-12-05T18:48:32Z",
+  "gitLineage": {
+    "mainRepoBaseCommit": "725b1e3fdd36cf8fd63d088f6ca36f177f9287b3",
+    "fcResearchReferenceCommit": "72267e76a9d9963efde9f77daab6a39bd73636db",
+    "fcResearchReferenceWorktree": "D:/00-Code/Animusphere-fc (read-only reference)"
+  },
+  "upstream": {
+    "repository": "https://github.com/thinwalled/cufsm-git",
+    "commit": "ab449cef8d05bb489df591d2e5b4e74571a793f5",
+    "license": "MIT (Copyright (c) 2023 Benjamin W. Schafer)",
+    "sourceRepoReadOnlyVerified": true,
+    "keyFileSha256": {
+      "analysis/fcFSM/stripmain_fcFSM.m": "c1299b1b133e3a6f73b3590807b1a027abec06d3b29dbf03f02bf97004c698e8",
+      "analysis/fcFSM/SecAnal_fcFSM.m": "62a2ca5190c2230514113f8430cefd359950572230e8f7d5c3220455f7eb5b4b",
+      "analysis/cFSM/base_column.m": "ca515f87660abd8845676e3c59fe09f2fbceb8b0cd666c0802d20a2b469c24b5",
+      "analysis/cFSM/classify.m": "320f4a9d8f1422cebc0e88aaa6e522b87a2f51b7f896ab1608c33139761b31d2",
+      "analysis/cFSM/mode_class.m": "8816cd29830d4a7461a4885874a4d675d1bdd4382c090485e520a29a09030d80"
+    }
+  },
+  "environment": {
+    "matlabVersion": "26.2.0.3386108 (R2026b)",
+    "maxNumCompThreads": 1,
+    "rngAlgorithm": "twister",
+    "rngSeed": 0,
+    "pythonVersion": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+    "osPlatform": "Windows-10-10.0.26300-SP0"
+  },
+  "frozenFixtureIntegrity": {
+    "frozenManifestPath": "benchmarks/fixtures/manifest.json",
+    "frozenManifestSha256": "ba143be4736c3a604cafd52eb3f1f4fcc857e96b92bd566e2f7b5a1c25e64d94",
+    "frozenManifestMatchesExpected": true,
+    "frozenFilesChecked": 71,
+    "frozenMismatches": [],
+    "allFrozenFixturesIntact": true
+  },
+  "twoPassRepeatability": {
+    "comparedSubdirs": [
+      "cases",
+      "binaries"
+    ],
+    "totalDeterministicFiles": 56,
+    "byteIdenticalCount": 56,
+    "onlyInRun1": [],
+    "onlyInRun2": [],
+    "hashDifferences": [],
+    "allDeterministicFilesByteIdentical": true
+  },
+  "independentPythonBinaryVerificationSummary": {
+    "verifiedFixtureCount": 8,
+    "maxShareDiffVsMatlabGlobalPct": 2.2088144646659202e-09,
+    "maxClosureErrorGlobalAbsPct": 4.263256414560601e-14,
+    "maxOrthogonalityErrorGlobalDG": 1.779409118341729e-16,
+    "allPassed": true
+  },
+  "fileCount": 59,
+  "files": [
+    {
+      "path": "binaries/G1_open_C120_a600/J_B_D.bin",
+      "category": "binary",
+      "bytes": 1088,
+      "sha256": "699cc08bf673b7495f499141dba106c16bafef47b4421d8757af58b0d32b32bd"
+    },
+    {
+      "path": "binaries/G1_open_C120_a600/J_B_GD.bin",
+      "category": "binary",
+      "bytes": 2720,
+      "sha256": "cdcdd2fc1514462808acb98a30714394a0c0a52d69f5d32146b0339aae9cd21c"
+    },
+    {
+      "path": "binaries/G1_open_C120_a600/K_B.bin",
+      "category": "binary",
+      "bytes": 36992,
+      "sha256": "c66a977a8d738875d04ec48d8338efadefc1d06b26ce58b3366aaa5d42194389"
+    },
+    {
+      "path": "binaries/G1_open_C120_a600/Kg_B.bin",
+      "category": "binary",
+      "bytes": 36992,
+      "sha256": "fa93712974d197a84e2e263fa4489e2c0f5ce86a5a821a7822a725cf8b7a53d1"
+    },
+    {
+      "path": "binaries/G1_open_C120_a600/meta.json",
+      "category": "binary_meta",
+      "bytes": 1961,
+      "sha256": "2645d35655732b496233c6ce2136809ed6d7724e7b5b8d28301d24dc6898033b"
+    },
+    {
+      "path": "binaries/G1_open_C120_a600/modes_free.bin",
+      "category": "binary",
+      "bytes": 3264,
+      "sha256": "489847b9a7a3dfc19cc8c9bbeefdf05599ad604b8a910181b1e0db18d437697f"
+    },
+    {
+      "path": "binaries/G2_SHS170x170x4_axial_a200/J_B_D.bin",
+      "category": "binary",
+      "bytes": 512,
+      "sha256": "f36e3819d0ee8100c135de7dfea232c14d1fa0f1313d29a38098af007c0b3a5d"
+    },
+    {
+      "path": "binaries/G2_SHS170x170x4_axial_a200/J_B_GD.bin",
+      "category": "binary",
+      "bytes": 2048,
+      "sha256": "bc6d13362b586566aaecf9a024bc2acb0d5b7f7adf53d52232f54252c6bf90d4"
+    },
+    {
+      "path": "binaries/G2_SHS170x170x4_axial_a200/K_B.bin",
+      "category": "binary",
+      "bytes": 32768,
+      "sha256": "f95594f047a1b30f01a55303b612f0f5a9ec133e7e2def46dc57175552453422"
+    },
+    {
+      "path": "binaries/G2_SHS170x170x4_axial_a200/Kg_B.bin",
+      "category": "binary",
+      "bytes": 32768,
+      "sha256": "a3ffdd3df52897fcc2a08ff2a497209d8a167e2b5be4145032fc23590ca58a72"
+    },
+    {
+      "path": "binaries/G2_SHS170x170x4_axial_a200/meta.json",
+      "category": "binary_meta",
+      "bytes": 1971,
+      "sha256": "944a103264d7d229eb7530434966d3bd651de0e22067f3f16ee93b0393ff9540"
+    },
+    {
+      "path": "binaries/G2_SHS170x170x4_axial_a200/modes_free.bin",
+      "category": "binary",
+      "bytes": 3072,
+      "sha256": "f275cf1cca7b70f20fbddb1c2364e4e83c8fe904f63125551e322d5f4f93ea0c"
+    },
+    {
+      "path": "binaries/G3_ST170_t4_4x4_axial_a1000/J_B_D.bin",
+      "category": "binary",
+      "bytes": 1024,
+      "sha256": "b537cc894b94bab6ef24655c18c85ddb16b2f0a1955df823c2bce30c2bb51b2c"
+    },
+    {
+      "path": "binaries/G3_ST170_t4_4x4_axial_a1000/J_B_GD.bin",
+      "category": "binary",
+      "bytes": 4096,
+      "sha256": "138c61a42e245e2f6fb024954beda0c9ee138eeefe322cc14355866d751109ab"
+    },
+    {
+      "path": "binaries/G3_ST170_t4_4x4_axial_a1000/K_B.bin",
+      "category": "binary",
+      "bytes": 131072,
+      "sha256": "a76c0ca54a01f446151001b884b8244b33e9aab5f8f4eb0f8d8800b4f8fae486"
+    },
+    {
+      "path": "binaries/G3_ST170_t4_4x4_axial_a1000/Kg_B.bin",
+      "category": "binary",
+      "bytes": 131072,
+      "sha256": "d8b3861a84c4f1e7ee3b733f159ca440b68d22c027b8dd31e815fad04119d1c7"
+    },
+    {
+      "path": "binaries/G3_ST170_t4_4x4_axial_a1000/meta.json",
+      "category": "binary_meta",
+      "bytes": 2175,
+      "sha256": "b492820f221644e0f92f11f88b91d8d97f9b0aab615dbbe77d615ceace16171b"
+    },
+    {
+      "path": "binaries/G3_ST170_t4_4x4_axial_a1000/modes_free.bin",
+      "category": "binary",
+      "bytes": 6144,
+      "sha256": "93b4e1e47ded68d60de268748b85408f182f319320bda6e8c5b2148ab0951910"
+    },
+    {
+      "path": "binaries/G5_ST170_t4_4x4_bend_L3000_MixedGD/J_B_D.bin",
+      "category": "binary",
+      "bytes": 1024,
+      "sha256": "b537cc894b94bab6ef24655c18c85ddb16b2f0a1955df823c2bce30c2bb51b2c"
+    },
+    {
+      "path": "binaries/G5_ST170_t4_4x4_bend_L3000_MixedGD/J_B_GD.bin",
+      "category": "binary",
+      "bytes": 4096,
+      "sha256": "138c61a42e245e2f6fb024954beda0c9ee138eeefe322cc14355866d751109ab"
+    },
+    {
+      "path": "binaries/G5_ST170_t4_4x4_bend_L3000_MixedGD/K_B.bin",
+      "category": "binary",
+      "bytes": 131072,
+      "sha256": "aa5d6b9e41fbb3863b510161cf24a2e36e74762cf925fdd481c430844cfa1a1d"
+    },
+    {
+      "path": "binaries/G5_ST170_t4_4x4_bend_L3000_MixedGD/Kg_B.bin",
+      "category": "binary",
+      "bytes": 131072,
+      "sha256": "79ca899e963b81305218996a40b4f7431d2907286767fc5566cb48b43d376396"
+    },
+    {
+      "path": "binaries/G5_ST170_t4_4x4_bend_L3000_MixedGD/meta.json",
+      "category": "binary_meta",
+      "bytes": 2125,
+      "sha256": "4b7e7b216776d4ff041d3f82c0c2e938303817a47c6031df47a8acf779131a62"
+    },
+    {
+      "path": "binaries/G5_ST170_t4_4x4_bend_L3000_MixedGD/modes_free.bin",
+      "category": "binary",
+      "bytes": 6144,
+      "sha256": "7618d4e7601cdd50a8a9f43d91f6e28905c5e028aa1261ede5d874f91eb6008d"
+    },
+    {
+      "path": "binaries/G6_ST170_t4_4x4_SC_L6000_m1_3_bend/J_B_D.bin",
+      "category": "binary",
+      "bytes": 9216,
+      "sha256": "6c21e305741f234a9409bdc2257e373a6847703c76a763e2a2ea24b0b673297d"
+    },
+    {
+      "path": "binaries/G6_ST170_t4_4x4_SC_L6000_m1_3_bend/J_B_GD.bin",
+      "category": "binary",
+      "bytes": 36864,
+      "sha256": "dbb79732347e172c27236c169ee4c6b27e612653aa7a296d6d7f2b9d550599fe"
+    },
+    {
+      "path": "binaries/G6_ST170_t4_4x4_SC_L6000_m1_3_bend/K_B.bin",
+      "category": "binary",
+      "bytes": 1179648,
+      "sha256": "676f1614c643f744d251ccf8b9aaac9fa2ddd2c79e439adee833994d8e099ada"
+    },
+    {
+      "path": "binaries/G6_ST170_t4_4x4_SC_L6000_m1_3_bend/Kg_B.bin",
+      "category": "binary",
+      "bytes": 1179648,
+      "sha256": "ad2b4d8629d45c7eec554aaedfbcd40e33e293e894cdc9fb25975b12c798d7da"
+    },
+    {
+      "path": "binaries/G6_ST170_t4_4x4_SC_L6000_m1_3_bend/meta.json",
+      "category": "binary_meta",
+      "bytes": 2192,
+      "sha256": "6d8caa63100138e0e07cbaa5c681ce1f1320fe32b0a74024e7206c5ef9fc094a"
+    },
+    {
+      "path": "binaries/G6_ST170_t4_4x4_SC_L6000_m1_3_bend/modes_free.bin",
+      "category": "binary",
+      "bytes": 18432,
+      "sha256": "b8682b0c931b44d79b95b918d742ff5ff53f321ad0c95d78c652be618ec1c377"
+    },
+    {
+      "path": "binaries/G7_ST170_t4_4x4_cluster_GG_L6000/J_B_D.bin",
+      "category": "binary",
+      "bytes": 1024,
+      "sha256": "b537cc894b94bab6ef24655c18c85ddb16b2f0a1955df823c2bce30c2bb51b2c"
+    },
+    {
+      "path": "binaries/G7_ST170_t4_4x4_cluster_GG_L6000/J_B_GD.bin",
+      "category": "binary",
+      "bytes": 4096,
+      "sha256": "138c61a42e245e2f6fb024954beda0c9ee138eeefe322cc14355866d751109ab"
+    },
+    {
+      "path": "binaries/G7_ST170_t4_4x4_cluster_GG_L6000/K_B.bin",
+      "category": "binary",
+      "bytes": 131072,
+      "sha256": "a752174d0b40359a75e599ad978c6840e8b8d5a453afd00be9880c0676f66520"
+    },
+    {
+      "path": "binaries/G7_ST170_t4_4x4_cluster_GG_L6000/Kg_B.bin",
+      "category": "binary",
+      "bytes": 131072,
+      "sha256": "6f1a2522cadc95562d116e36be4a362dbcea0aced6e3d1db4d79aa69f41e730a"
+    },
+    {
+      "path": "binaries/G7_ST170_t4_4x4_cluster_GG_L6000/meta.json",
+      "category": "binary_meta",
+      "bytes": 2140,
+      "sha256": "d58af4b2049499b1e33ee720691b149565fc8725c30c781ddb5949b8a197615d"
+    },
+    {
+      "path": "binaries/G7_ST170_t4_4x4_cluster_GG_L6000/modes_free.bin",
+      "category": "binary",
+      "bytes": 6144,
+      "sha256": "8115b6b6a2cf4b7130cc73eec8fbd0f2a26dfdfdf4fa8b0ff40cc58ff543f108"
+    },
+    {
+      "path": "binaries/G7_ST170_t4_4x4_cluster_LG_crossing/J_B_D.bin",
+      "category": "binary",
+      "bytes": 1024,
+      "sha256": "b537cc894b94bab6ef24655c18c85ddb16b2f0a1955df823c2bce30c2bb51b2c"
+    },
+    {
+      "path": "binaries/G7_ST170_t4_4x4_cluster_LG_crossing/J_B_GD.bin",
+      "category": "binary",
+      "bytes": 4096,
+      "sha256": "138c61a42e245e2f6fb024954beda0c9ee138eeefe322cc14355866d751109ab"
+    },
+    {
+      "path": "binaries/G7_ST170_t4_4x4_cluster_LG_crossing/K_B.bin",
+      "category": "binary",
+      "bytes": 131072,
+      "sha256": "0d28c322c7eb4d1369301ebb962cb92f2858561548fb8091f1591c48e52f78d6"
+    },
+    {
+      "path": "binaries/G7_ST170_t4_4x4_cluster_LG_crossing/Kg_B.bin",
+      "category": "binary",
+      "bytes": 131072,
+      "sha256": "f9c5eb9f98711696d74a04e1a0857217a49cf2495a2a11f021608f4be5160147"
+    },
+    {
+      "path": "binaries/G7_ST170_t4_4x4_cluster_LG_crossing/meta.json",
+      "category": "binary_meta",
+      "bytes": 2100,
+      "sha256": "14e3d43e7cc62d0bfdb0f07c56e08a75aabd5b1cdcb291d4de1500a89d0b637a"
+    },
+    {
+      "path": "binaries/G7_ST170_t4_4x4_cluster_LG_crossing/modes_free.bin",
+      "category": "binary",
+      "bytes": 6144,
+      "sha256": "1272e3c58ad4782637cc5b26bb4f2952f96bd5ab3ca51941e43b6267790ebd1c"
+    },
+    {
+      "path": "binaries/G8_Official_A5_constrained_m1_2_L600/J_B_D.bin",
+      "category": "binary",
+      "bytes": 4224,
+      "sha256": "634a3b2dff9dd14325c556b009cb0a02106baa158416d16c91799cd8b99ed7a3"
+    },
+    {
+      "path": "binaries/G8_Official_A5_constrained_m1_2_L600/J_B_GD.bin",
+      "category": "binary",
+      "bytes": 10560,
+      "sha256": "e59f69327b9f858afc6c2a48db857d706ae6389708ca3fb9199d4453a627d0c4"
+    },
+    {
+      "path": "binaries/G8_Official_A5_constrained_m1_2_L600/K_B.bin",
+      "category": "binary",
+      "bytes": 139392,
+      "sha256": "897b4e2fc5b8f7777cbd805d8643279ba8121aa21d59f91068ccb802e72f6e8e"
+    },
+    {
+      "path": "binaries/G8_Official_A5_constrained_m1_2_L600/Kg_B.bin",
+      "category": "binary",
+      "bytes": 139392,
+      "sha256": "eb25df6101152ddfe0245f7d3753fb70d7a4eaad10742d800ff010a647b64f7d"
+    },
+    {
+      "path": "binaries/G8_Official_A5_constrained_m1_2_L600/meta.json",
+      "category": "binary_meta",
+      "bytes": 1998,
+      "sha256": "e5d2c62c1d58677306b18496d51b0a2c337935301f386d48aa2ed47b0130964c"
+    },
+    {
+      "path": "binaries/G8_Official_A5_constrained_m1_2_L600/modes_free.bin",
+      "category": "binary",
+      "bytes": 6336,
+      "sha256": "e9a7fdd1d8903b90dd6c3c58b6b0004573f869a695eccab1a59f7443c3c2bc94"
+    },
+    {
+      "path": "cases/G1_open_section_ldg.json",
+      "category": "case",
+      "bytes": 180271,
+      "sha256": "9b2d092936494bba88b5dd48aed469720a9a1c249f829da21597f00b89e2539a"
+    },
+    {
+      "path": "cases/G2_sharp_closed_sections.json",
+      "category": "case",
+      "bytes": 192714,
+      "sha256": "dcb3bcefdaf2c45730b9153d02cc44720b46b6380fd3eec62576c7dd9eeaed79"
+    },
+    {
+      "path": "cases/G3_st170_r40.json",
+      "category": "case",
+      "bytes": 344339,
+      "sha256": "db0175356c98ca98a3995d04b394aae9143dbfb99d9a9a5dee54e7a136e7d6bd"
+    },
+    {
+      "path": "cases/G4_corner_strip_identification.json",
+      "category": "case",
+      "bytes": 37725,
+      "sha256": "29bd3d6de289ac51eeb503c4b23cefa00bb4a19ceed8ebbabf2564a18017c07a"
+    },
+    {
+      "path": "cases/G5_mixed_gd_modes.json",
+      "category": "case",
+      "bytes": 16419,
+      "sha256": "f25938edb1da90d1a5cff21aacd08e721b71a771df3b253f841e4635f952f922"
+    },
+    {
+      "path": "cases/G6_mesh_and_term_convergence.json",
+      "category": "case",
+      "bytes": 142736,
+      "sha256": "4549ab8e73989c93a6c688d2f7713796c067bb2f28ece55d2f08f1657baba993"
+    },
+    {
+      "path": "cases/G7_cluster_rotation_invariance.json",
+      "category": "case",
+      "bytes": 17084,
+      "sha256": "f666be8c49ec5b0daef8b62aa8304f99dc6433686504e87cfc1787b153a58f9c"
+    },
+    {
+      "path": "cases/G8_energy_projection_and_closure.json",
+      "category": "case",
+      "bytes": 11987,
+      "sha256": "ad475bc98c23177cdd7fe78b0c14157abd2cd9460fc5e98290a3574809ff4ddc"
+    },
+    {
+      "path": "independent_python_verification.json",
+      "category": "verification",
+      "bytes": 11159,
+      "sha256": "06643c61681a522d428997e997637c823ea353d303413ed252427b7c12865a62"
+    },
+    {
+      "path": "logs/matlab_runs.json",
+      "category": "log",
+      "bytes": 801,
+      "sha256": "f8c4ee62ee093f8d0e9790d52769fc4afbb5058dc7c4e321c13bcb07df9bca3a"
+    },
+    {
+      "path": "logs/timing_benchmark.json",
+      "category": "log",
+      "bytes": 1490,
+      "sha256": "635c20f8e680f576aae297ca7221933f8c5fec593085c0f4a2434a86c4bba4cb"
+    }
+  ]
+}

@@ -1,0 +1,636 @@
+{
+  "groupId": "G7_cluster_rotation_invariance",
+  "status": "CandidatePreliminaryPendingFcReview",
+  "same_class_ST170_L6000_axial": {
+    "label": "ST170_t4_4x4_SS_L6000_axial",
+    "clusterDimension": 2,
+    "clusterLambdas": [
+      241.25090700019587,
+      241.25090710219214
+    ],
+    "relativeEigenvalueSpread": 4.2278091037424493E-10,
+    "invariantBoundsPct": {
+      "G_minMax": [
+        99.982553061024078,
+        99.982553061031481
+      ],
+      "G_traceMean": 99.982553061027772,
+      "G_spread": 7.4038553066202439E-12,
+      "D_minMax": [
+        4.0155123033967628E-28,
+        1.6399521149877166E-19
+      ],
+      "D_traceMean": 8.1997605950161453E-20,
+      "D_spread": 1.6399521109722042E-19,
+      "L_minMax": [
+        0.017446938968523892,
+        0.017446938975917984
+      ],
+      "L_traceMean": 0.017446938972220938,
+      "L_spread": 7.3940922828974465E-12,
+      "maxSpreadPct": 7.4038553066202439E-12
+    },
+    "triggersClusterBasisAmbiguousGateAt5Pct": false,
+    "observedVec1GSwingPct": 7.474909580196254E-12,
+    "observedVec1LSwingPct": 7.3739486738944038E-12,
+    "maxInvariantSpectrumDriftPct": 4.5793230318835754E-14,
+    "maxInvariantTraceDriftPct": 2.2204460492503131E-14,
+    "rotationSweep": [
+      {
+        "angleDeg": 0,
+        "rotatedVec1SharesGDLClosure": [
+          99.982553061031453,
+          1.6316315631596744E-19,
+          0.017446938968576225,
+          -2.8421709430404007E-14
+        ],
+        "rotatedVec2SharesGDLClosure": [
+          99.982553061023978,
+          8.3201822302423008E-22,
+          0.017446938975950177,
+          7.1054273576010019E-14
+        ]
+      },
+      {
+        "angleDeg": 15,
+        "rotatedVec1SharesGDLClosure": [
+          99.98255306103097,
+          1.5811473655943662E-19,
+          0.017446938969072397,
+          -4.2632564145606011E-14
+        ],
+        "rotatedVec2SharesGDLClosure": [
+          99.982553061024547,
+          5.8804527955807433E-21,
+          0.017446938975454011,
+          0
+        ]
+      },
+      {
+        "angleDeg": 30,
+        "rotatedVec1SharesGDLClosure": [
+          99.982553061029577,
+          1.326707467414354E-19,
+          0.017446938970423539,
+          0
+        ],
+        "rotatedVec2SharesGDLClosure": [
+          99.982553061025911,
+          3.132441096087399E-20,
+          0.017446938974102866,
+          -1.4210854715202004E-14
+        ]
+      },
+      {
+        "angleDeg": 45,
+        "rotatedVec1SharesGDLClosure": [
+          99.98255306102773,
+          9.3648973604253487E-20,
+          0.017446938972267623,
+          0
+        ],
+        "rotatedVec2SharesGDLClosure": [
+          99.98255306102773,
+          7.0346230236915887E-20,
+          0.017446938972258786,
+          1.4210854715202004E-14
+        ]
+      },
+      {
+        "angleDeg": 60,
+        "rotatedVec1SharesGDLClosure": [
+          99.982553061025925,
+          5.1505194067907921E-20,
+          0.017446938974110517,
+          -2.8421709430404007E-14
+        ],
+        "rotatedVec2SharesGDLClosure": [
+          99.98255306102962,
+          1.1249006898481578E-19,
+          0.017446938970415889,
+          -4.2632564145606011E-14
+        ]
+      },
+      {
+        "angleDeg": 75,
+        "rotatedVec1SharesGDLClosure": [
+          99.982553061024532,
+          1.7531834689010272E-20,
+          0.017446938975458428,
+          1.4210854715202004E-14
+        ],
+        "rotatedVec2SharesGDLClosure": [
+          99.982553061030956,
+          1.464633663675422E-19,
+          0.017446938969067977,
+          -2.8421709430404007E-14
+        ]
+      },
+      {
+        "angleDeg": 90,
+        "rotatedVec1SharesGDLClosure": [
+          99.982553061023978,
+          8.3201822302423008E-22,
+          0.017446938975950173,
+          7.1054273576010019E-14
+        ],
+        "rotatedVec2SharesGDLClosure": [
+          99.982553061031453,
+          1.6316315631596744E-19,
+          0.017446938968576232,
+          -2.8421709430404007E-14
+        ]
+      }
+    ]
+  },
+  "same_class_SHS170_a200_axial": {
+    "description": "SHS 170x170x4 axial a=200mm S-S top-10 spectrum and first repeated-root cluster rotation test.",
+    "lambdasTop10": [
+      455.64574728289824,
+      716.23057898680827,
+      716.23057898680872,
+      1166.9977092630495,
+      3503.4922285433022,
+      5139.503263087111,
+      5139.5032630871146,
+      7119.8150127350573,
+      15342.325228544058,
+      19725.707044445451
+    ],
+    "relGaps": [
+      0.57190225796647209,
+      6.3491753106905505E-16,
+      0.62936035335701979,
+      2.0021414787144112,
+      0.46696579521857162,
+      7.0784638531516612E-16,
+      0.38531189655446207,
+      1.154876945693333,
+      0.28570518162046316
+    ],
+    "sharesTop10": [
+      [
+        4.2751115153776066E-29,
+        1.2429818552071367E-29,
+        100,
+        0
+      ],
+      [
+        0.629085294731504,
+        1.178406976283207E-29,
+        99.3709147052685,
+        -1.4210854715202004E-14
+      ],
+      [
+        0.62908529473150421,
+        2.5306657848794584E-30,
+        99.370914705268476,
+        1.4210854715202004E-14
+      ],
+      [
+        1.1700405384693497E-29,
+        1.1075642065399788E-30,
+        100.00000000000003,
+        -2.8421709430404007E-14
+      ],
+      [
+        0.85882164221770474,
+        3.6005883347041966E-30,
+        99.1411783577823,
+        0
+      ],
+      [
+        0.067120663785963,
+        5.637917820532096E-30,
+        99.932879336214043,
+        0
+      ],
+      [
+        0.067120663785962376,
+        1.3057505764818255E-30,
+        99.932879336214043,
+        0
+      ],
+      [
+        2.527401125539926E-30,
+        5.3158638585941116,
+        94.684136141405872,
+        1.4210854715202004E-14
+      ],
+      [
+        2.9605498429356703E-28,
+        3.5271298460708736E-28,
+        100,
+        0
+      ],
+      [
+        7.5530184023103049,
+        2.4021150046815071E-30,
+        92.4469815976897,
+        0
+      ]
+    ],
+    "firstDegeneratePairIndices": [
+      2,
+      3
+    ],
+    "firstClusterRotation": {
+      "label": "SHS170_a200_modes_2_3",
+      "clusterDimension": 2,
+      "clusterLambdas": [
+        716.23057898680827,
+        716.23057898680872
+      ],
+      "relativeEigenvalueSpread": 6.3491753106905505E-16,
+      "invariantBoundsPct": {
+        "G_minMax": [
+          0.62908529473150132,
+          0.62908529473150632
+        ],
+        "G_traceMean": 0.62908529473150376,
+        "G_spread": 4.9960036108132044E-15,
+        "D_minMax": [
+          3.7151218279182641E-32,
+          1.305917240355402E-29
+        ],
+        "D_traceMean": 6.5481618109166019E-30,
+        "D_spread": 1.3022021185274837E-29,
+        "L_minMax": [
+          99.3709147052685,
+          99.3709147052685
+        ],
+        "L_traceMean": 99.3709147052685,
+        "L_spread": 0,
+        "maxSpreadPct": 4.9960036108132044E-15
+      },
+      "triggersClusterBasisAmbiguousGateAt5Pct": false,
+      "observedVec1GSwingPct": 2.7755575615628914E-15,
+      "observedVec1LSwingPct": 1.4210854715202004E-14,
+      "maxInvariantSpectrumDriftPct": 4.4408920985006262E-16,
+      "maxInvariantTraceDriftPct": 6.9388939039072284E-16,
+      "rotationSweep": [
+        {
+          "angleDeg": 0,
+          "rotatedVec1SharesGDLClosure": [
+            0.62908529473150376,
+            1.0863448592559252E-29,
+            99.37091470526849,
+            0
+          ],
+          "rotatedVec2SharesGDLClosure": [
+            0.62908529473150421,
+            1.9259299443872352E-30,
+            99.37091470526849,
+            0
+          ]
+        },
+        {
+          "angleDeg": 15,
+          "rotatedVec1SharesGDLClosure": [
+            0.62908529473150288,
+            1.2832185339226033E-29,
+            99.37091470526849,
+            1.4210854715202004E-14
+          ],
+          "rotatedVec2SharesGDLClosure": [
+            0.62908529473150543,
+            1.4564845204428469E-31,
+            99.37091470526849,
+            0
+          ]
+        },
+        {
+          "angleDeg": 30,
+          "rotatedVec1SharesGDLClosure": [
+            0.629085294731502,
+            1.2431445209098505E-29,
+            99.3709147052685,
+            0
+          ],
+          "rotatedVec2SharesGDLClosure": [
+            0.62908529473150632,
+            2.70833898429455E-31,
+            99.37091470526849,
+            0
+          ]
+        },
+        {
+          "angleDeg": 45,
+          "rotatedVec1SharesGDLClosure": [
+            0.62908529473150165,
+            1.0806347778973709E-29,
+            99.3709147052685,
+            0
+          ],
+          "rotatedVec2SharesGDLClosure": [
+            0.62908529473150665,
+            2.0234301478218397E-30,
+            99.3709147052685,
+            -1.4210854715202004E-14
+          ]
+        },
+        {
+          "angleDeg": 60,
+          "rotatedVec1SharesGDLClosure": [
+            0.62908529473150188,
+            7.8975164782029076E-30,
+            99.37091470526849,
+            1.4210854715202004E-14
+          ],
+          "rotatedVec2SharesGDLClosure": [
+            0.629085294731506,
+            4.9303806576313238E-30,
+            99.3709147052685,
+            -1.4210854715202004E-14
+          ]
+        },
+        {
+          "angleDeg": 75,
+          "rotatedVec1SharesGDLClosure": [
+            0.62908529473150276,
+            4.7775099682955848E-30,
+            99.3709147052685,
+            0
+          ],
+          "rotatedVec2SharesGDLClosure": [
+            0.62908529473150521,
+            8.4933510547477115E-30,
+            99.3709147052685,
+            -1.4210854715202004E-14
+          ]
+        },
+        {
+          "angleDeg": 90,
+          "rotatedVec1SharesGDLClosure": [
+            0.62908529473150443,
+            1.8308371533831157E-30,
+            99.3709147052685,
+            -1.4210854715202004E-14
+          ],
+          "rotatedVec2SharesGDLClosure": [
+            0.629085294731504,
+            1.0863448592559252E-29,
+            99.37091470526849,
+            0
+          ]
+        }
+      ]
+    }
+  },
+  "physical_crossing_mixed_class": {
+    "description": "Physical cross-class branch crossing located by bisection on ST170 t=4 axial (S-S, m=1): forms a genuine near-degenerate cross-class cluster where individual eigenvector shares swing wildly under O(d) rotation while M_X spectrum is strictly invariant.",
+    "bisectedCrossingHalfWavelengthMm": 1229.5585924504983,
+    "lambdasTop6": [
+      4720.1836876225361,
+      4720.1836876350408,
+      4720.1836876415719,
+      6384.8974404189912,
+      35372.662474104778,
+      35372.662474112651
+    ],
+    "sharesTop6": [
+      [
+        46.027833320689751,
+        48.930494515555843,
+        5.04167216375439,
+        2.8421709430404007E-14
+      ],
+      [
+        69.614245414029682,
+        22.793023703622808,
+        7.5927308823475173,
+        0
+      ],
+      [
+        64.723188776539331,
+        28.213087153533341,
+        7.0637240699273312,
+        0
+      ],
+      [
+        7.2629524417768014E-24,
+        8.4971354433405257E-25,
+        100,
+        0
+      ],
+      [
+        9.7613851427265317,
+        4.5996374052464191E-25,
+        90.238614857273475,
+        0
+      ],
+      [
+        9.761385142750612,
+        3.5522554363777651E-25,
+        90.23861485724936,
+        2.8421709430404007E-14
+      ]
+    ],
+    "relGap12": 2.6491856000151411E-12,
+    "relGap13": 4.0328354504558078E-12,
+    "clusterIndices": [
+      1,
+      2,
+      3
+    ],
+    "twoDimCrossClassIndices": [
+      2,
+      1
+    ],
+    "twoDimCrossClassRotation": {
+      "label": "ST170_physical_crossing_2D_cross_class",
+      "clusterDimension": 2,
+      "clusterLambdas": [
+        4720.1836876350408,
+        4720.1836876225361
+      ],
+      "relativeEigenvalueSpread": 2.6491856000151411E-12,
+      "invariantBoundsPct": {
+        "G_minMax": [
+          25.4594449790812,
+          90.182633755638136
+        ],
+        "G_traceMean": 57.821039367359667,
+        "G_spread": 64.723188776556938,
+        "D_minMax": [
+          0,
+          71.723518219178672
+        ],
+        "D_traceMean": 35.861759109589336,
+        "D_spread": 71.723518219178672,
+        "L_minMax": [
+          2.8170368017401208,
+          9.8173662443618621
+        ],
+        "L_traceMean": 6.3172015230509917,
+        "L_spread": 7.0003294426217408,
+        "maxSpreadPct": 71.723518219178672
+      },
+      "triggersClusterBasisAmbiguousGateAt5Pct": true,
+      "observedVec1GSwingPct": 43.788560225360683,
+      "observedVec1LSwingPct": 4.7360822788614412,
+      "maxInvariantSpectrumDriftPct": 4.2632564145606011E-14,
+      "maxInvariantTraceDriftPct": 5.5511151231257827E-14,
+      "rotationSweep": [
+        {
+          "angleDeg": 0,
+          "rotatedVec1SharesGDLClosure": [
+            69.614245414029639,
+            22.793023703622826,
+            7.5927308823475315,
+            0
+          ],
+          "rotatedVec2SharesGDLClosure": [
+            46.027833320689737,
+            48.930494515555864,
+            5.0416721637544191,
+            -1.4210854715202004E-14
+          ]
+        },
+        {
+          "angleDeg": 15,
+          "rotatedVec1SharesGDLClosure": [
+            83.1023764008978,
+            7.8460436974463681,
+            9.0515799016558454,
+            0
+          ],
+          "rotatedVec2SharesGDLClosure": [
+            32.539702333821559,
+            63.877474521732339,
+            3.5828231444461052,
+            0
+          ]
+        },
+        {
+          "angleDeg": 30,
+          "rotatedVec1SharesGDLClosure": [
+            89.816393546050421,
+            0.40585201133377091,
+            9.77775444261586,
+            -5.6843418860808015E-14
+          ],
+          "rotatedVec2SharesGDLClosure": [
+            25.82568518866897,
+            71.317666207844923,
+            2.8566486034860894,
+            1.4210854715202004E-14
+          ]
+        },
+        {
+          "angleDeg": 45,
+          "rotatedVec1SharesGDLClosure": [
+            87.957281377475056,
+            2.4660419991116611,
+            9.5766766234133058,
+            -2.8421709430404007E-14
+          ],
+          "rotatedVec2SharesGDLClosure": [
+            27.684797357244317,
+            69.257476220067034,
+            3.0577264226886482,
+            0
+          ]
+        },
+        {
+          "angleDeg": 60,
+          "rotatedVec1SharesGDLClosure": [
+            78.023187499380484,
+            13.474587417300276,
+            8.502225083319308,
+            -5.6843418860808015E-14
+          ],
+          "rotatedVec2SharesGDLClosure": [
+            37.61889123533895,
+            58.248930801878394,
+            4.1321779627826452,
+            1.4210854715202004E-14
+          ]
+        },
+        {
+          "angleDeg": 75,
+          "rotatedVec1SharesGDLClosure": [
+            62.675944343936948,
+            30.481757411254652,
+            6.8422982448084335,
+            -2.8421709430404007E-14
+          ],
+          "rotatedVec2SharesGDLClosure": [
+            52.966134390782436,
+            41.241760807924031,
+            5.792104801293517,
+            1.4210854715202004E-14
+          ]
+        },
+        {
+          "angleDeg": 90,
+          "rotatedVec1SharesGDLClosure": [
+            46.027833320689737,
+            48.930494515555857,
+            5.0416721637544191,
+            0
+          ],
+          "rotatedVec2SharesGDLClosure": [
+            69.614245414029625,
+            22.793023703622826,
+            7.59273088234753,
+            2.8421709430404007E-14
+          ]
+        }
+      ]
+    },
+    "fullCrossingClusterRotation": {
+      "label": "ST170_physical_crossing_cluster",
+      "clusterDimension": 3,
+      "clusterLambdas": [
+        4720.1836876225361,
+        4720.1836876350408,
+        4720.1836876415719
+      ],
+      "relativeEigenvalueSpread": 4.0328354504558078E-12,
+      "eigenvaluesG_pct": [
+        5.5511151094883514E-15,
+        90.1826337556171,
+        90.182633755641589
+      ],
+      "eigenvaluesD_pct": [
+        -5.8653071985176077E-15,
+        8.3266726846886741E-15,
+        99.93660537271208
+      ],
+      "eigenvaluesL_pct": [
+        0.063394627287954863,
+        9.8173662443584071,
+        9.81736624438289
+      ],
+      "traceMeanGDL_pct": [
+        60.121755837086233,
+        33.312201790904027,
+        6.5660423720097514
+      ],
+      "maxSpreadPct": 99.93660537271208,
+      "triggersClusterBasisAmbiguousGateAt5Pct": true,
+      "randomOdTrials": 10,
+      "observedVec1G_minMaxPct": [
+        4.075076259866603,
+        89.342834911833165
+      ],
+      "observedVec1L_minMaxPct": [
+        0.50414664927814845,
+        9.72653529672266
+      ],
+      "maxInvariantSpectrumDriftPct": 8.8817841970012523E-14,
+      "maxInvariantTraceDriftPct": 1.4155343563970746E-13
+    }
+  },
+  "binary_fixture_same_class": {
+    "fixtureName": "G7_ST170_t4_4x4_cluster_GG_L6000",
+    "relativeDir": "binaries/G7_ST170_t4_4x4_cluster_GG_L6000",
+    "nFree": 128
+  },
+  "binary_fixture_mixed_class": {
+    "fixtureName": "G7_ST170_t4_4x4_cluster_LG_crossing",
+    "relativeDir": "binaries/G7_ST170_t4_4x4_cluster_LG_crossing",
+    "nFree": 128
+  }
+}

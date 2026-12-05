@@ -1,0 +1,57 @@
+{
+  "note": "Wall-clock timings vary slightly across runs and are intentionally isolated from deterministic candidate benchmark JSONs.",
+  "matlabVersion": "26.2.0.3386108 (R2026b)",
+  "computer": "PCWIN64",
+  "maxNumCompThreads": 1,
+  "benchmarks": [
+    {
+      "lengthMm": 100,
+      "nFree": 256,
+      "upstreamBackslashMs": 5.7039,
+      "choleskyWhitenedMs": 1.1777,
+      "speedupRatio": 4.8432537997792311
+    },
+    {
+      "lengthMm": 1000,
+      "nFree": 256,
+      "upstreamBackslashMs": 4.0015,
+      "choleskyWhitenedMs": 1.6729,
+      "speedupRatio": 2.3919540916970532
+    },
+    {
+      "lengthMm": 3000,
+      "nFree": 256,
+      "upstreamBackslashMs": 6.1133999999999995,
+      "choleskyWhitenedMs": 1.2544,
+      "speedupRatio": 4.8735650510204076
+    },
+    {
+      "lengthMm": 9000,
+      "nFree": 256,
+      "upstreamBackslashMs": 5.712,
+      "choleskyWhitenedMs": 1.4444,
+      "speedupRatio": 3.9545832179451677
+    },
+    {
+      "lengthMm": 15000,
+      "nFree": 256,
+      "upstreamBackslashMs": 8.0276,
+      "choleskyWhitenedMs": 1.4539,
+      "speedupRatio": 5.5214251324025039
+    },
+    {
+      "lengthMm": 30000,
+      "nFree": 256,
+      "upstreamBackslashMs": 3.7230000000000003,
+      "choleskyWhitenedMs": 1.1811,
+      "speedupRatio": 3.1521463042926086
+    },
+    {
+      "lengthMm": 60000,
+      "nFree": 256,
+      "upstreamBackslashMs": 4.6151,
+      "choleskyWhitenedMs": 1.4989999999999999,
+      "speedupRatio": 3.078785857238159
+    }
+  ]
+}

@@ -1,0 +1,104 @@
+{
+  "fixtureName": "G2_SHS170x170x4_axial_a200",
+  "status": "CandidatePreliminaryPendingFcReview",
+  "sourceKind": "Derived",
+  "topologyKind": "ClosedSingleLoop",
+  "isSt170": false,
+  "productionClassificationPolicy": "Unclassified",
+  "isEligibleForDesignCodeInput": false,
+  "binaryFormat": {
+    "dtype": "float64",
+    "endianness": "little-endian",
+    "layout": "column-major"
+  },
+  "bc": "S-S",
+  "lengthMm": 200,
+  "longitudinalTerms": 1,
+  "nodeCount": 16,
+  "stripCount": 16,
+  "cornerStripIds": [],
+  "nFree": 64,
+  "shapes": {
+    "K_B": [
+      64,
+      64
+    ],
+    "Kg_B": [
+      64,
+      64
+    ],
+    "J_B_GD": [
+      64,
+      4
+    ],
+    "J_B_D": [
+      64,
+      1
+    ],
+    "modes_free": [
+      64,
+      6
+    ]
+  },
+  "subspaceDims": {
+    "L": 60,
+    "D": 1,
+    "G": 3
+  },
+  "lambdas": [
+    455.64574728289824,
+    716.23057898680827,
+    716.23057898680872,
+    1166.9977092630495,
+    3503.4922285433022,
+    5139.503263087111
+  ],
+  "eigenResiduals": [
+    1.4809676140858885E-18,
+    1.4693615851506822E-18,
+    1.867445797139434E-18,
+    2.256780941679515E-18,
+    3.8419664412261758E-18,
+    6.0561192270485349E-18
+  ],
+  "choleskySharesGDLClosure": [
+    [
+      4.2751115153776066E-29,
+      1.2429818552071367E-29,
+      100,
+      0
+    ],
+    [
+      0.629085294731504,
+      1.178406976283207E-29,
+      99.3709147052685,
+      -1.4210854715202004E-14
+    ],
+    [
+      0.62908529473150421,
+      2.5306657848794584E-30,
+      99.370914705268476,
+      1.4210854715202004E-14
+    ],
+    [
+      1.1700405384693497E-29,
+      1.1075642065399788E-30,
+      100.00000000000003,
+      -2.8421709430404007E-14
+    ],
+    [
+      0.85882164221770474,
+      3.6005883347041966E-30,
+      99.1411783577823,
+      0
+    ],
+    [
+      0.067120663785963,
+      5.637917820532096E-30,
+      99.932879336214043,
+      0
+    ]
+  ],
+  "orthogonalityErrorDG": 8.0995054621063269E-17,
+  "maxRecErrorEuclid": 4.0434407959379273E-16
+}
