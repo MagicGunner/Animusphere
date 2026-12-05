@@ -1,0 +1,547 @@
+{
+  "matlabVersion": "26.2.0.3386108 (R2026b)",
+  "pycufsmFileHashes": {
+    "pycufsm/pre/cutwp.py": "f7f4f1b7132450bbe7858e6c94dcf1a5ac0c68a894535002b01b2ee157010b55",
+    "pycufsm/pre/stresses.py": "41e5339e0404471bb36a1354ea217a6a6d65607266ef0c51ff96b5d587c51e37",
+    "pycufsm/fsm.py": "2482facdc94d68b2a169a732b52a7556e334169d1d84d5a0ac6e59bc32bdb88b"
+  },
+  "sections": [
+    {
+      "name": "AsymmetricC_200x90x50x2",
+      "topology": "Open",
+      "props": {
+        "A": 770.0,
+        "xcg": 22.727272727272727,
+        "zcg": 113.4090909090909,
+        "Ixx": 4690134.46969697,
+        "Izz": 732606.0606060605,
+        "Ixz": 645590.9090909092,
+        "I_avg": 2711370.265151515,
+        "mohr_R": 2081416.6807948938,
+        "rel_spread": 1.535324560829453,
+        "hasUniquePrincipalAxis": true,
+        "thetaRad": -0.15768539185462127,
+        "thetaDeg": -9.034707444136368,
+        "I11": 4792786.945946408,
+        "I22": 629953.5843566214,
+        "I11_rot": 4792786.945946409,
+        "I22_rot": 629953.5843566216,
+        "I12_rot": -4.3655745685100555e-11
+      },
+      "propDiffsVsMatlab": {
+        "A": 0.0,
+        "xcg": 0.0,
+        "zcg": 0.0,
+        "Ixx_rel": 0.0,
+        "Izz_rel": 0.0,
+        "Ixz_abs": 0.0,
+        "I11_rel": 1.943175411548728e-16,
+        "I22_rel": 3.695996807314972e-16,
+        "I12_rot_rel": 9.108634741634664e-18,
+        "thetaDeg_diff": 0.0
+      },
+      "solid2D_vs_grosprop_Ixx_rel": 9.92832985653449e-16,
+      "solid2D_vs_cutwp_Ixx_rel": 1.9899926951073066e-05,
+      "solid2D_Mxx1e6_backCalc": {
+        "P": 2.5951463200613034e-13,
+        "Mxx": 1000022.646996276,
+        "Mzz": 34.92493097662967
+      },
+      "m11_helpers_vs_analysis": {
+        "maxAbsDiffMpa": 48.2270531058212,
+        "maxAbsSumMpa": 0.0,
+        "helpersBackM11": 1000000.0000000001,
+        "analysisBackM11": -1000000.0000000001
+      },
+      "biaxialRoundtripMaxDiffMpa": {
+        "helpers": 7.105427357601002e-15,
+        "analysis": 60.94107617698867,
+        "analysisBackMxx": -1295902.2212553301,
+        "analysisBackMzz": -103137.93165223056
+      },
+      "combinedRoundtripMaxDiffMpa": {
+        "helpers": 2.842170943040401e-14,
+        "analysis": 60.94107617698867
+      },
+      "restrainedParasiticMoments": {
+        "appliedMxx1e6_backMzz": -137648.6992562968,
+        "closedForm_minusMxxIxzOverIxx": -137648.6992562968,
+        "appliedMzz1e6_backMxx": -881225.1819986766,
+        "closedForm_minusMzzIxzOverIzz": -881225.1819986766
+      },
+      "radAsDegBug": {
+        "maxStressErrMpa": 2.019073880404573,
+        "backM11": 988021.8315028258,
+        "backM22_spurious": 20282.720746902683,
+        "m11RelErrPct": -1.1978168497174164,
+        "yieldMP_M11y_relErrPct": 1.850500720007836,
+        "yieldMP_M22y_relErrPct": -14.251665230602608
+      },
+      "pyCUFSM_Audit": {
+        "trueUnrestrained_Mxx_y": 10344850.081331763,
+        "pyCUFSM_yield_mp_restrainedFalse_Mxx_y": 14267783.817635272,
+        "pyCUFSM_yield_mp_Mxx_y_relErrPct": 37.92161032263584,
+        "pyCUFSM_stress_gen_M11_backM11": -988021.831502826,
+        "pyCUFSM_stress_gen_M11_backM22": -20282.720746902727,
+        "pyCUFSM_stress_gen_M11_maxErrMpa": 47.78893942024633
+      }
+    },
+    {
+      "name": "AsymmetricZ_200x80x60x2",
+      "topology": "Open",
+      "props": {
+        "A": 770.0,
+        "xcg": 5.714285714285714,
+        "zcg": 106.2012987012987,
+        "Ixx": 4814472.132034631,
+        "Izz": 924190.4761904762,
+        "Ixz": 1538714.285714286,
+        "I_avg": 2869331.3041125536,
+        "mohr_R": 2480164.206965057,
+        "rel_spread": 1.7287402144257715,
+        "hasUniquePrincipalAxis": true,
+        "thetaRad": -0.3346315561749226,
+        "thetaDeg": -19.172975860717987,
+        "I11": 5349495.511077611,
+        "I22": 389167.0971474964,
+        "I11_rot": 5349495.511077612,
+        "I22_rot": 389167.0971474969,
+        "I12_rot": -3.346940502524376e-10
+      },
+      "propDiffsVsMatlab": {
+        "A": 0.0,
+        "xcg": 0.0,
+        "zcg": 0.0,
+        "Ixx_rel": 0.0,
+        "Izz_rel": 0.0,
+        "Ixz_abs": 0.0,
+        "I11_rel": 1.7409540258271406e-16,
+        "I22_rel": 1.495698411816308e-15,
+        "I12_rot_rel": 6.256553530316287e-17,
+        "thetaDeg_diff": 0.0
+      },
+      "solid2D_vs_grosprop_Ixx_rel": 9.671927625812226e-16,
+      "solid2D_vs_cutwp_Ixx_rel": 1.9385995136951282e-05,
+      "solid2D_Mxx1e6_backCalc": {
+        "P": 2.9682922786378185e-12,
+        "Mxx": 1000041.4332807806,
+        "Mzz": 120.72129035541866
+      },
+      "m11_helpers_vs_analysis": {
+        "maxAbsDiffMpa": 45.57155807365497,
+        "maxAbsSumMpa": 0.0,
+        "helpersBackM11": 1000000.0,
+        "analysisBackM11": -1000000.0
+      },
+      "biaxialRoundtripMaxDiffMpa": {
+        "helpers": 2.842170943040401e-14,
+        "analysis": 59.13585244312411,
+        "analysisBackMxx": -1251338.9749146404,
+        "analysisBackMzz": 352350.3510138416
+      },
+      "combinedRoundtripMaxDiffMpa": {
+        "helpers": 2.842170943040401e-14,
+        "analysis": 59.135852443124094
+      },
+      "restrainedParasiticMoments": {
+        "appliedMxx1e6_backMzz": -319601.86776779895,
+        "closedForm_minusMxxIxzOverIxx": -319601.86776779906,
+        "appliedMzz1e6_backMxx": -1664931.9868095636,
+        "closedForm_minusMzzIxzOverIzz": -1664931.9868095631
+      },
+      "radAsDegBug": {
+        "maxStressErrMpa": 3.7663643370817734,
+        "backM11": 946433.3768642297,
+        "backM22_spurious": 23490.388182235212,
+        "m11RelErrPct": -5.356662313577032,
+        "yieldMP_M11y_relErrPct": 14.363545217535187,
+        "yieldMP_M22y_relErrPct": -35.61377940551493
+      },
+      "pyCUFSM_Audit": {
+        "trueUnrestrained_Mxx_y": 7522345.285183165,
+        "pyCUFSM_yield_mp_restrainedFalse_Mxx_y": 15640043.067869153,
+        "pyCUFSM_yield_mp_Mxx_y_relErrPct": 107.91445320484682,
+        "pyCUFSM_stress_gen_M11_backM11": -946433.3768642299,
+        "pyCUFSM_stress_gen_M11_backM22": -23490.388182235263,
+        "pyCUFSM_stress_gen_M11_maxErrMpa": 42.709767046718056
+      }
+    },
+    {
+      "name": "ShallowAsymmetricZ_80x160x100x2",
+      "topology": "Open",
+      "props": {
+        "A": 750.0,
+        "xcg": 25.333333333333332,
+        "zcg": 33.3,
+        "Ixx": 953249.1666666667,
+        "Izz": 4239999.999999999,
+        "Ixz": -1586200.0,
+        "I_avg": 2596624.583333333,
+        "mohr_R": 2284012.5218799347,
+        "rel_spread": 1.7592165895216991,
+        "hasUniquePrincipalAxis": true,
+        "thetaRad": 1.1869481677550868,
+        "thetaDeg": 68.0071205131525,
+        "I11": 4880637.105213268,
+        "I22": 312612.0614533983,
+        "I11_rot": 4880637.105213267,
+        "I22_rot": 312612.0614533983,
+        "I12_rot": -4.874891601502895e-10
+      },
+      "propDiffsVsMatlab": {
+        "A": 0.0,
+        "xcg": 0.0,
+        "zcg": 0.0,
+        "Ixx_rel": 0.0,
+        "Izz_rel": 0.0,
+        "Ixz_abs": 0.0,
+        "I11_rel": 1.9081987751572097e-16,
+        "I22_rel": 0.0,
+        "I12_rot_rel": 9.988227963713518e-17,
+        "thetaDeg_diff": 0.0
+      },
+      "solid2D_vs_grosprop_Ixx_rel": 0.0,
+      "solid2D_vs_cutwp_Ixx_rel": 0.00018183423536522592,
+      "solid2D_Mxx1e6_backCalc": {
+        "P": 5.6843418860808015e-12,
+        "Mxx": 1000481.6878566211,
+        "Mzz": -79.70439676180695
+      },
+      "m11_helpers_vs_analysis": {
+        "maxAbsDiffMpa": 56.27855008840903,
+        "maxAbsSumMpa": 0.0,
+        "helpersBackM11": 1000000.0000000003,
+        "analysisBackM11": -1000000.0000000003
+      },
+      "biaxialRoundtripMaxDiffMpa": {
+        "helpers": 5.684341886080802e-14,
+        "analysis": 0.8005941689681322,
+        "analysisBackMxx": 1210654.7024199527,
+        "analysisBackMzz": -473619.24740075285
+      },
+      "combinedRoundtripMaxDiffMpa": {
+        "helpers": 4.263256414560601e-14,
+        "analysis": 0.8005941689681322
+      },
+      "restrainedParasiticMoments": {
+        "appliedMxx1e6_backMzz": 1663993.062324558,
+        "closedForm_minusMxxIxzOverIxx": 1663993.0623245582,
+        "appliedMzz1e6_backMxx": 374103.77358490566,
+        "closedForm_minusMzzIxzOverIzz": 374103.7735849057
+      },
+      "radAsDegBug": {
+        "maxStressErrMpa": 23.308645606841125,
+        "backM11": 393618.281668908,
+        "backM22_spurious": -58880.86481302021,
+        "m11RelErrPct": -60.6381718331092,
+        "yieldMP_M11y_relErrPct": 178.6531295006757,
+        "yieldMP_M22y_relErrPct": -69.95891169636721
+      },
+      "pyCUFSM_Audit": {
+        "trueUnrestrained_Mxx_y": 2902165.4083824507,
+        "pyCUFSM_yield_mp_restrainedFalse_Mxx_y": 7042204.764453961,
+        "pyCUFSM_yield_mp_Mxx_y_relErrPct": 142.65345952073076,
+        "pyCUFSM_stress_gen_M11_backM11": -393618.28166890796,
+        "pyCUFSM_stress_gen_M11_backM22": 58880.86481302021,
+        "pyCUFSM_stress_gen_M11_maxErrMpa": 37.49261380588919
+      }
+    },
+    {
+      "name": "ClosedSquareTube_166x166x4",
+      "topology": "ClosedSingleLoop",
+      "props": {
+        "A": 2656.0,
+        "xcg": 83.0,
+        "zcg": 83.0,
+        "Ixx": 12198122.666666666,
+        "Izz": 12198122.666666668,
+        "Ixz": 0.0,
+        "I_avg": 12198122.666666668,
+        "mohr_R": 9.313225746154785e-10,
+        "rel_spread": 1.526993292435839e-16,
+        "hasUniquePrincipalAxis": false,
+        "thetaRad": 1.5707963267948966,
+        "thetaDeg": 90.0,
+        "I11": 12198122.666666668,
+        "I22": 12198122.666666668,
+        "I11_rot": 12198122.666666668,
+        "I22_rot": 12198122.666666666,
+        "I12_rot": 0.0
+      },
+      "propDiffsVsMatlab": {
+        "A": 0.0,
+        "xcg": 0.0,
+        "zcg": 0.0,
+        "Ixx_rel": 0.0,
+        "Izz_rel": 0.0,
+        "Ixz_abs": 0.0,
+        "I11_rel": 0.0,
+        "I22_rel": 1.526993292435839e-16,
+        "I12_rot_rel": 0.0,
+        "thetaDeg_diff": 0.0
+      },
+      "solid2D_vs_grosprop_Ixx_rel": 4.580315003595282e-16,
+      "solid2D_vs_cutwp_Ixx_rel": 0.0001451589490496161,
+      "solid2D_Mxx1e6_backCalc": {
+        "P": -3.836930773104541e-13,
+        "Mxx": 1000145.1589490495,
+        "Mzz": 4.547473508864641e-11
+      },
+      "m11_helpers_vs_analysis": {
+        "maxAbsDiffMpa": 13.60865147336333,
+        "maxAbsSumMpa": 0.0,
+        "helpersBackM11": 1000000.0000000003,
+        "analysisBackM11": -1000000.0000000003
+      },
+      "biaxialRoundtripMaxDiffMpa": {
+        "helpers": 0.0,
+        "analysis": 6.804325736681665,
+        "analysisBackMxx": 1200000.0000000005,
+        "analysisBackMzz": 499999.9999999999
+      },
+      "combinedRoundtripMaxDiffMpa": {
+        "helpers": 3.552713678800501e-15,
+        "analysis": 6.804325736681669
+      },
+      "restrainedParasiticMoments": {
+        "appliedMxx1e6_backMzz": 0.0,
+        "closedForm_minusMxxIxzOverIxx": -0.0,
+        "appliedMzz1e6_backMxx": 0.0,
+        "closedForm_minusMzzIxzOverIzz": -0.0
+      },
+      "radAsDegBug": {
+        "maxStressErrMpa": 13.419573436371186,
+        "backM11": 27412.133592044356,
+        "backM22_spurious": -999624.2168594813,
+        "m11RelErrPct": -97.25878664079556,
+        "yieldMP_M11y_relErrPct": -2.6324628568053594,
+        "yieldMP_M22y_relErrPct": -2.63246285680536
+      },
+      "pyCUFSM_Audit": {
+        "trueUnrestrained_Mxx_y": 50703039.99999999,
+        "pyCUFSM_yield_mp_restrainedFalse_Mxx_y": 50703039.99999999,
+        "pyCUFSM_yield_mp_Mxx_y_relErrPct": 0.0,
+        "pyCUFSM_stress_gen_M11_backM11": -27412.13359204438,
+        "pyCUFSM_stress_gen_M11_backM22": 999624.2168594818,
+        "pyCUFSM_stress_gen_M11_maxErrMpa": 13.792615608566596
+      }
+    },
+    {
+      "name": "ClosedRectTube_200x100x4_Rot30deg",
+      "topology": "ClosedSingleLoop",
+      "props": {
+        "A": 2400.0,
+        "xcg": 0.0,
+        "zcg": 0.0,
+        "Ixx": 11166666.666666668,
+        "Izz": 6833333.333333332,
+        "Ixz": -3752776.7497325665,
+        "I_avg": 9000000.0,
+        "mohr_R": 4333333.333333333,
+        "rel_spread": 0.9629629629629629,
+        "hasUniquePrincipalAxis": true,
+        "thetaRad": 0.5235987755982987,
+        "thetaDeg": 29.999999999999993,
+        "I11": 13333333.333333332,
+        "I22": 4666666.666666667,
+        "I11_rot": 13333333.333333336,
+        "I22_rot": 4666666.666666666,
+        "I12_rot": -4.656612873077393e-10
+      },
+      "propDiffsVsMatlab": {
+        "A": 0.0,
+        "xcg": 0.0,
+        "zcg": 0.0,
+        "Ixx_rel": 0.0,
+        "Izz_rel": 0.0,
+        "Ixz_abs": 0.0,
+        "I11_rel": 2.793967723846435e-16,
+        "I22_rel": 1.9956912313188828e-16,
+        "I12_rot_rel": 3.492459654808045e-17,
+        "thetaDeg_diff": 0.0
+      },
+      "solid2D_vs_grosprop_Ixx_rel": 6.671365147675347e-16,
+      "solid2D_vs_cutwp_Ixx_rel": 0.00011940298507534967,
+      "solid2D_Mxx1e6_backCalc": {
+        "P": -1.5845103007450234e-12,
+        "Mxx": 1000174.2857142863,
+        "Mzz": -163.30764757081118
+      },
+      "m11_helpers_vs_analysis": {
+        "maxAbsDiffMpa": 14.999999999999996,
+        "maxAbsSumMpa": 0.0,
+        "helpersBackM11": 999999.9999999999,
+        "analysisBackM11": -999999.9999999999
+      },
+      "biaxialRoundtripMaxDiffMpa": {
+        "helpers": 5.329070518200751e-15,
+        "analysis": 11.838457268119903,
+        "analysisBackMxx": -166987.29810778107,
+        "analysisBackMzz": -1289230.484541327
+      },
+      "combinedRoundtripMaxDiffMpa": {
+        "helpers": 7.105427357601002e-15,
+        "analysis": 11.838457268119903
+      },
+      "restrainedParasiticMoments": {
+        "appliedMxx1e6_backMzz": 336069.5596775433,
+        "closedForm_minusMxxIxzOverIxx": 336069.55967754324,
+        "appliedMzz1e6_backMxx": 549186.8414242784,
+        "closedForm_minusMzzIxzOverIzz": 549186.8414242781
+      },
+      "radAsDegBug": {
+        "maxStressErrMpa": 2.816055599971161,
+        "backM11": 870558.4397202047,
+        "backM22_spurious": -172222.7638014516,
+        "m11RelErrPct": -12.944156027979531,
+        "yieldMP_M11y_relErrPct": -10.44168936271847,
+        "yieldMP_M22y_relErrPct": -46.08259068953609
+      },
+      "pyCUFSM_Audit": {
+        "trueUnrestrained_Mxx_y": 29108192.35149997,
+        "pyCUFSM_yield_mp_restrainedFalse_Mxx_y": 34519823.53570254,
+        "pyCUFSM_yield_mp_Mxx_y_relErrPct": 18.591436798457543,
+        "pyCUFSM_stress_gen_M11_backM11": -870558.4397202047,
+        "pyCUFSM_stress_gen_M11_backM22": 172222.7638014516,
+        "pyCUFSM_stress_gen_M11_maxErrMpa": 15.874432195774233
+      }
+    },
+    {
+      "name": "AsymmetricC_200x90x50x2_Rot37deg",
+      "topology": "Open",
+      "props": {
+        "A": 770.0,
+        "xcg": -50.1004876245779,
+        "zcg": 104.25014132472818,
+        "Ixx": 3877373.4104328407,
+        "Izz": 1545367.1198701898,
+        "Ixz": -1724161.2640020917,
+        "I_avg": 2711370.265151515,
+        "mohr_R": 2081416.6807948942,
+        "rel_spread": 1.5353245608294535,
+        "hasUniquePrincipalAxis": true,
+        "thetaRad": 0.48808643138328067,
+        "thetaDeg": 27.965292555863634,
+        "I11": 4792786.945946409,
+        "I22": 629953.5843566209,
+        "I11_rot": 4792786.945946408,
+        "I22_rot": 629953.5843566214,
+        "I12_rot": -1.3096723705530167e-10
+      },
+      "propDiffsVsMatlab": {
+        "A": 0.0,
+        "xcg": 0.0,
+        "zcg": 0.0,
+        "Ixx_rel": 0.0,
+        "Izz_rel": 0.0,
+        "Ixz_abs": 0.0,
+        "I11_rel": 1.9431754115487284e-16,
+        "I22_rel": 7.391993614629947e-16,
+        "I12_rot_rel": 2.7325904224903987e-17,
+        "thetaDeg_diff": 0.0
+      },
+      "solid2D_vs_grosprop_Ixx_rel": 3.602802603257581e-16,
+      "solid2D_vs_cutwp_Ixx_rel": 3.0609903488598035e-05,
+      "solid2D_Mxx1e6_backCalc": {
+        "P": -3.4354741274000844e-12,
+        "Mxx": 1000079.9611732742,
+        "Mzz": -96.01558520571234
+      },
+      "m11_helpers_vs_analysis": {
+        "maxAbsDiffMpa": 48.227053105821206,
+        "maxAbsSumMpa": 0.0,
+        "helpersBackM11": 1000000.0000000003,
+        "analysisBackM11": -1000000.0000000003
+      },
+      "biaxialRoundtripMaxDiffMpa": {
+        "helpers": 5.684341886080802e-14,
+        "analysis": 39.80708561156598,
+        "analysisBackMxx": -258056.51856860126,
+        "analysisBackMzz": -1274129.833739189
+      },
+      "combinedRoundtripMaxDiffMpa": {
+        "helpers": 5.684341886080802e-14,
+        "analysis": 39.80708561156598
+      },
+      "restrainedParasiticMoments": {
+        "appliedMxx1e6_backMzz": 444672.4835330263,
+        "closedForm_minusMxxIxzOverIxx": 444672.4835330264,
+        "appliedMzz1e6_backMxx": 1115696.8734697292,
+        "closedForm_minusMzzIxzOverIzz": 1115696.8734697297
+      },
+      "radAsDegBug": {
+        "maxStressErrMpa": 6.8427220887455285,
+        "backM11": 887194.4595900764,
+        "backM22_spurious": -60644.85601903583,
+        "m11RelErrPct": -11.280554040992365,
+        "yieldMP_M11y_relErrPct": 5.426268516002717,
+        "yieldMP_M22y_relErrPct": -35.62277514072301
+      },
+      "pyCUFSM_Audit": {
+        "trueUnrestrained_Mxx_y": 6048336.774471808,
+        "pyCUFSM_yield_mp_restrainedFalse_Mxx_y": 12200747.998820866,
+        "pyCUFSM_yield_mp_Mxx_y_relErrPct": 101.7207118875476,
+        "pyCUFSM_stress_gen_M11_backM11": -887194.459590076,
+        "pyCUFSM_stress_gen_M11_backM22": 60644.85601903583,
+        "pyCUFSM_stress_gen_M11_maxErrMpa": 45.95325081273239
+      }
+    }
+  ],
+  "rotationInvarianceCheck": {
+    "AsymmetricC_theta0_deg": -9.034707444136368,
+    "AsymmetricC_thetaRot37_deg": 27.965292555863634,
+    "thetaShiftError_deg": 0.0,
+    "I11_relDiff": 1.943175411548728e-16,
+    "I22_relDiff": 3.695996807314972e-16,
+    "M11_nodalStressMaxDiff_Mpa": 7.105427357601002e-15,
+    "M22_nodalStressMaxDiff_Mpa": 4.263256414560601e-14,
+    "ClosedRectTube_Rot30_thetaDeg": 29.999999999999993,
+    "ClosedRectTube_Rot30_thetaErr_deg": 7.105427357601002e-15
+  },
+  "frozenTaskCCrossCheck": {
+    "Mxx_unr_helpers": 0.0,
+    "M11_helpers": 0.0,
+    "M11_analysis": 0.0,
+    "M22_helpers": 0.0,
+    "M11_rawRadBug": 0.0
+  },
+  "allAssertionsPassed": true,
+  "specialChecksFromMatlab": {
+    "squareTubeThetaSensitivity": {
+      "exact": {
+        "Ixx": 12198122.666666666,
+        "Izz": 12198122.666666668,
+        "Ixz": 0,
+        "thetaDeg": 90
+      },
+      "plus1e12mmX": {
+        "Ixx": 12198122.666666722,
+        "Izz": 12198122.66666683,
+        "Ixz": 0,
+        "thetaDeg": 90
+      },
+      "plus1e12mmZ": {
+        "Ixx": 12198122.666666832,
+        "Izz": 12198122.666666722,
+        "Ixz": 0,
+        "thetaDeg": 0
+      }
+    },
+    "mxxToM11At90Deg": {
+      "Ixx": 4666666.666666667,
+      "Izz": 13333333.333333334,
+      "Ixz": 0,
+      "thetaDeg": 90,
+      "I11": 13333333.333333334,
+      "I22": 4666666.666666667,
+      "unrestrainedMxx1e6": {
+        "M11": 6.123233995736767e-11,
+        "M22": -1000000.0
+      },
+      "restrainedMxx1e6": {
+        "M11": 1.7494954273533617e-10,
+        "M22": -1000000.0000000001
+      }
+    }
+  }
+}
