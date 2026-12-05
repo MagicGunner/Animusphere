@@ -1,0 +1,2626 @@
+{
+  "schemaVersion": "1.0.0",
+  "supplementVersion": "CR-v1",
+  "candidateStatus": "CandidatePendingN2Review",
+  "caseId": "ccUniformCompressionL3000mmM123",
+  "legacyFrozenCaseId": "derived_closed_box",
+  "legacyFrozenField": "ccUniformCompressionL3000mmM123",
+  "units": {
+    "length": "mm",
+    "force": "N",
+    "stress": "MPa",
+    "moment": "N*mm",
+    "rotation": "rad"
+  },
+  "inputs": {
+    "prop": [
+      100,
+      210000,
+      210000,
+      0.3,
+      0.3,
+      80769.230769230766
+    ],
+    "node": [
+      [
+        1,
+        -83,
+        -83,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        2,
+        0,
+        -83,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        3,
+        83,
+        -83,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        4,
+        83,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        5,
+        83,
+        83,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        6,
+        0,
+        83,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        7,
+        -83,
+        83,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        8,
+        -83,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    ],
+    "elem": [
+      [
+        1,
+        1,
+        2,
+        4,
+        100
+      ],
+      [
+        2,
+        2,
+        3,
+        4,
+        100
+      ],
+      [
+        3,
+        3,
+        4,
+        4,
+        100
+      ],
+      [
+        4,
+        4,
+        5,
+        4,
+        100
+      ],
+      [
+        5,
+        5,
+        6,
+        4,
+        100
+      ],
+      [
+        6,
+        6,
+        7,
+        4,
+        100
+      ],
+      [
+        7,
+        7,
+        8,
+        4,
+        100
+      ],
+      [
+        8,
+        8,
+        1,
+        4,
+        100
+      ]
+    ],
+    "BC": "C-C",
+    "length": 3000,
+    "lengthKind": "physicalLength",
+    "m_a": [
+      1,
+      2,
+      3
+    ],
+    "springs": 0,
+    "constraints": 0,
+    "GBTcon": {
+      "ospace": 1,
+      "couple": 1,
+      "orth": 2,
+      "norm": 1,
+      "local": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "dist": [],
+      "glob": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "other": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "elprop": [
+      [
+        1,
+        83,
+        0
+      ],
+      [
+        2,
+        83,
+        0
+      ],
+      [
+        3,
+        83,
+        1.5707963267948966
+      ],
+      [
+        4,
+        83,
+        1.5707963267948966
+      ],
+      [
+        5,
+        83,
+        3.1415926535897931
+      ],
+      [
+        6,
+        83,
+        3.1415926535897931
+      ],
+      [
+        7,
+        83,
+        -1.5707963267948966
+      ],
+      [
+        8,
+        83,
+        -1.5707963267948966
+      ]
+    ],
+    "BCFlag": 0
+  },
+  "dofMapping": {
+    "nodeIds": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "longitudinalTerms": [
+      1,
+      2,
+      3
+    ],
+    "totalDofCount": 96,
+    "dofOrderPerTerm": "[U_1, V_1, ..., U_n, V_n, W_1, R_1, ..., W_n, R_n]",
+    "entries": [
+      {
+        "index1Based": 1,
+        "index0Based": 0,
+        "termIndex1Based": 1,
+        "m": 1,
+        "nodeId": 1,
+        "component": "U",
+        "unit": "mm"
+      },
+      {
+        "index1Based": 2,
+        "index0Based": 1,
+        "termIndex1Based": 1,
+        "m": 1,
+        "nodeId": 1,
+        "component": "V",
+        "unit": "mm"
+      },
+      {
+        "index1Based": 3,
+        "index0Based": 2,
+        "termIndex1Based": 1,
+        "m": 1,
+        "nodeId": 2,
+        "component": "U",
+        "unit": "mm"
+      },
+      {
+        "index1Based": 4,
+        "index0Based": 3,
+        "termIndex1Based": 1,
+        "m": 1,
+        "nodeId": 2,
+        "component": "V",
+        "unit": "mm"
+      },
+      {
+        "index1Based": 5,
+        "index0Based": 4,
+        "termIndex1Based": 1,
+        "m": 1,
+        "nodeId": 3,
+        "component": "U",
+        "unit": "mm"
+      },
+      {
+        "index1Based": 6,
+        "index0Based": 5,
+        "termIndex1Based": 1,
+        "m": 1,
+        "nodeId": 3,
+        "component": "V",
+        "unit": "mm"
+      },
+      {
+        "index1Based": 7,
+        "index0Based": 6,
+        "termIndex1Based": 1,
+        "m": 1,
+        "nodeId": 4,
+        "component": "U",
+        "unit": "mm"
+      },
+      {
+        "index1Based": 8,
+        "index0Based": 7,
+        "termIndex1Based": 1,
+        "m": 1,
+        "nodeId": 4,
+        "component": "V",
+        "unit": "mm"
+      },
+      {
+        "index1Based": 9,
+        "index0Based": 8,
+        "termIndex1Based": 1,
+        "m": 1,
+        "nodeId": 5,
+        "component": "U",
+        "unit": "mm"
+      },
+      {
+        "index1Based": 10,
+        "index0Based": 9,
+        "termIndex1Based": 1,
+        "m": 1,
+        "nodeId": 5,
+        "component": "V",
+        "unit": "mm"
+      },
+      {
+        "index1Based": 11,
+        "index0Based": 10,
+        "termIndex1Based": 1,
+        "m": 1,
+        "nodeId": 6,
+        "component": "U",
+        "unit": "mm"
+      },
+      {
+        "index1Based": 12,
+        "index0Based": 11,
+        "termIndex1Based": 1,
+        "m": 1,
+        "nodeId": 6,
+        "component": "V",
+        "unit": "mm"
+      },
+      {
+        "index1Based": 13,
+        "index0Based": 12,
+        "termIndex1Based": 1,
+        "m": 1,
+        "nodeId": 7,
+        "component": "U",
+        "unit": "mm"
+      },
+      {
+        "index1Based": 14,
+        "index0Based": 13,
+        "termIndex1Based": 1,
+        "m": 1,
+        "nodeId": 7,
+        "component": "V",
+        "unit": "mm"
+      },
+      {
+        "index1Based": 15,
+        "index0Based": 14,
+        "termIndex1Based": 1,
+        "m": 1,
+        "nodeId": 8,
+        "component": "U",
+        "unit": "mm"
+      },
+      {
+        "index1Based": 16,
+        "index0Based": 15,
+        "termIndex1Based": 1,
+        "m": 1,
+        "nodeId": 8,
+        "component": "V",
+        "unit": "mm"
+      },
+      {
+        "index1Based": 17,
+        "index0Based": 16,
+        "termIndex1Based": 1,
+        "m": 1,
+        "nodeId": 1,
+        "component": "W",
+        "unit": "mm"
+      },
+      {
+        "index1Based": 18,
+        "index0Based": 17,
+        "termIndex1Based": 1,
+        "m": 1,
+        "nodeId": 1,
+        "component": "R",
+        "unit": "rad"
+      },
+      {
+        "index1Based": 19,
+        "index0Based": 18,
+        "termIndex1Based": 1,
+        "m": 1,
+        "nodeId": 2,
+        "component": "W",
+        "unit": "mm"
+      },
+      {
+        "index1Based": 20,
+        "index0Based": 19,
+        "termIndex1Based": 1,
+        "m": 1,
+        "nodeId": 2,
+        "component": "R",
+        "unit": "rad"
+      },
+      {
+        "index1Based": 21,
+        "index0Based": 20,
+        "termIndex1Based": 1,
+        "m": 1,
+        "nodeId": 3,
+        "component": "W",
+        "unit": "mm"
+      },
+      {
+        "index1Based": 22,
+        "index0Based": 21,
+        "termIndex1Based": 1,
+        "m": 1,
+        "nodeId": 3,
+        "component": "R",
+        "unit": "rad"
+      },
+      {
+        "index1Based": 23,
+        "index0Based": 22,
+        "termIndex1Based": 1,
+        "m": 1,
+        "nodeId": 4,
+        "component": "W",
+        "unit": "mm"
+      },
+      {
+        "index1Based": 24,
+        "index0Based": 23,
+        "termIndex1Based": 1,
+        "m": 1,
+        "nodeId": 4,
+        "component": "R",
+        "unit": "rad"
+      },
+      {
+        "index1Based": 25,
+        "index0Based": 24,
+        "termIndex1Based": 1,
+        "m": 1,
+        "nodeId": 5,
+        "component": "W",
+        "unit": "mm"
+      },
+      {
+        "index1Based": 26,
+        "index0Based": 25,
+        "termIndex1Based": 1,
+        "m": 1,
+        "nodeId": 5,
+        "component": "R",
+        "unit": "rad"
+      },
+      {
+        "index1Based": 27,
+        "index0Based": 26,
+        "termIndex1Based": 1,
+        "m": 1,
+        "nodeId": 6,
+        "component": "W",
+        "unit": "mm"
+      },
+      {
+        "index1Based": 28,
+        "index0Based": 27,
+        "termIndex1Based": 1,
+        "m": 1,
+        "nodeId": 6,
+        "component": "R",
+        "unit": "rad"
+      },
+      {
+        "index1Based": 29,
+        "index0Based": 28,
+        "termIndex1Based": 1,
+        "m": 1,
+        "nodeId": 7,
+        "component": "W",
+        "unit": "mm"
+      },
+      {
+        "index1Based": 30,
+        "index0Based": 29,
+        "termIndex1Based": 1,
+        "m": 1,
+        "nodeId": 7,
+        "component": "R",
+        "unit": "rad"
+      },
+      {
+        "index1Based": 31,
+        "index0Based": 30,
+        "termIndex1Based": 1,
+        "m": 1,
+        "nodeId": 8,
+        "component": "W",
+        "unit": "mm"
+      },
+      {
+        "index1Based": 32,
+        "index0Based": 31,
+        "termIndex1Based": 1,
+        "m": 1,
+        "nodeId": 8,
+        "component": "R",
+        "unit": "rad"
+      },
+      {
+        "index1Based": 33,
+        "index0Based": 32,
+        "termIndex1Based": 2,
+        "m": 2,
+        "nodeId": 1,
+        "component": "U",
+        "unit": "mm"
+      },
+      {
+        "index1Based": 34,
+        "index0Based": 33,
+        "termIndex1Based": 2,
+        "m": 2,
+        "nodeId": 1,
+        "component": "V",
+        "unit": "mm"
+      },
+      {
+        "index1Based": 35,
+        "index0Based": 34,
+        "termIndex1Based": 2,
+        "m": 2,
+        "nodeId": 2,
+        "component": "U",
+        "unit": "mm"
+      },
+      {
+        "index1Based": 36,
+        "index0Based": 35,
+        "termIndex1Based": 2,
+        "m": 2,
+        "nodeId": 2,
+        "component": "V",
+        "unit": "mm"
+      },
+      {
+        "index1Based": 37,
+        "index0Based": 36,
+        "termIndex1Based": 2,
+        "m": 2,
+        "nodeId": 3,
+        "component": "U",
+        "unit": "mm"
+      },
+      {
+        "index1Based": 38,
+        "index0Based": 37,
+        "termIndex1Based": 2,
+        "m": 2,
+        "nodeId": 3,
+        "component": "V",
+        "unit": "mm"
+      },
+      {
+        "index1Based": 39,
+        "index0Based": 38,
+        "termIndex1Based": 2,
+        "m": 2,
+        "nodeId": 4,
+        "component": "U",
+        "unit": "mm"
+      },
+      {
+        "index1Based": 40,
+        "index0Based": 39,
+        "termIndex1Based": 2,
+        "m": 2,
+        "nodeId": 4,
+        "component": "V",
+        "unit": "mm"
+      },
+      {
+        "index1Based": 41,
+        "index0Based": 40,
+        "termIndex1Based": 2,
+        "m": 2,
+        "nodeId": 5,
+        "component": "U",
+        "unit": "mm"
+      },
+      {
+        "index1Based": 42,
+        "index0Based": 41,
+        "termIndex1Based": 2,
+        "m": 2,
+        "nodeId": 5,
+        "component": "V",
+        "unit": "mm"
+      },
+      {
+        "index1Based": 43,
+        "index0Based": 42,
+        "termIndex1Based": 2,
+        "m": 2,
+        "nodeId": 6,
+        "component": "U",
+        "unit": "mm"
+      },
+      {
+        "index1Based": 44,
+        "index0Based": 43,
+        "termIndex1Based": 2,
+        "m": 2,
+        "nodeId": 6,
+        "component": "V",
+        "unit": "mm"
+      },
+      {
+        "index1Based": 45,
+        "index0Based": 44,
+        "termIndex1Based": 2,
+        "m": 2,
+        "nodeId": 7,
+        "component": "U",
+        "unit": "mm"
+      },
+      {
+        "index1Based": 46,
+        "index0Based": 45,
+        "termIndex1Based": 2,
+        "m": 2,
+        "nodeId": 7,
+        "component": "V",
+        "unit": "mm"
+      },
+      {
+        "index1Based": 47,
+        "index0Based": 46,
+        "termIndex1Based": 2,
+        "m": 2,
+        "nodeId": 8,
+        "component": "U",
+        "unit": "mm"
+      },
+      {
+        "index1Based": 48,
+        "index0Based": 47,
+        "termIndex1Based": 2,
+        "m": 2,
+        "nodeId": 8,
+        "component": "V",
+        "unit": "mm"
+      },
+      {
+        "index1Based": 49,
+        "index0Based": 48,
+        "termIndex1Based": 2,
+        "m": 2,
+        "nodeId": 1,
+        "component": "W",
+        "unit": "mm"
+      },
+      {
+        "index1Based": 50,
+        "index0Based": 49,
+        "termIndex1Based": 2,
+        "m": 2,
+        "nodeId": 1,
+        "component": "R",
+        "unit": "rad"
+      },
+      {
+        "index1Based": 51,
+        "index0Based": 50,
+        "termIndex1Based": 2,
+        "m": 2,
+        "nodeId": 2,
+        "component": "W",
+        "unit": "mm"
+      },
+      {
+        "index1Based": 52,
+        "index0Based": 51,
+        "termIndex1Based": 2,
+        "m": 2,
+        "nodeId": 2,
+        "component": "R",
+        "unit": "rad"
+      },
+      {
+        "index1Based": 53,
+        "index0Based": 52,
+        "termIndex1Based": 2,
+        "m": 2,
+        "nodeId": 3,
+        "component": "W",
+        "unit": "mm"
+      },
+      {
+        "index1Based": 54,
+        "index0Based": 53,
+        "termIndex1Based": 2,
+        "m": 2,
+        "nodeId": 3,
+        "component": "R",
+        "unit": "rad"
+      },
+      {
+        "index1Based": 55,
+        "index0Based": 54,
+        "termIndex1Based": 2,
+        "m": 2,
+        "nodeId": 4,
+        "component": "W",
+        "unit": "mm"
+      },
+      {
+        "index1Based": 56,
+        "index0Based": 55,
+        "termIndex1Based": 2,
+        "m": 2,
+        "nodeId": 4,
+        "component": "R",
+        "unit": "rad"
+      },
+      {
+        "index1Based": 57,
+        "index0Based": 56,
+        "termIndex1Based": 2,
+        "m": 2,
+        "nodeId": 5,
+        "component": "W",
+        "unit": "mm"
+      },
+      {
+        "index1Based": 58,
+        "index0Based": 57,
+        "termIndex1Based": 2,
+        "m": 2,
+        "nodeId": 5,
+        "component": "R",
+        "unit": "rad"
+      },
+      {
+        "index1Based": 59,
+        "index0Based": 58,
+        "termIndex1Based": 2,
+        "m": 2,
+        "nodeId": 6,
+        "component": "W",
+        "unit": "mm"
+      },
+      {
+        "index1Based": 60,
+        "index0Based": 59,
+        "termIndex1Based": 2,
+        "m": 2,
+        "nodeId": 6,
+        "component": "R",
+        "unit": "rad"
+      },
+      {
+        "index1Based": 61,
+        "index0Based": 60,
+        "termIndex1Based": 2,
+        "m": 2,
+        "nodeId": 7,
+        "component": "W",
+        "unit": "mm"
+      },
+      {
+        "index1Based": 62,
+        "index0Based": 61,
+        "termIndex1Based": 2,
+        "m": 2,
+        "nodeId": 7,
+        "component": "R",
+        "unit": "rad"
+      },
+      {
+        "index1Based": 63,
+        "index0Based": 62,
+        "termIndex1Based": 2,
+        "m": 2,
+        "nodeId": 8,
+        "component": "W",
+        "unit": "mm"
+      },
+      {
+        "index1Based": 64,
+        "index0Based": 63,
+        "termIndex1Based": 2,
+        "m": 2,
+        "nodeId": 8,
+        "component": "R",
+        "unit": "rad"
+      },
+      {
+        "index1Based": 65,
+        "index0Based": 64,
+        "termIndex1Based": 3,
+        "m": 3,
+        "nodeId": 1,
+        "component": "U",
+        "unit": "mm"
+      },
+      {
+        "index1Based": 66,
+        "index0Based": 65,
+        "termIndex1Based": 3,
+        "m": 3,
+        "nodeId": 1,
+        "component": "V",
+        "unit": "mm"
+      },
+      {
+        "index1Based": 67,
+        "index0Based": 66,
+        "termIndex1Based": 3,
+        "m": 3,
+        "nodeId": 2,
+        "component": "U",
+        "unit": "mm"
+      },
+      {
+        "index1Based": 68,
+        "index0Based": 67,
+        "termIndex1Based": 3,
+        "m": 3,
+        "nodeId": 2,
+        "component": "V",
+        "unit": "mm"
+      },
+      {
+        "index1Based": 69,
+        "index0Based": 68,
+        "termIndex1Based": 3,
+        "m": 3,
+        "nodeId": 3,
+        "component": "U",
+        "unit": "mm"
+      },
+      {
+        "index1Based": 70,
+        "index0Based": 69,
+        "termIndex1Based": 3,
+        "m": 3,
+        "nodeId": 3,
+        "component": "V",
+        "unit": "mm"
+      },
+      {
+        "index1Based": 71,
+        "index0Based": 70,
+        "termIndex1Based": 3,
+        "m": 3,
+        "nodeId": 4,
+        "component": "U",
+        "unit": "mm"
+      },
+      {
+        "index1Based": 72,
+        "index0Based": 71,
+        "termIndex1Based": 3,
+        "m": 3,
+        "nodeId": 4,
+        "component": "V",
+        "unit": "mm"
+      },
+      {
+        "index1Based": 73,
+        "index0Based": 72,
+        "termIndex1Based": 3,
+        "m": 3,
+        "nodeId": 5,
+        "component": "U",
+        "unit": "mm"
+      },
+      {
+        "index1Based": 74,
+        "index0Based": 73,
+        "termIndex1Based": 3,
+        "m": 3,
+        "nodeId": 5,
+        "component": "V",
+        "unit": "mm"
+      },
+      {
+        "index1Based": 75,
+        "index0Based": 74,
+        "termIndex1Based": 3,
+        "m": 3,
+        "nodeId": 6,
+        "component": "U",
+        "unit": "mm"
+      },
+      {
+        "index1Based": 76,
+        "index0Based": 75,
+        "termIndex1Based": 3,
+        "m": 3,
+        "nodeId": 6,
+        "component": "V",
+        "unit": "mm"
+      },
+      {
+        "index1Based": 77,
+        "index0Based": 76,
+        "termIndex1Based": 3,
+        "m": 3,
+        "nodeId": 7,
+        "component": "U",
+        "unit": "mm"
+      },
+      {
+        "index1Based": 78,
+        "index0Based": 77,
+        "termIndex1Based": 3,
+        "m": 3,
+        "nodeId": 7,
+        "component": "V",
+        "unit": "mm"
+      },
+      {
+        "index1Based": 79,
+        "index0Based": 78,
+        "termIndex1Based": 3,
+        "m": 3,
+        "nodeId": 8,
+        "component": "U",
+        "unit": "mm"
+      },
+      {
+        "index1Based": 80,
+        "index0Based": 79,
+        "termIndex1Based": 3,
+        "m": 3,
+        "nodeId": 8,
+        "component": "V",
+        "unit": "mm"
+      },
+      {
+        "index1Based": 81,
+        "index0Based": 80,
+        "termIndex1Based": 3,
+        "m": 3,
+        "nodeId": 1,
+        "component": "W",
+        "unit": "mm"
+      },
+      {
+        "index1Based": 82,
+        "index0Based": 81,
+        "termIndex1Based": 3,
+        "m": 3,
+        "nodeId": 1,
+        "component": "R",
+        "unit": "rad"
+      },
+      {
+        "index1Based": 83,
+        "index0Based": 82,
+        "termIndex1Based": 3,
+        "m": 3,
+        "nodeId": 2,
+        "component": "W",
+        "unit": "mm"
+      },
+      {
+        "index1Based": 84,
+        "index0Based": 83,
+        "termIndex1Based": 3,
+        "m": 3,
+        "nodeId": 2,
+        "component": "R",
+        "unit": "rad"
+      },
+      {
+        "index1Based": 85,
+        "index0Based": 84,
+        "termIndex1Based": 3,
+        "m": 3,
+        "nodeId": 3,
+        "component": "W",
+        "unit": "mm"
+      },
+      {
+        "index1Based": 86,
+        "index0Based": 85,
+        "termIndex1Based": 3,
+        "m": 3,
+        "nodeId": 3,
+        "component": "R",
+        "unit": "rad"
+      },
+      {
+        "index1Based": 87,
+        "index0Based": 86,
+        "termIndex1Based": 3,
+        "m": 3,
+        "nodeId": 4,
+        "component": "W",
+        "unit": "mm"
+      },
+      {
+        "index1Based": 88,
+        "index0Based": 87,
+        "termIndex1Based": 3,
+        "m": 3,
+        "nodeId": 4,
+        "component": "R",
+        "unit": "rad"
+      },
+      {
+        "index1Based": 89,
+        "index0Based": 88,
+        "termIndex1Based": 3,
+        "m": 3,
+        "nodeId": 5,
+        "component": "W",
+        "unit": "mm"
+      },
+      {
+        "index1Based": 90,
+        "index0Based": 89,
+        "termIndex1Based": 3,
+        "m": 3,
+        "nodeId": 5,
+        "component": "R",
+        "unit": "rad"
+      },
+      {
+        "index1Based": 91,
+        "index0Based": 90,
+        "termIndex1Based": 3,
+        "m": 3,
+        "nodeId": 6,
+        "component": "W",
+        "unit": "mm"
+      },
+      {
+        "index1Based": 92,
+        "index0Based": 91,
+        "termIndex1Based": 3,
+        "m": 3,
+        "nodeId": 6,
+        "component": "R",
+        "unit": "rad"
+      },
+      {
+        "index1Based": 93,
+        "index0Based": 92,
+        "termIndex1Based": 3,
+        "m": 3,
+        "nodeId": 7,
+        "component": "W",
+        "unit": "mm"
+      },
+      {
+        "index1Based": 94,
+        "index0Based": 93,
+        "termIndex1Based": 3,
+        "m": 3,
+        "nodeId": 7,
+        "component": "R",
+        "unit": "rad"
+      },
+      {
+        "index1Based": 95,
+        "index0Based": 94,
+        "termIndex1Based": 3,
+        "m": 3,
+        "nodeId": 8,
+        "component": "W",
+        "unit": "mm"
+      },
+      {
+        "index1Based": 96,
+        "index0Based": 95,
+        "termIndex1Based": 3,
+        "m": 3,
+        "nodeId": 8,
+        "component": "R",
+        "unit": "rad"
+      }
+    ]
+  },
+  "matrixChecks": {
+    "dofCount": 96,
+    "KShape": [
+      96,
+      96
+    ],
+    "KgShape": [
+      96,
+      96
+    ],
+    "RShape": [
+      96,
+      96
+    ],
+    "RIsIdentity": true,
+    "maxRDevFromIdentity": 0,
+    "KffEqualsKExact": true,
+    "KgffEqualsKgExact": true,
+    "KMaxAsymmetry": 0,
+    "KRelFroAsymmetry": 0,
+    "KgMaxAsymmetry": 3.0814879110195774E-33,
+    "KgRelFroAsymmetry": 8.2224642372955E-36,
+    "KFrobeniusNorm": 5.96963460757378E+8,
+    "KgFrobeniusNorm": 1344.7207113044526,
+    "K2Norm": 2.4166557970680189E+8,
+    "Kg2Norm": 657.23623212228506,
+    "KCond2": 123953.9066875485,
+    "KgCond2": 6017.9867742560136,
+    "KCholeskyPositiveDefinite": true,
+    "KgSymCholeskyPositiveDefinite": true
+  },
+  "binaryFiles": {
+    "format": {
+      "dataType": "float64",
+      "byteOrder": "little-endian",
+      "storageOrder": "column-major"
+    },
+    "K": {
+      "file": "K.bin",
+      "shape": [
+        96,
+        96
+      ]
+    },
+    "Kg": {
+      "file": "Kg.bin",
+      "shape": [
+        96,
+        96
+      ]
+    },
+    "R": {
+      "file": "R.bin",
+      "shape": [
+        96,
+        96
+      ]
+    },
+    "modesEigsK6": {
+      "file": "modes_eigs_k6.bin",
+      "shape": [
+        96,
+        6
+      ]
+    },
+    "modesEigsK7": {
+      "file": "modes_eigs_k7.bin",
+      "shape": [
+        96,
+        7
+      ]
+    },
+    "modesEigsK8": {
+      "file": "modes_eigs_k8.bin",
+      "shape": [
+        96,
+        8
+      ]
+    },
+    "modesEigsK9": {
+      "file": "modes_eigs_k9.bin",
+      "shape": [
+        96,
+        9
+      ]
+    },
+    "modesFullChol": {
+      "file": "modes_full_chol.bin",
+      "shape": [
+        96,
+        96
+      ]
+    }
+  },
+  "replayK6Verification": {
+    "frozen6LoadFactors": [
+      3575.6865177183163,
+      3667.9566622967186,
+      3667.956662299624,
+      5293.9684052166085,
+      5636.5014432753778,
+      6018.2103695927044
+    ],
+    "replayedObsK6LoadFactors": [
+      3575.6865177183163,
+      3667.9566622967186,
+      3667.956662299624,
+      5293.9684052166085,
+      5636.5014432753778,
+      6018.2103695927044
+    ],
+    "replayedOrigK6LoadFactors": [
+      3575.6865177183163,
+      3667.9566622967186,
+      3667.956662299624,
+      5293.9684052166085,
+      5636.5014432753778,
+      6018.2103695927044
+    ],
+    "obsVsFrozenMaxAbsDiff": 0,
+    "obsVsFrozenMaxRelDiff": 0,
+    "obsVsOrigK6": {
+      "countCompared": 6,
+      "maxEigenvalueAbsDiff": 0,
+      "maxEigenvalueRelDiff": 0,
+      "maxIsolatedMacLoss": 4.4408920985006262E-16,
+      "minIsolatedMac": 0.99999999999999956,
+      "maxClusterPrincipalAngleRad": 1.5925930284851826E-16,
+      "clusters": [
+        {
+          "startRank1Based": 1,
+          "endRank1Based": 1,
+          "dimension": 1,
+          "refSubspaceDim": 1,
+          "candSubspaceDim": 1,
+          "mac": 0.99999999999999956,
+          "macLoss": 4.4408920985006262E-16,
+          "maxPrincipalAngleRad": 0
+        },
+        {
+          "startRank1Based": 2,
+          "endRank1Based": 3,
+          "dimension": 2,
+          "refSubspaceDim": 2,
+          "candSubspaceDim": 2,
+          "mac": -1,
+          "macLoss": -1,
+          "maxPrincipalAngleRad": 1.5925930284851826E-16
+        },
+        {
+          "startRank1Based": 4,
+          "endRank1Based": 4,
+          "dimension": 1,
+          "refSubspaceDim": 1,
+          "candSubspaceDim": 1,
+          "mac": 1,
+          "macLoss": 0,
+          "maxPrincipalAngleRad": 0
+        },
+        {
+          "startRank1Based": 5,
+          "endRank1Based": 5,
+          "dimension": 1,
+          "refSubspaceDim": 1,
+          "candSubspaceDim": 1,
+          "mac": 1.0000000000000004,
+          "macLoss": 0,
+          "maxPrincipalAngleRad": 0
+        },
+        {
+          "startRank1Based": 6,
+          "endRank1Based": 6,
+          "dimension": 1,
+          "refSubspaceDim": 1,
+          "candSubspaceDim": 1,
+          "mac": 1,
+          "macLoss": 0,
+          "maxPrincipalAngleRad": 0
+        }
+      ]
+    },
+    "obsVsOrigK7": {
+      "countCompared": 7,
+      "maxEigenvalueAbsDiff": 0,
+      "maxEigenvalueRelDiff": 0,
+      "maxIsolatedMacLoss": 0,
+      "minIsolatedMac": 1,
+      "maxClusterPrincipalAngleRad": 3.1784086741099474E-16,
+      "clusters": [
+        {
+          "startRank1Based": 1,
+          "endRank1Based": 1,
+          "dimension": 1,
+          "refSubspaceDim": 1,
+          "candSubspaceDim": 1,
+          "mac": 1.0000000000000004,
+          "macLoss": 0,
+          "maxPrincipalAngleRad": 0
+        },
+        {
+          "startRank1Based": 2,
+          "endRank1Based": 3,
+          "dimension": 2,
+          "refSubspaceDim": 2,
+          "candSubspaceDim": 2,
+          "mac": -1,
+          "macLoss": -1,
+          "maxPrincipalAngleRad": 3.1784086741099474E-16
+        },
+        {
+          "startRank1Based": 4,
+          "endRank1Based": 4,
+          "dimension": 1,
+          "refSubspaceDim": 1,
+          "candSubspaceDim": 1,
+          "mac": 1,
+          "macLoss": 0,
+          "maxPrincipalAngleRad": 0
+        },
+        {
+          "startRank1Based": 5,
+          "endRank1Based": 5,
+          "dimension": 1,
+          "refSubspaceDim": 1,
+          "candSubspaceDim": 1,
+          "mac": 1,
+          "macLoss": 0,
+          "maxPrincipalAngleRad": 0
+        },
+        {
+          "startRank1Based": 6,
+          "endRank1Based": 7,
+          "dimension": 2,
+          "refSubspaceDim": 2,
+          "candSubspaceDim": 2,
+          "mac": -1,
+          "macLoss": -1,
+          "maxPrincipalAngleRad": 2.0840565985924967E-16
+        }
+      ]
+    },
+    "obsVsOrigK8": {
+      "countCompared": 8,
+      "maxEigenvalueAbsDiff": 0,
+      "maxEigenvalueRelDiff": 0,
+      "maxIsolatedMacLoss": 4.4408920985006262E-16,
+      "minIsolatedMac": 0.99999999999999956,
+      "maxClusterPrincipalAngleRad": 4.7388229108215515E-16,
+      "clusters": [
+        {
+          "startRank1Based": 1,
+          "endRank1Based": 1,
+          "dimension": 1,
+          "refSubspaceDim": 1,
+          "candSubspaceDim": 1,
+          "mac": 1.0000000000000004,
+          "macLoss": 0,
+          "maxPrincipalAngleRad": 0
+        },
+        {
+          "startRank1Based": 2,
+          "endRank1Based": 3,
+          "dimension": 2,
+          "refSubspaceDim": 2,
+          "candSubspaceDim": 2,
+          "mac": -1,
+          "macLoss": -1,
+          "maxPrincipalAngleRad": 4.7388229108215515E-16
+        },
+        {
+          "startRank1Based": 4,
+          "endRank1Based": 4,
+          "dimension": 1,
+          "refSubspaceDim": 1,
+          "candSubspaceDim": 1,
+          "mac": 1,
+          "macLoss": 0,
+          "maxPrincipalAngleRad": 0
+        },
+        {
+          "startRank1Based": 5,
+          "endRank1Based": 5,
+          "dimension": 1,
+          "refSubspaceDim": 1,
+          "candSubspaceDim": 1,
+          "mac": 1,
+          "macLoss": 0,
+          "maxPrincipalAngleRad": 0
+        },
+        {
+          "startRank1Based": 6,
+          "endRank1Based": 7,
+          "dimension": 2,
+          "refSubspaceDim": 2,
+          "candSubspaceDim": 2,
+          "mac": -1,
+          "macLoss": -1,
+          "maxPrincipalAngleRad": 4.1853663616277743E-16
+        },
+        {
+          "startRank1Based": 8,
+          "endRank1Based": 8,
+          "dimension": 1,
+          "refSubspaceDim": 1,
+          "candSubspaceDim": 1,
+          "mac": 0.99999999999999956,
+          "macLoss": 4.4408920985006262E-16,
+          "maxPrincipalAngleRad": 0
+        }
+      ]
+    },
+    "obsVsOrigK9": {
+      "countCompared": 9,
+      "maxEigenvalueAbsDiff": 0,
+      "maxEigenvalueRelDiff": 0,
+      "maxIsolatedMacLoss": 2.2204460492503131E-16,
+      "minIsolatedMac": 0.99999999999999978,
+      "maxClusterPrincipalAngleRad": 4.7388211273011362E-16,
+      "clusters": [
+        {
+          "startRank1Based": 1,
+          "endRank1Based": 1,
+          "dimension": 1,
+          "refSubspaceDim": 1,
+          "candSubspaceDim": 1,
+          "mac": 0.99999999999999978,
+          "macLoss": 2.2204460492503131E-16,
+          "maxPrincipalAngleRad": 0
+        },
+        {
+          "startRank1Based": 2,
+          "endRank1Based": 3,
+          "dimension": 2,
+          "refSubspaceDim": 2,
+          "candSubspaceDim": 2,
+          "mac": -1,
+          "macLoss": -1,
+          "maxPrincipalAngleRad": 4.7388211273011362E-16
+        },
+        {
+          "startRank1Based": 4,
+          "endRank1Based": 4,
+          "dimension": 1,
+          "refSubspaceDim": 1,
+          "candSubspaceDim": 1,
+          "mac": 0.99999999999999978,
+          "macLoss": 2.2204460492503131E-16,
+          "maxPrincipalAngleRad": 0
+        },
+        {
+          "startRank1Based": 5,
+          "endRank1Based": 5,
+          "dimension": 1,
+          "refSubspaceDim": 1,
+          "candSubspaceDim": 1,
+          "mac": 1,
+          "macLoss": 0,
+          "maxPrincipalAngleRad": 0
+        },
+        {
+          "startRank1Based": 6,
+          "endRank1Based": 7,
+          "dimension": 2,
+          "refSubspaceDim": 2,
+          "candSubspaceDim": 2,
+          "mac": -1,
+          "macLoss": -1,
+          "maxPrincipalAngleRad": 2.0883662225310712E-16
+        },
+        {
+          "startRank1Based": 8,
+          "endRank1Based": 9,
+          "dimension": 2,
+          "refSubspaceDim": 2,
+          "candSubspaceDim": 2,
+          "mac": -1,
+          "macLoss": -1,
+          "maxPrincipalAngleRad": 3.66698743630417E-16
+        }
+      ]
+    }
+  },
+  "escalationSteps": [
+    {
+      "requestedNeigs": 6,
+      "eigsRequestedN": 12,
+      "numPositiveModes": 12,
+      "numModesReturned": 6,
+      "rngSeed": 0,
+      "rngType": "twister",
+      "rawEigenvaluesReal": [
+        3575.6865177183163,
+        3667.9566622967186,
+        3667.956662299624,
+        5293.9684052166085,
+        5636.5014432753778,
+        6018.2103695927044,
+        6018.2103695930464,
+        6574.3230003717053,
+        6574.3230003725466,
+        7471.5598776170227,
+        12305.490208913468,
+        17868.017210507918
+      ],
+      "rawEigenvaluesImag": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "keptIndex1Based": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "loadFactors": [
+        3575.6865177183163,
+        3667.9566622967186,
+        3667.956662299624,
+        5293.9684052166085,
+        5636.5014432753778,
+        6018.2103695927044
+      ],
+      "normPivotIndex1Based": [
+        91,
+        15,
+        27,
+        43,
+        87,
+        47
+      ],
+      "rawMatrixResidualsFroNorm": [
+        3.4895110915048011E-18,
+        8.8122135008901236E-18,
+        1.3913215984184E-17,
+        1.0105980184728052E-17,
+        1.0019883989696136E-17,
+        8.8957826657875426E-18
+      ],
+      "rawMatrixResiduals2Norm": [
+        8.6055514428554164E-18,
+        2.1731051997228684E-17,
+        3.4310201400639588E-17,
+        2.4902997272203645E-17,
+        2.4686996162303823E-17,
+        2.1913638726679552E-17
+      ],
+      "symKgResidualsFroNorm": [
+        3.4895110915048011E-18,
+        8.8122135008901236E-18,
+        1.3913215984184E-17,
+        1.0105980184728052E-17,
+        1.0019883989696136E-17,
+        8.8957826657875426E-18
+      ],
+      "symKgResiduals2Norm": [
+        8.6055514428554164E-18,
+        2.1731051997228684E-17,
+        3.4310201400639588E-17,
+        2.4902997272203645E-17,
+        2.4686996162303823E-17,
+        2.1913638726679552E-17
+      ],
+      "maxRawMatrixResidualFroNorm": 1.3913215984184E-17,
+      "maxRawMatrixResidual2Norm": 3.4310201400639588E-17,
+      "maxSymKgResidualFroNorm": 1.3913215984184E-17,
+      "maxSymKgResidual2Norm": 3.4310201400639588E-17,
+      "kBaseClusterEnd1Based": 6,
+      "postClusterRootsCaptured": 0
+    },
+    {
+      "requestedNeigs": 7,
+      "eigsRequestedN": 14,
+      "numPositiveModes": 14,
+      "numModesReturned": 7,
+      "rngSeed": 0,
+      "rngType": "twister",
+      "rawEigenvaluesReal": [
+        3575.686517718319,
+        3667.9566622967127,
+        3667.95666229962,
+        5293.9684052166158,
+        5636.5014432753833,
+        6018.2103695927008,
+        6018.2103695930418,
+        6574.3230003717044,
+        6574.3230003725512,
+        7471.5598776170345,
+        12305.490208913439,
+        17868.017210507951,
+        23761.587810410609,
+        23761.587810410652
+      ],
+      "rawEigenvaluesImag": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "keptIndex1Based": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      "loadFactors": [
+        3575.686517718319,
+        3667.9566622967127,
+        3667.95666229962,
+        5293.9684052166158,
+        5636.5014432753833,
+        6018.2103695927008,
+        6018.2103695930418
+      ],
+      "normPivotIndex1Based": [
+        91,
+        15,
+        27,
+        43,
+        87,
+        39,
+        59
+      ],
+      "rawMatrixResidualsFroNorm": [
+        4.3131907286228415E-18,
+        6.7238344360862673E-18,
+        1.1533156172380103E-17,
+        8.3947824143219876E-18,
+        7.9412521891026823E-18,
+        8.0823082096558783E-18,
+        8.5777194314922829E-18
+      ],
+      "rawMatrixResiduals2Norm": [
+        1.0636843880041821E-17,
+        1.658107758471674E-17,
+        2.8440937847095363E-17,
+        2.0686290665849861E-17,
+        1.956566188968522E-17,
+        1.9909746993396826E-17,
+        2.1130130060782024E-17
+      ],
+      "symKgResidualsFroNorm": [
+        4.3131907286228415E-18,
+        6.7238344360862673E-18,
+        1.1533156172380103E-17,
+        8.3947824143219876E-18,
+        7.9412521891026823E-18,
+        8.0823082096558783E-18,
+        8.5777194314922829E-18
+      ],
+      "symKgResiduals2Norm": [
+        1.0636843880041821E-17,
+        1.658107758471674E-17,
+        2.8440937847095363E-17,
+        2.0686290665849861E-17,
+        1.956566188968522E-17,
+        1.9909746993396826E-17,
+        2.1130130060782024E-17
+      ],
+      "maxRawMatrixResidualFroNorm": 1.1533156172380103E-17,
+      "maxRawMatrixResidual2Norm": 2.8440937847095363E-17,
+      "maxSymKgResidualFroNorm": 1.1533156172380103E-17,
+      "maxSymKgResidual2Norm": 2.8440937847095363E-17,
+      "kBaseClusterEnd1Based": 7,
+      "postClusterRootsCaptured": 0
+    },
+    {
+      "requestedNeigs": 8,
+      "eigsRequestedN": 16,
+      "numPositiveModes": 16,
+      "numModesReturned": 8,
+      "rngSeed": 0,
+      "rngType": "twister",
+      "rawEigenvaluesReal": [
+        3575.6865177183176,
+        3667.9566622967131,
+        3667.9566622996213,
+        5293.96840521661,
+        5636.501443275376,
+        6018.2103695927035,
+        6018.21036959304,
+        6574.3230003716972,
+        6574.3230003725494,
+        7471.5598776170336,
+        12305.490208913438,
+        17868.01721050794,
+        23761.587810410678,
+        23761.587810410685,
+        30849.559921311491,
+        33114.17290116995
+      ],
+      "rawEigenvaluesImag": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "keptIndex1Based": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "loadFactors": [
+        3575.6865177183176,
+        3667.9566622967131,
+        3667.9566622996213,
+        5293.96840521661,
+        5636.501443275376,
+        6018.2103695927035,
+        6018.21036959304,
+        6574.3230003716972
+      ],
+      "normPivotIndex1Based": [
+        91,
+        15,
+        27,
+        43,
+        87,
+        47,
+        51,
+        71
+      ],
+      "rawMatrixResidualsFroNorm": [
+        5.1957319953665644E-18,
+        9.78856597042015E-18,
+        1.4376670641918777E-17,
+        8.9157526128253249E-18,
+        8.6289212915269072E-18,
+        5.70359982998951E-18,
+        7.4308571812330265E-18,
+        6.8254192818068349E-18
+      ],
+      "rawMatrixResiduals2Norm": [
+        1.2813296131446119E-17,
+        2.413875197871875E-17,
+        3.5453087607898965E-17,
+        2.1970057227339227E-17,
+        2.125994143523079E-17,
+        1.4050098885242491E-17,
+        1.8304979541075262E-17,
+        1.6809327067411819E-17
+      ],
+      "symKgResidualsFroNorm": [
+        5.1957319953665644E-18,
+        9.78856597042015E-18,
+        1.4376670641918777E-17,
+        8.9157526128253249E-18,
+        8.6289212915269072E-18,
+        5.70359982998951E-18,
+        7.4308571812330265E-18,
+        6.8254192818068349E-18
+      ],
+      "symKgResiduals2Norm": [
+        1.2813296131446119E-17,
+        2.413875197871875E-17,
+        3.5453087607898965E-17,
+        2.1970057227339227E-17,
+        2.125994143523079E-17,
+        1.4050098885242491E-17,
+        1.8304979541075262E-17,
+        1.6809327067411819E-17
+      ],
+      "maxRawMatrixResidualFroNorm": 1.4376670641918777E-17,
+      "maxRawMatrixResidual2Norm": 3.5453087607898965E-17,
+      "maxSymKgResidualFroNorm": 1.4376670641918777E-17,
+      "maxSymKgResidual2Norm": 3.5453087607898965E-17,
+      "kBaseClusterEnd1Based": 7,
+      "postClusterRootsCaptured": 1
+    },
+    {
+      "requestedNeigs": 9,
+      "eigsRequestedN": 18,
+      "numPositiveModes": 18,
+      "numModesReturned": 9,
+      "rngSeed": 0,
+      "rngType": "twister",
+      "rawEigenvaluesReal": [
+        3575.6865177183176,
+        3667.9566622967081,
+        3667.956662299619,
+        5293.9684052166094,
+        5636.5014432753806,
+        6018.210369592698,
+        6018.2103695930409,
+        6574.3230003717008,
+        6574.323000372543,
+        7471.5598776170264,
+        12305.490208913459,
+        17868.017210507944,
+        23761.587810410634,
+        23761.587810410667,
+        30849.559921311356,
+        33114.172901169863,
+        33114.172901169928,
+        38318.60595779257
+      ],
+      "rawEigenvaluesImag": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "keptIndex1Based": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18
+      ],
+      "loadFactors": [
+        3575.6865177183176,
+        3667.9566622967081,
+        3667.956662299619,
+        5293.9684052166094,
+        5636.5014432753806,
+        6018.210369592698,
+        6018.2103695930409,
+        6574.3230003717008,
+        6574.323000372543
+      ],
+      "normPivotIndex1Based": [
+        71,
+        7,
+        27,
+        43,
+        87,
+        47,
+        51,
+        71,
+        91
+      ],
+      "rawMatrixResidualsFroNorm": [
+        3.5616436556499448E-18,
+        6.6666832123948206E-18,
+        8.1340703327412029E-18,
+        8.8285110883993568E-18,
+        9.7609950061115566E-18,
+        8.5503513091940253E-18,
+        1.1768143540018306E-17,
+        1.1084651595346899E-17,
+        8.6880834539043832E-18
+      ],
+      "rawMatrixResiduals2Norm": [
+        8.7834389678348576E-18,
+        1.6440141801259086E-17,
+        2.0058740670781445E-17,
+        2.1755078036296884E-17,
+        2.4049145329820375E-17,
+        2.1062712142965963E-17,
+        2.8989337499382192E-17,
+        2.7298767504458689E-17,
+        2.1396610279301033E-17
+      ],
+      "symKgResidualsFroNorm": [
+        3.5616436556499448E-18,
+        6.6666832123948206E-18,
+        8.1340703327412029E-18,
+        8.8285110883993568E-18,
+        9.7609950061115566E-18,
+        8.5503513091940253E-18,
+        1.1768143540018306E-17,
+        1.1084651595346899E-17,
+        8.6880834539043832E-18
+      ],
+      "symKgResiduals2Norm": [
+        8.7834389678348576E-18,
+        1.6440141801259086E-17,
+        2.0058740670781445E-17,
+        2.1755078036296884E-17,
+        2.4049145329820375E-17,
+        2.1062712142965963E-17,
+        2.8989337499382192E-17,
+        2.7298767504458689E-17,
+        2.1396610279301033E-17
+      ],
+      "maxRawMatrixResidualFroNorm": 1.1768143540018306E-17,
+      "maxRawMatrixResidual2Norm": 2.8989337499382192E-17,
+      "maxSymKgResidualFroNorm": 1.1768143540018306E-17,
+      "maxSymKgResidual2Norm": 2.8989337499382192E-17,
+      "kBaseClusterEnd1Based": 7,
+      "postClusterRootsCaptured": 2
+    }
+  ],
+  "completedClusterRecommendation": {
+    "requestedBaseK": 6,
+    "completedPrefixCount": 7,
+    "confirmationEscalationK": 8,
+    "nextClusterCompletePrefixCount": 9,
+    "primarySourceStep": "modes_eigs_k8.bin (columns 1..7)",
+    "exactClosureStep": "modes_eigs_k7.bin (columns 1..7)",
+    "completedLoadFactorsFromK8": [
+      3575.6865177183176,
+      3667.9566622967131,
+      3667.9566622996213,
+      5293.96840521661,
+      5636.501443275376,
+      6018.2103695927035,
+      6018.21036959304
+    ],
+    "completedLoadFactorsFromK7": [
+      3575.686517718319,
+      3667.9566622967127,
+      3667.95666229962,
+      5293.9684052166158,
+      5636.5014432753833,
+      6018.2103695927008,
+      6018.2103695930418
+    ],
+    "nextPostClusterRootRank1Based": 8,
+    "nextPostClusterRootFromK8": 6574.3230003716972,
+    "nextPostClusterRelGapFromK8": 0.084588577523072084
+  },
+  "fullSpectrum": {
+    "dofCount": 96,
+    "positiveFiniteCount": 96,
+    "negativeFiniteCount": 0,
+    "infiniteCount": 0,
+    "cholSortedEigenvalues": [
+      3575.6865177179166,
+      3667.95666229448,
+      3667.9566622993048,
+      5293.96840521462,
+      5636.50144327664,
+      6018.2103695906626,
+      6018.2103695929336,
+      6574.3230003671069,
+      6574.3230003719009,
+      7471.5598776157185,
+      12305.490208909625,
+      17868.017210507212,
+      23761.58781039785,
+      23761.587810410652,
+      30849.559921311593,
+      33114.1729011682,
+      33114.172901171361,
+      38318.605957789972,
+      45364.946203669417,
+      55165.635365418551,
+      59588.713221871032,
+      104850.72726666438,
+      116544.8406896564,
+      116544.84068966866,
+      121294.76886701067,
+      121294.7688670147,
+      160956.61784481053,
+      185465.97582644329,
+      209192.35186681119,
+      217882.22040414548,
+      226634.25883583244,
+      250987.02325714895,
+      250987.02325715119,
+      268624.93313946895,
+      409064.69497610233,
+      579444.47077992512,
+      673157.87390089268,
+      673157.87390092085,
+      722722.13979552931,
+      882689.35029177682,
+      900961.10818387975,
+      900961.10818391968,
+      1.0574789850630825E+6,
+      1.0574789850630926E+6,
+      1.0960952275621765E+6,
+      1.0960952275621798E+6,
+      1.4518677019105426E+6,
+      1.9309675161643813E+6,
+      1.9309675161643845E+6,
+      1.9907086104338607E+6,
+      1.9907086104338963E+6,
+      2.1740164659162168E+6,
+      2.2634095709364177E+6,
+      2.4606726014968436E+6,
+      3.131297251563468E+6,
+      3.7234264744304107E+6,
+      4.0830045768996989E+6,
+      4.1882017815215513E+6,
+      4.2980474312975835E+6,
+      5.1410789014307726E+6,
+      5.1410789014307866E+6,
+      5.9245536686857939E+6,
+      5.9245536686858144E+6,
+      7.00135418745361E+6,
+      8.1206455660194624E+6,
+      8.1206455660194643E+6,
+      8.2950537292601923E+6,
+      8.3023657708118046E+6,
+      8.3670903408213714E+6,
+      9.2736568358699251E+6,
+      1.0336649740518115E+7,
+      1.0336649740518123E+7,
+      1.2105906090864109E+7,
+      1.2105906090864114E+7,
+      1.3204609879037138E+7,
+      1.5297120609125193E+7,
+      1.5949051806052241E+7,
+      2.0816351664063063E+7,
+      2.1364187522451457E+7,
+      2.1364187522451516E+7,
+      2.4956279620671898E+7,
+      2.4956279620671909E+7,
+      2.8825685946941372E+7,
+      3.2188934271037493E+7,
+      3.9429352594391108E+7,
+      4.4919363439589053E+7,
+      4.9980394110522576E+7,
+      4.9980394110522717E+7,
+      5.3828717244176358E+7,
+      5.382871724417641E+7,
+      6.227861471954675E+7,
+      6.4191229926110886E+7,
+      1.895524223588008E+8,
+      2.2718828561739421E+8,
+      2.2718828561739424E+8,
+      2.629186964606607E+8
+    ],
+    "cholMaxRawMatrixResidualFroNorm": 4.178951787678792E-15,
+    "cholMaxSymKgResidualFroNorm": 4.178951787678792E-15,
+    "cholPrefix7RawMatrixResidualsFroNorm": [
+      2.7756405656508005E-16,
+      2.0328422995286987E-16,
+      1.9565256722566163E-16,
+      6.2455464059939874E-17,
+      5.9566348947307894E-16,
+      8.5158123769298834E-17,
+      8.495965488396977E-17
+    ],
+    "qzSymNonRealCount": 0,
+    "qzSymMaxImag": 0,
+    "qzRawNonRealCount": 0,
+    "qzRawMaxImag": 0,
+    "qzSymVsCholMaxRelDiff": 1.361282690184069E-12
+  },
+  "clusterIdentification": {
+    "criterionDescription": "Adjacent positive sorted eigenvalues belong to the same cluster iff |lam_i - lam_{i-1}| <= gapTol * max(|lam_i|, |lam_{i-1}|), matching docs/NEXT_TASKS.md and tests/Animusphere.Cufsm.Tests/Verification/compare.py.",
+    "gapTolerance": 1E-6,
+    "d4SymmetryCertification": {
+      "group": "D4 (dihedral group of square 166x166 mm centerline closed box)",
+      "rotationOrderCheckMaxErr": 0,
+      "rotationOrthogonalityMaxErr": 0,
+      "reflectionOrderCheckMaxErr": 0,
+      "KRotationRelCommutator": 2.9923022818953356E-17,
+      "KgRotationRelCommutator": 5.7875063249516589E-18,
+      "KReflectionRelCommutator": 3.3478173007271569E-17,
+      "KgReflectionRelCommutator": 7.6182680686358961E-18,
+      "mathematicalBasis": "Exact D4 symmetry of the uniform square closed box implies any buckling mode transforming in the 2-D irreducible representation E has exact multiplicity 2 (C4 rotation eigenvalues +/-i on the 2-D eigenspace)."
+    },
+    "clustersFirst12Modes": [
+      {
+        "clusterIndex1Based": 1,
+        "startRank1Based": 1,
+        "endRank1Based": 1,
+        "multiplicity": 1,
+        "crossesK6Boundary": false,
+        "fullCholEigenvalues": 3575.6865177179166,
+        "intraClusterMaxRelSpread": 0,
+        "relGapToPreviousCluster": -1,
+        "relGapToNextCluster": 0.025155734669679547,
+        "d4RotationSubspaceInvarianceErr": 3.6573853520213322E-11,
+        "d4RotationProjectedTrace": -1.0000000000000004,
+        "d4RotationProjectedDet": -1.0000000000000004,
+        "d4RotationEigenvaluesReal": -1.0000000000000004,
+        "d4RotationEigenvaluesImag": 0,
+        "d4RotationSqPlusIErrForDoublet": -1,
+        "d4IrrepClassification": "B1 or B2 (1-D irrep, C4 eigenvalue -1)"
+      },
+      {
+        "clusterIndex1Based": 2,
+        "startRank1Based": 2,
+        "endRank1Based": 3,
+        "multiplicity": 2,
+        "crossesK6Boundary": false,
+        "fullCholEigenvalues": [
+          3667.95666229448,
+          3667.9566622993048
+        ],
+        "intraClusterMaxRelSpread": 1.31541068696293E-12,
+        "relGapToPreviousCluster": 0.025155734669679547,
+        "relGapToNextCluster": 0.30714420987357521,
+        "d4RotationSubspaceInvarianceErr": 1.0844650911308772E-11,
+        "d4RotationProjectedTrace": 4.1606738133886513E-17,
+        "d4RotationProjectedDet": 0.99999999999999944,
+        "d4RotationEigenvaluesReal": [
+          2.087089182034596E-17,
+          2.087089182034596E-17
+        ],
+        "d4RotationEigenvaluesImag": [
+          0.99999999999999978,
+          -0.99999999999999978
+        ],
+        "d4RotationSqPlusIErrForDoublet": 7.8724826041103394E-16,
+        "d4IrrepClassification": "E (2-D irrep, C4 eigenvalues +/-i)"
+      },
+      {
+        "clusterIndex1Based": 3,
+        "startRank1Based": 4,
+        "endRank1Based": 4,
+        "multiplicity": 1,
+        "crossesK6Boundary": false,
+        "fullCholEigenvalues": 5293.96840521462,
+        "intraClusterMaxRelSpread": 0,
+        "relGapToPreviousCluster": 0.30714420987357521,
+        "relGapToNextCluster": 0.060770504808546053,
+        "d4RotationSubspaceInvarianceErr": 5.3248939023941993E-12,
+        "d4RotationProjectedTrace": -1.0000000000000002,
+        "d4RotationProjectedDet": -1.0000000000000002,
+        "d4RotationEigenvaluesReal": -1.0000000000000002,
+        "d4RotationEigenvaluesImag": 0,
+        "d4RotationSqPlusIErrForDoublet": -1,
+        "d4IrrepClassification": "B1 or B2 (1-D irrep, C4 eigenvalue -1)"
+      },
+      {
+        "clusterIndex1Based": 4,
+        "startRank1Based": 5,
+        "endRank1Based": 5,
+        "multiplicity": 1,
+        "crossesK6Boundary": false,
+        "fullCholEigenvalues": 5636.50144327664,
+        "intraClusterMaxRelSpread": 0,
+        "relGapToPreviousCluster": 0.060770504808546053,
+        "relGapToNextCluster": 0.06342565362001211,
+        "d4RotationSubspaceInvarianceErr": 1.9996990299194197E-11,
+        "d4RotationProjectedTrace": -1.0000000000000004,
+        "d4RotationProjectedDet": -1.0000000000000004,
+        "d4RotationEigenvaluesReal": -1.0000000000000004,
+        "d4RotationEigenvaluesImag": 0,
+        "d4RotationSqPlusIErrForDoublet": -1,
+        "d4IrrepClassification": "B1 or B2 (1-D irrep, C4 eigenvalue -1)"
+      },
+      {
+        "clusterIndex1Based": 5,
+        "startRank1Based": 6,
+        "endRank1Based": 7,
+        "multiplicity": 2,
+        "crossesK6Boundary": true,
+        "fullCholEigenvalues": [
+          6018.2103695906626,
+          6018.2103695929336
+        ],
+        "intraClusterMaxRelSpread": 3.7735607944203696E-13,
+        "relGapToPreviousCluster": 0.06342565362001211,
+        "relGapToNextCluster": 0.084588577522449124,
+        "d4RotationSubspaceInvarianceErr": 6.5819221528379795E-12,
+        "d4RotationProjectedTrace": -1.0741881817069047E-19,
+        "d4RotationProjectedDet": 1.0000000000000004,
+        "d4RotationEigenvaluesReal": [
+          0,
+          0
+        ],
+        "d4RotationEigenvaluesImag": [
+          1,
+          -1
+        ],
+        "d4RotationSqPlusIErrForDoublet": 6.2803700184631711E-16,
+        "d4IrrepClassification": "E (2-D irrep, C4 eigenvalues +/-i)"
+      },
+      {
+        "clusterIndex1Based": 6,
+        "startRank1Based": 8,
+        "endRank1Based": 9,
+        "multiplicity": 2,
+        "crossesK6Boundary": false,
+        "fullCholEigenvalues": [
+          6574.3230003671069,
+          6574.3230003719009
+        ],
+        "intraClusterMaxRelSpread": 7.2919243133839295E-13,
+        "relGapToPreviousCluster": 0.084588577522449124,
+        "relGapToNextCluster": 0.1200869553266752,
+        "d4RotationSubspaceInvarianceErr": 7.0684629724807593E-12,
+        "d4RotationProjectedTrace": 5.2016293290886584E-17,
+        "d4RotationProjectedDet": 0.99999999999999989,
+        "d4RotationEigenvaluesReal": [
+          1.3877787807814457E-17,
+          1.3877787807814457E-17
+        ],
+        "d4RotationEigenvaluesImag": [
+          0.99999999999999989,
+          -0.99999999999999989
+        ],
+        "d4RotationSqPlusIErrForDoublet": 1.7338769513320051E-16,
+        "d4IrrepClassification": "E (2-D irrep, C4 eigenvalues +/-i)"
+      },
+      {
+        "clusterIndex1Based": 7,
+        "startRank1Based": 10,
+        "endRank1Based": 10,
+        "multiplicity": 1,
+        "crossesK6Boundary": false,
+        "fullCholEigenvalues": 7471.5598776157185,
+        "intraClusterMaxRelSpread": 0,
+        "relGapToPreviousCluster": 0.1200869553266752,
+        "relGapToNextCluster": 0.39282712425336491,
+        "d4RotationSubspaceInvarianceErr": 1.939448337349338E-12,
+        "d4RotationProjectedTrace": -1,
+        "d4RotationProjectedDet": -1,
+        "d4RotationEigenvaluesReal": -1,
+        "d4RotationEigenvaluesImag": 0,
+        "d4RotationSqPlusIErrForDoublet": -1,
+        "d4IrrepClassification": "B1 or B2 (1-D irrep, C4 eigenvalue -1)"
+      },
+      {
+        "clusterIndex1Based": 8,
+        "startRank1Based": 11,
+        "endRank1Based": 11,
+        "multiplicity": 1,
+        "crossesK6Boundary": false,
+        "fullCholEigenvalues": 12305.490208909625,
+        "intraClusterMaxRelSpread": 0,
+        "relGapToPreviousCluster": 0.39282712425336491,
+        "relGapToNextCluster": 0.31131193439452065,
+        "d4RotationSubspaceInvarianceErr": 1.4756278947219437E-11,
+        "d4RotationProjectedTrace": -1,
+        "d4RotationProjectedDet": -1,
+        "d4RotationEigenvaluesReal": -1,
+        "d4RotationEigenvaluesImag": 0,
+        "d4RotationSqPlusIErrForDoublet": -1,
+        "d4IrrepClassification": "B1 or B2 (1-D irrep, C4 eigenvalue -1)"
+      },
+      {
+        "clusterIndex1Based": 9,
+        "startRank1Based": 12,
+        "endRank1Based": 12,
+        "multiplicity": 1,
+        "crossesK6Boundary": false,
+        "fullCholEigenvalues": 17868.017210507212,
+        "intraClusterMaxRelSpread": 0,
+        "relGapToPreviousCluster": 0.31131193439452065,
+        "relGapToNextCluster": 0.24802932560389193,
+        "d4RotationSubspaceInvarianceErr": 6.2429579659633648E-11,
+        "d4RotationProjectedTrace": 0.99999999999999967,
+        "d4RotationProjectedDet": 0.99999999999999967,
+        "d4RotationEigenvaluesReal": 0.99999999999999967,
+        "d4RotationEigenvaluesImag": 0,
+        "d4RotationSqPlusIErrForDoublet": -1,
+        "d4IrrepClassification": "A1 or A2 (1-D irrep, C4 eigenvalue +1)"
+      }
+    ]
+  },
+  "subspaceComparisons": {
+    "unifiedDofScalingNote": "SI mm for U, V, W and rad for R (unit weights w=1 matching Task N compare.py box convention).",
+    "eigsK7VsEigsK8OnCompleted7": {
+      "countCompared": 7,
+      "maxEigenvalueAbsDiff": 7.2759576141834259E-12,
+      "maxEigenvalueRelDiff": 1.290864144612966E-15,
+      "maxIsolatedMacLoss": 0,
+      "minIsolatedMac": 1,
+      "maxClusterPrincipalAngleRad": 1.092783340778617E-14,
+      "clusters": [
+        {
+          "startRank1Based": 1,
+          "endRank1Based": 1,
+          "dimension": 1,
+          "refSubspaceDim": 1,
+          "candSubspaceDim": 1,
+          "mac": 1.0000000000000004,
+          "macLoss": 0,
+          "maxPrincipalAngleRad": 0
+        },
+        {
+          "startRank1Based": 2,
+          "endRank1Based": 3,
+          "dimension": 2,
+          "refSubspaceDim": 2,
+          "candSubspaceDim": 2,
+          "mac": -1,
+          "macLoss": -1,
+          "maxPrincipalAngleRad": 1.6607265899142517E-15
+        },
+        {
+          "startRank1Based": 4,
+          "endRank1Based": 4,
+          "dimension": 1,
+          "refSubspaceDim": 1,
+          "candSubspaceDim": 1,
+          "mac": 1,
+          "macLoss": 0,
+          "maxPrincipalAngleRad": 0
+        },
+        {
+          "startRank1Based": 5,
+          "endRank1Based": 5,
+          "dimension": 1,
+          "refSubspaceDim": 1,
+          "candSubspaceDim": 1,
+          "mac": 1,
+          "macLoss": 0,
+          "maxPrincipalAngleRad": 0
+        },
+        {
+          "startRank1Based": 6,
+          "endRank1Based": 7,
+          "dimension": 2,
+          "refSubspaceDim": 2,
+          "candSubspaceDim": 2,
+          "mac": -1,
+          "macLoss": -1,
+          "maxPrincipalAngleRad": 1.092783340778617E-14
+        }
+      ]
+    },
+    "eigsK8VsFullCholOnCompleted7": {
+      "countCompared": 7,
+      "maxEigenvalueAbsDiff": 2.2332642402034253E-9,
+      "maxEigenvalueRelDiff": 6.0885785897110712E-13,
+      "maxIsolatedMacLoss": 0,
+      "minIsolatedMac": 1,
+      "maxClusterPrincipalAngleRad": 7.5040926460261376E-12,
+      "clusters": [
+        {
+          "startRank1Based": 1,
+          "endRank1Based": 1,
+          "dimension": 1,
+          "refSubspaceDim": 1,
+          "candSubspaceDim": 1,
+          "mac": 1.0000000000000004,
+          "macLoss": 0,
+          "maxPrincipalAngleRad": 0
+        },
+        {
+          "startRank1Based": 2,
+          "endRank1Based": 3,
+          "dimension": 2,
+          "refSubspaceDim": 2,
+          "candSubspaceDim": 2,
+          "mac": -1,
+          "macLoss": -1,
+          "maxPrincipalAngleRad": 7.5040926460261376E-12
+        },
+        {
+          "startRank1Based": 4,
+          "endRank1Based": 4,
+          "dimension": 1,
+          "refSubspaceDim": 1,
+          "candSubspaceDim": 1,
+          "mac": 1,
+          "macLoss": 0,
+          "maxPrincipalAngleRad": 0
+        },
+        {
+          "startRank1Based": 5,
+          "endRank1Based": 5,
+          "dimension": 1,
+          "refSubspaceDim": 1,
+          "candSubspaceDim": 1,
+          "mac": 1,
+          "macLoss": 0,
+          "maxPrincipalAngleRad": 0
+        },
+        {
+          "startRank1Based": 6,
+          "endRank1Based": 7,
+          "dimension": 2,
+          "refSubspaceDim": 2,
+          "candSubspaceDim": 2,
+          "mac": -1,
+          "macLoss": -1,
+          "maxPrincipalAngleRad": 4.7175607343002977E-12
+        }
+      ]
+    },
+    "eigsK7VsFullCholOnCompleted7": {
+      "countCompared": 7,
+      "maxEigenvalueAbsDiff": 2.2328094928525388E-9,
+      "maxEigenvalueRelDiff": 6.0873388058402286E-13,
+      "maxIsolatedMacLoss": 4.4408920985006262E-16,
+      "minIsolatedMac": 0.99999999999999956,
+      "maxClusterPrincipalAngleRad": 7.5037652594332749E-12,
+      "clusters": [
+        {
+          "startRank1Based": 1,
+          "endRank1Based": 1,
+          "dimension": 1,
+          "refSubspaceDim": 1,
+          "candSubspaceDim": 1,
+          "mac": 1.0000000000000004,
+          "macLoss": 0,
+          "maxPrincipalAngleRad": 0
+        },
+        {
+          "startRank1Based": 2,
+          "endRank1Based": 3,
+          "dimension": 2,
+          "refSubspaceDim": 2,
+          "candSubspaceDim": 2,
+          "mac": -1,
+          "macLoss": -1,
+          "maxPrincipalAngleRad": 7.5037652594332749E-12
+        },
+        {
+          "startRank1Based": 4,
+          "endRank1Based": 4,
+          "dimension": 1,
+          "refSubspaceDim": 1,
+          "candSubspaceDim": 1,
+          "mac": 1,
+          "macLoss": 0,
+          "maxPrincipalAngleRad": 0
+        },
+        {
+          "startRank1Based": 5,
+          "endRank1Based": 5,
+          "dimension": 1,
+          "refSubspaceDim": 1,
+          "candSubspaceDim": 1,
+          "mac": 0.99999999999999956,
+          "macLoss": 4.4408920985006262E-16,
+          "maxPrincipalAngleRad": 0
+        },
+        {
+          "startRank1Based": 6,
+          "endRank1Based": 7,
+          "dimension": 2,
+          "refSubspaceDim": 2,
+          "candSubspaceDim": 2,
+          "mac": -1,
+          "macLoss": -1,
+          "maxPrincipalAngleRad": 4.7212676180647852E-12
+        }
+      ]
+    },
+    "eigsK9VsFullCholOnNextClusterComplete": {
+      "countCompared": 9,
+      "maxEigenvalueAbsDiff": 4.5938577386550605E-9,
+      "maxEigenvalueRelDiff": 6.9875753570345442E-13,
+      "maxIsolatedMacLoss": 0,
+      "minIsolatedMac": 1,
+      "maxClusterPrincipalAngleRad": 7.4959716129630117E-12,
+      "clusters": [
+        {
+          "startRank1Based": 1,
+          "endRank1Based": 1,
+          "dimension": 1,
+          "refSubspaceDim": 1,
+          "candSubspaceDim": 1,
+          "mac": 1.0000000000000004,
+          "macLoss": 0,
+          "maxPrincipalAngleRad": 0
+        },
+        {
+          "startRank1Based": 2,
+          "endRank1Based": 3,
+          "dimension": 2,
+          "refSubspaceDim": 2,
+          "candSubspaceDim": 2,
+          "mac": -1,
+          "macLoss": -1,
+          "maxPrincipalAngleRad": 7.4959716129630117E-12
+        },
+        {
+          "startRank1Based": 4,
+          "endRank1Based": 4,
+          "dimension": 1,
+          "refSubspaceDim": 1,
+          "candSubspaceDim": 1,
+          "mac": 1,
+          "macLoss": 0,
+          "maxPrincipalAngleRad": 0
+        },
+        {
+          "startRank1Based": 5,
+          "endRank1Based": 5,
+          "dimension": 1,
+          "refSubspaceDim": 1,
+          "candSubspaceDim": 1,
+          "mac": 1,
+          "macLoss": 0,
+          "maxPrincipalAngleRad": 0
+        },
+        {
+          "startRank1Based": 6,
+          "endRank1Based": 7,
+          "dimension": 2,
+          "refSubspaceDim": 2,
+          "candSubspaceDim": 2,
+          "mac": -1,
+          "macLoss": -1,
+          "maxPrincipalAngleRad": 4.7186301224052145E-12
+        },
+        {
+          "startRank1Based": 8,
+          "endRank1Based": 9,
+          "dimension": 2,
+          "refSubspaceDim": 2,
+          "candSubspaceDim": 2,
+          "mac": -1,
+          "macLoss": -1,
+          "maxPrincipalAngleRad": 4.543319183026747E-12
+        }
+      ]
+    }
+  }
+}

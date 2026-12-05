@@ -1,0 +1,514 @@
+{
+  "status": "Passed",
+  "pythonVersion": "3.11.9",
+  "numpyVersion": "2.4.6",
+  "scipyVersion": "1.17.1",
+  "thresholds": {
+    "rootRelDiffLimit": 0.001,
+    "clusterGapTol": 1e-06,
+    "residualFroLimit": 1e-08,
+    "isolatedMacMin": 0.999,
+    "clusterPrincipalAngleMaxRad": 1e-06
+  },
+  "cases": {
+    "ssUniformCompressionA200mm": {
+      "dofCount": 32,
+      "scipyCompletedClusterEnd1Based": 7,
+      "scipyFirst8Eigenvalues": [
+        456.9261873217269,
+        726.301878950607,
+        726.3018789506306,
+        1207.0433324869036,
+        4076.0443268623944,
+        6650.488811814052,
+        6650.488811814178,
+        11511.118401174852
+      ],
+      "scipyCluster67RelSpread": 1.9009093485257838e-14,
+      "scipyGap7To8Rel": 0.4222551988401567,
+      "scipyEighMaxRawResidualFro": 4.8130153957269995e-15,
+      "matlabK8Completed7MaxRawResidualFro": 4.192787817298099e-15,
+      "scipyRawQzNonRealCount": 2,
+      "scipyRawQzMaxImag": 3.0210908931747916e-09,
+      "matlabK8VsScipyEighCompleted7": {
+        "countCompared": 7,
+        "maxEigenvalueRelDiff": 1.4082526223240385e-13,
+        "maxIsolatedMacLoss": 2.220446049250313e-16,
+        "minIsolatedMac": 0.9999999999999998,
+        "maxClusterPrincipalAngleRad": 2.2455476893885841e-13,
+        "withinThresholds": true,
+        "clusters": [
+          {
+            "startRank1Based": 1,
+            "endRank1Based": 1,
+            "dimension": 1,
+            "refSubspaceDim": 1,
+            "candSubspaceDim": 1,
+            "mac": 0.9999999999999998,
+            "macLoss": 2.220446049250313e-16,
+            "maxPrincipalAngleRad": 0.0
+          },
+          {
+            "startRank1Based": 2,
+            "endRank1Based": 3,
+            "dimension": 2,
+            "refSubspaceDim": 2,
+            "candSubspaceDim": 2,
+            "mac": null,
+            "macLoss": null,
+            "maxPrincipalAngleRad": 2.2455476893885841e-13
+          },
+          {
+            "startRank1Based": 4,
+            "endRank1Based": 4,
+            "dimension": 1,
+            "refSubspaceDim": 1,
+            "candSubspaceDim": 1,
+            "mac": 1.0,
+            "macLoss": 0.0,
+            "maxPrincipalAngleRad": 0.0
+          },
+          {
+            "startRank1Based": 5,
+            "endRank1Based": 5,
+            "dimension": 1,
+            "refSubspaceDim": 1,
+            "candSubspaceDim": 1,
+            "mac": 1.0,
+            "macLoss": 0.0,
+            "maxPrincipalAngleRad": 0.0
+          },
+          {
+            "startRank1Based": 6,
+            "endRank1Based": 7,
+            "dimension": 2,
+            "refSubspaceDim": 2,
+            "candSubspaceDim": 2,
+            "mac": null,
+            "macLoss": null,
+            "maxPrincipalAngleRad": 7.501510715559935e-14
+          }
+        ]
+      },
+      "matlabK7VsScipyEighCompleted7": {
+        "countCompared": 7,
+        "maxEigenvalueRelDiff": 1.1594447385212049e-13,
+        "maxIsolatedMacLoss": 2.220446049250313e-16,
+        "minIsolatedMac": 0.9999999999999998,
+        "maxClusterPrincipalAngleRad": 2.644584148319634e-13,
+        "withinThresholds": true,
+        "clusters": [
+          {
+            "startRank1Based": 1,
+            "endRank1Based": 1,
+            "dimension": 1,
+            "refSubspaceDim": 1,
+            "candSubspaceDim": 1,
+            "mac": 0.9999999999999998,
+            "macLoss": 2.220446049250313e-16,
+            "maxPrincipalAngleRad": 0.0
+          },
+          {
+            "startRank1Based": 2,
+            "endRank1Based": 3,
+            "dimension": 2,
+            "refSubspaceDim": 2,
+            "candSubspaceDim": 2,
+            "mac": null,
+            "macLoss": null,
+            "maxPrincipalAngleRad": 2.644584148319634e-13
+          },
+          {
+            "startRank1Based": 4,
+            "endRank1Based": 4,
+            "dimension": 1,
+            "refSubspaceDim": 1,
+            "candSubspaceDim": 1,
+            "mac": 1.0,
+            "macLoss": 0.0,
+            "maxPrincipalAngleRad": 0.0
+          },
+          {
+            "startRank1Based": 5,
+            "endRank1Based": 5,
+            "dimension": 1,
+            "refSubspaceDim": 1,
+            "candSubspaceDim": 1,
+            "mac": 0.9999999999999998,
+            "macLoss": 2.220446049250313e-16,
+            "maxPrincipalAngleRad": 0.0
+          },
+          {
+            "startRank1Based": 6,
+            "endRank1Based": 7,
+            "dimension": 2,
+            "refSubspaceDim": 2,
+            "candSubspaceDim": 2,
+            "mac": null,
+            "macLoss": null,
+            "maxPrincipalAngleRad": 4.940773687605032e-14
+          }
+        ]
+      },
+      "matlabK9VsScipyEighNextClusterComplete": {
+        "countCompared": 8,
+        "maxEigenvalueRelDiff": 1.4082526223240385e-13,
+        "maxIsolatedMacLoss": 2.220446049250313e-16,
+        "minIsolatedMac": 0.9999999999999998,
+        "maxClusterPrincipalAngleRad": 2.2455476893885841e-13,
+        "withinThresholds": true,
+        "clusters": [
+          {
+            "startRank1Based": 1,
+            "endRank1Based": 1,
+            "dimension": 1,
+            "refSubspaceDim": 1,
+            "candSubspaceDim": 1,
+            "mac": 0.9999999999999998,
+            "macLoss": 2.220446049250313e-16,
+            "maxPrincipalAngleRad": 0.0
+          },
+          {
+            "startRank1Based": 2,
+            "endRank1Based": 3,
+            "dimension": 2,
+            "refSubspaceDim": 2,
+            "candSubspaceDim": 2,
+            "mac": null,
+            "macLoss": null,
+            "maxPrincipalAngleRad": 2.2455476893885841e-13
+          },
+          {
+            "startRank1Based": 4,
+            "endRank1Based": 4,
+            "dimension": 1,
+            "refSubspaceDim": 1,
+            "candSubspaceDim": 1,
+            "mac": 1.0,
+            "macLoss": 0.0,
+            "maxPrincipalAngleRad": 0.0
+          },
+          {
+            "startRank1Based": 5,
+            "endRank1Based": 5,
+            "dimension": 1,
+            "refSubspaceDim": 1,
+            "candSubspaceDim": 1,
+            "mac": 1.0,
+            "macLoss": 0.0,
+            "maxPrincipalAngleRad": 0.0
+          },
+          {
+            "startRank1Based": 6,
+            "endRank1Based": 7,
+            "dimension": 2,
+            "refSubspaceDim": 2,
+            "candSubspaceDim": 2,
+            "mac": null,
+            "macLoss": null,
+            "maxPrincipalAngleRad": 7.501510715559935e-14
+          },
+          {
+            "startRank1Based": 8,
+            "endRank1Based": 8,
+            "dimension": 1,
+            "refSubspaceDim": 1,
+            "candSubspaceDim": 1,
+            "mac": 1.0000000000000004,
+            "macLoss": 0.0,
+            "maxPrincipalAngleRad": 0.0
+          }
+        ]
+      },
+      "matlabFullCholVsScipyEighAllN": {
+        "maxRelDiffAllN": 1.4082526223240385e-13,
+        "positiveCount": 32,
+        "negativeCount": 0,
+        "infiniteCount": 0
+      },
+      "d4SymmetryCheck": {
+        "KRotationRelCommutator": 3.037224902074815e-17,
+        "KgRotationRelCommutator": 6.886962992417112e-18,
+        "doublets": {
+          "cluster_2_3": {
+            "subspaceDim": 2,
+            "p90InvarianceErr": 3.736430060092948e-13,
+            "p90Trace": -9.467315358935218e-18,
+            "p90Det": 1.0000000000000002,
+            "p90SqPlusIErr": 3.1430379137521955e-16
+          },
+          "cluster_6_7": {
+            "subspaceDim": 2,
+            "p90InvarianceErr": 7.31547710471428e-14,
+            "p90Trace": -6.877470731222573e-17,
+            "p90Det": 1.0000000000000004,
+            "p90SqPlusIErr": 6.3552370006339695e-16
+          }
+        }
+      },
+      "pyCufsmReadOnlyCrossCheck": {
+        "status": "ExecutedReadOnlyCrossCheck",
+        "commit": "7e5a25aedff60ea23d76cd64f3d82bede43131fe",
+        "licenseNote": "LGPL-3.0 read-only external cross-check only; never used as expected truth",
+        "requestedNeigs": 9,
+        "loadFactors": [
+          456.92618732174793,
+          726.301878950599,
+          726.3018789506265,
+          1207.0433324868695,
+          4076.0443268624726,
+          6650.488811814135,
+          6650.488811814143,
+          11511.118401174861,
+          21688.83986389102
+        ],
+        "shapesShape": [
+          32,
+          9
+        ],
+        "maxRelDiffVsMatlabK8Completed7": 9.479580372886627e-14
+      }
+    },
+    "ccUniformCompressionL3000mmM123": {
+      "dofCount": 96,
+      "scipyCompletedClusterEnd1Based": 7,
+      "scipyFirst8Eigenvalues": [
+        3575.686517717999,
+        3667.956662292239,
+        3667.956662306189,
+        5293.968405218744,
+        5636.501443277328,
+        6018.210369593387,
+        6018.210369594364,
+        6574.323000371755
+      ],
+      "scipyCluster67RelSpread": 1.6230694005632814e-13,
+      "scipyGap7To8Rel": 0.08458857752287877,
+      "scipyEighMaxRawResidualFro": 1.1243778765657261e-15,
+      "matlabK8Completed7MaxRawResidualFro": 1.48817140519516e-17,
+      "scipyRawQzNonRealCount": 0,
+      "scipyRawQzMaxImag": 0.0,
+      "matlabK8VsScipyEighCompleted7": {
+        "countCompared": 7,
+        "maxEigenvalueRelDiff": 1.7906198446531518e-12,
+        "maxIsolatedMacLoss": 0.0,
+        "minIsolatedMac": 1.0,
+        "maxClusterPrincipalAngleRad": 1.9517672069344315e-10,
+        "withinThresholds": true,
+        "clusters": [
+          {
+            "startRank1Based": 1,
+            "endRank1Based": 1,
+            "dimension": 1,
+            "refSubspaceDim": 1,
+            "candSubspaceDim": 1,
+            "mac": 1.0000000000000004,
+            "macLoss": 0.0,
+            "maxPrincipalAngleRad": 0.0
+          },
+          {
+            "startRank1Based": 2,
+            "endRank1Based": 3,
+            "dimension": 2,
+            "refSubspaceDim": 2,
+            "candSubspaceDim": 2,
+            "mac": null,
+            "macLoss": null,
+            "maxPrincipalAngleRad": 1.9517672069344315e-10
+          },
+          {
+            "startRank1Based": 4,
+            "endRank1Based": 4,
+            "dimension": 1,
+            "refSubspaceDim": 1,
+            "candSubspaceDim": 1,
+            "mac": 1.0,
+            "macLoss": 0.0,
+            "maxPrincipalAngleRad": 0.0
+          },
+          {
+            "startRank1Based": 5,
+            "endRank1Based": 5,
+            "dimension": 1,
+            "refSubspaceDim": 1,
+            "candSubspaceDim": 1,
+            "mac": 1.0,
+            "macLoss": 0.0,
+            "maxPrincipalAngleRad": 0.0
+          },
+          {
+            "startRank1Based": 6,
+            "endRank1Based": 7,
+            "dimension": 2,
+            "refSubspaceDim": 2,
+            "candSubspaceDim": 2,
+            "mac": null,
+            "macLoss": null,
+            "maxPrincipalAngleRad": 4.687469838650576e-12
+          }
+        ]
+      },
+      "matlabK7VsScipyEighCompleted7": {
+        "countCompared": 7,
+        "maxEigenvalueRelDiff": 1.7909917798144035e-12,
+        "maxIsolatedMacLoss": 2.220446049250313e-16,
+        "minIsolatedMac": 0.9999999999999998,
+        "maxClusterPrincipalAngleRad": 1.9517589292207177e-10,
+        "withinThresholds": true,
+        "clusters": [
+          {
+            "startRank1Based": 1,
+            "endRank1Based": 1,
+            "dimension": 1,
+            "refSubspaceDim": 1,
+            "candSubspaceDim": 1,
+            "mac": 1.0000000000000004,
+            "macLoss": 0.0,
+            "maxPrincipalAngleRad": 0.0
+          },
+          {
+            "startRank1Based": 2,
+            "endRank1Based": 3,
+            "dimension": 2,
+            "refSubspaceDim": 2,
+            "candSubspaceDim": 2,
+            "mac": null,
+            "macLoss": null,
+            "maxPrincipalAngleRad": 1.9517589292207177e-10
+          },
+          {
+            "startRank1Based": 4,
+            "endRank1Based": 4,
+            "dimension": 1,
+            "refSubspaceDim": 1,
+            "candSubspaceDim": 1,
+            "mac": 0.9999999999999998,
+            "macLoss": 2.220446049250313e-16,
+            "maxPrincipalAngleRad": 0.0
+          },
+          {
+            "startRank1Based": 5,
+            "endRank1Based": 5,
+            "dimension": 1,
+            "refSubspaceDim": 1,
+            "candSubspaceDim": 1,
+            "mac": 1.0,
+            "macLoss": 0.0,
+            "maxPrincipalAngleRad": 0.0
+          },
+          {
+            "startRank1Based": 6,
+            "endRank1Based": 7,
+            "dimension": 2,
+            "refSubspaceDim": 2,
+            "candSubspaceDim": 2,
+            "mac": null,
+            "macLoss": null,
+            "maxPrincipalAngleRad": 4.690931783873419e-12
+          }
+        ]
+      },
+      "matlabK9VsScipyEighNextClusterComplete": {
+        "countCompared": 9,
+        "maxEigenvalueRelDiff": 1.7912397365885714e-12,
+        "maxIsolatedMacLoss": 2.220446049250313e-16,
+        "minIsolatedMac": 0.9999999999999998,
+        "maxClusterPrincipalAngleRad": 1.9517204532299236e-10,
+        "withinThresholds": true,
+        "clusters": [
+          {
+            "startRank1Based": 1,
+            "endRank1Based": 1,
+            "dimension": 1,
+            "refSubspaceDim": 1,
+            "candSubspaceDim": 1,
+            "mac": 1.0000000000000004,
+            "macLoss": 0.0,
+            "maxPrincipalAngleRad": 0.0
+          },
+          {
+            "startRank1Based": 2,
+            "endRank1Based": 3,
+            "dimension": 2,
+            "refSubspaceDim": 2,
+            "candSubspaceDim": 2,
+            "mac": null,
+            "macLoss": null,
+            "maxPrincipalAngleRad": 1.9517204532299236e-10
+          },
+          {
+            "startRank1Based": 4,
+            "endRank1Based": 4,
+            "dimension": 1,
+            "refSubspaceDim": 1,
+            "candSubspaceDim": 1,
+            "mac": 0.9999999999999998,
+            "macLoss": 2.220446049250313e-16,
+            "maxPrincipalAngleRad": 0.0
+          },
+          {
+            "startRank1Based": 5,
+            "endRank1Based": 5,
+            "dimension": 1,
+            "refSubspaceDim": 1,
+            "candSubspaceDim": 1,
+            "mac": 1.0,
+            "macLoss": 0.0,
+            "maxPrincipalAngleRad": 0.0
+          },
+          {
+            "startRank1Based": 6,
+            "endRank1Based": 7,
+            "dimension": 2,
+            "refSubspaceDim": 2,
+            "candSubspaceDim": 2,
+            "mac": null,
+            "macLoss": null,
+            "maxPrincipalAngleRad": 4.687894466874241e-12
+          },
+          {
+            "startRank1Based": 8,
+            "endRank1Based": 9,
+            "dimension": 2,
+            "refSubspaceDim": 2,
+            "candSubspaceDim": 2,
+            "mac": null,
+            "macLoss": null,
+            "maxPrincipalAngleRad": 2.7578936728550356e-12
+          }
+        ]
+      },
+      "matlabFullCholVsScipyEighAllN": {
+        "maxRelDiffAllN": 1.8769088020635644e-12,
+        "positiveCount": 96,
+        "negativeCount": 0,
+        "infiniteCount": 0
+      },
+      "d4SymmetryCheck": {
+        "KRotationRelCommutator": 2.9923022818953356e-17,
+        "KgRotationRelCommutator": 5.78750632495166e-18,
+        "doublets": {
+          "cluster_2_3": {
+            "subspaceDim": 2,
+            "p90InvarianceErr": 2.7600996551784144e-10,
+            "p90Trace": 1.0348083868423686e-16,
+            "p90Det": 0.9999999999999996,
+            "p90SqPlusIErr": 6.448620166827101e-16
+          },
+          "cluster_6_7": {
+            "subspaceDim": 2,
+            "p90InvarianceErr": 6.835629227066948e-12,
+            "p90Trace": -4.199850303245013e-17,
+            "p90Det": 1.0000000000000004,
+            "p90SqPlusIErr": 6.308392831176887e-16
+          }
+        }
+      },
+      "pyCufsmReadOnlyCrossCheck": {
+        "status": "CrossCheckError",
+        "commit": "7e5a25aedff60ea23d76cd64f3d82bede43131fe",
+        "error": "ValueError: could not broadcast input array from shape (9,96) into shape (9,32)"
+      }
+    }
+  }
+}
