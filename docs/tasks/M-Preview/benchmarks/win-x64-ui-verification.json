@@ -1,0 +1,105 @@
+﻿{
+  "GeneratedAtUtc": "2026-12-05T18:23:27.9485934Z",
+  "RuntimeIdentifier": "win-x64",
+  "OsDescription": "Microsoft Windows 10.0.26300",
+  "WindowRenderScaling": 2,
+  "WindowLogicalWidth": 1580,
+  "WindowLogicalHeight": 940,
+  "ViewportPhysicalWidth": 2440,
+  "ViewportPhysicalHeight": 1708,
+  "Live10kRasterAvgMs": 3.819,
+  "Live10kBitmapCopyAvgMs": 1.674,
+  "Live10kTotalP95Ms": 6.28,
+  "Live100kRasterAvgMs": 10.648,
+  "Live100kBitmapCopyAvgMs": 1.663,
+  "Live100kTotalP95Ms": 14.564,
+  "SwitchIterations": 100,
+  "SwitchP95Ms": 45.726,
+  "WorkingSetBeforeMb": 611.45,
+  "WorkingSetPeakMb": 666.95,
+  "WorkingSetAfterGcMb": 586.54,
+  "ManagedHeapBeforeMb": 181.41,
+  "ManagedHeapAfterGcMb": 144.38,
+  "HandleCountBefore": 995,
+  "HandleCountAfter": 1005,
+  "BitmapAllocationsDuringRun": 4,
+  "BitmapDisposalsDuringRun": 2,
+  "ActiveBitmapsAtEnd": 2,
+  "DepthOcclusionPickVerified": true,
+  "DepthOcclusionPickDetail": "Hit Strip #9 (flat-right/Flat), avgX=83.50 mm (\u003E40mm front wall), Z=0.99617",
+  "ViewResetVerified": true,
+  "Screenshots": [
+    {
+      "FileName": "01-ui-frozen-official-c-local.png",
+      "CaptureKind": "Full Avalonia Window",
+      "Width": 3160,
+      "Height": 1880,
+      "SizeBytes": 810023,
+      "Sha256": "b33a2fcde5b593309a14ab25fbd9d7bd1285683d146795deda58e24d0ba51b4d",
+      "Description": "Avalonia 12 \u5B8C\u6574\u754C\u9762\uFF1A\u51BB\u7ED3 MATLAB \u5B98\u65B9 C \u622A\u9762 (official_batchcufsm5, len_020 \u5C40\u90E8\u5C48\u66F2) \u002B Task F \u91CD\u6784 \u002B \u8282\u70B9/\u6761\u5E26\u7F51\u683C \u002B \u672A\u53D8\u5F62\u53E0\u52A0 \u002B \u5750\u6807\u8F74 \u002B Turbo \u4F4D\u79FB\u5E45\u503C\u4E91\u56FE"
+    },
+    {
+      "FileName": "02-ui-frozen-official-c-distortional.png",
+      "CaptureKind": "Full Avalonia Window",
+      "Width": 3160,
+      "Height": 1880,
+      "SizeBytes": 967953,
+      "Sha256": "3cada1bf18e9291d253960db08625bf7eb2a1202a8e7171519dea7cd9757836c",
+      "Description": "Avalonia 12 \u5B8C\u6574\u754C\u9762\uFF1A\u51BB\u7ED3 MATLAB \u5B98\u65B9 C \u622A\u9762 (official_batchcufsm5, len_048 \u7578\u53D8\u5C48\u66F2) \u002B Task F \u91CD\u6784 \u002B \u8282\u70B9/\u6761\u5E26\u7F51\u683C \u002B Viridis \u4F4D\u79FB\u5E45\u503C\u4E91\u56FE"
+    },
+    {
+      "FileName": "03-ui-synthetic-st170-closed-local.png",
+      "CaptureKind": "Full Avalonia Window",
+      "Width": 3160,
+      "Height": 1880,
+      "SizeBytes": 876173,
+      "Sha256": "296b0b867794a0d269bc61c51c736c1c213d3b26c258e53c48ee72da1a901428",
+      "Description": "Avalonia 12 \u5B8C\u6574\u754C\u9762\uFF1A\u5408\u6210\u9884\u89C8\u95ED\u53E3\u5927\u5706\u89D2\u65B9\u7BA1 ST170x170 R40 (Task D \u002B Task F, C-C \u591A\u9879 [1,3,5]) \u002B \u8282\u70B9/\u6761\u5E26\u7F51\u683C \u002B \u672A\u53D8\u5F62\u53E0\u52A0 \u002B \u5408\u6210\u6570\u636E\u8B66\u793A\u6761"
+    },
+    {
+      "FileName": "04-ui-synthetic-st170-slice-occlusion.png",
+      "CaptureKind": "Full Avalonia Window",
+      "Width": 3160,
+      "Height": 1880,
+      "SizeBytes": 1136170,
+      "Sha256": "875cf0798dc8f32b6b9173b17d721bae9dd4d1c51a16001183378d44f3fe252e",
+      "Description": "Avalonia 12 \u5B8C\u6574\u754C\u9762\uFF1AST170x170 R40 \u95ED\u53E3\u65B9\u7BA1\u7EB5\u5411\u5207\u7247 (y/L=0.52) \u7AEF\u90E8\u7279\u5199\uFF0C\u9A8C\u8BC1\u95ED\u53E3\u5185\u5916\u58C1 Z-buffer \u6DF1\u5EA6\u906E\u6321\u3001\u8282\u70B9\u4E0E\u5207\u5272\u8F6E\u5ED3"
+    },
+    {
+      "FileName": "05-viewport-positive-vs-negative-direction.png",
+      "CaptureKind": "1080p Viewport Export",
+      "Width": 1920,
+      "Height": 1080,
+      "SizeBytes": 804005,
+      "Sha256": "840a4730c609592f2dcf625a56b82b2c235b4276a8ce3745f21d626f7a89c3ab",
+      "Description": "\u6B63\u8D1F\u6A21\u6001\u65B9\u5411\u5207\u6362\u5BF9\u6BD4 (\u5DE6 \u002B1 \u6B63\u5411\u6A21\u6001 vs \u53F3 -1 \u53CD\u5411\u6A21\u6001, Coolwarm Ux \u8272\u5E26 \u002B \u539F\u59CB\u5F62\u72B6\u53E0\u52A0 \u002B \u8282\u70B9)"
+    },
+    {
+      "FileName": "06-viewport-scale-and-overlay-comparison.png",
+      "CaptureKind": "1080p Viewport Export",
+      "Width": 1920,
+      "Height": 1080,
+      "SizeBytes": 541420,
+      "Sha256": "cd8f5c6d4379306ea4971995467c68879711149b26604e1a057c88c7aa369bfb",
+      "Description": "\u53D8\u5F62\u653E\u5927\u500D\u6570\u4E0E\u539F\u59CB\u53E0\u52A0\u5BF9\u6BD4 (\u5DE6 0.45x vs \u53F3 2.25x, \u5F00\u53E3 C \u578B\u94A2 \u002B \u8282\u70B9 \u002B \u672A\u53D8\u5F62\u53C2\u8003\u7EBF\u6846)"
+    },
+    {
+      "FileName": "07-viewport-animation-4phase.png",
+      "CaptureKind": "1080p Viewport Export",
+      "Width": 1920,
+      "Height": 1080,
+      "SizeBytes": 391586,
+      "Sha256": "30aa27c04af92d81482f036b508437cd210cd67d9ed4835cb48de94e0f2d1a46",
+      "Description": "ST170 \u95ED\u53E3\u65B9\u7BA1\u6A21\u6001\u53D8\u5F62\u52A8\u753B\u56DB\u76F8\u4F4D\u5408\u6210 (sin=0.0 / \u002B1.0 / -0.5 / -1.0, \u53E0\u52A0\u539F\u59CB\u672A\u53D8\u5F62\u7EBF\u6846)"
+    },
+    {
+      "FileName": "08-viewport-st170-100k-stress.png",
+      "CaptureKind": "1080p Viewport Export",
+      "Width": 1920,
+      "Height": 1080,
+      "SizeBytes": 389229,
+      "Sha256": "dcc95663ff0e108dcc8268cbc1327a4fb56baafacd45d8c9d73d3a105562c6b8",
+      "Description": "\u95ED\u53E3 ST170 \u538B\u529B\u573A\u666F 1080p \u5BFC\u51FA (147,456 \u4E09\u89D2\u5F62, Task D \u002B Task F \u91C7\u6837, \u8282\u70B9/\u6761\u5E26\u7F51\u683C/\u539F\u59CB\u53E0\u52A0/\u5750\u6807\u8F74)"
+    }
+  ]
+}
