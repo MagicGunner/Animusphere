@@ -145,7 +145,7 @@
 完整实测数据、回算表、上游调用方审计与审查建议详见专项交接文档：[a01-asymmetric-review.md](a01-asymmetric-review.md) 与原始冻结数据 [a01_report.json](../../../benchmarks/fixtures/derived_asymmetric_z_a01/a01_report.json)。核心结论：
 
 - **`M11` 符号**：`helpers/stresgen.m` 与 `analysis/stresgen.m` 在 `+M11` 下节点应力严格反号（比值 `-1.0`，最大差 `45.57 MPa`）。中线精确积分回算、`helpers/MxxtoM11.m` 往返核对及 `helpers/stress_to_action.m` 均与 `helpers/stresgen.m`（`+M11·z₂/I₁₁`）一致（相对误差 `1.16e-16` / `2.84e-14 MPa`），而 `analysis/stresgen.m` 回算得 `-M11`（相对误差 `200%`）。
-- **`theta` 单位**：`cutwp_prop2` 返回弧度，下游 `stresgen`/`yieldMP`/`MxxtoM11`/`stress_to_action` 按度解析。更正 `docs/upstream/fsm.md:18` 的静态误判：`examples/batchcufsm5.m:97` **已执行** `thetap = thetap * 180 / pi`；真正遗漏转换的是 `interface/plasticbuild.m:72-80` 与 `interface/plasticbuild_cb.m:146-147`。
+- **`theta` 单位**：`cutwp_prop2` 返回弧度，下游 `stresgen`/`yieldMP`/`MxxtoM11`/`stress_to_action` 按度解析。更正 `docs/upstream/fsm.md:18` 的静态误判：`examples/batchcufsm5.m:97` **已执行** `thetap = thetap * 180 / pi`；真正遗漏转换的是 `interface/plasticbuild.m:72-80` 。P1 复核确认 `interface/plasticbuild_cb.m:94,147` 均已转换。
 - **差异保留**：所有上游差异均原样冻结在基准中，未静默修改，公共契约保持 `PrincipalAxisMomentStatus = UnverifiedPendingA01`，交 Codex 与任务 E 审查定案。
 
 ---

@@ -15,3 +15,5 @@
 *.yaml text eol=lf
 reference/licenses/* text eol=lf
 *.mat binary
+*.bin binary
+benchmarks/matlab/patches/*.patch text eol=lf

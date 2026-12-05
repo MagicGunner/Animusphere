@@ -40,7 +40,7 @@
 | `interface/loading.m:57-58` | 第 58 行执行 `thetap=thetap*180/pi` | **度 (deg)** | 匹配 |
 | `helpers/firstyield.m:15-16` | 第 16 行执行 `thetap=thetap*180/pi` | **度 (deg)** | 匹配 |
 | **`interface/plasticbuild.m:72-80`** | **第 72 行调 `cutwp_prop2` 后未乘 `180/pi`，第 73/80 行直接传入 `stress_to_action` 与 `yieldMP`** | **原始弧度 (rad)** | **不匹配（上游真实缺陷）** |
-| **`interface/plasticbuild_cb.m:146-147`** | **第 146 行调 `cutwp_prop2` 后未乘 `180/pi`，第 147 行直接传入 `yieldMP`** | **原始弧度 (rad)** | **不匹配（上游真实缺陷）** |
+| `interface/plasticbuild_cb.m:94,147` | PMM_Plastic 与 yieldMP 均显式乘 180/pi | 度 | 匹配（P1 勘误） |
 
 ---
 

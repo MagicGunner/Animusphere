@@ -4,6 +4,8 @@ using Animusphere.Cufsm.Engineering;
 using MathNet.Numerics.Providers.LinearAlgebra;
 using static Animusphere.Cufsm.Contracts.EigenCandidateDisposition;
 
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("Animusphere.Cufsm.Tests")]
+
 namespace Animusphere.Cufsm.Numerics;
 
 /// <summary>
@@ -11,7 +13,7 @@ namespace Animusphere.Cufsm.Numerics;
 /// Lambda and residual are dimensionless. Returns unit Euclidean vectors in input order.
 /// See docs/tasks/G for cutoffs and limitations.
 /// </summary>
-public sealed class ReciprocalEigenSolver : IGeneralizedEigenSolver
+internal sealed class ReciprocalEigenSolver : IGeneralizedEigenSolver
 {
     private const double Roundoff = 2.2204460492503131e-16;
     private const double ClusterGap = 1e-6;

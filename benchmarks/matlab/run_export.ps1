@@ -14,7 +14,7 @@ $ErrorActionPreference = "Stop"
 $LockedCommit = "ab449cef8d05bb489df591d2e5b4e74571a793f5"
 
 if (-not $OutputDir) {
-    $OutputDir = Join-Path $RepoRoot "benchmarks\fixtures"
+    $OutputDir = Join-Path ([IO.Path]::GetTempPath()) ("animusphere-results-" + [guid]::NewGuid())
 }
 if (-not $WorkDir) {
     $stamp = Get-Date -Format "yyyyMMdd-HHmmss"
@@ -25,13 +25,24 @@ $RepoRootFull = (Resolve-Path $RepoRoot).Path
 $CufsmRootFull = (Resolve-Path $CufsmRoot).Path
 $WorkDirFull = [System.IO.Path]::GetFullPath($WorkDir)
 
-# Guard: isolated work directory must be strictly outside both Animusphere and CUFSM repos
-if ($WorkDirFull.StartsWith($RepoRootFull, [System.StringComparison]::OrdinalIgnoreCase)) {
-    throw "WorkDir '$WorkDirFull' must be outside the Animusphere repository '$RepoRootFull'."
+$OutputDir = [System.IO.Path]::GetFullPath($OutputDir)
+foreach ($dir in @($WorkDirFull, $OutputDir)) {
+    if ((Test-Path -LiteralPath $dir) -or $dir.Contains("'") -or
+        [System.Management.Automation.WildcardPattern]::ContainsWildcardCharacters($dir)) {
+        throw "Use a fresh, literal path: $dir"
+    }
+    $parent = [System.IO.Directory]::GetParent($dir)
+    if (-not $parent.Exists) { throw "Parent must already exist: $dir" }
+    while ($parent) {
+        if (($parent.Attributes -band [IO.FileAttributes]::ReparsePoint) -or
+            (Test-Path -LiteralPath (Join-Path $parent.FullName ".git")) -or
+            $parent.FullName -in @($CufsmRootFull, $RepoRootFull)) {
+            throw "Use an ordinary directory outside all repositories: $dir"
+        }
+        $parent = $parent.Parent
+    }
 }
-if ($WorkDirFull.StartsWith($CufsmRootFull, [System.StringComparison]::OrdinalIgnoreCase)) {
-    throw "WorkDir '$WorkDirFull' must be outside the read-only CUFSM repository '$CufsmRootFull'."
-}
+if ($OutputDir -eq $WorkDirFull) { throw "Output and work paths must differ." }
 
 function Assert-CufsmReadOnly {
     param([string]$RootPath, [string]$AnimRepo)
@@ -54,7 +65,9 @@ Write-Host "[1/6] Verifying read-only CUFSM reference repository at $CufsmRootFu
 Assert-CufsmReadOnly -RootPath $CufsmRootFull -AnimRepo $RepoRootFull
 
 Write-Host "[2/6] Creating clean isolated copies outside repo in $WorkDirFull ..."
-New-Item -ItemType Directory -Path $WorkDirFull -Force | Out-Null
+New-Item -ItemType Directory -Path $WorkDirFull | Out-Null
+New-Item -ItemType Directory -Path $OutputDir | Out-Null
+Write-Host "Export destination: $OutputDir"
 $archiveZip = Join-Path $WorkDirFull "cufsm_locked.zip"
 git -C $CufsmRootFull archive --format=zip --output=$archiveZip $LockedCommit
 if ($LASTEXITCODE -ne 0) {
@@ -71,7 +84,7 @@ New-Item -ItemType Directory -Path $origRunDir, $origSeed42Dir -Force | Out-Null
 
 Write-Host "[3/6] Applying auditable isolation patches and exporting unified diffs ..."
 $patcherPy = Join-Path $PSScriptRoot "apply_observer_patch.py"
-$patchesDir = Join-Path $PSScriptRoot "patches"
+$patchesDir = Join-Path $WorkDirFull "patches"
 New-Item -ItemType Directory -Path $patchesDir -Force | Out-Null
 
 python $patcherPy patch-batch `
@@ -133,7 +146,7 @@ if ($LASTEXITCODE -ne 0) { throw "finalize_manifest.py failed" }
 Assert-CufsmReadOnly -RootPath $CufsmRootFull -AnimRepo $RepoRootFull
 
 if (-not $KeepWorkDir) {
-    Remove-Item -Path $WorkDirFull -Recurse -Force
+    Remove-Item -LiteralPath $WorkDirFull -Recurse -Force
     Write-Host "Cleaned up temporary isolated work directory: $WorkDirFull"
 } else {
     Write-Host "Kept temporary isolated work directory: $WorkDirFull"
