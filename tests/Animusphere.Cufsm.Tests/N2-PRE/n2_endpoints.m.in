@@ -1,0 +1,41 @@
+function n2_endpoints(out)
+prop=[100 210000 210000 .3 .3 210000/2.6];
+[node,elem,c]=build_closed_tube_mesh(170,170,4,40,4,4);
+[~,d,h]=SecAnal_fcFSM(node,elem,c);
+[~,d0,h0]=SecAnal_fcFSM(node,elem,[]);
+save(fullfile(out,'corner.mat'),'h','d','h0','d0','-v7')
+for bc=["S-S","C-C","S-C"]
+    for L=[3000 6000]
+        terms=[3 6]; kind='axial_1mpa';
+        if L==6000, terms=[6 10]; kind='pure_bending_1knm'; end
+        nd=apply_centroidal_stress(node,elem,kind);
+        for m=terms
+            [~,~,R,K,G]=assemble_fsm_system(prop,nd,elem,L,0,0,char(bc),1:m);
+            H=full(R'*kron(eye(m),h)); D=H*kron(eye(m),d);
+            save(fullfile(out,sprintf('%s_%d_%d.mat',bc,L,m)),'K','G','H','D','-v7')
+        end
+    end
+end
+
+[node,elem,c]=build_closed_tube_mesh(170,170,4,40,8,8);
+nd=apply_centroidal_stress(node,elem,'axial_1mpa');
+[~,d,h]=SecAnal_fcFSM(nd,elem,c);
+for L=[30000 60000]
+    [~,~,R,K,G]=assemble_fsm_system(prop,nd,elem,L,0,0,'S-S',1);
+    H=full(R'*h); D=H*d;
+    save(fullfile(out,sprintf('long%d.mat',L)),'K','G','H','D','-v7')
+end
+[nd,el,~]=build_closed_tube_mesh(170,170,4,0,4,0);
+nd=apply_centroidal_stress(nd,el,'axial_1mpa');
+failure='';
+try
+    base_column(nd,el,prop,3000,'S-S',1);
+catch ex
+    failure=ex.identifier;
+end
+assert(strcmp(failure,'MATLAB:badsubscript'))
+[nd,el,c]=build_closed_tube_mesh(170,170,4,50,4,4);
+len=vecnorm(nd(el(:,2),2:3)-nd(el(:,3),2:3),2,2);
+ratio=sum(len(c))/sum(len);
+save(fullfile(out,'scope.mat'),'failure','ratio','-v7')
+end

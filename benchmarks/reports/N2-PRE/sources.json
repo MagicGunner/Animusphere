@@ -1,0 +1,30 @@
+{
+  "fixtures": {
+    "manifest": "ba143be4736c3a604cafd52eb3f1f4fcc857e96b92bd566e2f7b5a1c25e64d94",
+    "files": 71,
+    "bytes": 1890796
+  },
+  "CR-v1": {
+    "manifest": "404f16747ffe68b4561d4ae3cc7ea7b0af3c233fb570bdd62aad3002e21f6141",
+    "files": 20,
+    "bytes": 485867
+  },
+  "FC-B-v0": {
+    "manifest": "63417204e4e21410a58e115f6705dbe313719e3aa2544193115b7c467915a4cd",
+    "files": 59,
+    "bytes": 4942955
+  },
+  "G2": {
+    "files": 1037,
+    "bytes": 734992472
+  },
+  "sourceSHA256": {
+    "benchmarks/matlab/CR/export_cr_supplement.m": "e3a19974e4f33a943359ba766f9a31dfe3e6bb4eeccb52231203e9c4063217e6",
+    "benchmarks/matlab/FC-B/export_fcb_candidates.m": "b58c9d426ba5473978c4112c916da3fc92e500d3684a9282a16c681a8929d2f0",
+    "docs/tasks/G2/files.csv": "b93b6e54cb0e53b636aeae81e4986dbc5ab75a2d3ab2fa8ca04a37102a26eb58",
+    "docs/tasks/FC/evidence/fc_experiments_results.json": "0e9b54b690f9a20f26457b0f75058f0c5a20728bf32d245fa149a2e744c1848a",
+    "docs/tasks/FC/evidence/fc_cholesky_and_racking.json": "3b1ddbe59d339e17fc0a530af360ab5ba4b6b111e2193b9349ccbed949a57d1f",
+    "stripmain.m": "9ba443b97e247b55d2c2e76e9005714317ef4dd92c2f7afd049d5594f7869073",
+    "fcFSM/SecAnal_fcFSM.m": "62a2ca5190c2230514113f8430cefd359950572230e8f7d5c3220455f7eb5b4b"
+  }
+}
