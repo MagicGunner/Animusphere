@@ -1,0 +1,65 @@
+{
+  "parallel_scaling": [
+    {
+      "workers": 1,
+      "cases": 18,
+      "wall_ms": 14217.4,
+      "sum_case_ms": 14207.01,
+      "max_worker_peak_wset_bytes": 132841472
+    },
+    {
+      "workers": 2,
+      "cases": 18,
+      "wall_ms": 7996.68,
+      "sum_case_ms": 14218.97,
+      "max_worker_peak_wset_bytes": 127041536
+    },
+    {
+      "workers": 3,
+      "cases": 18,
+      "wall_ms": 5785.6,
+      "sum_case_ms": 14550.67,
+      "max_worker_peak_wset_bytes": 127131648
+    }
+  ],
+  "timeout_probe": {
+    "case": "integral_ssPureBending1kNmL3000mmM123",
+    "timeout_s": 0.05,
+    "status": "Timeout",
+    "published_count": 0,
+    "elapsed_ms": 601.62,
+    "reason": "Block0Failed(Timeout)"
+  },
+  "budget_refusals": [
+    {
+      "case": "raw_ssPureBending1kNmL3000mmM123",
+      "status": "EscalationBudgetRefused",
+      "published_count": 0,
+      "elapsed_ms": 6.31,
+      "reason": "Block0Failed(EscalationBudgetRefused)"
+    },
+    {
+      "case": "d-52s0",
+      "status": "EscalationBudgetRefused",
+      "published_count": 0,
+      "elapsed_ms": 1.13,
+      "reason": "Block0Failed(EscalationBudgetRefused)"
+    },
+    {
+      "case": "R40_20_9000_S-C_Mx_4",
+      "status": "BudgetExceeded",
+      "published_count": 0,
+      "elapsed_ms": 0.66,
+      "reason": "OrderExceedsBudget(240>200)"
+    }
+  ],
+  "inflight_cancel_probe": {
+    "case": "integral_ssPureBending1kNmL3000mmM123",
+    "cancel_signal_to_discard_ms": 583.8,
+    "status": "Cancelled",
+    "published_count": 0,
+    "elapsed_ms": 598.2163999869954,
+    "peak_wset_bytes": 88616960,
+    "attempts": 3
+  }
+}

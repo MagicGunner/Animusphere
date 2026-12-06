@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Animusphere.Experiments.Cert.JExporter</RootNamespace>
+    <AssemblyName>Animusphere.Experiments.Cert.JExporter</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Reference the locked Release build of Animusphere.Cufsm without modifying src/ or lockfiles. -->
+    <Reference Include="Animusphere.Cufsm">
+      <HintPath>..\..\..\src\Animusphere.Cufsm\bin\Release\net10.0\Animusphere.Cufsm.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+</Project>
