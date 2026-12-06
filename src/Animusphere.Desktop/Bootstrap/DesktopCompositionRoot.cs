@@ -1,4 +1,8 @@
 using Animusphere.Desktop.Editor;
+using Animusphere.Desktop.Localization;
+using Animusphere.Desktop.Shell;
+using Animusphere.Desktop.Shell.Localization;
+using Animusphere.Desktop.Workspace;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Animusphere.Desktop.Bootstrap;
@@ -18,6 +22,17 @@ public static class DesktopCompositionRoot
 
         // Extension registration points reserved for subsequent desktop tasks:
         services.AddDesktopEditor();
+        services.AddDesktopLocalization();
+        services.AddLocalizationCatalog(LocalizationCatalog.FromEntries("shell",
+            ShellStringResources.AllKeys.Select(key =>
+            {
+                if (!ShellStringResources.TryGet("zh-CN", key, out var zh) ||
+                    !ShellStringResources.TryGet("en", key, out var en))
+                    throw new InvalidOperationException(key);
+                return (ShellLanguageBridge.Key(key), zh, en);
+            }).ToArray()));
+        services.AddSingleton<IShellLocalizationBackend, ShellLanguageBridge>();
+        services.AddDesktopShell();
         // - Task I: Versioned project package storage and Open XML Excel export services
         // - Task M: Curve/3D result presentation and bounded-concurrency batch runner
 

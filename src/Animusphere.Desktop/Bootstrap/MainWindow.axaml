@@ -3,7 +3,7 @@
         xmlns:vm="using:Animusphere.Desktop.Bootstrap"
         x:Class="Animusphere.Desktop.Bootstrap.MainWindow"
         x:DataType="vm:MainWindowViewModel"
-        Title="{Binding WindowTitle}"
+        Title="Animusphere"
         Width="1200"
         Height="800"
         MinWidth="980"

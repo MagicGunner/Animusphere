@@ -13,6 +13,9 @@ public static class Program
             return RunStartupSmokeTest();
         }
 
+        if (args is ["--verify-shell", var output])
+            return ShellCheck.Run(output);
+
         BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
         return 0;
     }
