@@ -25,7 +25,35 @@ public sealed record SectionPropertiesResult(
     ComputedProperty<double> WarpingConstantCwMm6,
     ComputedProperty<double> ShearCenterXMm,
     ComputedProperty<double> ShearCenterZMm,
-    IReadOnlyList<Diagnostic> Diagnostics);
+    IReadOnlyList<Diagnostic> Diagnostics)
+{
+    /// <summary>
+    /// Reads the strong-axis angle from +x toward +z. Never substitute zero for
+    /// an unavailable direction. This accessor does not certify bending stiffness.
+    /// </summary>
+    public bool TryGetPrincipalAxisAngle(out AngleRad angle)
+    {
+        angle = default;
+        if (PrincipalAxisAngleRad is not { IsAvailable: true, Unit: CanonicalUnits.Angle, Value: double theta } ||
+            !double.IsFinite(theta) || theta <= -Math.PI / 2 || theta > Math.PI / 2 ||
+            !double.IsFinite(PrincipalI1Mm4) || !double.IsFinite(PrincipalI2Mm4) ||
+            PrincipalI2Mm4 < 0 || PrincipalI1Mm4 <= PrincipalI2Mm4)
+        {
+            return false;
+        }
+
+        // Reject a spurious available angle even on externally constructed records.
+        double mean = 0.5 * PrincipalI1Mm4 + 0.5 * PrincipalI2Mm4;
+        if (PrincipalI1Mm4 - PrincipalI2Mm4 <= EqualInertiaTolerance * mean)
+            return false;
+
+        angle = new AngleRad(theta);
+        return true;
+    }
+
+    // Kept in sync by B tests without depending on the section implementation.
+    internal const double EqualInertiaTolerance = 1e-10;
+}
 
 public enum LoadingInputKind
 {
@@ -53,6 +81,16 @@ public sealed record CentroidalLoadingInput
         MomentZMzNmm = UnitConverter.RequireFinite(momentZMzNmm, nameof(momentZMzNmm));
         AxisConvention = axisConvention;
     }
+
+    public static CentroidalLoadingInput FromGeometricAxes(double axialForceN, double momentMxNmm, double momentMzNmm)
+        => new(axialForceN, momentMxNmm, momentMzNmm, MomentAxisConvention.CentroidalGeometricAxes);
+
+    /// <summary>
+    /// Describes a principal-axis request without authorizing it. Schema 1.0.0 stores
+    /// M11 and M22 in the two legacy moment slots tagged PrincipalAxes.
+    /// </summary>
+    public static CentroidalLoadingInput FromPrincipalAxes(double axialForceN, double momentM11Nmm, double momentM22Nmm)
+        => new(axialForceN, momentM11Nmm, momentM22Nmm, MomentAxisConvention.PrincipalAxes);
 
     public double AxialForceN { get; }
     public double MomentXMxNmm { get; }
@@ -164,6 +202,10 @@ public sealed record LoadingDefinition
     }
 }
 
+/// <summary>
+/// All moment fields are geometric Mx/Mz regardless of input convention.
+/// Integration residuals are back-calculated minus reference, in the same frame.
+/// </summary>
 public sealed record ReferenceStressResult(
     string LoadingId,
     string? MeshContentHash,
