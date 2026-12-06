@@ -1,0 +1,284 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:shell="using:Animusphere.Desktop.Shell"
+             x:Class="Animusphere.Desktop.Shell.Views.ShellWorkspaceView"
+             x:DataType="shell:ShellViewModel">
+  <DockPanel LastChildFill="True">
+
+    <!-- 1. Top Menu Bar -->
+    <Border DockPanel.Dock="Top" BorderBrush="Gray" BorderThickness="0,0,0,1">
+      <Menu>
+        <MenuItem Header="{Binding MenuFileHeader}">
+          <MenuItem Header="{Binding MenuFileNewText}" Command="{Binding FileNewCommand}" />
+          <MenuItem Header="{Binding MenuFileOpenText}" Command="{Binding FileOpenCommand}" />
+          <MenuItem Header="{Binding MenuFileSaveText}" Command="{Binding FileSaveCommand}" />
+          <MenuItem Header="{Binding MenuFileSaveAsText}" Command="{Binding FileSaveAsCommand}" />
+          <MenuItem Header="{Binding MenuFileCloseText}" Command="{Binding FileCloseCommand}" />
+          <Separator />
+          <MenuItem Header="{Binding MenuFileImportReferenceText}" Command="{Binding ReferenceImportCommand}" />
+          <MenuItem Header="{Binding MenuFileReloadReferenceText}" Command="{Binding ReferenceReloadCommand}" />
+          <MenuItem Header="{Binding MenuFileCopyReferenceToEditableText}" Command="{Binding ReferenceCopyToEditableCommand}" />
+          <Separator />
+          <MenuItem Header="{Binding MenuFileExitText}" Command="{Binding FileExitCommand}" />
+        </MenuItem>
+
+        <MenuItem Header="{Binding MenuViewHeader}">
+          <MenuItem Header="{Binding MenuViewEditorText}" Command="{Binding ShowEditorCommand}" />
+          <MenuItem Header="{Binding MenuViewCurvesText}" Command="{Binding ShowCurvesCommand}" />
+          <MenuItem Header="{Binding MenuViewMode3DText}" Command="{Binding ShowMode3DCommand}" />
+          <MenuItem Header="{Binding MenuViewReferenceText}" Command="{Binding ShowReferenceCommand}" />
+          <Separator />
+          <MenuItem Header="{Binding MenuViewDiagnosticsText}" Command="{Binding ShowDiagnosticsCommand}" />
+        </MenuItem>
+
+        <MenuItem Header="{Binding MenuAnalysisHeader}">
+          <MenuItem Header="{Binding MenuAnalysisRunSingleText}"
+                    Command="{Binding MenuRunSingleAnalysisCommand}"
+                    IsEnabled="{Binding IsAnalysisUnlocked}" />
+          <MenuItem Header="{Binding MenuAnalysisRunBatchText}"
+                    Command="{Binding MenuRunBatchAnalysisCommand}"
+                    IsEnabled="{Binding IsAnalysisUnlocked}" />
+          <Separator />
+          <MenuItem Header="{Binding MenuAnalysisCapabilitiesText}" Command="{Binding InspectCapabilitiesCommand}" />
+        </MenuItem>
+
+        <MenuItem Header="{Binding MenuPreferencesHeader}">
+          <MenuItem Header="{Binding MenuPreferencesLanguageHeader}">
+            <MenuItem Header="{Binding MenuPreferencesZhCnText}" Command="{Binding SetLanguageZhCnCommand}" />
+            <MenuItem Header="{Binding MenuPreferencesEnText}" Command="{Binding SetLanguageEnCommand}" />
+          </MenuItem>
+          <MenuItem Header="{Binding MenuPreferencesThemeHeader}">
+            <MenuItem Header="{Binding MenuPreferencesThemeLightText}" Command="{Binding SetThemeLightCommand}" />
+            <MenuItem Header="{Binding MenuPreferencesThemeDarkText}" Command="{Binding SetThemeDarkCommand}" />
+            <MenuItem Header="{Binding MenuPreferencesThemeSystemText}" Command="{Binding SetThemeSystemCommand}" />
+          </MenuItem>
+        </MenuItem>
+      </Menu>
+    </Border>
+
+    <!-- 2. Main Toolbar -->
+    <Border DockPanel.Dock="Top" Padding="8,6" BorderBrush="Gray" BorderThickness="0,0,0,1">
+      <WrapPanel Orientation="Horizontal">
+        <Button Content="{Binding ToolbarNewText}" Command="{Binding FileNewCommand}" Margin="0,0,6,4" />
+        <Button Content="{Binding ToolbarOpenText}" Command="{Binding FileOpenCommand}" Margin="0,0,6,4" />
+        <Button Content="{Binding ToolbarSaveText}" Command="{Binding FileSaveCommand}" Margin="0,0,6,4" />
+        <Button Content="{Binding ToolbarCloseText}" Command="{Binding FileCloseCommand}" Margin="0,0,12,4" />
+
+        <Button Content="{Binding ToolbarImportRefText}" Command="{Binding ReferenceImportCommand}" Margin="0,0,6,4" />
+        <Button Content="{Binding ToolbarCopyEditableText}" Command="{Binding ReferenceCopyToEditableCommand}" Margin="0,0,12,4" />
+
+        <Button Content="{Binding ToolbarRunSingleLockedText}"
+                Command="{Binding ToolbarRunSingleAnalysisCommand}"
+                IsEnabled="{Binding IsAnalysisUnlocked}"
+                Margin="0,0,6,4" />
+        <Button Content="{Binding ToolbarRunBatchLockedText}"
+                Command="{Binding ToolbarRunBatchAnalysisCommand}"
+                IsEnabled="{Binding IsAnalysisUnlocked}"
+                Margin="0,0,6,4" />
+        <Button Content="{Binding ToolbarCancelOpText}"
+                Command="{Binding CancelActiveOperationsCommand}"
+                Margin="0,0,12,4" />
+
+        <Button Content="{Binding ToolbarToggleLanguageText}" Command="{Binding ToggleLanguageCommand}" Margin="0,0,6,4" />
+        <Button Content="{Binding ToolbarThemeLightText}" Command="{Binding SetThemeLightCommand}" Margin="0,0,4,4" />
+        <Button Content="{Binding ToolbarThemeDarkText}" Command="{Binding SetThemeDarkCommand}" Margin="0,0,4,4" />
+        <Button Content="{Binding ToolbarThemeSystemText}" Command="{Binding SetThemeSystemCommand}" Margin="0,0,0,4" />
+      </WrapPanel>
+    </Border>
+
+    <!-- 3. Persistent High-Contrast Safety / Lock / Provenance / Classification Strip (Always Visible Across Themes) -->
+    <Border DockPanel.Dock="Top" Padding="10,8" BorderBrush="#B45309" BorderThickness="0,0,0,2" Background="#2B1A08">
+      <StackPanel Spacing="6">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+          <StackPanel Spacing="2">
+            <TextBlock Text="{Binding LockBannerTitle}"
+                       Foreground="#FDE68A"
+                       FontWeight="Bold"
+                       FontSize="13"
+                       TextWrapping="Wrap" />
+            <TextBlock Text="{Binding LockBannerDetail}"
+                       Foreground="#FEF3C7"
+                       FontSize="12"
+                       TextWrapping="Wrap" />
+          </StackPanel>
+          <Button Grid.Column="1"
+                  VerticalAlignment="Center"
+                  Background="#78350F"
+                  Foreground="#FEF3C7"
+                  BorderBrush="#F59E0B"
+                  BorderThickness="1"
+                  Content="{Binding MenuAnalysisCapabilitiesText}"
+                  Command="{Binding InspectCapabilitiesCommand}" />
+        </Grid>
+
+        <WrapPanel Orientation="Horizontal">
+          <Border Background="#1E293B" BorderBrush="#64748B" BorderThickness="1" CornerRadius="4" Padding="8,3" Margin="0,0,8,4">
+            <TextBlock Text="{Binding ProjectSummaryBanner}" Foreground="#F8FAFC" FontSize="12" FontWeight="SemiBold" />
+          </Border>
+          <Border Background="#172554" BorderBrush="#3B82F6" BorderThickness="1" CornerRadius="4" Padding="8,3" Margin="0,0,8,4">
+            <TextBlock Text="{Binding ProvenanceSummaryBanner}" Foreground="#EFF6FF" FontSize="12" FontWeight="SemiBold" />
+          </Border>
+          <Border Background="#451A03" BorderBrush="#F59E0B" BorderThickness="1" CornerRadius="4" Padding="8,3" Margin="0,0,0,4">
+            <TextBlock Text="{Binding ClassificationSummaryBanner}" Foreground="#FEF3C7" FontSize="12" FontWeight="SemiBold" />
+          </Border>
+        </WrapPanel>
+      </StackPanel>
+    </Border>
+
+    <!-- 4. Module View Host Navigation Strip -->
+    <Border DockPanel.Dock="Top" Padding="8,6" BorderBrush="Gray" BorderThickness="0,0,0,1">
+      <WrapPanel Orientation="Horizontal">
+        <Button Content="{Binding MenuViewEditorText}"
+                Command="{Binding ShowEditorCommand}"
+                FontWeight="SemiBold"
+                Margin="0,0,6,0" />
+        <Button Content="{Binding MenuViewCurvesText}"
+                Command="{Binding ShowCurvesCommand}"
+                Margin="0,0,6,0" />
+        <Button Content="{Binding MenuViewMode3DText}"
+                Command="{Binding ShowMode3DCommand}"
+                Margin="0,0,6,0" />
+        <Button Content="{Binding MenuViewReferenceText}"
+                Command="{Binding ShowReferenceCommand}"
+                Margin="0,0,6,0" />
+        <Button Content="{Binding MenuViewDiagnosticsText}"
+                Command="{Binding ShowDiagnosticsCommand}" />
+      </WrapPanel>
+    </Border>
+
+    <!-- 5. Bottom Status Bar -->
+    <Border DockPanel.Dock="Bottom" Padding="10,6" BorderBrush="Gray" BorderThickness="0,1,0,0">
+      <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="14">
+        <TextBlock Grid.Column="0"
+                   Text="{Binding SelectionStatusBarText}"
+                   VerticalAlignment="Center"
+                   TextTrimming="CharacterEllipsis" />
+        <TextBlock Grid.Column="1"
+                   Text="{Binding HashStatusBarText}"
+                   VerticalAlignment="Center"
+                   Opacity="0.85" />
+        <TextBlock Grid.Column="2"
+                   Text="{Binding StaleAsyncStatusBarText}"
+                   VerticalAlignment="Center"
+                   Opacity="0.85" />
+        <TextBlock Grid.Column="3"
+                   Text="{Binding PreferencesStatusBarText}"
+                   VerticalAlignment="Center"
+                   FontWeight="SemiBold" />
+      </Grid>
+    </Border>
+
+    <!-- 6. Central View Host -->
+    <Grid RowDefinitions="Auto,*">
+      <!-- Read-Only Reference Warning Strip (only visible when viewing a read-only reference in Editor) -->
+      <Border Grid.Row="0"
+              IsVisible="{Binding IsReadOnlyReference}"
+              Background="#1E3A5F"
+              BorderBrush="#38BDF8"
+              BorderThickness="0,0,0,1"
+              Padding="12,8">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+          <TextBlock Text="{Binding ReadOnlyEditorBannerText}"
+                     Foreground="#E0F2FE"
+                     TextWrapping="Wrap"
+                     VerticalAlignment="Center" />
+          <Button Grid.Column="1"
+                  Background="#0369A1"
+                  Foreground="#F0F9FF"
+                  BorderBrush="#38BDF8"
+                  BorderThickness="1"
+                  Content="{Binding MenuFileCopyReferenceToEditableText}"
+                  Command="{Binding ReferenceCopyToEditableCommand}" />
+        </Grid>
+      </Border>
+
+      <!-- Active Hosted Control (e.g., Task H EditorWorkspaceView or wired A1+ module) -->
+      <ContentControl Grid.Row="1"
+                      IsVisible="{Binding ShowHostedControl}"
+                      IsEnabled="{Binding IsEditorInteractive}"
+                      Content="{Binding ActiveHostedControl}" />
+
+      <!-- Explicit Module Unavailable Card for Unwired Modules (ALPHA-UI / ALPHA-M / ALPHA-REF) -->
+      <ScrollViewer Grid.Row="1"
+                    IsVisible="{Binding ShowUnavailableModuleCard}"
+                    Padding="24">
+        <Border BorderBrush="#B45309"
+                BorderThickness="2"
+                CornerRadius="8"
+                Padding="20"
+                MaxWidth="780"
+                HorizontalAlignment="Left"
+                VerticalAlignment="Top">
+          <StackPanel Spacing="10">
+            <TextBlock Text="{Binding UnavailableCardTitle}"
+                       FontSize="18"
+                       FontWeight="Bold"
+                       TextWrapping="Wrap" />
+            <TextBlock Text="{Binding UnavailableOwnerLine}" FontWeight="SemiBold" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding UnavailableStatusLine}" FontWeight="SemiBold" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding UnavailablePortLine}" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding UnavailableReasonLine}" TextWrapping="Wrap" Opacity="0.9" />
+          </StackPanel>
+        </Border>
+      </ScrollViewer>
+
+      <!-- Analysis Lock, Capability Report & Command Routing Diagnostics View -->
+      <ScrollViewer Grid.Row="1"
+                    IsVisible="{Binding IsDiagnosticsSlotActive}"
+                    Padding="18">
+        <StackPanel Spacing="14">
+          <Border BorderBrush="#B45309" BorderThickness="1" CornerRadius="6" Padding="14">
+            <StackPanel Spacing="6">
+              <TextBlock Text="{Binding DiagnosticsHeaderText}" FontSize="17" FontWeight="Bold" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding DiagBackendIdLabel}" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding DiagBackendVersionLabel}" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding DiagPlatformLabel}" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding DiagRunnableLabel}" FontWeight="SemiBold" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding DiagSettingsUnlockLabel}" FontWeight="SemiBold" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding DiagCertificationLabel}" TextWrapping="Wrap" />
+            </StackPanel>
+          </Border>
+
+          <Border BorderBrush="Gray" BorderThickness="1" CornerRadius="6" Padding="14">
+            <StackPanel Spacing="6">
+              <TextBlock Text="{Binding DiagConstraintsHeader}" FontSize="15" FontWeight="SemiBold" />
+              <ItemsControl ItemsSource="{Binding CapabilityConstraints}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="x:String">
+                    <TextBlock Text="{Binding StringFormat='• {0}'}" TextWrapping="Wrap" Margin="0,2" />
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </Border>
+
+          <Border BorderBrush="Gray" BorderThickness="1" CornerRadius="6" Padding="14">
+            <StackPanel Spacing="6">
+              <TextBlock Text="{Binding DiagAttemptsHeader}" FontSize="15" FontWeight="SemiBold" />
+              <ItemsControl ItemsSource="{Binding CapabilityAttemptLines}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="x:String">
+                    <TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="0,2" />
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </Border>
+
+          <Border BorderBrush="Gray" BorderThickness="1" CornerRadius="6" Padding="14">
+            <StackPanel Spacing="6">
+              <TextBlock Text="{Binding DiagLogHeader}" FontSize="15" FontWeight="SemiBold" />
+              <ItemsControl ItemsSource="{Binding DiagnosticLog}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="shell:ShellDiagnosticLogEntry">
+                    <TextBlock Text="{Binding SummaryLine}" TextWrapping="Wrap" Margin="0,2" />
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </ScrollViewer>
+    </Grid>
+  </DockPanel>
+</UserControl>

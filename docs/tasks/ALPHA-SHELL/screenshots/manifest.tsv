@@ -1,0 +1,7 @@
+file	capture_kind	width	height	bytes	sha256	description
+01-shell-zh-light-editor.png	Full Avalonia Window	1440	900	193237	8a5dd12255b06b8a1b7f9560460c291dd3826596ba744ad1808b71175552b180	Alpha 2 Shell (zh-CN, Light): 顶部菜单/工具栏、持久锁定与来源/分类安全条、复用 Task H 输入编辑器与 ST170 实时截面预览及脏工程标记(*)
+02-shell-en-dark-editor.png	Full Avalonia Window	1440	900	215410	50c09aace060222fa3dcb36147bcadf7f3d4cb8cdec40b247014c209fd424803	Alpha 2 Shell (en, Dark): 切换英文与深色主题后保留未保存草稿(t=4.2)与脏标记，锁定原因/来源/分类安全条保持高对比度清晰可见
+03-shell-zh-light-unavailable-curves.png	Full Avalonia Window	1440	900	96000	0f1cde5d6f0933b72a41dd9edc0505e6399d88c1bfdfdaf81dbe3e68f6d15d3c	Alpha 2 Shell (zh-CN, Light): 屈曲特征曲线 (ALPHA-UI) 未接线模块明确展示不可用说明与端口签名
+04-shell-en-dark-unavailable-mode3d.png	Full Avalonia Window	1440	900	117466	3b44c43e7dba466da0ab54491679662dbbc0256c69f5b32238bde7dd906e0f98	Alpha 2 Shell (en, Dark): 3D Mode Shape (ALPHA-M) unwired module explicitly shows Unavailable card and port signature
+05-shell-zh-light-analysis-lock-diagnostics.png	Full Avalonia Window	1440	900	203678	b72c9a20ad8bd0bcb648111fcdc04eee5d4180549fa4f516ac4f9981ab1373d0	Alpha 2 Shell (zh-CN, Light): 普通 FSM 分析锁与能力诊断页，展示无可执行后端、不可由设置解锁、多入口失败链及外壳命令日志
+06-shell-zh-dirty-project-dialog.png	Full Avalonia Window	520	179	15824	96db4a505e27b19f4a3eda34bb0f2ff21338299a99772e5950ef6c2ebe196b6d	Alpha 2 Shell (zh-CN): 脏工程关闭确认对话框（保存并继续 / 放弃更改 / 取消），并明确提示存储模块(Task I)未接线时的安全保护行为
