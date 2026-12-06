@@ -1,0 +1,85 @@
+{
+  "caseId": "J-01-closed-box-pure-bending-minimal-replay",
+  "description": "Self-contained minimal replayable input for issue J-01 (8-node closed box 170x170x4 mm, S-S, L=3000 mm, m=[1,2,3], Mx=+1 kN*m). Captures exact geometry, material, stresses (hex), exact analytical 4-vector single-term integer nullspace basis, single-factor causal swap triggers, and verified SHA-256 hashes.",
+  "baseCommit": "aaf7ec3584cbba1ca1074bc106249eced41533ae",
+  "baseTag": "alpha2-plan-base",
+  "upstreamReference": "ab449cef8d05bb489df591d2e5b4e74571a793f5",
+  "units": {
+    "length": "mm",
+    "force": "N",
+    "stress": "MPa",
+    "moment": "N*mm"
+  },
+  "boundaryCondition": "S-S",
+  "physicalLengthMm": 3000.0,
+  "longitudinalTerms": [1, 2, 3],
+  "material": {
+    "id": "mat-100",
+    "ExMpa": 210000.0,
+    "EyMpa": 210000.0,
+    "NuX": 0.3,
+    "NuY": 0.3,
+    "ShearModulusMpa": 80769.23076923077,
+    "ShearModulusHex": "0x1.3b813b13b13b1p+16",
+    "exactShearModulusFraction": "1050000/13"
+  },
+  "sectionProperties": {
+    "exactAreaMm2": 2656,
+    "exactIxxFraction": "36594368/3",
+    "IxxFloat64Hex": "0x1.7441d55555555p+23",
+    "appliedMxNmm": 1000000.0,
+    "exactSigma0Fraction": "3890625/571787",
+    "jCentroidalSigma0Hex": "0x1.b37a12a7983f5p+2",
+    "frozenMatlabSigma0Hex": "0x1.b37a12a7983f6p+2"
+  },
+  "nodes": [
+    { "id": 1, "xMm": -83.0, "zMm": -83.0, "jCentroidalStressHex": "-0x1.b37a12a7983f5p+2", "frozenStressHex": "-0x1.b37a12a7983f6p+2" },
+    { "id": 2, "xMm":   0.0, "zMm": -83.0, "jCentroidalStressHex": "-0x1.b37a12a7983f5p+2", "frozenStressHex": "-0x1.b37a12a7983f6p+2" },
+    { "id": 3, "xMm":  83.0, "zMm": -83.0, "jCentroidalStressHex": "-0x1.b37a12a7983f5p+2", "frozenStressHex": "-0x1.b37a12a7983f6p+2" },
+    { "id": 4, "xMm":  83.0, "zMm":   0.0, "jCentroidalStressHex":  "0x0.0p+0",             "frozenStressHex":  "0x0.0p+0" },
+    { "id": 5, "xMm":  83.0, "zMm":  83.0, "jCentroidalStressHex":  "0x1.b37a12a7983f5p+2", "frozenStressHex":  "0x1.b37a12a7983f6p+2" },
+    { "id": 6, "xMm":   0.0, "zMm":  83.0, "jCentroidalStressHex":  "0x1.b37a12a7983f5p+2", "frozenStressHex":  "0x1.b37a12a7983f6p+2" },
+    { "id": 7, "xMm": -83.0, "zMm":  83.0, "jCentroidalStressHex":  "0x1.b37a12a7983f5p+2", "frozenStressHex":  "0x1.b37a12a7983f6p+2" },
+    { "id": 8, "xMm": -83.0, "zMm":   0.0, "jCentroidalStressHex":  "0x0.0p+0",             "frozenStressHex":  "0x0.0p+0" }
+  ],
+  "strips": [
+    { "id": 1, "startNodeId": 1, "endNodeId": 2, "tMm": 4.0, "exactCos":  1.0, "exactSin":  0.0, "matlabCosHex":  "0x1.0000000000000p+0",  "matlabSinHex": "0x0.0p+0" },
+    { "id": 2, "startNodeId": 2, "endNodeId": 3, "tMm": 4.0, "exactCos":  1.0, "exactSin":  0.0, "matlabCosHex":  "0x1.0000000000000p+0",  "matlabSinHex": "0x0.0p+0" },
+    { "id": 3, "startNodeId": 3, "endNodeId": 4, "tMm": 4.0, "exactCos":  0.0, "exactSin":  1.0, "matlabCosHex":  "0x1.1a62633145c07p-54", "matlabSinHex": "0x1.0000000000000p+0" },
+    { "id": 4, "startNodeId": 4, "endNodeId": 5, "tMm": 4.0, "exactCos":  0.0, "exactSin":  1.0, "matlabCosHex":  "0x1.1a62633145c07p-54", "matlabSinHex": "0x1.0000000000000p+0" },
+    { "id": 5, "startNodeId": 5, "endNodeId": 6, "tMm": 4.0, "exactCos": -1.0, "exactSin":  0.0, "matlabCosHex": "-0x1.0000000000000p+0",  "matlabSinHex": "0x1.1a62633145c07p-53" },
+    { "id": 6, "startNodeId": 6, "endNodeId": 7, "tMm": 4.0, "exactCos": -1.0, "exactSin":  0.0, "matlabCosHex": "-0x1.0000000000000p+0",  "matlabSinHex": "0x1.1a62633145c07p-53" },
+    { "id": 7, "startNodeId": 7, "endNodeId": 8, "tMm": 4.0, "exactCos":  0.0, "exactSin": -1.0, "matlabCosHex":  "0x1.1a62633145c07p-54", "matlabSinHex": "-0x1.0000000000000p+0" },
+    { "id": 8, "startNodeId": 8, "endNodeId": 1, "tMm": 4.0, "exactCos":  0.0, "exactSin": -1.0, "matlabCosHex":  "0x1.1a62633145c07p-54", "matlabSinHex": "-0x1.0000000000000p+0" }
+  ],
+  "exactSingleTermNullspaceBasis32": {
+    "dofLayout": "0..15 = U1,V1,U2,V2,...,U8,V8; 16..31 = W1,R1,W2,R2,...,W8,R8",
+    "vNull0_PzEven": { "1": -2, "3": 7, "5": -26, "7": 168, "9": -26, "11": 7, "13": -2 },
+    "vNull1_PzEven": { "3": 1, "5": -4, "7": 26, "9": -4, "11": 1, "15": -2 },
+    "uwrNull0_PzOdd": {
+      "0": 31722600, "2": -87237150, "4": 317226000, "8": -317226000, "10": 87237150, "12": -31722600,
+      "16": -377650, "17": 1719900, "18": 32013100, "19": 3453450, "20": 1594815950, "21": 90772500,
+      "22": -7312895940, "23": 63063000, "24": 1594815950, "25": 90772500, "26": 32013100, "27": 3453450,
+      "28": -377650, "29": 1719900, "30": -29840160
+    },
+    "uwrNull1_PzOdd": {
+      "0": -3828713308, "2": 10157451605, "4": -36801093112, "8": 36801093112, "10": -10157451605, "12": 3828713308,
+      "16": 798428211, "17": -242394362, "18": -3697147186, "19": -402102215, "20": -184937829709, "21": -10526951918,
+      "22": 848002102566, "23": -7312895940, "24": -184937829709, "25": -10526951918, "26": -3697147186, "27": -402102215,
+      "28": 798428211, "29": -242394362, "31": -29840160
+    }
+  },
+  "verifiedHashes": {
+    "matlab_raw_nonzeroHexSHA256": "0306390ef5b1c6ddc836e29e6563a3a5e956bb463f6367067832a476ab2acd0e",
+    "matlab_raw_K_colMajorSha256": "986a05d58ee9eb72c2c6fb388b0da37df1dfca4970cba102824034359fd5f7e9",
+    "matlab_raw_Kg_colMajorSha256": "f6b4d1906bc1b604515e028a06640dbe2a95ba0e40c8e7500727ebf128c3b151",
+    "matlab_raw_Kg_rowMajorSha256": "02f977507ecca35f1c97eac8a11ee0127adf6020b6eb86f51f53320bc9f2a491",
+    "matlab_avg_Kg_colMajorSha256": "d4ae8f8445f350125e51afa4f20706e3ba9d2b2f617ccf100a3b10fca3131611",
+    "n_integral_K_colMajorSha256": "3816925046a9d5862b0354bcfd2cb9a6bb198451a435ff1f84c20c5d2a2c5756",
+    "n_integral_Kg_colMajorSha256": "7117e3d5907f0c9c874dec998216b223d6d2343c42536f57e028c53df75cad98",
+    "j_centroidal_K_colMajorSha256": "91d799e9ee0644d8513f3538f345b76991cbb1be821ddfcd63c1e4ee586a4dc3",
+    "j_centroidal_Kg_colMajorSha256": "be77529e67dacea2ca08ae9fe51124ffaacec8f9a01c3a2e8abf07aabcdc5988",
+    "j_frozen_stress_K_colMajorSha256": "91d799e9ee0644d8513f3538f345b76991cbb1be821ddfcd63c1e4ee586a4dc3",
+    "j_frozen_stress_Kg_colMajorSha256": "2c9b799dbe8fd761dbee1a65daf725d1b874ea95cec6d22f59ec11cc036b93eb"
+  }
+}
