@@ -1,0 +1,326 @@
+{
+  "blindness_audit_modules": [
+    "intervals.py",
+    "involution.py",
+    "certifier_r.py",
+    "certifier.py",
+    "g3_adapter.py"
+  ],
+  "blindness_audit": "Pass",
+  "audit_179": {
+    "total_179": 179,
+    "certified_matched": 167,
+    "insufficient_matched": 7,
+    "guard_refused_matched": 5,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "worst_published_rel_err": 3.391371450334191e-07,
+    "worst_isolated_1_minus_mac": 3.361755318564974e-13,
+    "worst_cluster_angle_rad": 6.179607365091575e-11,
+    "worst_published_residual": 1.9272869699935297e-15
+  },
+  "audit_j": {
+    "j_cases_verified": 10,
+    "cases": [
+      {
+        "name": "J01_PB_Centroid",
+        "order": 96,
+        "symmetry_class": "StrictSymmetric",
+        "status": "Certified",
+        "tier": "Tier2",
+        "route": "DGGEVX-N+ExactNullity+Gershgorin",
+        "pos": 42,
+        "neg": 42,
+        "inf": 12,
+        "published": 6,
+        "max_pub_right_residual": 1.394269842891595e-16,
+        "max_pub_left_residual": 6.157615253389905e-17,
+        "exact_block_ranks_G": [
+          28,
+          28,
+          28
+        ],
+        "lowest_6_lambdas": [
+          830.4824611697817,
+          994.2583226728432,
+          1008.3267150234317,
+          1405.5193107306516,
+          1498.273612773143,
+          1833.2855533811426
+        ]
+      },
+      {
+        "name": "J01_PB_FrozenStress",
+        "order": 96,
+        "symmetry_class": "StrictSymmetric",
+        "status": "Certified",
+        "tier": "Tier2",
+        "route": "DGGEVX-N+ExactNullity+Gershgorin",
+        "pos": 42,
+        "neg": 42,
+        "inf": 12,
+        "published": 6,
+        "max_pub_right_residual": 1.0481458809039245e-16,
+        "max_pub_left_residual": 4.552550922661879e-17,
+        "exact_block_ranks_G": [
+          28,
+          28,
+          28
+        ],
+        "lowest_6_lambdas": [
+          830.4824611670505,
+          994.2583226727564,
+          1008.3267150234715,
+          1405.519310730738,
+          1498.2736127733042,
+          1833.285553381234
+        ]
+      },
+      {
+        "name": "J_Box_SS_UniformComp_a200",
+        "order": 32,
+        "symmetry_class": "StrictSymmetric",
+        "status": "Certified",
+        "tier": "Tier1",
+        "route": "DSYGVD+Gershgorin+VerifiedLDL",
+        "pos": 32,
+        "neg": 0,
+        "inf": 0,
+        "published": 7,
+        "max_pub_right_residual": 1.8905950933223045e-16,
+        "max_pub_left_residual": 1.8905950933223045e-16,
+        "lowest_7_lambdas": [
+          456.92618732177954,
+          726.3018789506062,
+          726.3018789506067,
+          1207.043332486859,
+          4076.044326862472,
+          6650.48881181414,
+          6650.488811814141
+        ]
+      },
+      {
+        "name": "J_Box_CC_UniformComp_L3000",
+        "order": 96,
+        "symmetry_class": "NearSymmetric",
+        "status": "Certified",
+        "tier": "Tier3I",
+        "route": "DSYGVD+Gershgorin+VerifiedLDL+ExactInvolution+Rational288",
+        "pos": 96,
+        "neg": 0,
+        "inf": 0,
+        "published": 7,
+        "max_pub_right_residual": 4.9981875807259946e-18,
+        "max_pub_left_residual": 4.9981875807259946e-18,
+        "full_max_right_residual": 5.652606708686765e-16,
+        "full_max_left_residual": 5.652606708686765e-16,
+        "lowest_7_lambdas": [
+          3575.686517718318,
+          3667.956662297358,
+          3667.956662297358,
+          5293.968405217666,
+          5636.501443275431,
+          6018.210369593308,
+          6018.210369593517
+        ],
+        "clusters": [
+          {
+            "cluster_index": 0,
+            "mode_indices_1based": [
+              1
+            ],
+            "multiplicity": 1,
+            "lam_lo_down": 3575.686517718318,
+            "lam_hi_up": 3575.6865177183186,
+            "lam_mid_values": [
+              3575.686517718318
+            ],
+            "exact_interval_str": "[3.57568651771831810e+03, 3.57568651771831856e+03]",
+            "max_right_residual": 5.92751223730072e-19,
+            "max_left_residual": 5.9275122308688485e-19,
+            "svd_singular_values": [
+              1.0
+            ],
+            "svd_rank_ratio": 1.0,
+            "numeric_rank": 1,
+            "subspace_projector_sha256": "72c6d2040049e358dd3f6ff6fce93512d3fbc1d0ab987bf7910ed9f3ffaa2621"
+          },
+          {
+            "cluster_index": 1,
+            "mode_indices_1based": [
+              2,
+              3
+            ],
+            "multiplicity": 2,
+            "lam_lo_down": 3667.956662297358,
+            "lam_hi_up": 3667.9566622973584,
+            "lam_mid_values": [
+              3667.956662297358,
+              3667.956662297358
+            ],
+            "exact_interval_str": "[3.66795666229735798e+03, 3.66795666229735843e+03]",
+            "max_right_residual": 1.763418521571683e-18,
+            "max_left_residual": 1.8315485389851123e-18,
+            "svd_singular_values": [
+              1.0,
+              0.9999999999999999
+            ],
+            "svd_rank_ratio": 0.9999999999999999,
+            "numeric_rank": 2,
+            "subspace_projector_sha256": "6291394b555ecab4750b59f9f5ed267e7e61b385a6c676118dfd4e1173bfabfd"
+          },
+          {
+            "cluster_index": 2,
+            "mode_indices_1based": [
+              4
+            ],
+            "multiplicity": 1,
+            "lam_lo_down": 5293.968405025198,
+            "lam_hi_up": 5293.968405408668,
+            "lam_mid_values": [
+              5293.968405217666
+            ],
+            "exact_interval_str": "[5.29396840502519808e+03, 5.29396840540866833e+03]",
+            "max_right_residual": 4.9981875807259946e-18,
+            "max_left_residual": 4.9981875807259946e-18,
+            "svd_singular_values": [
+              1.0
+            ],
+            "svd_rank_ratio": 1.0,
+            "numeric_rank": 1,
+            "subspace_projector_sha256": "8f3032161c6f8ac1a8ca9841e9bfcfc6a8f6199f4d937027120e4c77369a98b8"
+          },
+          {
+            "cluster_index": 3,
+            "mode_indices_1based": [
+              5
+            ],
+            "multiplicity": 1,
+            "lam_lo_down": 5636.501443275431,
+            "lam_hi_up": 5636.5014432754315,
+            "lam_mid_values": [
+              5636.501443275431
+            ],
+            "exact_interval_str": "[5.63650144327543057e+03, 5.63650144327543148e+03]",
+            "max_right_residual": 1.6010046785639315e-18,
+            "max_left_residual": 1.608129427497179e-18,
+            "svd_singular_values": [
+              1.0000000000000002
+            ],
+            "svd_rank_ratio": 1.0,
+            "numeric_rank": 1,
+            "subspace_projector_sha256": "a1380f59407248eddacf82f0dd22fa3497f4c8ea56be632a8523808ddede6dc6"
+          },
+          {
+            "cluster_index": 4,
+            "mode_indices_1based": [
+              6,
+              7
+            ],
+            "multiplicity": 2,
+            "lam_lo_down": 6018.210369486203,
+            "lam_hi_up": 6018.210369699859,
+            "lam_mid_values": [
+              6018.210369593308,
+              6018.210369593517
+            ],
+            "exact_interval_str": "[6.01821036948620258e+03, 6.01821036969985926e+03]",
+            "max_right_residual": 2.594295097263448e-18,
+            "max_left_residual": 2.594295097263448e-18,
+            "svd_singular_values": [
+              1.0,
+              1.0
+            ],
+            "svd_rank_ratio": 1.0,
+            "numeric_rank": 2,
+            "subspace_projector_sha256": "1344086a5d56cdafc1b6de47aafffb4296bd0dfb45c7664b86ff65b5b244fd36"
+          }
+        ]
+      },
+      {
+        "name": "J_Official_len_001",
+        "order": 76,
+        "symmetry_class": "StrictSymmetric",
+        "status": "Certified",
+        "tier": "Tier1",
+        "route": "DSYGVD+Gershgorin+VerifiedLDL",
+        "pos": 76,
+        "neg": 0,
+        "inf": 0,
+        "published": 10,
+        "max_pub_right_residual": 8.16817408495129e-18,
+        "max_pub_left_residual": 8.16817408495129e-18
+      },
+      {
+        "name": "J_Official_len_055",
+        "order": 76,
+        "symmetry_class": "StrictSymmetric",
+        "status": "Certified",
+        "tier": "Tier1",
+        "route": "DSYGVD+Gershgorin+VerifiedLDL",
+        "pos": 76,
+        "neg": 0,
+        "inf": 0,
+        "published": 10,
+        "max_pub_right_residual": 3.7310052689206346e-17,
+        "max_pub_left_residual": 3.7310052689206346e-17
+      },
+      {
+        "name": "J_Official_len_100",
+        "order": 76,
+        "symmetry_class": "StrictSymmetric",
+        "status": "Certified",
+        "tier": "Tier2",
+        "route": "DGGEVX-N+Gershgorin",
+        "pos": 76,
+        "neg": 0,
+        "inf": 0,
+        "published": 10,
+        "max_pub_right_residual": 3.8357627390381717e-16,
+        "max_pub_left_residual": 1.8241313478809918e-16
+      },
+      {
+        "name": "J_Derived_cc_135",
+        "order": 120,
+        "symmetry_class": "NearSymmetric",
+        "status": "Certified",
+        "tier": "Tier1",
+        "route": "DSYGVD+Gershgorin",
+        "pos": 120,
+        "neg": 0,
+        "inf": 0,
+        "published": 6,
+        "max_pub_right_residual": 2.2239955444981936e-17,
+        "max_pub_left_residual": 2.2239955441940686e-17
+      },
+      {
+        "name": "J_Derived_sc_123",
+        "order": 120,
+        "symmetry_class": "StrictSymmetric",
+        "status": "Certified",
+        "tier": "Tier1",
+        "route": "DSYGVD+Gershgorin+VerifiedLDL",
+        "pos": 120,
+        "neg": 0,
+        "inf": 0,
+        "published": 6,
+        "max_pub_right_residual": 2.4263511416371703e-17,
+        "max_pub_left_residual": 2.4263511416371703e-17
+      },
+      {
+        "name": "J_Derived_pb_a30",
+        "order": 40,
+        "symmetry_class": "StrictSymmetric",
+        "status": "Certified",
+        "tier": "Tier1",
+        "route": "DSYGVD+Gershgorin+VerifiedLDL",
+        "pos": 20,
+        "neg": 20,
+        "inf": 0,
+        "published": 10,
+        "max_pub_right_residual": 1.6515464908838364e-15,
+        "max_pub_left_residual": 1.6515464908838364e-15
+      }
+    ]
+  }
+}

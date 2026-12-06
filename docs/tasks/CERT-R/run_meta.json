@@ -1,0 +1,53 @@
+{
+  "lapack_lib": {
+    "user_api": "blas",
+    "internal_api": "openblas",
+    "num_threads": 1,
+    "prefix": "libscipy_openblas",
+    "filepath": "<TEMP>/Animusphere-G2-725b1e3\\env\\Lib\\site-packages\\scipy.libs\\libscipy_openblas-64eda39e79589aedb16f58e5547eb599.dll",
+    "version": "0.3.30",
+    "threading_layer": "pthreads",
+    "architecture": "Haswell"
+  },
+  "workers_179": 3,
+  "wall_179_ms": 37360.91,
+  "sum_179_case_ms": 101104.68,
+  "max_179_worker_peak_wset_bytes": 143618048,
+  "max_179_worker_rss_bytes": 95571968,
+  "driver_peak_wset_bytes": 79966208,
+  "status_counts": {
+    "SingularPencil": 1,
+    "NonPositiveK": 3,
+    "InsufficientRoots": 7,
+    "Certified": 167,
+    "SmallPivot": 1
+  },
+  "tier_counts": {
+    "Certified/Tier1": 123,
+    "Certified/Tier2": 5,
+    "Certified/Tier3A": 9,
+    "Certified/Tier3B": 30,
+    "InsufficientRoots/Tier0": 1,
+    "InsufficientRoots/Tier1": 3,
+    "InsufficientRoots/Tier2": 3,
+    "NonPositiveK/Tier0": 3,
+    "SingularPencil/Tier0": 1,
+    "SmallPivot/Tier0": 1
+  },
+  "route_counts": {
+    "Refused:SingularPencil": 1,
+    "Refused:NonPositiveK": 3,
+    "ExactScalar1x1": 4,
+    "DSYGVD+Gershgorin+VerifiedLDL": 6,
+    "DSYGVD+Gershgorin": 116,
+    "Ball288": 29,
+    "DGGEVX-N+ExactNullity+Gershgorin": 4,
+    "Refused:SmallPivot": 1,
+    "ExactZeroG": 1,
+    "Rational288": 6,
+    "DGGEVX-N+ExactNullity+Gershgorin+ExactScalar1x1": 3,
+    "ExactScalar1x1+Rational288": 3,
+    "DGGEVX-N+Gershgorin": 1,
+    "Ball288+Rational288": 1
+  }
+}

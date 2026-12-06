@@ -1,0 +1,49 @@
+case_id,category,order,request,expected_status,actual_status,route,highest_tier,pos,neg,inf,floor,published,elapsed_ms,passed,note
+CERTR_BoundaryPy_Exact,BoundaryThreshold,2,1,Certified,Certified,ExactScalar1x1,Tier1,2,0,0,0,2,1.417500025127083,True,alpha2 boundary.py: exact gap 10^6/(10^12+1) < 10^-6 must return both roots
+CERTR_GapExactEqual_Diag,BoundaryThreshold,2,1,Certified,Certified,ExactScalar1x1,Tier1,2,0,0,0,2,0.910000002477318,True,Exact gap == 10^-6 (<= threshold) must return both roots
+CERTR_GapStrictlyAbove_Diag,BoundaryThreshold,2,1,Certified,Certified,ExactScalar1x1,Tier1,2,0,0,0,1,2.11419997503981,True,Exact gap 10^6/(10^12-1) > 10^-6 must return exactly 1 root
+CERTR_Coupled_GapInside,BoundaryThresholdCoupled,2,1,Certified,Certified,Rational288,Tier3A,2,0,0,0,2,2.66400002874434,True,Coupled 2x2 exact integer congruence g=1000000000001 expects published_count=2
+CERTR_Coupled_GapEqual,BoundaryThresholdCoupled,2,1,Certified,Certified,Rational288,Tier3A,2,0,0,0,2,2.188500016927719,True,Coupled 2x2 exact integer congruence g=1000000000000 expects published_count=2
+CERTR_Coupled_GapOutside,BoundaryThresholdCoupled,2,1,Certified,Certified,Rational288,Tier3A,2,0,0,0,1,2.347300003748387,True,Coupled 2x2 exact integer congruence g=999999999999 expects published_count=1
+CERTR_OrderReversed_BoundaryPy,InputOrdering,2,1,Certified,Certified,ExactScalar1x1,Tier1,2,0,0,0,2,0.775099964812398,True,"Reversed input order [g, g-10^6] still certifies both roots"
+CERTR_OrderReversed_GapOutside,InputOrdering,2,1,Certified,Certified,ExactScalar1x1,Tier1,2,0,0,0,1,1.0273000225424767,True,Reversed input order on g=10^12-1 still separates at 1 root
+CERTR_OrderPermuted_5x5,InputOrdering,5,1,Certified,Certified,ExactScalar1x1,Tier1,5,0,0,0,2,1.5444000018760562,True,Scrambled 5x5 diagonal order finds lowest boundary cluster of 2 roots
+CERTR_CommonScale_2m400,CommonScale,2,1,Certified,Certified,ExactScalar1x1,Tier1,2,0,0,0,2,0.737000023946166,True,"Scale invariance (s_k=3.87e-121, s_g=3.87e-121) preserves exact 2-root boundary cluster"
+CERTR_CommonScale_2p400,CommonScale,2,1,Certified,Certified,ExactScalar1x1,Tier1,2,0,0,0,2,0.7427000091411173,True,"Scale invariance (s_k=2.58e+120, s_g=2.58e+120) preserves exact 2-root boundary cluster"
+CERTR_CommonScale_Exact3,CommonScale,2,1,Certified,Certified,ExactScalar1x1,Tier1,2,0,0,0,2,0.7359000155702233,True,"Scale invariance (s_k=3.00e+00, s_g=3.00e+00) preserves exact 2-root boundary cluster"
+CERTR_CommonScale_Exact7,CommonScale,2,1,Certified,Certified,ExactScalar1x1,Tier1,2,0,0,0,2,0.896100013051182,True,"Scale invariance (s_k=7.00e+00, s_g=7.00e+00) preserves exact 2-root boundary cluster"
+CERTR_UnequalScale_2p300_2m300,CommonScale,2,1,Certified,Certified,ExactScalar1x1,Tier1,2,0,0,0,2,0.9276000200770795,True,"Scale invariance (s_k=2.04e+90, s_g=4.91e-91) preserves exact 2-root boundary cluster"
+CERTR_UnequalScale_2m200_2m170,CommonScale,2,1,Certified,Certified,ExactScalar1x1,Tier1,2,0,0,0,2,0.9099000017158687,True,"Scale invariance (s_k=6.22e-61, s_g=6.68e-52) preserves exact 2-root boundary cluster"
+CERTR_UnequalScale_2m200_2p200_Floor,CommonScale,2,1,InsufficientRoots,InsufficientRoots,ExactScalar1x1,Tier1,0,0,0,2,0,0.5245000356808305,True,Extreme unequal scale lambda~2^-400 < 10^-12 cleanly classified as floor without underflow/overflow
+CERTR_Coupled_CommonScale_2m300,CommonScale,2,1,Certified,Certified,Rational288,Tier3A,2,0,0,0,2,2.128500025719404,True,Coupled 2x2 under common scale 4.91e-91 preserves exact 2-root boundary cluster
+CERTR_Coupled_CommonScale_2p300,CommonScale,2,1,Certified,Certified,Rational288,Tier3A,2,0,0,0,2,2.076599979773164,True,Coupled 2x2 under common scale 2.04e+90 preserves exact 2-root boundary cluster
+CERTR_CommonScale_2p400_Outside,CommonScale,2,1,Certified,Certified,ExactScalar1x1,Tier1,2,0,0,0,1,1.052799983881414,True,Extreme scale 2^400 on g=10^12-1 still separates at 1 root
+CERTR_ChainedCluster_4of5_Req1,ChainedCluster,5,1,Certified,Certified,ExactScalar1x1,Tier1,5,0,0,0,4,1.5477000270038843,True,"4-root chain (total span 2.7e-6 > 1e-6, adjacent gaps ~0.9e-6 <= 1e-6) returns all 4 roots for req=1"
+CERTR_ChainedCluster_Permuted,ChainedCluster,5,1,Certified,Certified,ExactScalar1x1,Tier1,5,0,0,0,4,1.5509999939240515,True,Permuted 4-root chain still returns all 4 chained roots
+CERTR_ChainedCluster_CrossBlockExactEq,ChainedCluster,4,1,Certified,Certified,ExactScalar1x1+Rational288,Tier3A,4,0,0,0,3,2.5788999628275633,True,Cross-block coupled+1x1 exact-equality chain of 3 roots stops cleanly before 4th root
+CERTR_Refuse_AmbiguousIrrationalExactEq,ExplicitRefusal,4,1,AmbiguousClusterBoundary,AmbiguousClusterBoundary,Refused:AmbiguousClusterBoundary,Tier3A,0,0,0,0,0,4.165699996519834,True,Exact 10^-6 ratio between irrational roots straddles 288-bit balls -> explicit AmbiguousClusterBoundary refusal
+CERTR_Refuse_BoundaryNoTier3,ExplicitRefusal,2,1,EscalationBudgetRefused,EscalationBudgetRefused,Refused:EscalationBudgetRefused,Tier3,0,0,0,0,0,1.7905000131577253,True,Wide Tier 1 Gershgorin boundary cluster with Tier 3 disabled explicitly refuses instead of guessing
+CERTR_Refuse_TinyNormAsymmetry,ExplicitRefusal,2,1,Asymmetry,Asymmetry,Refused:Asymmetry,Tier0,0,0,0,0,0,0.06629998097196221,True,Scale-invariant symmetry check catches 100% asymmetric 1e-200 matrix (previously misclassified)
+CERTR_Refuse_NearSymDefectiveJordan,ExplicitRefusal,2,1,UncertifiedSpectrum,UncertifiedSpectrum,Refused:UncertifiedSpectrum,Tier3B,0,0,0,0,0,1.3942999648861587,True,Near-symmetric defective Jordan block cannot be certified as diagonalizable real pair -> explicit refusal
+FP_TinySkewComplexPair,Legacy22,2,2,ComplexSpectrum,ComplexSpectrum,Refused:ComplexSpectrum,Tier3A,0,0,0,0,0,0.9599999757483602,True,Legacy #1: 1e-14 skew complex pair refused
+FP_TinySkewRankLift,Legacy22,2,2,Certified,Certified,Rational288,Tier3A,2,0,0,0,2,2.1560999448411167,True,Legacy #2: 1e-14 skew rank lift certified as 2 finite pos roots
+FP_ResidualOK_RootWrong_d52,Legacy22,2,2,Certified,Certified,Rational288,Tier3A,2,0,0,0,2,1.6279999981634319,True,Legacy #3: d=2^-52 certified in Tier3A
+FP_TrueNull_n17,Legacy22,17,1,Certified,Certified,DGGEVX-N+ExactNullity+Gershgorin+ExactScalar1x1,Tier2,16,0,1,0,1,4.552999977022409,True,Legacy #4a: true nullity=1 certified in Tier2
+FP_WeakFinite_n17_d48,Legacy22,17,1,Certified,Certified,ExactScalar1x1+Rational288,Tier3A,17,0,0,0,1,4.769999999552965,True,Legacy #4b: weak finite d=2^-48 certified as 17 pos roots
+FP_BorderlineCluster_Inside,Legacy22,3,1,Certified,Certified,ExactScalar1x1,Tier1,3,0,0,0,2,1.3802999746985734,True,Legacy #5a: gap 0.9999e-6 returns 2
+FP_BorderlineCluster_Outside,Legacy22,3,1,Certified,Certified,ExactScalar1x1,Tier1,3,0,0,0,1,1.2043000315316021,True,Legacy #5b: gap 1.0001e-6 returns 1
+FP_FloorExactCoupled,Legacy22,2,1,InsufficientRoots,InsufficientRoots,Rational288,Tier3A,0,0,0,2,0,1.1584999738261104,True,Legacy #6: exact floor=1e-12 coupled pair classified as floor
+FP_DefectiveInfiniteChain_FSMGuard,Legacy22,2,1,Asymmetry,Asymmetry,Refused:Asymmetry,Tier0,0,0,0,0,0,0.0659999786876142,True,Legacy #7a: FSM guard refuses asymmetry
+FP_DefectiveInfiniteChain_General,Legacy22,2,1,DefectiveInfiniteChain,DefectiveInfiniteChain,Refused:DefectiveInfiniteChain,Tier2,0,0,0,0,0,0.45280001359060407,True,Legacy #7b: defective infinite chain refused
+FP_CommonNullSingular_3x3,Legacy22,3,1,SingularPencil,SingularPencil,Refused:SingularPencil,Tier0,0,0,0,0,0,0.15249999705702066,True,Legacy #8: common nullspace refused
+FP_SmallPivotUnsafeK,Legacy22,2,1,SmallPivot,SmallPivot,Refused:SmallPivot,Tier0,0,0,0,0,0,0.11979998089373112,True,Legacy #9: global SmallPivot guard
+FP_SubtleIndefiniteK,Legacy22,2,1,NonPositiveK,NonPositiveK,Refused:NonPositiveK,Tier0,0,0,0,0,0,0.10740000288933516,True,Legacy #10: subtle indefinite K refused
+FP_HiddenTailRoot_Tier3Allowed,Legacy22,18,1,Certified,Certified,ExactScalar1x1+Rational288,Tier3A,18,0,0,0,1,4.454199981410056,True,Legacy #11a: hidden tail block escalated & certified
+FP_HiddenTailRoot_Tier3Blocked,Legacy22,18,1,EscalationBudgetRefused,EscalationBudgetRefused,Refused:EscalationBudgetRefused,Tier3,0,0,0,0,0,1.9592000171542168,True,Legacy #11b: hidden tail block refused when Tier3 disabled
+FP_ExactSymDoubleRoot_Coupled,Legacy22,3,1,Certified,Certified,DSYGVD+Gershgorin+VerifiedLDL,Tier1,3,0,0,0,2,2.3108000168576837,True,Legacy #12a: strict sym double root ret=2 at Tier1
+FP_NearSymDoubleRoot_1e16Skew,Legacy22,2,1,ComplexSpectrum,ComplexSpectrum,Refused:ComplexSpectrum,Tier3A,0,0,0,0,0,1.3515000464394689,True,Legacy #12b: 1e-16 skew double root -> ComplexSpectrum
+FP_IllScaledPencil_NoSB,Legacy22,4,2,Certified,Certified,DSYGVD+Gershgorin+VerifiedLDL,Tier1,4,0,0,0,2,3.1450000242330134,True,Legacy #13: 10^8 stiffness scale certified without S/B balance
+FP_OrderBudgetExceeded,Legacy22,5,1,BudgetExceeded,BudgetExceeded,Refused:BudgetExceeded,Tier0,0,0,0,0,0,0.02770003629848361,True,Legacy #14a: order budget exceeded
+FP_MemoryBudgetExceeded,Legacy22,0,1,BudgetExceeded,BudgetExceeded,Refused:BudgetExceeded,Tier0,0,0,0,0,0,0.01610000617802143,True,Legacy #14b: memory budget exceeded
+FP_PreCancelled,Legacy22,0,1,Cancelled,Cancelled,Refused:Cancelled,Tier0,0,0,0,0,0,0.010199961252510548,True,Legacy #14c: pre-cancelled
+FP_HardTimeout,Legacy22,0,1,Timeout,Timeout,Refused:Timeout,Tier0,0,0,0,0,0,0.008300004992634058,True,Legacy #14d: hard timeout
