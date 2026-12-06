@@ -1,0 +1,194 @@
+{
+  "blindness_audit": "Pass",
+  "audit_179": {
+    "total_179": 179,
+    "certified_matched": 167,
+    "insufficient_matched": 7,
+    "guard_refused_matched": 5,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "worst_published_rel_err": 3.391371450334191e-07,
+    "worst_isolated_1_minus_mac": 3.361755318564974e-13,
+    "worst_cluster_angle_rad": 6.179607365091575e-11,
+    "worst_published_residual": 1.927787791570496e-15
+  },
+  "audit_j": {
+    "j_cases_verified": 11,
+    "cases": [
+      {
+        "name": "J01_PB_Centroid",
+        "order": 96,
+        "status": "Certified",
+        "tier": "Tier2",
+        "route": "DGGEVX-N+ExactNullity+Gershgorin",
+        "pos": 42,
+        "neg": 42,
+        "inf": 12,
+        "published": 6,
+        "max_pub_residual": 1.3937098125390852e-16,
+        "exact_block_ranks_G": [
+          28,
+          28,
+          28
+        ],
+        "lowest_6_lambdas": [
+          830.4824611697817,
+          994.2583226728432,
+          1008.3267150234317,
+          1405.5193107306516,
+          1498.273612773143,
+          1833.2855533811426
+        ]
+      },
+      {
+        "name": "J01_PB_FrozenStress",
+        "order": 96,
+        "status": "Certified",
+        "tier": "Tier2",
+        "route": "DGGEVX-N+ExactNullity+Gershgorin",
+        "pos": 42,
+        "neg": 42,
+        "inf": 12,
+        "published": 6,
+        "max_pub_residual": 1.0433416042867888e-16,
+        "exact_block_ranks_G": [
+          28,
+          28,
+          28
+        ],
+        "lowest_6_lambdas": [
+          830.4824611670505,
+          994.2583226727564,
+          1008.3267150234715,
+          1405.519310730738,
+          1498.2736127733042,
+          1833.285553381234
+        ]
+      },
+      {
+        "name": "J_Box_SS_UniformComp_a200",
+        "order": 32,
+        "status": "Certified",
+        "tier": "Tier1",
+        "route": "DSYGVD+Gershgorin+VerifiedLDL",
+        "pos": 32,
+        "neg": 0,
+        "inf": 0,
+        "published": 7,
+        "max_pub_residual": 1.8806689030159324e-16,
+        "lowest_7_lambdas": [
+          456.92618732177954,
+          726.3018789506062,
+          726.3018789506067,
+          1207.043332486859,
+          4076.044326862472,
+          6650.48881181414,
+          6650.488811814141
+        ]
+      },
+      {
+        "name": "J_Box_CC_UniformComp_L3000",
+        "order": 96,
+        "status": "UncertifiedSpectrum",
+        "tier": "Tier3B",
+        "route": "Refused:UncertifiedSpectrum",
+        "published": 0,
+        "note": "Honest refusal: 7.64e-18 K asymmetry on exact double-root square tube prevents unaveraged reality proof"
+      },
+      {
+        "name": "sym_J_Box_CC_UniformComp_L3000",
+        "order": 96,
+        "status": "Certified",
+        "tier": "Tier1",
+        "route": "DSYGVD+Gershgorin+VerifiedLDL",
+        "pos": 96,
+        "neg": 0,
+        "inf": 0,
+        "published": 7,
+        "max_pub_residual_sym": 7.682196996691783e-18,
+        "max_pub_residual_raw": 7.682432925419056e-18,
+        "lowest_7_lambdas": [
+          3575.686517718319,
+          3667.9566622960992,
+          3667.9566622984885,
+          5293.968405217666,
+          5636.501443275463,
+          6018.210369593308,
+          6018.210369593517
+        ]
+      },
+      {
+        "name": "J_Official_len_001",
+        "order": 76,
+        "status": "Certified",
+        "tier": "Tier1",
+        "route": "DSYGVD+Gershgorin+VerifiedLDL",
+        "pos": 76,
+        "neg": 0,
+        "inf": 0,
+        "published": 10,
+        "max_pub_residual": 8.177319005914981e-18
+      },
+      {
+        "name": "J_Official_len_055",
+        "order": 76,
+        "status": "Certified",
+        "tier": "Tier1",
+        "route": "DSYGVD+Gershgorin+VerifiedLDL",
+        "pos": 76,
+        "neg": 0,
+        "inf": 0,
+        "published": 10,
+        "max_pub_residual": 3.737178800860419e-17
+      },
+      {
+        "name": "J_Official_len_100",
+        "order": 76,
+        "status": "Certified",
+        "tier": "Tier2",
+        "route": "DGGEVX-N+Gershgorin",
+        "pos": 76,
+        "neg": 0,
+        "inf": 0,
+        "published": 10,
+        "max_pub_residual": 3.847424969186401e-16
+      },
+      {
+        "name": "J_Derived_cc_135",
+        "order": 120,
+        "status": "Certified",
+        "tier": "Tier1",
+        "route": "DSYGVD+Gershgorin",
+        "pos": 120,
+        "neg": 0,
+        "inf": 0,
+        "published": 6,
+        "max_pub_residual": 2.699077490519756e-17
+      },
+      {
+        "name": "J_Derived_sc_123",
+        "order": 120,
+        "status": "Certified",
+        "tier": "Tier1",
+        "route": "DSYGVD+Gershgorin+VerifiedLDL",
+        "pos": 120,
+        "neg": 0,
+        "inf": 0,
+        "published": 6,
+        "max_pub_residual": 2.5637890036922253e-17
+      },
+      {
+        "name": "J_Derived_pb_a30",
+        "order": 40,
+        "status": "Certified",
+        "tier": "Tier1",
+        "route": "DSYGVD+Gershgorin+VerifiedLDL",
+        "pos": 20,
+        "neg": 20,
+        "inf": 0,
+        "published": 10,
+        "max_pub_residual": 1.6514683011238238e-15
+      }
+    ]
+  }
+}
