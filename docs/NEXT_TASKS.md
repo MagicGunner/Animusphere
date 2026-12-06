@@ -1,5 +1,7 @@
 # 双线任务分配 · 2026-12-06
 
+[七项正式启动指令与完整 SHA](reviews/alpha2/START.md)。七个 D 盘工作树及对应分支已就绪。
+
 ## 已签 B-G 与定点修复
 
 总控签署本地标签 `alpha2-b-g`。G3 限 B2 审定的隔离源码，按 RID 先核许可证与闭包再装载。同步开 [CERT-R](agents/CERT-R.md)，Antigravity / Gemini Pro High，codex/cert-r，D:/00-Code/Animusphere-cert-r，仅改 experiments/CERT-R 和 docs/tasks/CERT-R。G3 完整验收须带 CERT-R。B-L 为 `0a8afda22e00dc294ea249cb67e44fcadeb69ae7`。见[阶段报告](reviews/alpha2/README.md)及[最新决定](adr/ADR-0009-delivery.md)。N2、K 继续等待。
