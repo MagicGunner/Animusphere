@@ -1,0 +1,33 @@
+1037 734992472
+2060 912748069
+Both copies verified
+Counter({('Enclosed', 'DSYGVD'): 156, ('Insufficient', ''): 7, ('Enclosed', 'certificate'): 6, ('Enclosed', 'VXN'): 5, ('NonPositiveK', ''): 3, ('SingularPencil', ''): 1, ('SmallPivot', ''): 1})
+average_ssPureBending1kNmL3000mmM123 Enclosed 6 48 42 6 6
+CommonNull SingularPencil 1
+Complex NonPositiveK 1
+d-52s-700 Enclosed 2 2 0 0 2
+d-52s0 Enclosed 2 2 0 0 2
+d-52s700 Enclosed 2 2 0 0 2
+d-58s-700 Insufficient 2 1 0 1 1
+d-58s0 Insufficient 2 1 0 1 1
+d-58s700 Insufficient 2 1 0 1 1
+Floor Insufficient 1 0 0 0 0
+IndefiniteK NonPositiveK 1
+integral_ssPureBending1kNmL3000mmM123 Enclosed 6 48 48 0 6
+raw_ssPureBending1kNmL3000mmM123 Enclosed 6 48 42 6 6
+Short Insufficient 2 1 1 0 1
+SmallPivot SmallPivot 1
+Tension Insufficient 1 0 2 0 0
+Unloaded Insufficient 1 0 0 2 0
+Zero NonPositiveK 1
+published Counter({'Pass': 146, '': 17, 'Rank': 4})
+max rel 5.298133781694858e-07
+R40 136 [16158, 3522, 818]
+full_rel 3.391370300143137e-07
+full_res 3.454604405838622e-12
+full_angle 1.0848413325337948e-07
+full_loss 2.312594560294201e-12
+MATLAB vector comparison R40_20_9000_S-C_P_2 Rank
+MATLAB vector comparison R40_60_6000_S-C_P_2 Rank
+MATLAB vector comparison R40_60_6000_S-S_P_2 Rank
+MATLAB vector comparison R40_60_9000_S-S_P_2 Rank
