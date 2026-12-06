@@ -1,0 +1,313 @@
+{
+  "generatedUtc": "2026-12-06T05:57:05.2109237+00:00",
+  "platform": "Microsoft Windows 10.0.26300",
+  "runtime": ".NET 10.0.15",
+  "architecture": "X64",
+  "totalChecks": 41,
+  "passedChecks": 41,
+  "failedChecks": 0,
+  "checks": [
+    {
+      "Id": "DI-01",
+      "Group": "DI",
+      "Passed": true,
+      "Detail": "AddDesktopEditor \u002B AddDesktopShell builds cleanly with ValidateScopes \u0026 ValidateOnBuild and resolves all Shell/Workspace services."
+    },
+    {
+      "Id": "DI-02",
+      "Group": "DI",
+      "Passed": true,
+      "Detail": "Unwired Task I storage port and ALPHA-REF port explicitly report IsAvailable == false."
+    },
+    {
+      "Id": "DI-03",
+      "Group": "DI",
+      "Passed": true,
+      "Detail": "IFsmAnalysisService resolves LockedFsmAnalysisService with IsRunnable=false and CanBeUnlockedBySettings=false."
+    },
+    {
+      "Id": "UNWIRED-01",
+      "Group": "UnwiredModules",
+      "Passed": true,
+      "Detail": "Editor slot (Task H) is Available and resolves EditorWorkspaceView."
+    },
+    {
+      "Id": "UNWIRED-02",
+      "Group": "UnwiredModules",
+      "Passed": true,
+      "Detail": "Unwired BucklingCurve (ALPHA-UI), Mode3D (ALPHA-M), and ReferenceInspector (ALPHA-REF) explicitly report Unavailable."
+    },
+    {
+      "Id": "UNWIRED-03",
+      "Group": "UnwiredModules",
+      "Passed": true,
+      "Detail": "AnalysisDiagnostics slot reports Locked."
+    },
+    {
+      "Id": "UNWIRED-04",
+      "Group": "UnwiredModules",
+      "Passed": true,
+      "Detail": "Selecting unwired BucklingCurve slot displays explicit Unavailable module card with owner \u0026 port signature."
+    },
+    {
+      "Id": "UNWIRED-05",
+      "Group": "UnwiredModules",
+      "Passed": true,
+      "Detail": "Invoking FileOpen / ReferenceImport while unwired fails cleanly with explicit module-unavailable diagnostic codes."
+    },
+    {
+      "Id": "EDIT-01",
+      "Group": "EditAndSelection",
+      "Passed": true,
+      "Detail": "Initial workspace starts clean, Editable, EditVersion=1, valid canonical ST170 input."
+    },
+    {
+      "Id": "EDIT-02",
+      "Group": "EditAndSelection",
+      "Passed": true,
+      "Detail": "Pure UI display unit conversion preserves canonical input hash and keeps workspace clean."
+    },
+    {
+      "Id": "EDIT-03",
+      "Group": "EditAndSelection",
+      "Passed": true,
+      "Detail": "Verified external frozen result preserves both ExternalImport channel and FrozenMatlab underlying identity."
+    },
+    {
+      "Id": "EDIT-04",
+      "Group": "EditAndSelection",
+      "Passed": true,
+      "Detail": "Valid ModeSelectionKey resolves exact (LengthMm=150, Lambda=0.7932, RawEigenvector) with explicit null cluster ID."
+    },
+    {
+      "Id": "EDIT-05",
+      "Group": "EditAndSelection",
+      "Passed": true,
+      "Detail": "Cross-source, out-of-range (no clamping), and wrong-project-version selection keys are rejected and clear selection."
+    },
+    {
+      "Id": "EDIT-06",
+      "Group": "EditAndSelection",
+      "Passed": true,
+      "Detail": "Editing material marks workspace dirty, bumps EditVersion, clears ActiveSelection, marks result Stale, and blocks stale re-selection."
+    },
+    {
+      "Id": "EDIT-07",
+      "Group": "EditAndSelection",
+      "Passed": true,
+      "Detail": "Synthetic results are rejected in production mode (IsSyntheticDevelopmentModeEnabled == false)."
+    },
+    {
+      "Id": "DIRTY-01",
+      "Group": "DirtyAndSwitch",
+      "Passed": true,
+      "Detail": "Cancelling Close on a dirty project preserves ProjectId, dirty flag, edit version, and unsaved input."
+    },
+    {
+      "Id": "DIRTY-02",
+      "Group": "DirtyAndSwitch",
+      "Passed": true,
+      "Detail": "Cancelling Exit on a dirty project aborts exit and preserves project."
+    },
+    {
+      "Id": "DIRTY-03",
+      "Group": "DirtyAndSwitch",
+      "Passed": true,
+      "Detail": "Failed Save during dirty transition aborts transition and preserves original dirty project."
+    },
+    {
+      "Id": "DIRTY-04",
+      "Group": "DirtyAndSwitch",
+      "Passed": true,
+      "Detail": "Failed OpenProject preserves original project untouched."
+    },
+    {
+      "Id": "DIRTY-05",
+      "Group": "DirtyAndSwitch",
+      "Passed": true,
+      "Detail": "Failed ImportReference preserves original project untouched."
+    },
+    {
+      "Id": "SWITCH-01",
+      "Group": "DirtyAndSwitch",
+      "Passed": true,
+      "Detail": "ImportReference transitions cleanly to an independent ReadOnlyReference project with selectable eigenpairs."
+    },
+    {
+      "Id": "SWITCH-02",
+      "Group": "DirtyAndSwitch",
+      "Passed": true,
+      "Detail": "CopyReferenceToEditableProject transitions to Editable, clears ActiveResult \u0026 ActiveSelection (clears result eligibility), and marks dirty."
+    },
+    {
+      "Id": "SWITCH-03",
+      "Group": "DirtyAndSwitch",
+      "Passed": true,
+      "Detail": "ProjectReopen refuses to trust self-claimed Passed approval status inside package and emits WORKSPACE_ANALYSIS_REOPEN_APPROVAL_STRIPPED."
+    },
+    {
+      "Id": "DIRTY-06",
+      "Group": "DirtyAndSwitch",
+      "Passed": true,
+      "Detail": "Dirty NewProject with Save decision saves cleanly first and resets workspace to a clean new project."
+    },
+    {
+      "Id": "ASYNC-01",
+      "Group": "AsyncStale",
+      "Passed": true,
+      "Detail": "Editing cancels in-flight async token and discards late completion without executing callback."
+    },
+    {
+      "Id": "ASYNC-02",
+      "Group": "AsyncStale",
+      "Passed": true,
+      "Detail": "Stale OpenProjectAsync completion arriving after edit/cancel is discarded and never overwrites active project."
+    },
+    {
+      "Id": "ASYNC-03",
+      "Group": "AsyncStale",
+      "Passed": true,
+      "Detail": "Switching project cancels prior async token and rejects stale commit."
+    },
+    {
+      "Id": "LOCK-01",
+      "Group": "MultiEntryLock",
+      "Passed": true,
+      "Detail": "Tampered settings.json unlock flags are ignored with diagnostic warnings and cannot unlock FSM analysis."
+    },
+    {
+      "Id": "LOCK-02",
+      "Group": "MultiEntryLock",
+      "Passed": true,
+      "Detail": "Loading a verified FrozenMatlab reference dataset does NOT unlock autonomous FSM execution."
+    },
+    {
+      "Id": "LOCK-03",
+      "Group": "MultiEntryLock",
+      "Passed": true,
+      "Detail": "Menu entry points (Single/Batch) have CanExecute=false and reject forced execution with WORKSPACE_ANALYSIS_SERVICE_LOCKED."
+    },
+    {
+      "Id": "LOCK-04",
+      "Group": "MultiEntryLock",
+      "Passed": true,
+      "Detail": "Toolbar entry points (Single/Batch) have CanExecute=false and reject forced execution with WORKSPACE_ANALYSIS_SERVICE_LOCKED."
+    },
+    {
+      "Id": "LOCK-05",
+      "Group": "MultiEntryLock",
+      "Passed": true,
+      "Detail": "Editor panel (Task H) entry point remains permanently locked."
+    },
+    {
+      "Id": "LOCK-06",
+      "Group": "MultiEntryLock",
+      "Passed": true,
+      "Detail": "CommandRouter blocks AnalysisRunSingle on both CanExecute and direct ExecuteAsync."
+    },
+    {
+      "Id": "LOCK-07",
+      "Group": "MultiEntryLock",
+      "Passed": true,
+      "Detail": "Direct service calls (Single \u0026 BatchQueue) fail cleanly with SourceKind=None and null Result."
+    },
+    {
+      "Id": "LOCK-08",
+      "Group": "MultiEntryLock",
+      "Passed": true,
+      "Detail": "All 7 entry points verified locked; AttemptChain recorded 5 blocked attempts without silent fallback."
+    },
+    {
+      "Id": "I18N-01",
+      "Group": "BilingualAndSettings",
+      "Passed": true,
+      "Detail": "Bilingual key parity verified: 119 keys in both zh-CN and en (0 missing)."
+    },
+    {
+      "Id": "I18N-02",
+      "Group": "BilingualAndSettings",
+      "Passed": true,
+      "Detail": "zh-CN -\u003E en -\u003E zh-CN and Light -\u003E Dark switches preserve ProjectId, EditVersion, IsDirty, numeric draft, canonical hash, and ModeSelectionKey."
+    },
+    {
+      "Id": "I18N-03",
+      "Group": "BilingualAndSettings",
+      "Passed": true,
+      "Detail": "Atomic JSON settings store persisted LanguageCode=\u0027en\u0027 and Theme=\u0027Dark\u0027 and reloaded cleanly."
+    },
+    {
+      "Id": "I18N-04",
+      "Group": "BilingualAndSettings",
+      "Passed": true,
+      "Detail": "Corrupt settings JSON falls back cleanly to default preferences with WORKSPACE_SETTINGS_CORRUPT_FALLBACK warning."
+    },
+    {
+      "Id": "UI-01",
+      "Group": "LiveUi",
+      "Passed": true,
+      "Detail": "Live Avalonia window preserved edited draft (t=4.2) and dirty flag across zh-CN/Light -\u003E en/Dark transition."
+    },
+    {
+      "Id": "UI-02",
+      "Group": "LiveUi",
+      "Passed": true,
+      "Detail": "Captured 6 verified live Avalonia 12 screenshots (all non-empty PNGs with SHA-256)."
+    }
+  ],
+  "screenshots": [
+    {
+      "File": "01-shell-zh-light-editor.png",
+      "CaptureKind": "Full Avalonia Window",
+      "Width": 1440,
+      "Height": 900,
+      "Bytes": 193237,
+      "Sha256": "8a5dd12255b06b8a1b7f9560460c291dd3826596ba744ad1808b71175552b180",
+      "Description": "Alpha 2 Shell (zh-CN, Light): \u9876\u90E8\u83DC\u5355/\u5DE5\u5177\u680F\u3001\u6301\u4E45\u9501\u5B9A\u4E0E\u6765\u6E90/\u5206\u7C7B\u5B89\u5168\u6761\u3001\u590D\u7528 Task H \u8F93\u5165\u7F16\u8F91\u5668\u4E0E ST170 \u5B9E\u65F6\u622A\u9762\u9884\u89C8\u53CA\u810F\u5DE5\u7A0B\u6807\u8BB0(*)"
+    },
+    {
+      "File": "02-shell-en-dark-editor.png",
+      "CaptureKind": "Full Avalonia Window",
+      "Width": 1440,
+      "Height": 900,
+      "Bytes": 215410,
+      "Sha256": "50c09aace060222fa3dcb36147bcadf7f3d4cb8cdec40b247014c209fd424803",
+      "Description": "Alpha 2 Shell (en, Dark): \u5207\u6362\u82F1\u6587\u4E0E\u6DF1\u8272\u4E3B\u9898\u540E\u4FDD\u7559\u672A\u4FDD\u5B58\u8349\u7A3F(t=4.2)\u4E0E\u810F\u6807\u8BB0\uFF0C\u9501\u5B9A\u539F\u56E0/\u6765\u6E90/\u5206\u7C7B\u5B89\u5168\u6761\u4FDD\u6301\u9AD8\u5BF9\u6BD4\u5EA6\u6E05\u6670\u53EF\u89C1"
+    },
+    {
+      "File": "03-shell-zh-light-unavailable-curves.png",
+      "CaptureKind": "Full Avalonia Window",
+      "Width": 1440,
+      "Height": 900,
+      "Bytes": 96000,
+      "Sha256": "0f1cde5d6f0933b72a41dd9edc0505e6399d88c1bfdfdaf81dbe3e68f6d15d3c",
+      "Description": "Alpha 2 Shell (zh-CN, Light): \u5C48\u66F2\u7279\u5F81\u66F2\u7EBF (ALPHA-UI) \u672A\u63A5\u7EBF\u6A21\u5757\u660E\u786E\u5C55\u793A\u4E0D\u53EF\u7528\u8BF4\u660E\u4E0E\u7AEF\u53E3\u7B7E\u540D"
+    },
+    {
+      "File": "04-shell-en-dark-unavailable-mode3d.png",
+      "CaptureKind": "Full Avalonia Window",
+      "Width": 1440,
+      "Height": 900,
+      "Bytes": 117466,
+      "Sha256": "3b44c43e7dba466da0ab54491679662dbbc0256c69f5b32238bde7dd906e0f98",
+      "Description": "Alpha 2 Shell (en, Dark): 3D Mode Shape (ALPHA-M) unwired module explicitly shows Unavailable card and port signature"
+    },
+    {
+      "File": "05-shell-zh-light-analysis-lock-diagnostics.png",
+      "CaptureKind": "Full Avalonia Window",
+      "Width": 1440,
+      "Height": 900,
+      "Bytes": 203678,
+      "Sha256": "b72c9a20ad8bd0bcb648111fcdc04eee5d4180549fa4f516ac4f9981ab1373d0",
+      "Description": "Alpha 2 Shell (zh-CN, Light): \u666E\u901A FSM \u5206\u6790\u9501\u4E0E\u80FD\u529B\u8BCA\u65AD\u9875\uFF0C\u5C55\u793A\u65E0\u53EF\u6267\u884C\u540E\u7AEF\u3001\u4E0D\u53EF\u7531\u8BBE\u7F6E\u89E3\u9501\u3001\u591A\u5165\u53E3\u5931\u8D25\u94FE\u53CA\u5916\u58F3\u547D\u4EE4\u65E5\u5FD7"
+    },
+    {
+      "File": "06-shell-zh-dirty-project-dialog.png",
+      "CaptureKind": "Full Avalonia Window",
+      "Width": 520,
+      "Height": 179,
+      "Bytes": 15824,
+      "Sha256": "96db4a505e27b19f4a3eda34bb0f2ff21338299a99772e5950ef6c2ebe196b6d",
+      "Description": "Alpha 2 Shell (zh-CN): \u810F\u5DE5\u7A0B\u5173\u95ED\u786E\u8BA4\u5BF9\u8BDD\u6846\uFF08\u4FDD\u5B58\u5E76\u7EE7\u7EED / \u653E\u5F03\u66F4\u6539 / \u53D6\u6D88\uFF09\uFF0C\u5E76\u660E\u786E\u63D0\u793A\u5B58\u50A8\u6A21\u5757(Task I)\u672A\u63A5\u7EBF\u65F6\u7684\u5B89\u5168\u4FDD\u62A4\u884C\u4E3A"
+    }
+  ]
+}
