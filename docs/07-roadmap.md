@@ -1,5 +1,7 @@
 # Animusphere · 阶段交付和任务依赖
 
+**当前进展**　[阶段报告](reviews/alpha2/README.md)签发 A1 桌面预览。Alpha 2 下一步为四模块集成、双语及人工验收。Alpha 3 在原门槛中增加 CERT-R 边界修复与实际原对认证，优先完成可靠慢路径。高级分类、域外支持与提速延期。见 [ADR-0009](adr/ADR-0009-delivery.md)。
+
 ## 当前产品路线与独立工程门槛 · 2026-12-06
 
 依照 [ADR-0008](adr/ADR-0008-dual-track.md) 和 [当前任务](NEXT_TASKS.md)。既有[Alpha 1 交付](reviews/alpha1/README.md)保持只读，旧报告里的下一版排期由本节替代。各主要阶段仍执行[实跑及人工验收](reviews/alpha1/BUILD.md)。

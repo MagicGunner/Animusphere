@@ -1,5 +1,9 @@
 # 双线任务分配 · 2026-12-06
 
+## 已签 B-G 与定点修复
+
+总控签署本地标签 `alpha2-b-g`。G3 限 B2 审定的隔离源码，按 RID 先核许可证与闭包再装载。同步开 [CERT-R](agents/CERT-R.md)，Antigravity / Gemini Pro High，codex/cert-r，D:/00-Code/Animusphere-cert-r，仅改 experiments/CERT-R 和 docs/tasks/CERT-R。G3 完整验收须带 CERT-R。B-L 为 `0a8afda22e00dc294ea249cb67e44fcadeb69ae7`。见[阶段报告](reviews/alpha2/README.md)及[最新决定](adr/ADR-0009-delivery.md)。N2、K 继续等待。
+
 ## 已签产品基点 A1
 
 本地固定标签 `alpha2-product-a1` 对应 A1。本签署覆盖下文历史待签表述。I、ALPHA-REF、ALPHA-UI、ALPHA-M 在该标签的完整 SHA 并行，核对总控指令及目录后开工。Shell 已在 Bootstrap 接线。使用现有 Workspace 端口，模块提供独立注册扩展及双语资源，最终统一由集成人接线。ALPHA-UI 负责补齐 H 的英文界面。保留求解锁。

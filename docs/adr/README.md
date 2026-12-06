@@ -1,5 +1,7 @@
 # Animusphere · 架构决策记录（ADR）索引
 
+[ADR-0009 普通 FSM 受限交付](ADR-0009-delivery.md)规定当前准入和停止条件。
+
 [ADR-0008 双线并行、单窗与同源联动](ADR-0008-dual-track.md) 决定当前架构与版本边界。
 
 数值准入依据为 [ADR-0007 普通 FSM 后端与阶段试用](ADR-0007-alpha.md)。原 [ADR-0006](ADR-0006-p2.md) 数值门槛继续有效。
