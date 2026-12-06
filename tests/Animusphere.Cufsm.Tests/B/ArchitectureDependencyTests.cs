@@ -24,13 +24,25 @@ public sealed class ArchitectureDependencyTests
         "PresentationFramework"
     ];
 
-    private static readonly string[] ForbiddenPublicApiTypePrefixes =
+    // Use assembly identity, not vendor namespaces. New dependencies are private
+    // by default, including types hidden in generic constraints or nested arrays.
+    private static readonly HashSet<Assembly> PublicApiAssemblies =
     [
-        "MathNet.",
-        "Avalonia.",
-        "DocumentFormat.",
-        "Microsoft.Extensions."
+        typeof(ContractMetadata).Assembly,
+        typeof(object).Assembly,
+        typeof(SortedDictionary<,>).Assembly,
+        typeof(System.Numerics.Complex).Assembly
     ];
+
+    private const BindingFlags DeclaredMembers = BindingFlags.Public | BindingFlags.NonPublic |
+        BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly;
+
+    private static bool Exposed(MethodBase member) =>
+        member.IsPublic || member.IsFamily || member.IsFamilyOrAssembly;
+
+    private static bool Exposed(Type type) =>
+        type.IsPublic || ((type.IsNestedPublic || type.IsNestedFamily || type.IsNestedFamORAssem) &&
+                          Exposed(type.DeclaringType!));
 
     [Fact]
     public void CoreAssembly_MustNotReferenceForbiddenUiDiStorageOrNetworkAssemblies()
@@ -54,20 +66,23 @@ public sealed class ArchitectureDependencyTests
     public void CorePublicApi_MustNotExposeThirdPartyMatrixUiOrContainerTypes()
     {
         Assembly coreAssembly = typeof(ContractMetadata).Assembly;
-        Type[] exportedTypes = coreAssembly.GetExportedTypes();
+        Type[] exportedTypes = coreAssembly.GetTypes().Where(Exposed).Concat(coreAssembly.GetForwardedTypes()).ToArray();
         Assert.NotEmpty(exportedTypes);
 
         var violations = new List<string>();
 
         foreach (Type type in exportedTypes)
         {
+            CheckType(type, type.Name, violations);
+            CheckConstraints(type.GetGenericArguments(), type.Name, violations);
             CheckType(type.BaseType, $"{type.FullName} (BaseType)", violations);
             foreach (Type iface in type.GetInterfaces())
             {
                 CheckType(iface, $"{type.FullName} (Interface)", violations);
             }
 
-            foreach (FieldInfo field in type.GetFields(BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly))
+            foreach (FieldInfo field in type.GetFields(DeclaredMembers)
+                .Where(f => f.IsPublic || f.IsFamily || f.IsFamilyOrAssembly))
             {
                 CheckType(field.FieldType, $"{type.FullName}.{field.Name}", violations);
             }
@@ -77,8 +92,10 @@ public sealed class ArchitectureDependencyTests
                 CheckType(prop.PropertyType, $"{type.FullName}.{prop.Name}", violations);
             }
 
-            foreach (MethodInfo method in type.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly))
+            // Includes property/indexer and event accessors, also on extensible types.
+            foreach (MethodInfo method in type.GetMethods(DeclaredMembers).Where(Exposed))
             {
+                CheckConstraints(method.GetGenericArguments(), $"{type.FullName}.{method.Name}", violations);
                 CheckType(method.ReturnType, $"{type.FullName}.{method.Name} (return)", violations);
                 foreach (ParameterInfo parameter in method.GetParameters())
                 {
@@ -86,7 +103,7 @@ public sealed class ArchitectureDependencyTests
                 }
             }
 
-            foreach (ConstructorInfo ctor in type.GetConstructors(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly))
+            foreach (ConstructorInfo ctor in type.GetConstructors(DeclaredMembers).Where(Exposed))
             {
                 foreach (ParameterInfo parameter in ctor.GetParameters())
                 {
@@ -96,6 +113,27 @@ public sealed class ArchitectureDependencyTests
         }
 
         Assert.True(violations.Count == 0, $"Forbidden third-party types leaked into public API:\n{string.Join("\n", violations)}");
+    }
+
+    [Fact]
+    public void ApiGuardDetectsForeignAssembliesInsideArraysAndConstraints()
+    {
+        var violations = new List<string>();
+        CheckType(typeof(IReadOnlyList<FactAttribute[]>), "array", violations);
+        CheckConstraints(typeof(Constrained<>).GetGenericArguments(), "constraint", violations);
+        Assert.Contains(violations, v => v.Contains("array -> Xunit.FactAttribute", StringComparison.Ordinal));
+        Assert.Contains(violations, v => v.Contains("constraint -> Xunit.FactAttribute", StringComparison.Ordinal));
+    }
+
+    private sealed class Constrained<T> where T : FactAttribute { }
+
+    [Fact]
+    public void CoreMustKeepNativeEntryPointsInTheIsolatedPrototype()
+    {
+        var imports = typeof(ContractMetadata).Assembly.GetTypes()
+            .SelectMany(t => t.GetMethods(DeclaredMembers))
+            .Where(m => (m.Attributes & MethodAttributes.PinvokeImpl) != 0);
+        Assert.Empty(imports);
     }
 
     [Fact]
@@ -181,6 +219,14 @@ public sealed class ArchitectureDependencyTests
         Assert.Equal(expectedProjectRefs, actualRefs);
     }
 
+    private static void CheckConstraints(Type[] arguments, string location, List<string> violations)
+    {
+        // Walk constraints once where declared. Recursing on T inside IComparable<T> would cycle.
+        foreach (Type parameter in arguments.Where(a => a.IsGenericParameter))
+            foreach (Type constraint in parameter.GetGenericParameterConstraints())
+                CheckType(constraint, location, violations);
+    }
+
     private static void CheckType(Type? type, string location, List<string> violations)
     {
         if (type is null)
@@ -188,14 +234,16 @@ public sealed class ArchitectureDependencyTests
             return;
         }
 
-        string fullName = type.FullName ?? type.Name;
-        foreach (string prefix in ForbiddenPublicApiTypePrefixes)
+        if (type.IsFunctionPointer)
         {
-            if (fullName.StartsWith(prefix, StringComparison.Ordinal))
-            {
-                violations.Add($"{location} -> {fullName}");
-            }
+            CheckType(type.GetFunctionPointerReturnType(), location, violations);
+            foreach (Type parameter in type.GetFunctionPointerParameterTypes())
+                CheckType(parameter, location, violations);
+            return;
         }
+
+        if (!type.HasElementType && !PublicApiAssemblies.Contains(type.Assembly))
+            violations.Add($"{location} -> {type.FullName ?? type.Name} ({type.Assembly.GetName().Name})");
 
         if (type.IsGenericType)
         {
