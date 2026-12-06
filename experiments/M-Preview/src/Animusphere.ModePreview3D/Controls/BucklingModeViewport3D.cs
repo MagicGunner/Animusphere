@@ -184,7 +184,29 @@ public sealed class BucklingModeViewport3D : Control, IDisposable
         var exportBuffers = new FrameBuffers();
         var exportOptions = _options with { EnableInteractiveHalfRes = false };
         _rasterizer.Render(_scene, _camera, exportOptions, exportBuffers, exportWidth, exportHeight);
-        PngWriter.SaveBgra(outputPath, exportBuffers.ColorBuffer, exportBuffers.Width, exportBuffers.Height);
+        // The exported viewport must carry its source even when separated from the window.
+        var size = new PixelSize(exportBuffers.Width, exportBuffers.Height);
+        var dpi = new Vector(96, 96);
+        using var target = new RenderTargetBitmap(size, dpi);
+        unsafe
+        {
+            fixed (uint* pixels = exportBuffers.ColorBuffer)
+            {
+                using var frame = new Bitmap(PixelFormat.Bgra8888, AlphaFormat.Opaque,
+                    (IntPtr)pixels, size, dpi, checked(size.Width * 4));
+                using var dc = target.CreateDrawingContext();
+                dc.DrawImage(frame, new Rect(0, 0, size.Width, size.Height));
+                var label = new FormattedText(
+                    _scene.Provenance.BannerText + " · 未分类 · 禁止规范验算",
+                    System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
+                    Typeface.Default, Math.Clamp(size.Width / 75.0, 10, 24), Brushes.White)
+                    { MaxTextWidth = Math.Max(1, size.Width - 16) };
+                dc.FillRectangle(Brushes.Black, new Rect(0, 0, size.Width, label.Height + 12));
+                dc.DrawText(label, new Point(8, 6));
+            }
+        }
+        Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(outputPath))!);
+        target.Save(outputPath, new PngBitmapEncoderOptions());
     }
 
     public override void Render(DrawingContext context)

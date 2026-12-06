@@ -52,6 +52,23 @@ public sealed class DesktopEditorViewModel : ObservableEditorObject
     private EditorResultLifecycleSnapshot _resultLifecycle;
     private FrozenEditorInputSnapshot? _lastFrozenSnapshot;
 
+    private const string NeedsFreeze = "Freeze current input to preview section properties and reference stress.";
+    public string SectionPreview { get; private set; } = NeedsFreeze;
+
+    private static string PreviewSection(FrozenEditorInputSnapshot snapshot)
+    {
+        var input = snapshot.AnalysisInput;
+        var properties = Animusphere.Cufsm.Section.SectionPropertiesCalculator.ComputeProperties(input.Mesh);
+        if (!properties.IsSuccess || properties.Value is not { } p)
+            return "Section properties unavailable.";
+        var summary = $"E · mesh preview (no FSM)\nA = {p.AreaMm2:G8} mm²\nIxx = {p.IxxMm4:G8} mm⁴\nIzz = {p.IzzMm4:G8} mm⁴";
+        var stress = Animusphere.Cufsm.Loading.ReferenceStressBuilder.BuildReferenceStress(input.Mesh, input.Loading, p);
+        if (!stress.IsSuccess || stress.Value is not { } result)
+            return summary + "\nReference stress unavailable.";
+        var values = result.NodalStresses.Select(n => n.LongitudinalStressMpa);
+        return summary + $"\nNode σ (+ compression)\n{values.Min():G7} … {values.Max():G7} MPa";
+    }
+
     public DesktopEditorViewModel(
         MaterialEditorViewModel materialEditor,
         PresetSectionEditorViewModel sectionEditor,
@@ -230,6 +247,8 @@ public sealed class DesktopEditorViewModel : ObservableEditorObject
             _lastFrozenSnapshot = _validationSummary.FrozenSnapshot;
             OnPropertyChanged(nameof(LastFrozenSnapshot));
             OnPropertyChanged(nameof(LastFrozenSummary));
+            SectionPreview = PreviewSection(_lastFrozenSnapshot);
+            OnPropertyChanged(nameof(SectionPreview));
         }
 
         return _validationSummary;
@@ -426,6 +445,8 @@ public sealed class DesktopEditorViewModel : ObservableEditorObject
 
         SyncResultLifecycleToUi();
 
+        SectionPreview = NeedsFreeze;
+        OnPropertyChanged(nameof(SectionPreview));
         OnPropertyChanged(nameof(ValidationSummary));
         OnPropertyChanged(nameof(IsInputValid));
         OnPropertyChanged(nameof(InputValidationBanner));

@@ -29,15 +29,15 @@ public sealed class FrozenMatlabFixtureLoader
     private static readonly FrozenStationPreset[] Presets =
     [
         new("frozen-official-c-local",
-            "冻结基准 · 官方 C 截面 (局部屈曲区, a≈95.6 mm)",
+            "冻结基准 · 官方 C 截面 (未分类 · len_020)",
             "official_batchcufsm5 冻结 MATLAB 基准振型 (len_020, 19节点/18条带, 开口卷边槽钢)",
             19),
         new("frozen-official-c-distortional",
-            "冻结基准 · 官方 C 截面 (畸变屈曲区, a≈674.6 mm)",
+            "冻结基准 · 官方 C 截面 (未分类 · len_048)",
             "official_batchcufsm5 冻结 MATLAB 基准振型 (len_048, 19节点/18条带, 开口卷边槽钢)",
             47),
         new("frozen-official-c-global",
-            "冻结基准 · 官方 C 截面 (整体弯扭区, a≈5867.7 mm)",
+            "冻结基准 · 官方 C 截面 (未分类 · len_084)",
             "official_batchcufsm5 冻结 MATLAB 基准振型 (len_084, 19节点/18条带, 开口卷边槽钢)",
             83)
     ];

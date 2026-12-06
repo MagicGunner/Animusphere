@@ -9,7 +9,10 @@
       <Grid RowDefinitions="Auto,*,Auto">
         <TextBlock Text="Section midline · +x right, +z up" FontWeight="SemiBold" />
         <views:MeshPreview Grid.Row="1" Mesh="{Binding Section.BuiltMesh}" />
-        <TextBlock Grid.Row="2" Text="{Binding Section.MeshPreviewSummary}" TextWrapping="Wrap" />
+        <StackPanel Grid.Row="2" Spacing="10">
+          <TextBlock Text="{Binding Section.MeshPreviewSummary}" TextWrapping="Wrap" />
+          <TextBlock Text="{Binding SectionPreview}" TextWrapping="Wrap" />
+        </StackPanel>
       </Grid>
     </Border>
   <ScrollViewer Padding="16">
