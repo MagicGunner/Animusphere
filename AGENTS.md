@@ -1,5 +1,7 @@
 # Animusphere · 仓库协作规则
 
+主要阶段须有可实际运行、带来源及限制的试用交付，遵守[阶段交付制度](docs/reviews/alpha1/BUILD.md)和[数值后端决策](docs/adr/ADR-0007-alpha.md)。未经独立验收不得启用工程结果或静默回退。既有工作树及基准保留，任务开工以最新分配的确切基点与白名单为准。
+
 本仓库开发跨平台结构工程软件，首版仅做 CUFSM 弹性屈曲分析。只有接到明确任务才实施对应范围。先读 [当前状态](docs/PROJECT_STATUS.md)、[下一批任务](docs/NEXT_TASKS.md)、[规划索引](README.md)、[阶段依赖](docs/07-roadmap.md)和本人[任务书](docs/agents/README.md)。
 
 ## 安全协作

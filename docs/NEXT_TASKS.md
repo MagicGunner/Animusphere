@@ -1,5 +1,54 @@
 # P2 审查后任务分配
 
+## 2026-12-06 · 当前批次
+
+总控接受内部试用及研究交付，P2 工程未关闭。仅下发表内任务书。等用户单独启动。分支及目录是预约值，本轮没有新建或改绑。T 为本地标签 `refs/tags/alpha1-review-base` 指向的集成提交，含任务书。**不得移动标签**。有依赖的任务须等待经过签署的新 SHA，不在 T 上开工。每份任务书内有完整可复制指令。上轮已完成任务不重开。
+
+|任务书|推荐工具 / 模型 / 推理|工作树|分支|基点与前置|
+|---|---|---|---|---|
+|[B2](agents/B2.md)|Codex Astra · Extra High|D:/00-Code/Animusphere-b2|`codex/b2`|并行 · T|
+|[J-R](agents/J-R.md)|Antigravity / Gemini Pro · High|D:/00-Code/Animusphere-j-r|`codex/j-r`|并行 · T|
+|[CERT](agents/CERT.md)|Antigravity / Gemini Pro · High|D:/00-Code/Animusphere-cert|`codex/cert`|并行 · T|
+|[N2-PRE](agents/N2-PRE.md)|Codex Astra · High|D:/00-Code/Animusphere-n2-pre|`codex/n2-pre`|并行 · T|
+|[ALPHA-UI](agents/ALPHA-UI.md)|Copilot / Claude Sonnet · High|D:/00-Code/Animusphere-alpha-ui|`copilot/alpha-ui`|并行 · T|
+|[ALPHA-M](agents/ALPHA-M.md)|Antigravity / Gemini Pro · High|D:/00-Code/Animusphere-alpha-m|`codex/alpha-m`|并行 · T|
+|[A-01-R](agents/A-01-R.md)|Antigravity / Gemini Pro · High|D:/00-Code/Animusphere-a-01-r|`codex/a-01-r`|B2 双轴契约验收|
+|[G3](agents/G3.md)|Antigravity / Gemini Pro · High|D:/00-Code/Animusphere-g3|`codex/g3`|B2 对 ABI、许可、原型预算书面签署|
+|[N2](agents/N2.md)|Codex Astra · High|D:/00-Code/Animusphere-n2|`codex/n2`|B2、A-01-R、J-R、C-R、N2-PRE、CERT 及获批 G3 原型集成|
+|[K](agents/K.md)|Antigravity / Gemini Pro · High|D:/00-Code/Animusphere-k|`codex/k`|D/E/F、J、A-01-R 与 N2 通过，B 与总控完成后端生产准入及接线|
+
+前六项可并行。B2 独占共享契约、架构测试。各目录白名单都排除共享项目文件、包锁、CI、组合根和根配置。新增隔离项目仅 G3/CERT/J-R 可在自己的 experiments 子目录按 B 规则自管。ALPHA-UI 写编辑器和曲线，ALPHA-M 写 Modes 与三维试验。跨界改动由总控与 B 在后续单独集成。A-01-R 与 G3 在各自依赖通过后可并行，需 B2 批准的新基点。J-R 先定位，修复另签。N2 与 K 串行。
+
+### 开工前绑定
+
+由总控在用户启动对应任务时核对 `git worktree list --porcelain`、`git branch --list`、目录及运行会话。已有同名分支或路径核对后复用，无法确认即停。下方 PowerShell 仅供第一批，修改首行任务编号即可。后续批次以新 SHA 另发。打开表中 D 盘目录作为本地项目，不用自动工作树再建副本。
+
+```powershell
+$id = 'B2'
+if ($id -notin @('B2','J-R','CERT','N2-PRE','ALPHA-UI','ALPHA-M')) { throw 'Not ready' }
+$repo = 'D:/00-Code/Animusphere'
+$name = $id.ToLowerInvariant()
+$dir = "$repo-$name"
+$prefix = if ($id -eq 'ALPHA-UI') { 'copilot' } else { 'codex' }
+$branch = "$prefix/$name"
+$base = git -C $repo rev-parse --verify 'refs/tags/alpha1-review-base^{commit}'
+if ($LASTEXITCODE -or !$base) { throw 'Missing baseline' }
+git -C $repo worktree list
+if ((Test-Path -LiteralPath $dir) -or (git -C $repo branch --list $branch)) { throw 'Check existing checkout first' }
+git -C $repo worktree add -b $branch $dir $base
+if ($LASTEXITCODE) { throw 'Worktree creation failed' }
+git -C $dir status -sb
+git -C $dir rev-parse HEAD
+```
+
+### 共用门槛
+
+原 [验收标准](06-validation.md) 与 [ADR-0006](adr/ADR-0006-p2.md) 保持有效。按 [ADR-0007](adr/ADR-0007-alpha.md) 记录每条路径及认证。相同模型有效正根相对差 ≤0.1%，原自由矩阵归一化残差 ≤1e-8，孤立 MAC ≥0.999，完整簇同维且最大主角 ≤1e-6 rad。计数、符号、排序、无穷、弱根与最低 k 及跨界整簇均不可缺失。保留原有更严格分项阈值。每份不同字节输入分别验证全谱。测试通过、正确拒绝与工程批准分别记录。
+
+产品联动先用 official_batchcufsm5 中同时有曲线和振型的行。选择键含来源类别与数据集哈希、模型/结果哈希、长度语义与索引、模态序号、簇/基编号、向量有效性。L 的 ModeLinkRequest 缺振型和可核验身份，M 单独选样，现有核心契约可容纳工程结果，但试验选择键不足以联动。用桌面只读适配和同源查找补足。缺向量、错源、过期或跨簇时禁止联动。未开放来源显示不可用。总控在 B2、ALPHA-UI、ALPHA-M 后做合窗、同源回归及重新打包。
+
+## 上轮分配记录（仅作历史追溯）
+
 只准备独立开发，收到明确开工指令后实施。历史 E、H、G-R、N 的原基点为 e90179d04f676d357ffa3c2ba14c904392f8a7ed。审查记录见 [P2](reviews/p2/README.md)。
 
 ## 工作树与会话绑定
