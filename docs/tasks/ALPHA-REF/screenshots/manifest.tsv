@@ -1,0 +1,5 @@
+file	width	height	description
+01-ref-zh-light-ready.png	1440	960	ShellWorkspaceView (1440x960, zh-CN, Light): ReferenceInspector slot active before import, showing trusted manifest ID, upstream commit, format policy, and permanently locked solver strip.
+02-ref-zh-light-loaded-len029.png	1280	1060	ReferenceInspectorView (1280x1200, zh-CN, Light): Bundled official_batchcufsm5 verified & loaded, len_029 Mode #1 resolved (a=179.192 mm, lambda=0.35270871), all 4 SHA-256 digests and SI conversions displayed.
+03-ref-en-dark-external-len001.png	1280	1060	ReferenceInspectorView (1280x1200, en, Dark): Verified external copy (ExternalImport -> FrozenMatlab), len_001 Mode #1 resolved (a=25.400 mm, lambda=5.47268548), language & dark theme switched without losing state.
+04-ref-zh-light-rejected-forged.png	1280	1060	ReferenceInspectorView (1280x1200, zh-CN, Light): Forged manifest rejected with REF_FORGED_MANIFEST feedback banner and diagnostic line while previously loaded project remains intact.
