@@ -1,20 +1,18 @@
-# Animusphere · K 分析编排
+# K · P2 算法任务书
 
-等待集成人签署准入并下发新的集成 SHA。G1、GR1 均为受限试验。依赖或证据不足即停止，见[最新分配](../NEXT_TASKS.md)。
+Antigravity / Gemini Pro · High。基点 B-K，等待 D/E/F、J、双轴、N2、B 与总控的后端生产准入及接线。遵守[统一分配](../NEXT_TASKS.md)、[桌面决策](../adr/ADR-0008-dual-track.md)与[数值门槛](../research/p2-route.md)。
 
-Antigravity / Gemini Pro，推理等级 High，分支 `codex/k`。模型建议可按可用性替换，验收标准不变。
+## 沿用的分项要求
 
-- 前置依赖为D、E、F、已验收的 J、G3 后端准入与 N2 独立复核。
 - 输入 D、E、F、已验收的 J、G3 后端准入与 N2 独立复核。依据[架构](../02-architecture.md)、[移植](../03-port.md)、[三维](../04-visualization.md)、[契约](../05-contracts.md)、[验收](../06-validation.md)与[风险](../08-risks.md)。
-- 交付单工况和曲线、模态还原。
-- 只允许修改 src/Animusphere.Cufsm/Analysis、tests/Animusphere.Cufsm.Tests/K、docs/tasks/K。其他路径只读。
 - 验收要求为P1 官方例、三端部、重构和取消测试通过，缺根不静默。缺少依赖或平台的部分必须报告受阻。
 
-## 当前独立会话指令
+## 可复制执行指令
 
 ```text
-仅执行 Animusphere K。打开 D:/00-Code/Animusphere-k，应为 codex/k。等待 D/E/F、J、A-01-R 与 N2 通过，B 与总控完成后端生产准入及接线 和总控签发的新集成 SHA，缺任何一项即停止。
-核对工作树、分支、起点及未提交文件。缺目录、基点不符或有他人修改即停止。先读 AGENTS.md、docs/PROJECT_STATUS.md、docs/NEXT_TASKS.md、docs/adr/ADR-0007-alpha.md、docs/reviews/alpha1/README.md 和 docs/agents/K.md。
-按 K.md 实现普通 FSM 编排、两种长度语义、三端部、多项、自由到全空间振型、基础扫描、取消和结果来源。仅对准入输入输出真实曲线/模态。复核 S-S 多项并集、官方算例及 ST170 代表工况，准备 27 组先导与后续 969 组。未分类禁止规范输入。
-仅改 src/Animusphere.Cufsm/Analysis/、tests/Animusphere.Cufsm.Tests/K/、docs/tasks/K/。遵守统一数值门槛与 B 独占规则。冻结文件、其他树和参考源只读，保留失败，禁用未准入计算。锁定还原、Release 构建、测试及实跑适用程序。记录基点/提交、文件、平台、命令/退出码、误差、截图或可复核输出、未运行与阻塞项。只在本分支本地提交，不推送、不合并、不启动其他任务。
+只执行 Animusphere K。打开 D:/00-Code/Animusphere-k，分支 codex/k。等待 D/E/F、J、双轴、N2、B 与总控的后端生产准入及接线。只使用总控为 B-K 书面签发的完整集成 SHA，缺项即停止。
+核对 git worktree list、分支、起点及 git status。目录缺失、依赖不全、基点不符或有他人改动即停。先读 AGENTS.md、docs/PROJECT_STATUS.md、docs/NEXT_TASKS.md、docs/agents/K.md 及所引规则。
+实现普通 FSM 编排、两种长度语义、三端部、多项、自由到全空间振型、基础扫描、取消和结果来源。仅对准入输入输出真实曲线/模态。复核 S-S 多项并集、官方算例及 ST170 代表工况，准备 27 组先导与后续 969 组。未分类禁止规范输入。
+先验单工况，再验扫描与三维还原。缺完整认证、超预算或取消不得发布结果。未获独立端到端签署时保持桌面锁，继续交付参考浏览。
+仅改 src/Animusphere.Cufsm/Analysis/、tests/Animusphere.Cufsm.Tests/K/、docs/tasks/K/。其他目录、生产项目文件、包锁、CI、冻结数据、上游及其他工作树只读。保留失败，不降低验收标准，不提前解锁。锁定还原、Release 构建、测试，交付可复核证据。界面任务实跑并截图，未接线的部分标 NotRun。记录文件、完整基点/提交、命令与退出码、平台、差异和阻塞。仅本地提交，不合并、不推送、不启动后续任务。
 ```

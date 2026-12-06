@@ -1,12 +1,13 @@
-# CERT · Alpha 阶段任务书
+# CERT · P2 算法任务书
 
-推荐 Antigravity / Gemini Pro · High。起点 `alpha1-review-base`。模型不可用时选择同平台同等级型号。依赖与验收以[统一分配](../NEXT_TASKS.md)为准。
+Antigravity / Gemini Pro · High。基点 T，可并行首批。锁定本地标签 alpha2-plan-base 对应提交。遵守[统一分配](../NEXT_TASKS.md)、[桌面决策](../adr/ADR-0008-dual-track.md)与[数值门槛](../research/p2-route.md)。
 
-## 可复制的独立会话指令
+## 可复制执行指令
 
 ```text
-仅执行 Animusphere CERT。打开 D:/00-Code/Animusphere-cert，应为 codex/cert。起点为本地不可移动标签 alpha1-review-base，用 git rev-parse 'refs/tags/alpha1-review-base^{commit}' 核对完整 SHA。
-核对工作树、分支、起点及未提交文件。缺目录、基点不符或有他人修改即停止。先读 AGENTS.md、docs/PROJECT_STATUS.md、docs/NEXT_TASKS.md、docs/adr/ADR-0007-alpha.md、docs/reviews/alpha1/README.md 和 docs/agents/CERT.md。
+只执行 Animusphere CERT。打开 D:/00-Code/Animusphere-cert，分支 codex/cert。可并行首批。锁定本地标签 alpha2-plan-base 对应提交。用 git rev-parse 'refs/tags/alpha2-plan-base^{commit}' 固定完整 SHA。
+核对 git worktree list、分支、起点及 git status。目录缺失、依赖不全、基点不符或有他人改动即停。先读 AGENTS.md、docs/PROJECT_STATUS.md、docs/NEXT_TASKS.md、docs/agents/CERT.md 及所引规则。
 验证 ADR-0007 的在线认证判据，先用存档与 J-01 输入。给出带误差界的惯性/区间计数、零核、完整簇分离、尾谱、升级/拒绝及超时规则。做盲选路径、并行/预算与假阳性反例，报告运行时间及峰值。禁止查参考答案选路。交 B2/G3 接口建议，不替换 ExactInertia。
-仅改 experiments/CERT/、docs/tasks/CERT/。遵守统一数值门槛与 B 独占规则。冻结文件、其他树和参考源只读，保留失败，禁用未准入计算。锁定还原、Release 构建、测试及实跑适用程序。记录基点/提交、文件、平台、命令/退出码、误差、截图或可复核输出、未运行与阻塞项。只在本分支本地提交，不推送、不合并、不启动其他任务。
+先做最小反例，再对 179 对盲选并复核实际 J 输入。低成本证据不够则升级高精度，资源不足明确拒绝。没有完整谱证据即停止准入。
+仅改 experiments/CERT/、docs/tasks/CERT/。其他目录、生产项目文件、包锁、CI、冻结数据、上游及其他工作树只读。保留失败，不降低验收标准，不提前解锁。锁定还原、Release 构建、测试，交付可复核证据。界面任务实跑并截图，未接线的部分标 NotRun。记录文件、完整基点/提交、命令与退出码、平台、差异和阻塞。仅本地提交，不合并、不推送、不启动后续任务。
 ```

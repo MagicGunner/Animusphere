@@ -1,5 +1,7 @@
 # Animusphere · 结构工程软件路线图与 CUFSM 首版规划
 
+[双线产品路线](docs/07-roadmap.md) · [Alpha 2 桌面架构](docs/adr/ADR-0008-dual-track.md) · [P2 数值研发](docs/research/p2-route.md)。Alpha 2 先交统一软件及冻结参考联动，Alpha 3 才开放经审定的自主计算。
+
 [Windows Alpha 1 试用](docs/reviews/alpha1/TRIAL.md) · [P2 验收与便携包位置](docs/reviews/alpha1/README.md) · [当前任务](docs/NEXT_TASKS.md)。内部试用已交，工程求解仍锁定。
 
 当前为 0.1.0-alpha.1 开发版本。查看[项目状态](docs/PROJECT_STATUS.md)、[独立复验](docs/reviews/p2/README.md)和[下一批指令](docs/NEXT_TASKS.md)。首版服务个人开发和内部工程验证。核心计算可独立离线运行，桌面优先 Windows x64 与 macOS ARM64，Linux x64 验证无界面核心。

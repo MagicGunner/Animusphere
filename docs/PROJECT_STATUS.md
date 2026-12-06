@@ -1,5 +1,15 @@
 # Animusphere 项目状态
 
+## 2026-12-06 · 双线启动准备完成
+
+产品已交付 Alpha 1。Alpha 2 调整为统一桌面、双语、工程管理及同源参考浏览。Alpha 3 才接经准入的自主 FSM。Beta 增加获准规范验算、报告及正式跨平台交付。**P2 核心工程验收开放**，原门槛、冻结数据、失败记录和计算锁不变。
+
+本轮从本地 `alpha1-review-base`（`2f512e2`）核对 25 个干净工作树，无新增开发成果。只在 `codex/integration-p3` 更新文档。首批使用固定标签 `alpha2-plan-base`，未启动任务或创建工作树。J-01 的首个因果差异仍未定位，MATLAB 内部后端与原生原型均未获产品准入。
+
+[双线架构](adr/ADR-0008-dual-track.md) · [数值研发与诊断](research/p2-route.md) · [版本路线](07-roadmap.md) · [正式任务与指令](NEXT_TASKS.md)
+
+以下是既有验收记录，其中的排期与开工指令已由新批次替代。
+
 ## 2026-12-06 · Alpha 1 内部试用已交，P2 工程验收未关闭
 
 [阶段报告](reviews/alpha1/README.md) · [试用清单](reviews/alpha1/TRIAL.md) · [问题表](reviews/alpha1/ISSUES.md) · [任务分配](NEXT_TASKS.md) · [数值架构](adr/ADR-0007-alpha.md) · [版本路线](07-roadmap.md)

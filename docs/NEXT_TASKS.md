@@ -1,125 +1,64 @@
-# P2 审查后任务分配
+# 双线任务分配 · 2026-12-06
 
-## 2026-12-06 · 当前批次
+只在用户单独启动时执行。代码起点 `alpha1-review-base` 为 `2f512e2c483a3642143f874a2aa59ea0f38317f9`。**首批基点 T** 是本地固定标签 `refs/tags/alpha2-plan-base` 所指的文档提交，与代码起点的源码、基准和依赖相同。新任务必须带上新任务书。不得移动两个标签。旧批次分配保存在 alpha1-review-base，旧指令停止使用。
 
-总控接受内部试用及研究交付，P2 工程未关闭。仅下发表内任务书。等用户单独启动。分支及目录是预约值，本轮没有新建或改绑。T 为本地标签 `refs/tags/alpha1-review-base` 指向的集成提交，含任务书。**不得移动标签**。有依赖的任务须等待经过签署的新 SHA，不在 T 上开工。每份任务书内有完整可复制指令。上轮已完成任务不重开。
+## 开工顺序
 
-|任务书|推荐工具 / 模型 / 推理|工作树|分支|基点与前置|
+- **产品**　T 上的 ALPHA-SHELL、ALPHA-I18N 并行。集成人独立审查并接线，签发 A1。I、ALPHA-REF、ALPHA-UI、ALPHA-M 在 A1 并行，各用端口测试。真实联动须等 REF + UI + M，工程往返另需 I。MAT-REF 可选，独立书面研究。A1 不依赖数值线。
+- **算法**　T 上的 B2、J-R、CERT、N2-PRE 并行。B-L 为 B2 双轴契约签署后的集成 SHA，B-G 为隔离 ABI/许可/预算签署后的集成 SHA。分别触发 A-01-R、G3。G3 初期装载可先做，完整试验须等 CERT 与 J-R。B-N 包含合格原型、双轴、实际组装和独立候选复核材料，方可启动 N2。B-K 还须 N2 通过以及 B 与总控完成生产准入和接线。K 后另验端到端。
+- A1、B-L、B-G、B-N、B-K 是待签的里程碑代号，不是 Git 引用。禁止猜 SHA、使用浮动 HEAD 或默认 master。某一任务失败只阻断其下游。分类、规范、E1 和 969 组单独跟踪。
+
+## 正式任务与可复制指令
+
+点击任务编号获取完整指令、白名单、阶段验收与停止条件。工具与模型为推荐，使用当日可用的同等级型号。分支前缀沿用已有任务约定，不代表执行工具。目录、分支均为预约，本轮未创建。独立审查人不得兼任同项实现人。
+
+|任务|工具 / 模型 / 推理|分支|工作树|基点|
 |---|---|---|---|---|
-|[B2](agents/B2.md)|Codex Astra · Extra High|D:/00-Code/Animusphere-b2|`codex/b2`|并行 · T|
-|[J-R](agents/J-R.md)|Antigravity / Gemini Pro · High|D:/00-Code/Animusphere-j-r|`codex/j-r`|并行 · T|
-|[CERT](agents/CERT.md)|Antigravity / Gemini Pro · High|D:/00-Code/Animusphere-cert|`codex/cert`|并行 · T|
-|[N2-PRE](agents/N2-PRE.md)|Codex Astra · High|D:/00-Code/Animusphere-n2-pre|`codex/n2-pre`|并行 · T|
-|[ALPHA-UI](agents/ALPHA-UI.md)|Copilot / Claude Sonnet · High|D:/00-Code/Animusphere-alpha-ui|`copilot/alpha-ui`|并行 · T|
-|[ALPHA-M](agents/ALPHA-M.md)|Antigravity / Gemini Pro · High|D:/00-Code/Animusphere-alpha-m|`codex/alpha-m`|并行 · T|
-|[A-01-R](agents/A-01-R.md)|Antigravity / Gemini Pro · High|D:/00-Code/Animusphere-a-01-r|`codex/a-01-r`|B2 双轴契约验收|
-|[G3](agents/G3.md)|Antigravity / Gemini Pro · High|D:/00-Code/Animusphere-g3|`codex/g3`|B2 对 ABI、许可、原型预算书面签署|
-|[N2](agents/N2.md)|Codex Astra · High|D:/00-Code/Animusphere-n2|`codex/n2`|B2、A-01-R、J-R、C-R、N2-PRE、CERT 及获批 G3 原型集成|
-|[K](agents/K.md)|Antigravity / Gemini Pro · High|D:/00-Code/Animusphere-k|`codex/k`|D/E/F、J、A-01-R 与 N2 通过，B 与总控完成后端生产准入及接线|
+|[ALPHA-SHELL](agents/ALPHA-SHELL.md)|Antigravity / Gemini Pro · High|`codex/alpha-shell`|`D:/00-Code/Animusphere-alpha-shell`|T|
+|[ALPHA-I18N](agents/ALPHA-I18N.md)|Copilot / Claude Sonnet · High|`copilot/alpha-i18n`|`D:/00-Code/Animusphere-alpha-i18n`|T|
+|[MAT-REF](agents/MAT-REF.md)|Antigravity / Gemini Pro · High|`codex/mat-ref`|`D:/00-Code/Animusphere-mat-ref`|T|
+|[I](agents/I.md)|Copilot / Claude Sonnet · High|`codex/i`|`D:/00-Code/Animusphere-i`|A1|
+|[ALPHA-REF](agents/ALPHA-REF.md)|Antigravity / Gemini Pro · High|`codex/alpha-ref`|`D:/00-Code/Animusphere-alpha-ref`|A1|
+|[ALPHA-UI](agents/ALPHA-UI.md)|Copilot / Claude Sonnet · High|`copilot/alpha-ui`|`D:/00-Code/Animusphere-alpha-ui`|A1|
+|[ALPHA-M](agents/ALPHA-M.md)|Antigravity / Gemini Pro · High|`codex/alpha-m`|`D:/00-Code/Animusphere-alpha-m`|A1|
+|[B2](agents/B2.md)|Codex Astra · Extra High|`codex/b2`|`D:/00-Code/Animusphere-b2`|T|
+|[J-R](agents/J-R.md)|Antigravity / Gemini Pro · High|`codex/j-r`|`D:/00-Code/Animusphere-j-r`|T|
+|[CERT](agents/CERT.md)|Antigravity / Gemini Pro · High|`codex/cert`|`D:/00-Code/Animusphere-cert`|T|
+|[N2-PRE](agents/N2-PRE.md)|Codex Astra · High|`codex/n2-pre`|`D:/00-Code/Animusphere-n2-pre`|T|
+|[A-01-R](agents/A-01-R.md)|Antigravity / Gemini Pro · High|`codex/a-01-r`|`D:/00-Code/Animusphere-a-01-r`|B-L|
+|[G3](agents/G3.md)|Antigravity / Gemini Pro · High|`codex/g3`|`D:/00-Code/Animusphere-g3`|B-G|
+|[N2](agents/N2.md)|Codex Astra · High|`codex/n2`|`D:/00-Code/Animusphere-n2`|B-N|
+|[K](agents/K.md)|Antigravity / Gemini Pro · High|`codex/k`|`D:/00-Code/Animusphere-k`|B-K|
 
-前六项可并行。B2 独占共享契约、架构测试。各目录白名单都排除共享项目文件、包锁、CI、组合根和根配置。新增隔离项目仅 G3/CERT/J-R 可在自己的 experiments 子目录按 B 规则自管。ALPHA-UI 写编辑器和曲线，ALPHA-M 写 Modes 与三维试验。跨界改动由总控与 B 在后续单独集成。A-01-R 与 G3 在各自依赖通过后可并行，需 B2 批准的新基点。J-R 先定位，修复另签。N2 与 K 串行。
+[总控集成](agents/INTEGRATION.md)使用现有树。无法解决的最小反例可按[独立研究](agents/RESEARCH.md)分别下发 RES-A、RES-B，限时停止并交 N2。保留已完成的 J、A-01、G2、C-R、FC、FC-B、H、L/M-Preview 与状态工具，不重复派发。
 
-### 开工前绑定
+## 工作树与会话绑定
 
-由总控在用户启动对应任务时核对 `git worktree list --porcelain`、`git branch --list`、目录及运行会话。已有同名分支或路径核对后复用，无法确认即停。下方 PowerShell 仅供第一批，修改首行任务编号即可。后续批次以新 SHA 另发。打开表中 D 盘目录作为本地项目，不用自动工作树再建副本。
+总控在用户明确开工后确认会话空闲、分支和路径。已有树须核对起点、分支、状态后复用，绝不覆盖。下列为人工绑定首批新任务的 PowerShell 示例，只改编号。在 AI 工具中打开已登记的本地目录，不再建立自动副本。受其他工具路径策略限制时停止自动创建，由用户在本机绑定。
 
 ```powershell
-$id = 'B2'
-if ($id -notin @('B2','J-R','CERT','N2-PRE','ALPHA-UI','ALPHA-M')) { throw 'Not ready' }
+$id = 'ALPHA-SHELL'
+$ready = @('ALPHA-SHELL','ALPHA-I18N','MAT-REF','B2','J-R','CERT','N2-PRE')
+if ($id -notin $ready) { throw 'Wait for a signed SHA' }
 $repo = 'D:/00-Code/Animusphere'
 $name = $id.ToLowerInvariant()
 $dir = "$repo-$name"
-$prefix = if ($id -eq 'ALPHA-UI') { 'copilot' } else { 'codex' }
+$prefix = if ($id -eq 'ALPHA-I18N') { 'copilot' } else { 'codex' }
 $branch = "$prefix/$name"
-$base = git -C $repo rev-parse --verify 'refs/tags/alpha1-review-base^{commit}'
-if ($LASTEXITCODE -or !$base) { throw 'Missing baseline' }
+$base = git -C $repo rev-parse --verify 'refs/tags/alpha2-plan-base^{commit}'
+if ($LASTEXITCODE -or !$base) { throw 'Missing T' }
 git -C $repo worktree list
-if ((Test-Path -LiteralPath $dir) -or (git -C $repo branch --list $branch)) { throw 'Check existing checkout first' }
+if ($LASTEXITCODE) { throw 'Invalid repository' }
+$existing = git -C $repo branch --list $branch
+if ($LASTEXITCODE -or $existing -or (Test-Path -LiteralPath $dir)) { throw 'Check existing checkout first' }
 git -C $repo worktree add -b $branch $dir $base
 if ($LASTEXITCODE) { throw 'Worktree creation failed' }
 git -C $dir status -sb
 git -C $dir rev-parse HEAD
 ```
 
-### 共用门槛
-
-原 [验收标准](06-validation.md) 与 [ADR-0006](adr/ADR-0006-p2.md) 保持有效。按 [ADR-0007](adr/ADR-0007-alpha.md) 记录每条路径及认证。相同模型有效正根相对差 ≤0.1%，原自由矩阵归一化残差 ≤1e-8，孤立 MAC ≥0.999，完整簇同维且最大主角 ≤1e-6 rad。计数、符号、排序、无穷、弱根与最低 k 及跨界整簇均不可缺失。保留原有更严格分项阈值。每份不同字节输入分别验证全谱。测试通过、正确拒绝与工程批准分别记录。
-
-产品联动先用 official_batchcufsm5 中同时有曲线和振型的行。选择键含来源类别与数据集哈希、模型/结果哈希、长度语义与索引、模态序号、簇/基编号、向量有效性。L 的 ModeLinkRequest 缺振型和可核验身份，M 单独选样，现有核心契约可容纳工程结果，但试验选择键不足以联动。用桌面只读适配和同源查找补足。缺向量、错源、过期或跨簇时禁止联动。未开放来源显示不可用。总控在 B2、ALPHA-UI、ALPHA-M 后做合窗、同源回归及重新打包。
-
-## 上轮分配记录（仅作历史追溯）
-
-只准备独立开发，收到明确开工指令后实施。历史 E、H、G-R、N 的原基点为 e90179d04f676d357ffa3c2ba14c904392f8a7ed。审查记录见 [P2](reviews/p2/README.md)。
-
-## 工作树与会话绑定
-
-主库 `D:/00-Code/Animusphere`。Windows 采用 `D:/00-Code/Animusphere-小写任务编号` 的原生 Git 工作树。先查 `git worktree list`、路径占用、分支、HEAD 和未提交改动。已存在的检出直接绑定本地目录。已开工 E、H 保留原检出和现有 D 盘联接。G-R、N 使用 D 盘实体目录。禁止覆盖、重复创建或擅自移动他人工作树。
-
-G2、C-R、FC、J 共用本页所在的 P2 收尾提交，含代码检查点 cb92e1a。主库用以下命令取唯一完整 SHA，并核验任务分支基点。N2、K 由集成人分别在前置验收完成后另发完整 SHA 和检出，严禁用当前基点提前启动。
-
-```powershell
-git -C D:/00-Code/Animusphere log master --format=%H --grep='^docs: close P2 review and assign numerical validation$'
-```
-
-Codex 选择本地模式，Antigravity 打开对应目录。Astra 指 gpt-6.2-astra。Antigravity 无对应型号时选择同等级可用模型并记录实际型号。各任务分阶段本地提交，交集成人审核。独立复核者不得兼任实现或基准作者。
-
 ## 统一验收
 
-同模型每个有效正根相对误差 ≤0.1%。要求计数、排序、符号、有限/无穷判定及完整簇，漏根或多根失败。沿用 N 的试验门槛，原自由矩阵归一化残差 ≤10⁻⁸，统一 DOF 尺度后孤立 MAC ≥0.999，完整簇同维且最大主角 ≤10⁻⁶ rad。矩阵、载荷、单位和约束先逐层核对，零或近零按物理绝对容差单列。最终全量容差按[验收规则](06-validation.md)冻结。保留全部失败及 NotRun/Blocked。FC 研究单独验收，J 先比矩阵和规定探针。全量 ST170 与 E1 分开。
+以[工程验收](06-validation.md)、[数值路线](research/p2-route.md)、[双线架构](adr/ADR-0008-dual-track.md)和[交付制度](reviews/alpha1/BUILD.md)为准。所有任务白名单均排除共享项目文件、包锁、CI、参考源码和冻结基准。J-R、CERT、G3 仅在独立试验子目录按 B 审定范围管理试验配置。B2 独占核心契约与 B 架构测试，集成人按 B 职能独占 Bootstrap。桌面模块的双语资源和独立验证材料分别放本模块及本人报告目录，禁止为测试把 Avalonia 引入核心。跨界缺口提交建议，由所有者实施或另签。缺环境记 Blocked，未执行记 NotRun。
 
-|任务书|工具与推理|前置与并行|分支|本地目录|
-|---|---|---|---|---|
-|[G2](agents/G2.md)|Codex Astra xhigh|G-R、N，阶段一可并行|`codex/g2`|`D:/00-Code/Animusphere-g2`|
-|[C-R](agents/C-R.md)|Antigravity 高能力模型 high|C、N，可并行，按 C 的基准维护权限执行|`codex/c-r`|`D:/00-Code/Animusphere-c-r`|
-|[FC](agents/FC.md)|Codex Astra high|锁定源码及文献，可并行|`codex/fc`|`D:/00-Code/Animusphere-fc`|
-|[J](agents/J.md)|Antigravity Astra xhigh，Codex 独立复核|B、C、E、F 已满足，可并行|`codex/j`|`D:/00-Code/Animusphere-j`|
-|[N2](agents/N2.md)|Codex Astra high|等待 G2 获批原型、C-R 候选及新集成基线|`codex/n2`|`D:/00-Code/Animusphere-n2`|
-|[K](agents/K.md)|Codex Astra high|等待 J 通过、G2 正式准入及 N2 后端复核，新集成基线|`codex/k`|`D:/00-Code/Animusphere-k`|
-
-## G2 · 成熟广义特征值后端验证
-
-允许写入 experiments/G2/、docs/tasks/G2/。
-
-```text
-仅执行 Animusphere G2。复用 P2 收尾提交的工作树，按 NEXT_TASKS 确认唯一基点 SHA。打开 D:/00-Code/Animusphere-g2，核对 codex/g2、HEAD 和已有改动。先读 AGENTS.md、docs/PROJECT_STATUS.md、docs/NEXT_TASKS.md、docs/agents/G2.md 及引用文档。仅启动阶段一，先解两类弱方向反例。不得注册生产后端。只在白名单内编辑，保留历史基准及失败证据。遵守统一验收，记录平台、版本、输入哈希、命令、退出码、证据与阻塞。仅本地提交，不合并或推送。
-```
-
-## C-R · MATLAB 闭口重根簇补充
-
-允许写入 benchmarks/matlab/CR/、benchmarks/supplements/CR-v1/、tests/Animusphere.Cufsm.Tests/CR/、docs/tasks/CR/。
-
-```text
-仅执行 Animusphere C-R。复用 P2 收尾提交的工作树，按 NEXT_TASKS 确认唯一基点 SHA。打开 D:/00-Code/Animusphere-c-r，核对 codex/c-r、HEAD 和已有改动。先读 AGENTS.md、docs/PROJECT_STATUS.md、docs/NEXT_TASKS.md、docs/agents/C-R.md 及引用文档。实际运行隔离 MATLAB，补全两项闭口轴压跨界簇，交 N2 独立审核。只在白名单内编辑，保留历史基准及失败证据。遵守统一验收，记录平台、版本、输入哈希、命令、退出码、证据与阻塞。仅本地提交，不合并或推送。
-```
-
-## FC · 闭口 fcFSM 分类研究
-
-允许写入 docs/tasks/FC/。
-
-```text
-仅执行 Animusphere FC。复用 P2 收尾提交的工作树，按 NEXT_TASKS 确认唯一基点 SHA。打开 D:/00-Code/Animusphere-fc，核对 codex/fc、HEAD 和已有改动。先读 AGENTS.md、docs/PROJECT_STATUS.md、docs/NEXT_TASKS.md、docs/agents/FC.md 及引用文档。仅研究数学与源码，交付适用范围、反例及后续验证设计。只在白名单内编辑，保留历史基准及失败证据。遵守统一验收，记录平台、版本、输入哈希、命令、退出码、证据与阻塞。仅本地提交，不合并或推送。
-```
-
-## J · 单元矩阵与组装
-
-允许写入 src/Animusphere.Cufsm/Elements/、src/Animusphere.Cufsm/Assembly/、tests/Animusphere.Cufsm.Tests/J/、docs/tasks/J/。
-
-```text
-仅执行 Animusphere J。复用 P2 收尾提交的工作树，按 NEXT_TASKS 确认唯一基点 SHA。打开 D:/00-Code/Animusphere-j，核对 codex/j、HEAD 和已有改动。先读 AGENTS.md、docs/PROJECT_STATUS.md、docs/NEXT_TASKS.md、docs/agents/J.md 及引用文档。仅接形心几何轴或直接节点应力。对标局部 K/Kg、变换、散加与约化，覆盖三端部、稀疏项、倾斜、反向和非连续 ID。交 Codex 独立逐块复核。禁止接入试验求解器。只在白名单内编辑，保留历史基准及失败证据。遵守统一验收，记录平台、版本、输入哈希、命令、退出码、证据与阻塞。仅本地提交，不合并或推送。
-```
-
-## N2 · 补充基准与候选后端独立复核
-
-允许写入 tests/Animusphere.Cufsm.Tests/N2/、benchmarks/reports/N2/、docs/tasks/N2/。
-
-```text
-仅执行 Animusphere N2。等待集成人提供已验收依赖的新 SHA 和工作树，缺项即停止。打开 D:/00-Code/Animusphere-n2，核对 codex/n2、HEAD 和已有改动。先读 AGENTS.md、docs/PROJECT_STATUS.md、docs/NEXT_TASKS.md、docs/agents/N2.md 及引用文档。独立于 G2、C-R、J。验证谱、完整簇、条件与平台差异，再决定能否接入 K。只在白名单内编辑，保留历史基准及失败证据。遵守统一验收，记录平台、版本、输入哈希、命令、退出码、证据与阻塞。仅本地提交，不合并或推送。
-```
-
-## K · 分析编排
-
-允许写入 src/Animusphere.Cufsm/Analysis/、tests/Animusphere.Cufsm.Tests/K/、docs/tasks/K/。
-
-```text
-仅执行 Animusphere K。等待集成人提供已验收依赖的新 SHA 和工作树，缺项即停止。打开 D:/00-Code/Animusphere-k，核对 codex/k、HEAD 和已有改动。先读 AGENTS.md、docs/PROJECT_STATUS.md、docs/NEXT_TASKS.md、docs/agents/K.md 及引用文档。核验签署及新基线后才接入批准后端，交付单工况、曲线、向量还原和取消。缺根不得静默。端到端独立验收前锁定工程入口。只在白名单内编辑，保留历史基准及失败证据。遵守统一验收，记录平台、版本、输入哈希、命令、退出码、证据与阻塞。仅本地提交，不合并或推送。
-```
+产品线每次集成须复验独立锁定机制和参考数据来源。算法线不因产品试用解除任何门槛。两线共享集成分支时，串行签署每次集成并注明独立父 SHA，另一线不得在未签署版本上接续。
