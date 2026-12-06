@@ -20,7 +20,18 @@ public static class LoadingDiagnosticCodes
 
     public const string Cancelled = "LOAD_CANCELLED";
     public const string PrincipalAxisLockedA01 = "LOAD_PRINCIPAL_AXIS_LOCKED_A01";
+    public const string PrincipalAxisNonUnique = "LOAD_PRINCIPAL_AXIS_NON_UNIQUE";
+    public const string InvalidSectionProperties = "LOAD_INVALID_SECTION_PROPERTIES";
     public const string UnsupportedInputKind = "LOAD_UNSUPPORTED_INPUT_KIND";
+
+    internal const string ExperimentalDualAxisMethodName = "Animusphere.Cufsm.Loading.ExperimentalDualAxisReferenceStress";
+    internal const string ExperimentalDualAxisMethodVersion = "0.1.0-a01r";
+
+    /// <summary>
+    /// Relative tolerance used to verify that precomputed section properties and principal angle
+    /// agree with the same-mesh midline inertia tensor before allowing dual-axis stress evaluation.
+    /// </summary>
+    internal const double PropertyTensorConsistencyRelativeTolerance = 1e-11;
     public const string MissingCentroidalInput = "LOAD_MISSING_CENTROIDAL_INPUT";
     public const string MissingNodalStressInput = "LOAD_MISSING_NODAL_STRESS_INPUT";
     public const string MissingNodeStress = "LOAD_MISSING_NODE_STRESS";
