@@ -1,6 +1,12 @@
 # 双线任务分配 · 2026-12-06
 
-## 当前签发 · N2-R4 Windows x64 独立验收
+## 当前签发 · B-PROD-WIN64 生产准入
+
+G3-R 修复阶段结束。Windows x64 技术基线为 `g3-r-win-x64-frozen`，对应开发提交 `f7eba00746c79c2f1c43b12ab38ad7c6cc3d27ea`；独立基线 `p3-b-n-r4` 对应 `73c06ce1c32413061c215a5b24ba9d61413fca33`。冻结范围、报告及逐轮证据摘要见[项目状态](PROJECT_STATUS.md)。真实缺陷另签任务、另存证据。
+
+仅启动 **B-PROD-WIN64**。Codex Astra 复用 `D:/00-Code/Animusphere-b`、`codex/b`，从 `p3-b-production-base` = `73c06ce1c32413061c215a5b24ba9d61413fca33` 开工。执行本次 P3 签发的 [B 生产准入任务书](agents/B.md)，以总控树中的本次任务书为准。交付可运行的 Windows x64 后端接线验证版及独立实机报告。B 与总控书面签署通过范围后另签 B-K；[K 准备稿](agents/K.md)仅供准备。Linux x64、macOS ARM64 本轮 NotRun。
+
+## 历史签发 · N2-R4 Windows x64 独立验收
 
 总控授权原 Codex N2 独立审查人在既有 `codex/n2` 工作树执行 **N2-R4**。验收基线 `p3-b-n-r4` = `73c06ce1c32413061c215a5b24ba9d61413fca33`。受测开发提交 `f7eba00746c79c2f1c43b12ab38ad7c6cc3d27ea`，直接父提交 `230baa09e08ce9558aecd161b09be7abccb692ea`。第三轮 Windows 独立判定为 Failed，剩余 P1-5 认证器隔离和 P1-3 原生分配失败诊断。前三轮报告、证据和标签均保留。
 
@@ -42,7 +48,7 @@ G3-R 定点修复提交 `b4ecf61192b071c847106e5798c4dfd0948f48c8` 已通过交�
 
 Windows x64 是当前唯一主交付平台。G3-R 与 N2 须完成该 RID 的原有强制实测和资源专项。B 仅在 Windows x64 证据齐备后签署该 RID 及获准工况。Linux x64、macOS ARM64 分别如实登记 Blocked / NotRun，后续独立安排实机与原生资源验收。其环境缺口只影响各自准入。[平台决策](adr/ADR-0010-p3.md)
 
-执行顺序保持 G3-R 定点修复 → N2 独立复核 → B 生产准入 → K 普通 FSM 集成 → Windows x64 Alpha 3.1 首个自主计算版本。当前仅授权 N2-R4 Windows x64 独立验收。N2 未通过时，生产计算入口继续锁定。
+G3-R 和 N2-R4 已结案。当前仅签发 B 生产准入，后续依次为 B-K、K 普通 FSM 集成、Windows x64 Alpha 3.1 独立实机交付。
 
 待 K 经审查后另签产品 SHA，按 [Alpha 3 桌面交付任务书](agents/ALPHA3-DELIVERY.md) 验收。首包在已签署开口轴压域内完成自定义截面编辑、自主组装和求解、进度与错误显示、曲线与三维联动、工程往返及导出，含独立 CUFSM 对照。后续按[批次路线](07-roadmap.md)逐项扩域。每个通过独立验收的计算阶段交付 Windows x64 EXE、完整运行目录、启动说明、测试报告及 SHA-256。依赖签署、人工桌面实跑和产品证据齐备后方可交付。
 

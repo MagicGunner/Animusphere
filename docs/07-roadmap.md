@@ -1,6 +1,15 @@
 # Animusphere · 阶段交付和任务依赖
 
-**当前进展**　[Alpha 2 Windows x64 内部便携版](reviews/alpha2/FINAL.md)已交付。P3 优先推进 [G3-R → N2 → B → K → Alpha 3.1 端到端](NEXT_TASKS.md)。第一阶段完整范围与开口截面优先准入见 [ADR-0010](adr/ADR-0010-p3.md)。
+**当前进展**　[Alpha 2 Windows x64 内部便携版](reviews/alpha2/FINAL.md)已交付。G3-R 已冻结，当前[签发 B 生产准入](NEXT_TASKS.md)。第一阶段完整范围与开口截面优先准入见 [ADR-0010](adr/ADR-0010-p3.md)。
+
+## Windows x64 版本与签发依赖
+
+|阶段|当前状态|可运行交付与下一门槛|
+|---|---|---|
+|G3-R 技术基线|已冻结，R4 Windows x64 隔离原型 Pass|以[冻结记录](PROJECT_STATUS.md)中的开发提交、签署基线、实跑程序集及只读报告作为 B 对照。真实缺陷另案处理。|
+|B 生产后端准入|已签发 B-PROD-WIN64，尚待生产验收|交付 Windows x64 可运行接线验证版。独立核验实际加载模块、Worker/Resource Guard、Shell/Workspace/Storage、公开入口锁及实机拒绝/恢复。B 与总控按实际证据签 B-K。|
+|K 普通 FSM 集成|仅准备任务书，等待 B-K|交付 Windows x64 可运行的普通 FSM 候选版，完成首个准入域的截面、网格、求解、曲线、特征值、三维模态与导出。另签产品 SHA 验收。|
+|Alpha 3.1|等待 K 与产品独立实机验收|按实际包和授权域签署桌面自主计算入口。Linux x64、macOS ARM64 后续单独验收，本轮 NotRun。|
 
 ## 当前产品路线与独立工程门槛 · 2026-12-07
 

@@ -1,5 +1,22 @@
 # Animusphere 项目状态
 
+## G3-R 冻结，B-PROD-WIN64 已签发
+
+N2-R4 在 Windows x64 的隔离原型验收通过。冻结开发标签 `g3-r-win-x64-frozen` 指向 `f7eba00746c79c2f1c43b12ab38ad7c6cc3d27ea`；签署基线 `p3-b-n-r4` 为 `73c06ce1c32413061c215a5b24ba9d61413fca33`。停止 G3-R 数学与 Resource Guard 研究。后续实际缺陷另案登记。B 生产准入待验证，普通 FSM 及公开主轴锁继续生效。
+
+原始证据根目录为 `D:/00-Code/Animusphere-Evidence/N2/`。本次逐文件复核以下归档的字节数与 SHA-256。
+
+|轮次与独立结果|归档子目录|文件数|all-files.csv SHA-256|
+|---|---|---:|---|
+|R1 Failed|`c615d53-win-x64-c13f5c76`|1,104|`b8bcbb1fa7ff2ba48fd26e3227a9fcaf4ea0b49c1dcbe65411489274297084d7`|
+|R2 Failed|`22d32ce-round-2-win-x64-9874e19c`|1,137|`9032987f5fc8ab32e42024dd530bd6904d57332ea116401f913156aae3e93d92`|
+|R3 Failed|`a882066-round-3-win-x64-7cbf4cdc`|1,890|`8351f0fb4b5c82cb13a7670f162a9f23d2c570699835dc6bb291b0d4f237edc6`|
+|R4 初判 Failed，最终两次 Pass|`73c06ce-round-4-win-x64-32dfc4ff`|1,924|`0fd045d88db112278e1d98b47e13cf4d71a5c55210b7c1ea2464e017aa0c891f`|
+
+R4 的完整报告为归档内 `README.md`（SHA-256 `91085d35f49641734a4926a46f48746fe4fc0c14b1834dbb5714456f77fb437a`）。`decision-first.json` 保留因九原对与一个对称对照的行数断言产生的初判；按输入哈希核对后，`decision.json` 和 `repeat-decision.json` 分别记录两份实载程序集的通过判决。完整命令在 `commands.jsonl`。首次三轮结论及第四轮全部中间结果均按原归档保存。Linux x64、macOS ARM64 为 NotRun。
+
+[当前 B 签发与依赖](NEXT_TASKS.md) · [可运行桌面交付标准](agents/ALPHA3-DELIVERY.md)
+
 ## N2 第二轮完成 · 仅 Resource Guard 未通过
 
 第二轮独立验收在 `7b12819afa4c88a3d68f79f6c8f660a61004e361` 交付。Windows x64 的 192 对数值、44,164 个精确有理端点和四类数学修复通过，完整验收因资源门槛为 Failed。剩余见证为 120 B 标量进程、5,200 B 显式阶段、32,768 B 进程启动上限和 100 ms 单次原生调用。Linux x64 与 macOS ARM64 环境 Blocked，用例 NotRun。总控已重新核验第二轮归档的 1,137 个文件，首轮报告和两轮证据均保留。
