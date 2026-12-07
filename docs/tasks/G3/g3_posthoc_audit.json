@@ -1,0 +1,88 @@
+{
+  "totalPairs": 179,
+  "inputSha256Matches": 179,
+  "exactCertifiedMatches": 159,
+  "exactInsufficientMatches": 7,
+  "exactGuardRefusalMatches": 5,
+  "falsePositives": [],
+  "countMismatches": [],
+  "safeRefusalsRequiringExternalOrCertR": [
+    {
+      "name": "R40_20_3000_S-C_P_2",
+      "order": 144,
+      "status": "RefusedMathematical",
+      "tier": "Tier3BHighPrecisionBall",
+      "reason": "Block0Failed(UncertifiedSpectrum)",
+      "ref_status": "Certified",
+      "ref_tier": "Tier3B"
+    },
+    {
+      "name": "R40_20_6000_S-S_P_2",
+      "order": 144,
+      "status": "RefusedMathematical",
+      "tier": "Tier3BHighPrecisionBall",
+      "reason": "Block0Failed(UncertifiedSpectrum)",
+      "ref_status": "Certified",
+      "ref_tier": "Tier3B"
+    },
+    {
+      "name": "R40_40_6000_S-C_P_2",
+      "order": 144,
+      "status": "RefusedMathematical",
+      "tier": "Tier3BHighPrecisionBall",
+      "reason": "Block0Failed(UncertifiedSpectrum)",
+      "ref_status": "Certified",
+      "ref_tier": "Tier3B"
+    },
+    {
+      "name": "R40_60_9000_C-C_P_2",
+      "order": 144,
+      "status": "RefusedMathematical",
+      "tier": "Tier3BHighPrecisionBall",
+      "reason": "Block1Failed(UncertifiedSpectrum)",
+      "ref_status": "Certified",
+      "ref_tier": "Tier3B"
+    },
+    {
+      "name": "R40_60_9000_S-C_P_2",
+      "order": 144,
+      "status": "RefusedMathematical",
+      "tier": "Tier3BHighPrecisionBall",
+      "reason": "Block0Failed(UncertifiedSpectrum)",
+      "ref_status": "Certified",
+      "ref_tier": "Tier3B"
+    },
+    {
+      "name": "average_ssPureBending1kNmL3000mmM123",
+      "order": 96,
+      "status": "RefusedMathematical",
+      "tier": "Tier3BHighPrecisionBall",
+      "reason": "Block0Failed(UncertifiedSpectrum)",
+      "ref_status": "Certified",
+      "ref_tier": "Tier3A"
+    },
+    {
+      "name": "integral_ssPureBending1kNmL3000mmM123",
+      "order": 96,
+      "status": "RefusedMathematical",
+      "tier": "Tier3BHighPrecisionBall",
+      "reason": "Block0Failed(UncertifiedSpectrum)",
+      "ref_status": "Certified",
+      "ref_tier": "Tier3B"
+    },
+    {
+      "name": "raw_ssPureBending1kNmL3000mmM123",
+      "order": 96,
+      "status": "RefusedMathematical",
+      "tier": "Tier3BHighPrecisionBall",
+      "reason": "Block0Failed(UncertifiedSpectrum)",
+      "ref_status": "Certified",
+      "ref_tier": "Tier3A"
+    }
+  ],
+  "safeRefusalCount": 8,
+  "worstPublishedResidual": 3.532e-15,
+  "worstFirstLambdaRelDiffVsCert": 7.391762635096617e-11,
+  "maxWorkerPeakWorkingSetBytes": 61485056,
+  "maxWorkerPeakJobCommitBytes": 170209280
+}
