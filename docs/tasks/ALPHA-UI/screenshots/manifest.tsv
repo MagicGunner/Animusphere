@@ -1,0 +1,8 @@
+file	width	height	sha256	description
+01-editor-zh-light.png	1440	900	2100256f9be757412f2b3f3052d82e4dfeded10135114cf16e2de954656807f9	zh-CN + Light: Shell hosting bilingual EditorWorkspaceView with ST170 preview and locked solver.
+02-editor-en-dark-draft.png	1440	900	8eb50e19410caa95ddcf29db5384f830fb38d2bf717b415f105e853ab5c42395	en + Dark: Bilingual Editor preserving incomplete draft '-' and dirty flag with high-contrast lock banner.
+03-curves-official-frozen-zh-light.png	1440	900	4ae4ae3d20d88f9c9207d47bba4e7c5f322b617fecada20956b2792ea1f9cb15	zh-CN + Light: Official frozen MATLAB 100x10 signature curve, local minima ON, len_020 Mode 1 selected with tooltip and provenance.
+04-curves-official-frozen-en-dark-zoomed.png	1440	900	f533831632512e12d238ba7af6e36b75089991517275debe7153ccd82e84e3a3	en + Dark: Zoomed/panned official frozen curve with Mode 10 hidden and selection preserved after language/theme switch.
+07-exported-curve-plot.png	1071	413	2dae997dd3cbb18ebf77ada8f1f7c9c56e679ecac8083786b61414b943d764db	Standalone exported PNG from CurvePlotControl carrying provenance, digest, units, and Unclassified status.
+05-curves-breakpoints-external-zh-light.png	1440	900	45d7833c004318ca4ec4b14f99693505ff593c468baafa1e6f6a55401c6b58b6	zh-CN + Light: Physical member length L (mm) curve with Failed/NotConverged/Missing breakpoints in status strip and ExternalImport+FrozenMatlab provenance.
+06-curves-synthetic-devmode-en-light.png	1440	900	ca9055ea065946a130bf0f4f09e403f061fe2f8989b0e8db8a591a28ce9db23d	en + Light: Explicit dev-mode synthetic curve with prominent red SYNTHETIC non-engineering banner.

@@ -78,6 +78,7 @@ public sealed class LoadingEditorViewModel : ObservableEditorObject
         MomentDisplayUnit.NewtonMillimeter
     ]);
 
+    private readonly EditorLabels _labels;
     private string _loadingId = "load-pure-bending-mx1";
     private string _source = "ADR06 default pure bending +Mx = 1 kN*m";
     private LoadingInputKind _selectedLoadingKind = LoadingInputKind.CentroidalResultants;
@@ -94,8 +95,10 @@ public sealed class LoadingEditorViewModel : ObservableEditorObject
     private Diagnostic? _a01AttemptDiagnostic;
     private bool _suppressChangeNotification;
 
-    public LoadingEditorViewModel()
+    public LoadingEditorViewModel(EditorLabels? labels = null)
     {
+        _labels = labels ?? new EditorLabels();
+        _labels.PropertyChanged += OnLabelsChanged;
         ApplyAdr06PureBendingCommand = new EditorRelayCommand(ApplyAdr06PureBendingPreset);
         ApplyUniformCompressionCommand = new EditorRelayCommand(ApplyUniformNodalStressFromField);
         Revalidate(notifyParent: false, changeReason: null);
@@ -117,12 +120,9 @@ public sealed class LoadingEditorViewModel : ObservableEditorObject
 
     public bool IsPrincipalAxisLocked => EditorDiagnosticCodes.IsPrincipalAxisLocked;
 
-    public string A01LockNotice => EditorDiagnosticCodes.A01LockNotice;
+    public string A01LockNotice => _labels.Text(EditorKeys.NoticeA01Lock);
 
-    public string SignConventionNotice =>
-        "Positive axial force N and positive longitudinal stress σ are COMPRESSION. " +
-        "Positive Mx compresses +z (for Ixz = 0); positive Mz tensions +x (for Ixz = 0). " +
-        "Centroidal resultants and nodal stresses are strictly mutually exclusive.";
+    public string SignConventionNotice => _labels.Text(EditorKeys.NoticeSignConvention);
 
     public MomentAxisConvention ActiveMomentAxisConvention => MomentAxisConvention.CentroidalGeometricAxes;
 
@@ -301,23 +301,27 @@ public sealed class LoadingEditorViewModel : ObservableEditorObject
         {
             if (_validatedLoading is null)
             {
-                return "Canonical loading invalid.";
+                return _labels.Text(EditorKeys.LoadingCanonicalInvalid);
             }
 
             if (_validatedLoading.CentroidalLoading is { } c)
             {
-                return $"Canonical centroidal ({c.AxisConvention}): " +
-                       $"N = {c.AxialForceN.ToString("G12", CultureInfo.InvariantCulture)} N, " +
-                       $"Mx = {c.MomentXMxNmm.ToString("G12", CultureInfo.InvariantCulture)} N·mm, " +
-                       $"Mz = {c.MomentZMzNmm.ToString("G12", CultureInfo.InvariantCulture)} N·mm";
+                return _labels.Format(
+                    EditorKeys.LoadingCanonicalCentroidal,
+                    c.AxisConvention,
+                    c.AxialForceN.ToString("G12", CultureInfo.InvariantCulture),
+                    c.MomentXMxNmm.ToString("G12", CultureInfo.InvariantCulture),
+                    c.MomentZMzNmm.ToString("G12", CultureInfo.InvariantCulture));
             }
 
             IReadOnlyList<NodalStressEntry> entries = _validatedLoading.NodalStresses ?? [];
             double minStress = entries.Min(e => e.LongitudinalStressMpa);
             double maxStress = entries.Max(e => e.LongitudinalStressMpa);
-            return $"Canonical nodal stresses ({entries.Count} nodes): " +
-                   $"min σ = {minStress.ToString("G12", CultureInfo.InvariantCulture)} MPa, " +
-                   $"max σ = {maxStress.ToString("G12", CultureInfo.InvariantCulture)} MPa";
+            return _labels.Format(
+                EditorKeys.LoadingCanonicalNodal,
+                entries.Count,
+                minStress.ToString("G12", CultureInfo.InvariantCulture),
+                maxStress.ToString("G12", CultureInfo.InvariantCulture));
         }
     }
 
@@ -476,6 +480,13 @@ public sealed class LoadingEditorViewModel : ObservableEditorObject
         }
 
         Revalidate(notifyParent: true, changeReason: $"Nodal longitudinal stress changed at node {nodeId}.");
+    }
+
+    private void OnLabelsChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        OnPropertyChanged(nameof(A01LockNotice));
+        OnPropertyChanged(nameof(SignConventionNotice));
+        OnPropertyChanged(nameof(CanonicalLoadingSummary));
     }
 
     private void Revalidate(bool notifyParent, string? changeReason)

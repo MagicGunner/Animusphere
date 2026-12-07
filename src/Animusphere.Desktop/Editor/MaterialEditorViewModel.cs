@@ -13,6 +13,7 @@ public sealed class MaterialEditorViewModel : ObservableEditorObject
     private static readonly IReadOnlyList<ModulusDisplayUnit> SupportedModulusUnits =
         Array.AsReadOnly([ModulusDisplayUnit.Megapascal, ModulusDisplayUnit.Gigapascal]);
 
+    private readonly EditorLabels _labels;
     private string _materialId = "steel-default";
     private string _materialName = "Default Isotropic Steel";
     private string _source = "Animusphere canonical default steel (E = 210000 MPa, nu = 0.3)";
@@ -25,8 +26,10 @@ public sealed class MaterialEditorViewModel : ObservableEditorObject
     private IReadOnlyList<Diagnostic> _diagnostics = [];
     private bool _suppressChangeNotification;
 
-    public MaterialEditorViewModel()
+    public MaterialEditorViewModel(EditorLabels? labels = null)
     {
+        _labels = labels ?? new EditorLabels();
+        _labels.PropertyChanged += OnLabelsChanged;
         ResetDefaultSteelCommand = new EditorRelayCommand(ResetToDefaultSteel);
         Revalidate(notifyParent: false, changeReason: null);
     }
@@ -37,8 +40,7 @@ public sealed class MaterialEditorViewModel : ObservableEditorObject
 
     public EditorRelayCommand ResetDefaultSteelCommand { get; }
 
-    public string LockedMaterialModelNotice =>
-        "Material model locked to Isotropic Linear Elastic in v1. Orthotropic and multi-material sections require independent verification.";
+    public string LockedMaterialModelNotice => _labels.Text(EditorKeys.NoticeMaterialModel);
 
     public MaterialModel ActiveMaterialModel => MaterialModel.IsotropicLinearElastic;
 
@@ -194,21 +196,29 @@ public sealed class MaterialEditorViewModel : ObservableEditorObject
         {
             if (_validatedMaterial is null)
             {
-                return "G: unavailable (fix material inputs)";
+                return _labels.Text(EditorKeys.MaterialGUnavailable);
             }
 
             double displayG = EditorUnitConverter.FromCanonicalModulusMpa(_validatedMaterial.ShearModulusMpa, _modulusUnit);
-            string modeTag = _validatedMaterial.IsShearModulusDerived ? "derived E/(2(1+ν))" : "explicit (consistency checked)";
-            return $"G = {displayG.ToString("F2", CultureInfo.InvariantCulture)} {ModulusUnitSymbol} " +
-                   $"({_validatedMaterial.ShearModulusMpa.ToString("F2", CultureInfo.InvariantCulture)} MPa, {modeTag})";
+            string modeTag = _labels.Text(_validatedMaterial.IsShearModulusDerived
+                ? EditorKeys.MaterialGDerivedTag
+                : EditorKeys.MaterialGExplicitTag);
+            return _labels.Format(
+                EditorKeys.MaterialGSummary,
+                displayG.ToString("F2", CultureInfo.InvariantCulture),
+                ModulusUnitSymbol,
+                _validatedMaterial.ShearModulusMpa.ToString("F2", CultureInfo.InvariantCulture),
+                modeTag);
         }
     }
 
     public string CanonicalSummary => _validatedMaterial is null
-        ? "Canonical material invalid."
-        : $"Canonical: E = {_validatedMaterial.ExMpa.ToString("G12", CultureInfo.InvariantCulture)} MPa, " +
-          $"ν = {_validatedMaterial.NuX.ToString("G12", CultureInfo.InvariantCulture)}, " +
-          $"G = {_validatedMaterial.ShearModulusMpa.ToString("F3", CultureInfo.InvariantCulture)} MPa";
+        ? _labels.Text(EditorKeys.MaterialCanonicalInvalid)
+        : _labels.Format(
+            EditorKeys.MaterialCanonicalSummary,
+            _validatedMaterial.ExMpa.ToString("G12", CultureInfo.InvariantCulture),
+            _validatedMaterial.NuX.ToString("G12", CultureInfo.InvariantCulture),
+            _validatedMaterial.ShearModulusMpa.ToString("F3", CultureInfo.InvariantCulture));
 
     public void ResetToDefaultSteel()
     {
@@ -252,6 +262,13 @@ public sealed class MaterialEditorViewModel : ObservableEditorObject
             DiagnosticSeverity.Error,
             AnalysisStage.InputValidation,
             $"Material model '{requestedModel}' is locked in v1 desktop input. {LockedMaterialModelNotice}");
+    }
+
+    private void OnLabelsChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        OnPropertyChanged(nameof(LockedMaterialModelNotice));
+        OnPropertyChanged(nameof(DerivedShearModulusSummary));
+        OnPropertyChanged(nameof(CanonicalSummary));
     }
 
     private void Revalidate(bool notifyParent, string? changeReason)

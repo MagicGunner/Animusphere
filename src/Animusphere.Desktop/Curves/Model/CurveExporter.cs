@@ -1,0 +1,175 @@
+using System.Text;
+using System.Text.Json;
+using Animusphere.Cufsm.Contracts;
+
+namespace Animusphere.Desktop.Curves.Model;
+
+/// <summary>
+/// Local-minimum marker only. It says "this sampled point is a local minimum of the plotted curve" and never
+/// says local, distortional or global buckling.
+/// </summary>
+public sealed record CurveLocalMinimum(int OriginalModeNumber, int OriginalLengthIndex, double LengthMm, double LoadFactor);
+
+public static class CurveLocalMinimumFinder
+{
+    /// <summary>
+    /// Strict local minima among three consecutive Valid samples whose lengths ascend; endpoints, gaps and
+    /// non-ascending series never qualify.
+    /// </summary>
+    public static IReadOnlyList<CurveLocalMinimum> Find(CurveDataset dataset)
+    {
+        ArgumentNullException.ThrowIfNull(dataset);
+        var result = new List<CurveLocalMinimum>();
+        foreach (CurveSeries series in dataset.Series)
+        {
+            IReadOnlyList<CurveSample> s = series.Samples;
+            for (int i = 1; i < s.Count - 1; i++)
+            {
+                if (!s[i - 1].IsValid || !s[i].IsValid || !s[i + 1].IsValid)
+                {
+                    continue;
+                }
+
+                if (s[i].OriginalLengthIndex != s[i - 1].OriginalLengthIndex + 1
+                    || s[i + 1].OriginalLengthIndex != s[i].OriginalLengthIndex + 1)
+                {
+                    continue;
+                }
+
+                if (!(s[i - 1].LengthMm < s[i].LengthMm && s[i].LengthMm < s[i + 1].LengthMm))
+                {
+                    continue;
+                }
+
+                double prev = s[i - 1].LoadFactor!.Value;
+                double cur = s[i].LoadFactor!.Value;
+                double next = s[i + 1].LoadFactor!.Value;
+                if (cur < prev && cur < next)
+                {
+                    result.Add(new CurveLocalMinimum(series.OriginalModeNumber, s[i].OriginalLengthIndex, s[i].LengthMm, cur));
+                }
+            }
+        }
+
+        return result;
+    }
+}
+
+/// <summary>Plain-data export; provenance, units, length kind and original indices travel with every export.</summary>
+public static class CurveExporter
+{
+    public const string CsvHeader =
+        "result_id,dataset_id,model_id,source_kind,length_kind,original_length_index,original_mode_number,length_mm,load_factor,status,cluster_or_basis_id,note";
+
+    public const string LocalMinimumMeaning = "local minimum of the plotted curve; not a buckling-mode classification";
+
+    public static string LengthKindToken(LengthParameterKind kind) => kind switch
+    {
+        LengthParameterKind.HalfWavelength => "half_wavelength",
+        LengthParameterKind.PhysicalMemberLength => "physical_member_length",
+        _ => throw new ArgumentOutOfRangeException(nameof(kind))
+    };
+
+    public static string ToCsv(CurveDataset dataset)
+    {
+        ArgumentNullException.ThrowIfNull(dataset);
+        var sb = new StringBuilder();
+        sb.Append("# source_kind=").Append(dataset.Provenance.SourceKind)
+          .Append(" synthetic=").Append(dataset.IsSynthetic ? "true" : "false")
+          .Append(" read_only_reference=").Append(dataset.Provenance.IsReadOnlyReference ? "true" : "false")
+          .Append(" verified_trusted_manifest=").Append(dataset.Provenance.IsVerifiedTrustedManifest ? "true" : "false").Append('\n');
+        if (dataset.Provenance.UnderlyingFrozenSourceKind is { } underlying || !string.IsNullOrWhiteSpace(dataset.Provenance.ImportChannel))
+        {
+            sb.Append("# underlying_frozen_source=").Append(dataset.Provenance.UnderlyingFrozenSourceKind?.ToString() ?? "none")
+              .Append(" import_channel=").Append((dataset.Provenance.ImportChannel ?? string.Empty).Replace('\n', ' ').Replace('\r', ' ')).Append('\n');
+        }
+        sb.Append("# dataset_id=").Append(dataset.Provenance.DatasetId)
+          .Append(" model_id=").Append(dataset.Provenance.ModelId)
+          .Append(" digest_sha256=").Append(dataset.Provenance.ResultDigestSha256);
+        if (!string.IsNullOrWhiteSpace(dataset.Provenance.UpstreamCommit))
+        {
+            sb.Append(" upstream_commit=").Append(dataset.Provenance.UpstreamCommit);
+        }
+        sb.Append('\n');
+        sb.Append("# length_kind=").Append(LengthKindToken(dataset.LengthKind))
+          .Append(" length_unit=mm load_factor_unit=dimensionless").Append('\n');
+        sb.Append("# units_summary=").Append(dataset.Provenance.UnitsSummary.Replace('\n', ' ').Replace('\r', ' ')).Append('\n');
+        sb.Append("# classification=").Append(dataset.ClassificationNotice.Replace('\n', ' ').Replace('\r', ' ')).Append('\n');
+        sb.Append(CsvHeader).Append('\n');
+        foreach (CurveSeries series in dataset.Series)
+        {
+            foreach (CurveSample p in series.Samples)
+            {
+                sb.Append(Escape(dataset.Identity.ResultId)).Append(',')
+                  .Append(Escape(dataset.Provenance.DatasetId)).Append(',')
+                  .Append(Escape(dataset.Provenance.ModelId)).Append(',')
+                  .Append(dataset.Provenance.SourceKind).Append(',')
+                  .Append(LengthKindToken(dataset.LengthKind)).Append(',')
+                  .Append(p.OriginalLengthIndex).Append(',')
+                  .Append(p.OriginalModeNumber).Append(',')
+                  .Append(CurveDataset.FormatNumber(p.LengthMm)).Append(',')
+                  .Append(p.LoadFactor is { } v ? CurveDataset.FormatNumber(v) : string.Empty).Append(',')
+                  .Append(p.Status).Append(',')
+                  .Append(Escape(p.ClusterOrBasisId ?? string.Empty)).Append(',')
+                  .Append(Escape(p.Note ?? string.Empty)).Append('\n');
+            }
+        }
+
+        return sb.ToString();
+    }
+
+    public static string ToJson(CurveDataset dataset)
+    {
+        ArgumentNullException.ThrowIfNull(dataset);
+        var doc = new
+        {
+            resultId = dataset.Identity.ResultId,
+            provenance = new
+            {
+                sourceKind = dataset.Provenance.SourceKind.ToString(),
+                underlyingFrozenSourceKind = dataset.Provenance.UnderlyingFrozenSourceKind?.ToString(),
+                isSynthetic = dataset.IsSynthetic,
+                isVerifiedTrustedManifest = dataset.Provenance.IsVerifiedTrustedManifest,
+                datasetId = dataset.Provenance.DatasetId,
+                modelId = dataset.Provenance.ModelId,
+                resultDigestSha256 = dataset.Provenance.ResultDigestSha256,
+                unitsSummary = dataset.Provenance.UnitsSummary,
+                isReadOnlyReference = dataset.Provenance.IsReadOnlyReference,
+                importChannel = dataset.Provenance.ImportChannel,
+                sourcePathOrManifestId = dataset.Provenance.SourcePathOrManifestId,
+                upstreamCommit = dataset.Provenance.UpstreamCommit
+            },
+            lengthKind = LengthKindToken(dataset.LengthKind),
+            lengthUnit = "mm",
+            loadFactorUnit = "dimensionless",
+            projectVersion = dataset.BoundProjectVersion,
+            classificationNotice = dataset.ClassificationNotice,
+            series = dataset.Series.Select(s => new
+            {
+                originalModeNumber = s.OriginalModeNumber,
+                samples = s.Samples.Select(p => new
+                {
+                    originalLengthIndex = p.OriginalLengthIndex,
+                    lengthMm = p.LengthMm,
+                    loadFactor = p.LoadFactor,
+                    status = p.Status.ToString(),
+                    clusterOrBasisId = p.ClusterOrBasisId,
+                    note = p.Note
+                })
+            }),
+            localMinima = CurveLocalMinimumFinder.Find(dataset).Select(c => new
+            {
+                originalModeNumber = c.OriginalModeNumber,
+                originalLengthIndex = c.OriginalLengthIndex,
+                lengthMm = c.LengthMm,
+                loadFactor = c.LoadFactor,
+                meaning = LocalMinimumMeaning
+            })
+        };
+
+        return JsonSerializer.Serialize(doc, new JsonSerializerOptions { WriteIndented = true });
+    }
+
+    private static string Escape(string s)
+        => s.IndexOfAny([',', '"', '\n', '\r']) < 0 ? s : "\"" + s.Replace("\"", "\"\"") + "\"";
+}

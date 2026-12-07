@@ -33,6 +33,7 @@ public sealed class AnalysisModeEditorViewModel : ObservableEditorObject
         3_000.0, 4_000.0, 5_000.0, 6_000.0, 7_000.0, 8_000.0, 9_000.0
     ]);
 
+    private readonly EditorLabels _labels;
     private AnalysisType _selectedAnalysisType = AnalysisType.GeneralBoundaryMember;
 
     // Signature Curve (Half-Wavelength a, locked S-S, m = [1]) — completely isolated from Member Length L
@@ -61,8 +62,10 @@ public sealed class AnalysisModeEditorViewModel : ObservableEditorObject
     private IReadOnlyList<Diagnostic> _diagnostics = [];
     private bool _suppressChangeNotification;
 
-    public AnalysisModeEditorViewModel()
+    public AnalysisModeEditorViewModel(EditorLabels? labels = null)
     {
+        _labels = labels ?? new EditorLabels();
+        _labels.PropertyChanged += OnLabelsChanged;
         GenerateLogHalfWavelengthsCommand = new EditorRelayCommand(GenerateLogHalfWavelengths);
         CanonicalizeTermsCommand = new EditorRelayCommand(() => _ = CanonicalizeLongitudinalTermsLikeMsort());
         Revalidate(notifyParent: false, changeReason: null);
@@ -82,13 +85,13 @@ public sealed class AnalysisModeEditorViewModel : ObservableEditorObject
 
     public EditorRelayCommand CanonicalizeTermsCommand { get; }
 
-    public string HalfWavelengthSeparationNotice => EditorDiagnosticCodes.HalfWavelengthSeparationNotice;
+    public string HalfWavelengthSeparationNotice => _labels.Text(EditorKeys.NoticeHalfWavelength);
 
-    public string PhysicalMemberSeparationNotice => EditorDiagnosticCodes.PhysicalMemberSeparationNotice;
+    public string PhysicalMemberSeparationNotice => _labels.Text(EditorKeys.NoticePhysicalMember);
 
-    public string SignatureLockedEndConditionLabel => "S-S (Simply Supported, locked for Signature Curve)";
+    public string SignatureLockedEndConditionLabel => _labels.Text(EditorKeys.AnalysisSigLockedEnd);
 
-    public string SignatureLockedTermsLabel => "m = [1] (Single half-wave, locked for Signature Curve)";
+    public string SignatureLockedTermsLabel => _labels.Text(EditorKeys.AnalysisSigLockedTerms);
 
     public AnalysisType SelectedAnalysisType
     {
@@ -242,11 +245,10 @@ public sealed class AnalysisModeEditorViewModel : ObservableEditorObject
 
     public string EndConditionOrientationNote => _memberEndCondition switch
     {
-        EndConditionKind.SimplySupported => "S-S: Simply supported at y = 0 and y = L; longitudinal modes decouple by L/m.",
-        EndConditionKind.ClampedClamped => "C-C: Clamped at y = 0 and y = L; retains inter-term coupling (no effective-length substitution).",
-        EndConditionKind.SimplySupportedClamped =>
-            "S-C: y = 0 (xi = 0) is Simply Supported (S), y = L (xi = 1) is Clamped (C); retains inter-term coupling.",
-        _ => "Unsupported end condition."
+        EndConditionKind.SimplySupported => _labels.Text(EditorKeys.AnalysisBcNoteSs),
+        EndConditionKind.ClampedClamped => _labels.Text(EditorKeys.AnalysisBcNoteCc),
+        EndConditionKind.SimplySupportedClamped => _labels.Text(EditorKeys.AnalysisBcNoteSc),
+        _ => _labels.Text(EditorKeys.AnalysisBcNoteUnsupported)
     };
 
     public string LongitudinalTermsText
@@ -345,22 +347,28 @@ public sealed class AnalysisModeEditorViewModel : ObservableEditorObject
         {
             if (!IsValid)
             {
-                return "Canonical analysis specification invalid.";
+                return _labels.Text(EditorKeys.AnalysisCanonicalInvalid);
             }
 
             if (_selectedAnalysisType == AnalysisType.SignatureCurve && _validatedSignatureSweep is { } sig)
             {
                 double minA = sig.HalfWavelengthsMm.Min();
                 double maxA = sig.HalfWavelengthsMm.Max();
-                return $"Signature Curve (HalfWavelength a, locked S-S, m=[1]): {sig.HalfWavelengthsMm.Count} points, " +
-                       $"range [{minA.ToString("G12", CultureInfo.InvariantCulture)}, {maxA.ToString("G12", CultureInfo.InvariantCulture)}] mm, " +
-                       $"k = {_validatedPrecision!.RequestedModeCount}";
+                return _labels.Format(
+                    EditorKeys.AnalysisCanonicalSignature,
+                    sig.HalfWavelengthsMm.Count,
+                    minA.ToString("G12", CultureInfo.InvariantCulture),
+                    maxA.ToString("G12", CultureInfo.InvariantCulture),
+                    _validatedPrecision!.RequestedModeCount);
             }
 
             MemberAnalysisSpecification mem = _validatedMemberAnalysis!;
-            return $"General Boundary Member (PhysicalMemberLength L = {mem.MemberLengthMm.ToString("G12", CultureInfo.InvariantCulture)} mm, " +
-                   $"BC = {mem.EndCondition}, terms = [{string.Join(", ", mem.LongitudinalTerms)}], " +
-                   $"k = {_validatedPrecision!.RequestedModeCount})";
+            return _labels.Format(
+                EditorKeys.AnalysisCanonicalMember,
+                mem.MemberLengthMm.ToString("G12", CultureInfo.InvariantCulture),
+                mem.EndCondition,
+                string.Join(", ", mem.LongitudinalTerms),
+                _validatedPrecision!.RequestedModeCount);
         }
     }
 
@@ -488,6 +496,16 @@ public sealed class AnalysisModeEditorViewModel : ObservableEditorObject
             field = EditorInputParsing.FormatNumber(EditorUnitConverter.FromCanonicalLengthMm(canonicalMm, newUnit));
             OnPropertyChanged(propertyName);
         }
+    }
+
+    private void OnLabelsChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        OnPropertyChanged(nameof(HalfWavelengthSeparationNotice));
+        OnPropertyChanged(nameof(PhysicalMemberSeparationNotice));
+        OnPropertyChanged(nameof(SignatureLockedEndConditionLabel));
+        OnPropertyChanged(nameof(SignatureLockedTermsLabel));
+        OnPropertyChanged(nameof(EndConditionOrientationNote));
+        OnPropertyChanged(nameof(CanonicalAnalysisSummary));
     }
 
     private void Revalidate(bool notifyParent, string? changeReason)

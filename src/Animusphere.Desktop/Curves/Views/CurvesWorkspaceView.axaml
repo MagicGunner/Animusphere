@@ -1,0 +1,87 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:curves="using:Animusphere.Desktop.Curves"
+             xmlns:plot="using:Animusphere.Desktop.Curves.Plot"
+             x:Class="Animusphere.Desktop.Curves.Views.CurvesWorkspaceView"
+             x:DataType="curves:CurveWorkspaceViewModel">
+  <Grid ColumnDefinitions="*,330" Margin="12" ColumnSpacing="12">
+    <!-- Left main plot column -->
+    <Grid Grid.Column="0" RowDefinitions="Auto,Auto,Auto,*" RowSpacing="6">
+      <StackPanel Grid.Row="0" Spacing="1">
+        <TextBlock Text="{Binding Labels.Title}" FontSize="18" FontWeight="SemiBold" />
+        <TextBlock Text="{Binding Labels.Hint}" FontSize="12" Opacity="0.75" TextWrapping="Wrap" />
+      </StackPanel>
+
+      <StackPanel Grid.Row="1" Spacing="4">
+        <Border IsVisible="{Binding IsSyntheticBannerVisible}" Background="Firebrick" CornerRadius="4" Padding="8,4">
+          <TextBlock Text="{Binding SyntheticBanner}" Foreground="White" FontWeight="Bold" FontSize="12" TextWrapping="Wrap" />
+        </Border>
+        <Border IsVisible="{Binding IsSolverLockedBannerVisible}" BorderBrush="DarkGoldenrod" BorderThickness="1" CornerRadius="4" Padding="8,3">
+          <TextBlock Text="{Binding SolverLockedBanner}" FontSize="12" TextWrapping="Wrap" />
+        </Border>
+        <Border IsVisible="{Binding IsUnclassifiedBannerVisible}" BorderBrush="Gray" BorderThickness="1" CornerRadius="4" Padding="8,3">
+          <TextBlock Text="{Binding UnclassifiedBanner}" FontSize="12" TextWrapping="Wrap" />
+        </Border>
+        <Border IsVisible="{Binding HasAvailabilityText}" BorderBrush="DarkOrange" BorderThickness="1" CornerRadius="4" Padding="8,4">
+          <StackPanel Spacing="2">
+            <TextBlock Text="{Binding AvailabilityText}" TextWrapping="Wrap" FontWeight="SemiBold" FontSize="12" />
+            <TextBlock Text="{Binding AvailabilityDetail}" TextWrapping="Wrap" Opacity="0.8" FontSize="12" />
+          </StackPanel>
+        </Border>
+      </StackPanel>
+
+      <WrapPanel Grid.Row="2" Orientation="Horizontal">
+        <Button x:Name="ResetViewButton" Content="{Binding Labels.ResetView}" Margin="0,0,6,4" IsEnabled="{Binding CanSelect}" />
+        <Button x:Name="ClearSelectionButton" Content="{Binding Labels.ClearSelection}" Margin="0,0,10,4" IsEnabled="{Binding HasSelection}" />
+        <CheckBox Content="{Binding Labels.LogX}" IsChecked="{Binding LogX}" IsEnabled="{Binding CanSelect}" Margin="0,0,8,4" />
+        <CheckBox Content="{Binding Labels.LogY}" IsChecked="{Binding LogY}" IsEnabled="{Binding CanSelect}" Margin="0,0,8,4" />
+        <CheckBox Content="{Binding Labels.ShowMarkers}" IsChecked="{Binding ShowMarkers}" IsEnabled="{Binding CanSelect}" Margin="0,0,8,4" />
+        <CheckBox Content="{Binding Labels.ShowMinima}" IsChecked="{Binding ShowMinima}" IsEnabled="{Binding CanSelect}" Margin="0,0,12,4" />
+        <Button x:Name="ExportCsvButton" Content="{Binding Labels.ExportCsv}" Margin="0,0,6,4" IsEnabled="{Binding CanExport}" />
+        <Button x:Name="ExportJsonButton" Content="{Binding Labels.ExportJson}" Margin="0,0,6,4" IsEnabled="{Binding CanExport}" />
+        <Button x:Name="ExportPngButton" Content="{Binding Labels.ExportPng}" Margin="0,0,0,4" IsEnabled="{Binding CanExport}" />
+      </WrapPanel>
+
+      <Border Grid.Row="3" BorderBrush="Gray" BorderThickness="1" CornerRadius="4" ClipToBounds="True">
+        <plot:CurvePlotControl x:Name="PlotControl" />
+      </Border>
+    </Grid>
+
+    <!-- Right side inspector: selection, export status, notices, and provenance -->
+    <Border Grid.Column="1" BorderBrush="Gray" BorderThickness="1" CornerRadius="6" Padding="10">
+      <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Spacing="10">
+          <StackPanel Spacing="4">
+            <TextBlock Text="{Binding SelectionText}" FontWeight="SemiBold" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding Labels.SelectionHint}" FontSize="12" Opacity="0.75" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding ExportStatusText}" FontSize="12" TextWrapping="Wrap" />
+          </StackPanel>
+
+          <Border BorderBrush="Gray" BorderThickness="0,1,0,0" Padding="0,8,0,0" IsVisible="{Binding HasResultNotice}">
+            <StackPanel Spacing="3">
+              <TextBlock Text="{Binding ResultNoticeHeading}" FontWeight="SemiBold" FontSize="12" />
+              <TextBlock Text="{Binding ResultNotice}" FontSize="12" TextWrapping="Wrap" Opacity="0.85" />
+            </StackPanel>
+          </Border>
+
+          <Border BorderBrush="Gray" BorderThickness="0,1,0,0" Padding="0,8,0,0">
+            <StackPanel Spacing="5">
+              <TextBlock Text="{Binding Labels.ProvenanceHeading}" FontWeight="SemiBold" />
+              <ItemsControl ItemsSource="{Binding ProvenanceRows}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="curves:ProvenanceRow">
+                    <StackPanel Margin="0,0,0,4" Spacing="1">
+                      <TextBlock Text="{Binding Label}" FontSize="11" Opacity="0.7" TextWrapping="Wrap" />
+                      <TextBlock Text="{Binding Value}" FontSize="12" TextWrapping="Wrap" />
+                    </StackPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <TextBlock Text="{Binding FixedUnits}" FontSize="12" FontWeight="Medium" Opacity="0.9" TextWrapping="Wrap" />
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </ScrollViewer>
+    </Border>
+  </Grid>
+</UserControl>
