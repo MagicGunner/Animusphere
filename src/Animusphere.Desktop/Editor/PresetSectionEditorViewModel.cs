@@ -20,6 +20,16 @@ public sealed class PresetSectionEditorViewModel : ObservableEditorObject
         PresetSectionKind.LippedChannel
     ]);
 
+    private static readonly IReadOnlyList<PresetSectionKind> SupportedOpenPresets = Array.AsReadOnly([
+        PresetSectionKind.Channel,
+        PresetSectionKind.LippedChannel
+    ]);
+
+    private static readonly IReadOnlyList<PresetSectionKind> SupportedClosedPresets = Array.AsReadOnly([
+        PresetSectionKind.RoundedCornerSquareTube,
+        PresetSectionKind.RectangularTube
+    ]);
+
     private static readonly IReadOnlyList<CornerRadiusBasis> SupportedCornerBases = Array.AsReadOnly([
         CornerRadiusBasis.OuterRadius,
         CornerRadiusBasis.MidlineRadius
@@ -72,6 +82,20 @@ public sealed class PresetSectionEditorViewModel : ObservableEditorObject
     public event EventHandler<string>? InputChanged;
 
     public IReadOnlyList<PresetSectionKind> AvailablePresets => SupportedPresets;
+
+    public IReadOnlyList<PresetSectionKind> AvailableOpenPresets => SupportedOpenPresets;
+
+    public IReadOnlyList<PresetSectionKind> AvailableClosedPresets => SupportedClosedPresets;
+
+    public bool IsClosedPreset => _selectedPreset is PresetSectionKind.RectangularTube or PresetSectionKind.RoundedCornerSquareTube;
+
+    internal void NotifyExternalSectionDraftModified(string reason)
+    {
+        if (!_suppressChangeNotification)
+        {
+            InputChanged?.Invoke(this, reason);
+        }
+    }
 
     public IReadOnlyList<CornerRadiusBasis> AvailableCornerRadiusBases => SupportedCornerBases;
 
