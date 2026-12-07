@@ -1,5 +1,11 @@
 # Animusphere 项目状态
 
+## 2026-12-07 · P3 接管完成，G3-R 已签发
+
+总控树 `D:/00-Code/Animusphere-integration-p3`、`codex/integration-p3` 核验时干净，HEAD 与 `p3-handover-base` 同为 `6788e104c4d0aca77995f77c181cfc1deaab2b59`。G3-R 现有树核验时干净，HEAD 与 `g3-r-base` 一致。Alpha 2 Windows x64 产品标签和便携入口 SHA-256 与签署记录一致，本次沿用既有实测。P2 工程验收仍开放。
+
+当前仅 G3-R 可开工。N2、B、K 与产品端到端分别等待签发。优先评估开口截面的受限发布，独立验收、生产批准及产品实跑三项齐备后才开放。当前自主 FSM 和公开主轴入口继续锁定。[启动配置](NEXT_TASKS.md) · [路线](07-roadmap.md) · [准入决策](adr/ADR-0010-p3.md)
+
 ## 2026-12-07 · Alpha 2 Windows 内部便携版已交付，P2 工程验收开放
 
 产品标签 alpha2-product-release 指向 f099bdeab41d452791b1b734e15c354c019fd544。Windows 实包已通过工程重开、双语草稿保护、官方数据 1000 对与 76000 分量及曲线/三维联动。A-01-R、G3、CERT-R 已按内部试验范围集成。普通 FSM 与公开主轴入口锁定。下一步仅 G3-R 已签发。[最终验收](reviews/alpha2/FINAL.md) · [P3 总控交接](handover/P3.md) · [试用方法](reviews/alpha2/PRODUCT-TRIAL.md)

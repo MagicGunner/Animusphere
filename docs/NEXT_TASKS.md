@@ -2,18 +2,35 @@
 
 ## 2026-12-07 · P3 当前签发
 
-第二批七项任务均已结束。产品交付 Alpha 2，本轮没有开动下游开发。[验收与完整提交](reviews/alpha2/FINAL.md) · [基线及可复制指令](handover/P3.md)
+[签署交接](handover/P3.md) · [Alpha 2 最终验收](reviews/alpha2/FINAL.md) · [P3 准入决策](adr/ADR-0010-p3.md)
 
-|顺序|任务与执行方|开工条件及检出|
+总控沿用 `D:/00-Code/Animusphere-integration-p3`、`codex/integration-p3`。接管基线 `p3-handover-base` 为 `6788e104c4d0aca77995f77c181cfc1deaab2b59`。当前只有 G3-R 可开工。其余路径及分支供签发时核对，完整 SHA 由总控届时书面确认。
+
+|顺序|任务与执行方|基点、分支和开工条件|
 |---|---|---|
-|1|[G3-R](agents/G3-R.md) · Antigravity / Gemini Pro High|已签 g3-r-base = d8f8ef602e5e1f96e194240f9c55e3b7224788e0；codex/g3-r；D:/00-Code/Animusphere-Worktrees/Animusphere-g3-r|
-|2|[N2](agents/N2.md) · Codex Astra High，疑难复核 Extra High|G3-R 集成审查通过且其他原前置齐备后，签发唯一 B-N；独立复核三平台与工程适用域|
-|3|[B](agents/B.md) · Codex Astra Extra High|N2 通过规定门槛，逐域审定、部署和锁策略获批后实施生产接线并签 B-K|
-|4|[K](agents/K.md) · Antigravity / Gemini Pro High，Codex 独立验收|D/E/F/J、双轴及正式后端准入齐备，B-K 签发后实施普通 FSM 闭环|
+|1|[G3-R](agents/G3-R.md) · Antigravity / Gemini Pro High|已签 `g3-r-base`。复用现有树，启动指令见下方。|
+|2|[N2](agents/N2.md) · Codex Astra Extra High|待签 B-N。计划 `codex/n2`，须包含经审查集成的 G3-R、B2、A-01-R、J-R、CERT-R、G3、C-R、N2-PRE 所需材料。按原强制例全量复核，提交三 RID、实际原对、拒绝和逐域建议；白名单以 N2 任务书为准。|
+|3|[B 生产准入](agents/B.md) · Codex Astra|待签生产准入起点。拟沿用 `codex/b` 的 B 职责，正式签发时核对既有树和明确白名单。输入为 N2 的独立通过范围、三平台证据及生产 ABI、供应链与部署审查。B 与总控批准生产接线、拒绝策略和授权域后签 B-K。|
+|4|[K](agents/K.md) · Antigravity / Gemini Pro High|待签 B-K，计划 `codex/k`。D/E/F/J、双轴与生产后端均须具备相应范围证据。按任务书实现普通 FSM 编排、长度扫描、模态还原、取消和来源，保持发布锁。|
+|5|Alpha 3 端到端 · Codex Astra 独立验收及集成|K 经审查集成后，另签产品完整 SHA。按 ADR-0010 实跑并交付通过的模型、工况及平台，书面授权后才开放相应自主入口。|
 
-总控沿用 codex/integration-p3。第 2 至 4 项等书面 SHA，历史树暂留原址，Copilot 备用。下文为历史分配记录。
+Codex Sol 负责调度、文档、Git 和常规审查。Codex Astra 负责架构、核心数学审查和正式集成。Extra High 保留给关键数值问题及 N2。Antigravity 负责开发和测试，Copilot 备用。独立且已签发的任务通常并行 2 至 3 项，本链按依赖顺序执行。
 
-## 后续任务调度
+### G3-R 可复制启动配置
+
+```text
+执行方 Antigravity / Gemini Pro High。只执行 Animusphere G3-R。
+工作树 D:/00-Code/Animusphere-Worktrees/Animusphere-g3-r，分支 codex/g3-r。
+在该工作树运行 git worktree list、git branch --show-current、git status --short --branch，以及 git rev-parse HEAD 'g3-r-base^{commit}'。两 SHA 均应为 d8f8ef602e5e1f96e194240f9c55e3b7224788e0。发现差异或已有改动先报告并保留现场。
+先读本树 AGENTS.md、docs/agents/G3-R.md，以及总控树 docs/handover/P3.md、docs/reviews/alpha2/FINAL.md。按 G3-R 白名单把已验证的 CERT-R 认证接入隔离 C# 原型。先盲跑八个 G2 缺口、实际 J 闭口 C-C 原对和边界反例，再做原任务书全量及 ABI/故障回归。比较原字节、全谱、完整簇、原式残差、拒绝和资源护栏，逐平台记录实跑、Blocked 或 NotRun。
+只写 experiments/G3/src/Animusphere.Experiments.G3/ 内认证逻辑及调用点、experiments/G3-R/ 和 docs/tasks/G3-R/；保留历史证据、原矩阵、冻结基准和产品锁。记录完整基点、提交、环境、命令与退出状态、证据路径和未通过范围。仅本地提交，交付即停，等待 B-N 签发。
+```
+
+## 历史任务分配
+
+以下内容为先前批次记录。当前开工条件以本页首节为准。
+
+### 后续任务调度（历史）
 
 后续新签发的开发任务默认由 Antigravity 实施。Codex 负责架构决策、核心数学审查、独立数值验收、阶段集成和软件发布验收。Copilot 仅作备用。旧任务表的工具建议作为签发时记录保留，后续开工指令按本节分工。
 

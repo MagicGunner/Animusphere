@@ -1,10 +1,8 @@
 # Animusphere · 结构工程软件路线图与 CUFSM 首版规划
 
-[双线产品路线](docs/07-roadmap.md) · [Alpha 2 桌面架构](docs/adr/ADR-0008-dual-track.md) · [P2 数值研发](docs/research/p2-route.md)。Alpha 2 先交统一软件及冻结参考联动，Alpha 3 才开放经审定的自主计算。
+[阶段路线](docs/07-roadmap.md) · [第一阶段需求](docs/01-requirements.md) · [P3 准入决策](docs/adr/ADR-0010-p3.md) · [当前任务](docs/NEXT_TASKS.md)。第一阶段目标为独立、跨平台的 CUFSM 核心功能等效软件，Alpha 3 优先交付获准范围的普通 FSM 自主计算。
 
-[Windows Alpha 1 试用](docs/reviews/alpha1/TRIAL.md) · [P2 验收与便携包位置](docs/reviews/alpha1/README.md) · [当前任务](docs/NEXT_TASKS.md)。内部试用已交，工程求解仍锁定。
-
-当前为 0.1.0-alpha.1 开发版本。查看[项目状态](docs/PROJECT_STATUS.md)、[独立复验](docs/reviews/p2/README.md)和[下一批指令](docs/NEXT_TASKS.md)。首版服务个人开发和内部工程验证。核心计算可独立离线运行，桌面优先 Windows x64 与 macOS ARM64，Linux x64 验证无界面核心。
+[Alpha 2 Windows x64 内部试用](docs/reviews/alpha2/PRODUCT-TRIAL.md)已交付。自主 FSM 和公开主轴入口仍锁定。[项目状态](docs/PROJECT_STATUS.md)记录独立验收与工程状态。目标平台为 Windows x64 与 macOS ARM64 桌面及 Linux x64 无界面核心。
 
 根解决方案为 Animusphere.slnx。换机与进度见[协作指南](docs/handoff.md)。
 
