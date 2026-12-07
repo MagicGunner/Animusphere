@@ -1,0 +1,30 @@
+{
+  "directory": "D:/00-Code/Animusphere-Evidence/N2/22d32ce-round-2-win-x64-9874e19c",
+  "payloadFiles": 1137,
+  "payloadBytes": 176956353,
+  "manifest": "all-files.csv",
+  "manifestSHA256": "9032987f5fc8ab32e42024dd530bd6904d57332ea116401f913156aae3e93d92",
+  "head": "22d32ce0021a1462f170935a72e0c7558c6afb66",
+  "tested": "b4ecf61192b071c847106e5798c4dfd0948f48c8",
+  "decisionExit": 1,
+  "selected": {
+    "budget.json": "ba45e2f8b95ee2e26c0e69fb7d3e35b4504d50bd58d72420378e0ef69e79b1b5",
+    "decision.json": "a752e4464554a8d5173eaaca7b00c16b77f60b82d09fb9b0e7b55fc29e4bc758",
+    "endpoints.json": "f630e3aeab2c19969a58d10630304612a33de635474efad5e565f704f5c1c4b7",
+    "full-clusters.json": "b2c7a4de0cd2b1db29d30d597676fa3b038a3e6e01a67d430264846efd3cbcf8",
+    "independent.jsonl": "e07bccbe4bb9e7a80657fbbbd1050001b83895ec4635cbb2ccbeb4b70e7b5395",
+    "layer-trx/layers.trx": "58012bc79ff1001bf321ce30a155de3bdc4edbd737b78cad178add8fa4bf8e1d",
+    "layer-witness.json": "0d84b871c48507e9219accc978e139e2566db37cc85555508ad1afab7662f6e7",
+    "pairs.json": "741fe48e2de63ec4b7e522044b6d4de04263a949ca05048551448491c26348ca",
+    "replay.log": "0176cb25788a3456b5b40545c47cd7471e560c6ed709f70ce66b13aa5a214490",
+    "resources.json": "462e5dc9637d528953d57498941ea990835b33ffd8f648e0ab32647e8a46345a",
+    "run/commands.jsonl": "0dcec737382a70d9397ea64c303a84eeb463924b5a896c5a5888c8f123590657",
+    "separate/abi/abi_and_counterexamples.json": "95d3cdc1df4d2f7b1336860de65a9c1923ab13f60f6613634c9b15c937cf4cf2",
+    "separate/commands.jsonl": "4a99986ba8f9cf3eb98e3c72812d8bd64dc3c8b8255450939ff09d06840cd7e9",
+    "separate/gaps/g3r_boundary_suite.json": "0cdbda20b4b9b2ad27db4bed35f28b12f41a9896044526e8ba383f4f72d87d00",
+    "separate/trx/n2.trx": "32f5b6cd3f81035d83a3e26781adc05612d2489b30e318b253d2c0c12d4fcd03",
+    "source-check.json": "89950964a35a4ea618e1a296cee2f377cd223c4631e67d8222dd73d942071056",
+    "target-witness.json": "6f5ee40d9a6616181c545e1d91f4959c9679e7a38fd770106daee54f6c60b85e",
+    "tools.json": "d0a49b4280a91c2a448649c1ab756374628d4715c7a383d5826e5f2a555e0a05"
+  }
+}

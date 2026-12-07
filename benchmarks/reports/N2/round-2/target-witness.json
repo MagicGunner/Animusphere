@@ -1,0 +1,130 @@
+{
+ "average_ssPureBending1kNmL3000mmM123": {
+  "index": 89,
+  "column": 31,
+  "value": 6.954294496095077e+24,
+  "K": "986a05d58ee9eb72c2c6fb388b0da37df1dfca4970cba102824034359fd5f7e9",
+  "Kg": "d4ae8f8445f350125e51afa4f20706e3ba9d2b2f617ccf100a3b10fca3131611",
+  "counts": [
+   48,
+   42,
+   6,
+   0
+  ],
+  "basisRankRL": [
+   96,
+   96
+  ],
+  "reference": "N2:rational charpoly",
+  "right": {
+   "sortedColumnResidual": "[3.05143853284129809902991115616645852936263490651e-20 +/- 4.32e-68]",
+   "maxFullResidual": "[1.91192611386279769860131268537016519729843687277e-18 +/- 2.24e-66]",
+   "colSha": "cc13e3b15146bbb943a746e8ff1cf8b9fbfd72b44d50d13c72377d0dfc72e627",
+   "fullBasisSha": "80e8395f8d785d116bf150e5b8939ef2f401b4df6c8017d7385bc4feeaf7a102",
+   "mac": 1.0,
+   "exactKernelMacAngleRankRatio": [
+    1.0,
+    2.1210606405157506e-15,
+    0.038433164028803174
+   ]
+  },
+  "left": {
+   "sortedColumnResidual": "[4.03653343669664486887981832155941582052113751655e-20 +/- 1.96e-68]",
+   "maxFullResidual": "[2.21705966341689743164302545964681719407043088314e-18 +/- 4.81e-66]",
+   "colSha": "61a9ecbb64a781e5b264df86d2bc98f5773b27a5e553401bc71444b19fdc2cb6",
+   "fullBasisSha": "ea93727c6b34768aceddd303e723b9b4ce6600ecb0798ee0342ebd936d701f8f",
+   "mac": 1.0,
+   "exactKernelMacAngleRankRatio": [
+    1.0,
+    2.1210483188853237e-15,
+    0.038433164028803174
+   ]
+  },
+  "claimedRL": [
+   3.0887118656521483e-18,
+   3.778382953838286e-18
+  ]
+ },
+ "raw_ssPureBending1kNmL3000mmM123": {
+  "index": 89,
+  "column": 31,
+  "value": 6.954294496095077e+24,
+  "K": "986a05d58ee9eb72c2c6fb388b0da37df1dfca4970cba102824034359fd5f7e9",
+  "Kg": "02f977507ecca35f1c97eac8a11ee0127adf6020b6eb86f51f53320bc9f2a491",
+  "counts": [
+   48,
+   42,
+   6,
+   0
+  ],
+  "basisRankRL": [
+   96,
+   96
+  ],
+  "reference": "N2:rational charpoly",
+  "right": {
+   "sortedColumnResidual": "[3.37721677183899592247350530676051112022024823547e-20 +/- 2.15e-68]",
+   "maxFullResidual": "[1.91192611386279769859972400412438567503143278157e-18 +/- 9.30e-68]",
+   "colSha": "da4f91de678d01237487be5c028cdddbc11ffd4f2679fec69cc500540dc159d9",
+   "fullBasisSha": "50d9aa490472c8bcf20beefc53ce03874ea4e8a2eabec5b04f78317caec8bf4c",
+   "mac": 1.0,
+   "exactKernelMacAngleRankRatio": [
+    1.0,
+    2.1210606405157506e-15,
+    0.038433164028803174
+   ]
+  },
+  "left": {
+   "sortedColumnResidual": "[4.03653343669664486881188486636069745265790782738e-20 +/- 8.70e-69]",
+   "maxFullResidual": "[2.21705966341689743172073735536735601439323348239e-18 +/- 3.00e-66]",
+   "colSha": "61a9ecbb64a781e5b264df86d2bc98f5773b27a5e553401bc71444b19fdc2cb6",
+   "fullBasisSha": "9c234960853fcf963c3afb6123bf8c52b52f2ab21dad0114c8f384bdfe31e11e",
+   "mac": 1.0,
+   "exactKernelMacAngleRankRatio": [
+    1.0,
+    2.1210483188853237e-15,
+    0.038433164028803174
+   ]
+  },
+  "claimedRL": [
+   3.0887118656521483e-18,
+   3.778382953838286e-18
+  ]
+ },
+ "J_J_Official_len_100": {
+  "index": 70,
+  "column": 7,
+  "value": 662783412.3227866,
+  "K": "ac5075e3e57335dc0aebe895fe21f386259766649d3a2ad714b768ea09bd490c",
+  "Kg": "835bc35f5a582b6419acc51db01becabce504010b61ae641814cc3112d6f533c",
+  "counts": [
+   76,
+   0,
+   0,
+   0
+  ],
+  "basisRankRL": [
+   76,
+   76
+  ],
+  "reference": "N2:Arb simple",
+  "right": {
+   "sortedColumnResidual": "[7.03019201460791123984888735688500788386436016084e-17 +/- 1.82e-66]",
+   "maxFullResidual": "[3.38560062713810518173315863069408103240789918088e-16 +/- 2.82e-64]",
+   "colSha": "c0243161539d3e99a2e0a64dcaf37ef40724c71e0fcb97e537109b54f3c4f010",
+   "fullBasisSha": "6c617af5381dcedb3a89679fd7b22d909653a595e3699e86e8849c997bcd0f0e",
+   "mac": 0.9999999999999609
+  },
+  "left": {
+   "sortedColumnResidual": "[1.30726315253708836510491198160658089502851631019e-16 +/- 9.34e-65]",
+   "maxFullResidual": "[1.96084960786700455387445337054018011915306640787e-16 +/- 4.47e-64]",
+   "colSha": "77e0f62fe0df1ba47620650dbb6bb04a53ad50a328178defa0fb05a1b92e3b0f",
+   "fullBasisSha": "ffb4627fbd5ba2da0ba0d2627eea5df3f6a0dff6d08290b7aa46f787a5c3f8fe",
+   "mac": 0.9999999999999414
+  },
+  "claimedRL": [
+   3.3966317226764546e-16,
+   1.9645140339344925e-16
+  ]
+ }
+}
