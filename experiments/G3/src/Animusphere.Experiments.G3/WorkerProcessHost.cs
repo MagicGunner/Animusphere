@@ -28,7 +28,10 @@ public sealed record NativeRunResponse(
     long WorkerPeakJobCommitBytes,
     bool InputsVerifiedUnchanged,
     double[]? OutputBuffer,
-    string? ErrorMessage);
+    string? ErrorMessage)
+{
+    public string FailureStage { get; init; } = "Solve";
+}
 
 public interface INativeAbiRunner : IDisposable
 {
@@ -713,10 +716,39 @@ public sealed class IsolatedNativeWorkerClient : INativeAbiRunner
     internal bool LastExitConfirmed { get; private set; }
     internal int? LastExitedPid { get; private set; }
     private bool _quarantined;
+    private bool _disposed;
+    private Process? _unconfirmedExit;
+
+    internal bool RequiresRecovery => _disposed || _quarantined || _worker is { HasExited: true };
+
+    internal bool TryRecoverCertification(G3BudgetV1 budget)
+    {
+        if (_disposed) return false;
+        TearDownWorker();
+        if (_unconfirmedExit is { } pending)
+        {
+            if (!pending.WaitForExit(0) || !ConfirmExit(pending)) return false;
+            LastExitedPid = pending.Id;
+            LastExitConfirmed = true;
+            pending.Dispose();
+            _unconfirmedExit = null;
+        }
+        if (_worker != null || _job != null || _reader != null || _writer != null ||
+            _stdinStream != null || _stdoutStream != null || _activeJobLimitBytes != 0 ||
+            !ResourceGuard.CheckCurrentProcessTreeBudget(Math.Min(budget.MaxWorkerTreePeakBytes, _budget.MaxWorkerTreePeakBytes), 0, out _, out _))
+            return false;
+        _cachedProbe = null;
+        LastCallTimeline = null;
+        LastLaunchTimeline = null;
+        _quarantined = false;
+        return true;
+    }
 
     private void EnsureWorkerStarted(ulong? overrideJobLimitBytes = null, ulong plannedStageBytes = 0UL)
     {
-        if (_quarantined) throw new InvalidOperationException("WorkerExitUnconfirmed");
+        if (_disposed) throw new ObjectDisposedException(nameof(IsolatedNativeWorkerClient));
+        if (_worker is { HasExited: true }) _quarantined = true;
+        if (_quarantined) throw new InvalidOperationException("WorkerRecoveryRequired");
         ulong desiredLimit = overrideJobLimitBytes.HasValue
             ? Math.Min(_budget.MaxWorkerTreePeakBytes, overrideJobLimitBytes.Value)
             : _budget.MaxWorkerTreePeakBytes;
@@ -878,7 +910,7 @@ public sealed class IsolatedNativeWorkerClient : INativeAbiRunner
     public LoadedNativeLibraryInfo? CapabilityProbe(CancellationToken ct = default)
     {
         ct.ThrowIfCancellationRequested();
-        if (_cachedProbe is not null && _worker is not null && !_worker.HasExited)
+        if (!RequiresRecovery && _cachedProbe is not null && _worker is not null)
             return _cachedProbe;
 
         EnsureWorkerStarted();
@@ -891,7 +923,7 @@ public sealed class IsolatedNativeWorkerClient : INativeAbiRunner
             if (status != 0)
             {
                 string err = _reader.ReadString();
-                TearDownWorker();
+                InvalidateWorker();
                 throw new InvalidOperationException($"Worker capability probe failed: {err}");
             }
 
@@ -917,7 +949,7 @@ public sealed class IsolatedNativeWorkerClient : INativeAbiRunner
         }
         catch
         {
-            TearDownWorker();
+            InvalidateWorker();
             throw;
         }
     }
@@ -964,7 +996,7 @@ public sealed class IsolatedNativeWorkerClient : INativeAbiRunner
         }
         catch (Exception)
         {
-            TearDownWorker();
+            InvalidateWorker();
             ct.ThrowIfCancellationRequested();
             if (guard.IsCancellationRequested || sw.Elapsed.TotalMilliseconds >= _budget.SingleFp64TimeoutMs)
                 throw new TimeoutException("WorkspaceQueryDeadline");
@@ -1088,7 +1120,7 @@ public sealed class IsolatedNativeWorkerClient : INativeAbiRunner
                 byte[] actualHash = SHA256.HashData(outRaw);
                 if (!actualHash.AsSpan().SequenceEqual(expectedHash))
                 {
-                    TearDownWorker();
+                    InvalidateWorker();
                     return new NativeRunResponse(
                         (int)NativeReturnCode.InternalError, int.MinValue, 0, 0, workBytes,
                         sw.Elapsed.TotalMilliseconds, workerWset, 0, false, null, "IPC output SHA-256 mismatch.");
@@ -1104,7 +1136,7 @@ public sealed class IsolatedNativeWorkerClient : INativeAbiRunner
             // Reject unknown return codes per B2 abi.md.
             if (rc < 0 || rc > 7)
             {
-                TearDownWorker();
+                InvalidateWorker();
                 return new NativeRunResponse(
                     (int)NativeReturnCode.InternalError, info, 0, 0, workBytes,
                     sw.Elapsed.TotalMilliseconds, workerWset, 0, inputsUnchanged, null,
@@ -1129,17 +1161,17 @@ public sealed class IsolatedNativeWorkerClient : INativeAbiRunner
         }
         catch (OperationCanceledException)
         {
-            TearDownWorker();
+            InvalidateWorker();
             throw;
         }
         catch (TimeoutException)
         {
-            TearDownWorker();
+            InvalidateWorker();
             throw;
         }
         catch (Exception ex)
         {
-            TearDownWorker();
+            InvalidateWorker();
             if (ct.IsCancellationRequested || timedOutOrCancelled == 1)
                 throw new OperationCanceledException("Native worker cancelled during execution.", ex, ct);
             if (timedOutOrCancelled == 2)
@@ -1228,6 +1260,7 @@ public sealed class IsolatedNativeWorkerClient : INativeAbiRunner
         }
         catch (Exception ex)
         {
+            _quarantined = true;
             outPeakWset = 0;
             outPeakJob = 0;
             failureStatus = SpectrumCertificationStatus.RefusedResourceBudget;
@@ -1525,7 +1558,7 @@ public sealed class IsolatedNativeWorkerClient : INativeAbiRunner
             var (hw, pj) = ReadWorkerMemoryPeaks();
             outPeakWset = hw;
             outPeakJob = pj;
-            TearDownWorker();
+            InvalidateWorker();
             double reapedMs = callSw.Elapsed.TotalMilliseconds;
 
             int signal = Volatile.Read(ref timedOutOrCancelled);
@@ -1636,6 +1669,12 @@ public sealed class IsolatedNativeWorkerClient : INativeAbiRunner
         catch { }
     }
 
+    private void InvalidateWorker()
+    {
+        _quarantined = true;
+        TearDownWorker();
+    }
+
     private void TearDownWorker()
     {
         Process? proc;
@@ -1697,11 +1736,18 @@ public sealed class IsolatedNativeWorkerClient : INativeAbiRunner
                 LastExitConfirmed = false;
             }
             _quarantined |= !LastExitConfirmed;
-            proc.Dispose();
+            if (LastExitConfirmed) proc.Dispose();
+            else _unconfirmedExit = proc;
         }
     }
 
-    public void Dispose() => TearDownWorker();
+    public void Dispose()
+    {
+        _disposed = true;
+        TearDownWorker();
+        _unconfirmedExit?.Dispose();
+        _unconfirmedExit = null;
+    }
 
     private static int ValidateRun(NativeOp op, int n, int ld, ulong kCount, ulong kgCount, int maxOrder)
     {
@@ -2113,7 +2159,7 @@ public sealed class IsolatedNativeWorkerClient : INativeAbiRunner
                     if (swCall.Elapsed.TotalMilliseconds >= timeoutMs) throw new TimeoutException("WorkspaceQueryDeadline");
                     if (qrc != 0)
                     {
-                        return new NativeRunResponse(qrc, qInfo, 0, 0, workBytes, sw.Elapsed.TotalMilliseconds, 0, 0, true, null, $"WorkspaceQueryFailed({(NativeReturnCode)qrc})");
+                        return new NativeRunResponse(qrc, qInfo, 0, 0, workBytes, sw.Elapsed.TotalMilliseconds, 0, 0, true, null, $"WorkspaceQueryFailed({(NativeReturnCode)qrc})") { FailureStage = "Query" };
                     }
                 }
 

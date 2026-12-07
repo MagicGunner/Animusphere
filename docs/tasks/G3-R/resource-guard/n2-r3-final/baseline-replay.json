@@ -1,0 +1,299 @@
+{
+  "commit": "230baa09e08ce9558aecd161b09be7abccb692ea",
+  "allocation": [
+    {
+      "id": "solve-allocation-first",
+      "status": "RefusedResourceBudget",
+      "published": 0,
+      "reason": "Block0Failed(ExplicitStageBudgetExceeded)",
+      "attempts": [
+        {
+          "SequenceIndex": 1,
+          "BlockId": 0,
+          "BlockOrder": 8,
+          "Tier": 1,
+          "MethodId": "DSYGVD",
+          "OptionsDescription": "ITYPE=1,JOBZ=V,UPLO=L",
+          "SelectionRuleVersion": "ADR0007-CERTR-Tiered-v2",
+          "Outcome": "Refused",
+          "ReasonCode": "ExplicitStageBudgetExceeded",
+          "ElapsedMilliseconds": 8.4502,
+          "WorkspaceBytes": 1856,
+          "WorkerPeakBytes": 34566144,
+          "AbiReturnCode": 4,
+          "LapackInfo": -2147483648,
+          "NextStepBasis": null
+        }
+      ]
+    },
+    {
+      "id": "solve-allocation-second",
+      "status": "RefusedResourceBudget",
+      "published": 0,
+      "reason": "Block0Failed(ExplicitStageBudgetExceeded)",
+      "attempts": [
+        {
+          "SequenceIndex": 1,
+          "BlockId": 0,
+          "BlockOrder": 8,
+          "Tier": 1,
+          "MethodId": "DSYGVD",
+          "OptionsDescription": "ITYPE=1,JOBZ=V,UPLO=L",
+          "SelectionRuleVersion": "ADR0007-CERTR-Tiered-v2",
+          "Outcome": "Escalated",
+          "ReasonCode": "NativeFailure(rc=6,info=1)",
+          "ElapsedMilliseconds": 8.9441,
+          "WorkspaceBytes": 1856,
+          "WorkerPeakBytes": 34545664,
+          "AbiReturnCode": 6,
+          "LapackInfo": 1,
+          "NextStepBasis": "EscalateToTier2DGGEVX"
+        },
+        {
+          "SequenceIndex": 2,
+          "BlockId": 0,
+          "BlockOrder": 8,
+          "Tier": 2,
+          "MethodId": "DGGEVX-N",
+          "OptionsDescription": "BALANC=N,SENSE=B",
+          "SelectionRuleVersion": "ADR0007-CERTR-Tiered-v2",
+          "Outcome": "Refused",
+          "ReasonCode": "ExplicitStageBudgetExceeded",
+          "ElapsedMilliseconds": 5.1218,
+          "WorkspaceBytes": 1792,
+          "WorkerPeakBytes": 34586624,
+          "AbiReturnCode": 4,
+          "LapackInfo": -2147483648,
+          "NextStepBasis": null
+        }
+      ]
+    },
+    {
+      "id": "solve-allocation-subblock",
+      "status": "RefusedResourceBudget",
+      "published": 0,
+      "reason": "Block0Failed(ExplicitStageBudgetExceededInTier3I)",
+      "attempts": [
+        {
+          "SequenceIndex": 1,
+          "BlockId": 0,
+          "BlockOrder": 8,
+          "Tier": 1,
+          "MethodId": "DSYGVD",
+          "OptionsDescription": "ITYPE=1,JOBZ=V,UPLO=L",
+          "SelectionRuleVersion": "ADR0007-CERTR-Tiered-v2",
+          "Outcome": "Escalated",
+          "ReasonCode": "NativeFailure(rc=6,info=1)",
+          "ElapsedMilliseconds": 9.2648,
+          "WorkspaceBytes": 1856,
+          "WorkerPeakBytes": 34557952,
+          "AbiReturnCode": 6,
+          "LapackInfo": 1,
+          "NextStepBasis": "EscalateToTier2DGGEVX"
+        },
+        {
+          "SequenceIndex": 2,
+          "BlockId": 0,
+          "BlockOrder": 8,
+          "Tier": 2,
+          "MethodId": "DGGEVX-N",
+          "OptionsDescription": "BALANC=N,SENSE=B",
+          "SelectionRuleVersion": "ADR0007-CERTR-Tiered-v2",
+          "Outcome": "Escalated",
+          "ReasonCode": "NativeFailure(rc=6,info=1)",
+          "ElapsedMilliseconds": 5.5007,
+          "WorkspaceBytes": 1792,
+          "WorkerPeakBytes": 34598912,
+          "AbiReturnCode": 6,
+          "LapackInfo": 1,
+          "NextStepBasis": "EscalateToTier3HighPrecision"
+        },
+        {
+          "SequenceIndex": 3,
+          "BlockId": 0,
+          "BlockOrder": 8,
+          "Tier": 6,
+          "MethodId": "ExactInvolution",
+          "OptionsDescription": "Generators=2",
+          "SelectionRuleVersion": "ADR0007-CERTR-Tiered-v2",
+          "Outcome": "Refused",
+          "ReasonCode": "ExplicitStageBudgetExceededInTier3I",
+          "ElapsedMilliseconds": 20.0653,
+          "WorkspaceBytes": 0,
+          "WorkerPeakBytes": 0,
+          "AbiReturnCode": null,
+          "LapackInfo": null,
+          "NextStepBasis": null
+        }
+      ]
+    }
+  ],
+  "sameCertifier": [
+    {
+      "repeat": 0,
+      "id": "unconfirmed-timeout",
+      "n": 8,
+      "MaxWorkerTreePeakBytes": 536870912,
+      "status": "RefusedTimeout",
+      "ReasonCode": "SingleNativeStageTimeout(op=Dsygvd,n=8,timeoutMs=100,calls=1)",
+      "PublishedCount": 0,
+      "PublishedLambdas": null,
+      "Attempts": [
+        {
+          "SequenceIndex": 1,
+          "BlockId": 0,
+          "BlockOrder": 8,
+          "Tier": 1,
+          "MethodId": "DSYGVD",
+          "OptionsDescription": "timeoutMs=100",
+          "SelectionRuleVersion": "ADR0007-CERTR-Tiered-v2",
+          "Outcome": "Timeout",
+          "ReasonCode": "SingleNativeStageTimeout(op=Dsygvd,n=8,timeoutMs=100,calls=1)",
+          "ElapsedMilliseconds": 102.85019999999999,
+          "WorkspaceBytes": 0,
+          "WorkerPeakBytes": 0,
+          "AbiReturnCode": null,
+          "LapackInfo": null,
+          "NextStepBasis": "AbortedOnSingleNativeTimeout"
+        }
+      ],
+      "osPid": 41704,
+      "osExited": true,
+      "currentPid": null,
+      "quarantine": true
+    },
+    {
+      "repeat": 0,
+      "id": "next-scalar",
+      "n": 1,
+      "MaxWorkerTreePeakBytes": 536870912,
+      "status": "CertifiedFullSpectrum",
+      "ReasonCode": "Certified(ExactScalar1x1)",
+      "PublishedCount": 1,
+      "PublishedLambdas": [
+        1
+      ],
+      "Attempts": [
+        {
+          "SequenceIndex": 1,
+          "BlockId": 0,
+          "BlockOrder": 1,
+          "Tier": 1,
+          "MethodId": "ExactScalar1x1",
+          "OptionsDescription": "ExactRationalRatio",
+          "SelectionRuleVersion": "ADR0007-CERTR-Tiered-v2",
+          "Outcome": "Certified",
+          "ReasonCode": "ExactScalar",
+          "ElapsedMilliseconds": 2.3539,
+          "WorkspaceBytes": 0,
+          "WorkerPeakBytes": 0,
+          "AbiReturnCode": null,
+          "LapackInfo": null,
+          "NextStepBasis": null
+        }
+      ],
+      "osPid": 41704,
+      "osExited": true,
+      "currentPid": null,
+      "quarantine": true
+    },
+    {
+      "repeat": 0,
+      "id": "next-matrix",
+      "n": 8,
+      "MaxWorkerTreePeakBytes": 536870912,
+      "status": "RefusedResourceBudget",
+      "ReasonCode": "WorkerStartFailed(InvalidOperationException)",
+      "PublishedCount": 0,
+      "PublishedLambdas": null,
+      "Attempts": [],
+      "osPid": 41704,
+      "osExited": true,
+      "currentPid": null,
+      "quarantine": true
+    },
+    {
+      "repeat": 1,
+      "id": "unconfirmed-timeout",
+      "n": 8,
+      "MaxWorkerTreePeakBytes": 536870912,
+      "status": "RefusedTimeout",
+      "ReasonCode": "SingleNativeStageTimeout(op=Dsygvd,n=8,timeoutMs=100,calls=1)",
+      "PublishedCount": 0,
+      "PublishedLambdas": null,
+      "Attempts": [
+        {
+          "SequenceIndex": 1,
+          "BlockId": 0,
+          "BlockOrder": 8,
+          "Tier": 1,
+          "MethodId": "DSYGVD",
+          "OptionsDescription": "timeoutMs=100",
+          "SelectionRuleVersion": "ADR0007-CERTR-Tiered-v2",
+          "Outcome": "Timeout",
+          "ReasonCode": "SingleNativeStageTimeout(op=Dsygvd,n=8,timeoutMs=100,calls=1)",
+          "ElapsedMilliseconds": 111.19259999999998,
+          "WorkspaceBytes": 0,
+          "WorkerPeakBytes": 0,
+          "AbiReturnCode": null,
+          "LapackInfo": null,
+          "NextStepBasis": "AbortedOnSingleNativeTimeout"
+        }
+      ],
+      "osPid": 43456,
+      "osExited": true,
+      "currentPid": null,
+      "quarantine": true
+    },
+    {
+      "repeat": 1,
+      "id": "next-scalar",
+      "n": 1,
+      "MaxWorkerTreePeakBytes": 536870912,
+      "status": "CertifiedFullSpectrum",
+      "ReasonCode": "Certified(ExactScalar1x1)",
+      "PublishedCount": 1,
+      "PublishedLambdas": [
+        1
+      ],
+      "Attempts": [
+        {
+          "SequenceIndex": 1,
+          "BlockId": 0,
+          "BlockOrder": 1,
+          "Tier": 1,
+          "MethodId": "ExactScalar1x1",
+          "OptionsDescription": "ExactRationalRatio",
+          "SelectionRuleVersion": "ADR0007-CERTR-Tiered-v2",
+          "Outcome": "Certified",
+          "ReasonCode": "ExactScalar",
+          "ElapsedMilliseconds": 0.015,
+          "WorkspaceBytes": 0,
+          "WorkerPeakBytes": 0,
+          "AbiReturnCode": null,
+          "LapackInfo": null,
+          "NextStepBasis": null
+        }
+      ],
+      "osPid": 43456,
+      "osExited": true,
+      "currentPid": null,
+      "quarantine": true
+    },
+    {
+      "repeat": 1,
+      "id": "next-matrix",
+      "n": 8,
+      "MaxWorkerTreePeakBytes": 536870912,
+      "status": "RefusedResourceBudget",
+      "ReasonCode": "WorkerStartFailed(InvalidOperationException)",
+      "PublishedCount": 0,
+      "PublishedLambdas": null,
+      "Attempts": [],
+      "osPid": 43456,
+      "osExited": true,
+      "currentPid": null,
+      "quarantine": true
+    }
+  ]
+}

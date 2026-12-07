@@ -824,6 +824,7 @@ internal static class Program
             if (cBatch.Status != SpectrumCertificationStatus.RefusedTimeout || cBatch.ReasonCode != "BatchTimeout" || cBatch.PublishedCount != 0)
                 throw new Exception($"Expired batch deadline expected RefusedTimeout(BatchTimeout), got {cBatch.Status}:{cBatch.ReasonCode}");
 
+            if (!cert.TryRecover(budget)) throw new InvalidOperationException("Batch deadline recovery failed");
             return $"InvalidShape->RefusedGuard; 128x128@64B->RefusedResourceBudget(alloc={alloc}B); 1x1@120B->Certified; TreeCap->RefusedResourceBudget; BatchDeadline->RefusedTimeout";
         });
 
@@ -1274,7 +1275,7 @@ internal static class Program
             var timeline = client.LastCallTimeline;
             bool passed = envelope.Certification.PublishedCount == 0 && envelope.Attempts.Count == 1;
             if (mode == 40)
-                passed &= envelope.Certification.Status == SpectrumCertificationStatus.RefusedResourceBudget &&
+                passed &= envelope.Certification.Status == SpectrumCertificationStatus.RefusedNativeAllocation &&
                     envelope.Attempts[0].AbiReturnCode == 4;
             else
                 passed &= envelope.Certification.Status == SpectrumCertificationStatus.RefusedTimeout &&
@@ -1431,6 +1432,8 @@ internal static class Program
                     $"status={eZero.Certification.Status}, pub={eZero.Certification.PublishedCount}, attempts={eZero.Attempts.Count}, calls={worker.LastCallTimeline?.NativeInvocationCount}",
                     new { status = eZero.Certification.Status.ToString(), eZero.Certification.PublishedCount, eZero.Attempts, timeline = worker.LastCallTimeline });
 
+                if (!cert.TryRecover(budget)) throw new InvalidOperationException("Explicit recovery failed");
+
                 var eOne = cert.Certify(mk, mg, mreq, budget with { SingleFp64TimeoutMs = 1 }, DataSourceKind.FrozenMatlab, "R4_len100_1ms");
                 Record("R4_03_SingleNativeTimeoutOneMs", "R4",
                     eOne.Certification.Status == SpectrumCertificationStatus.RefusedTimeout && eOne.Certification.PublishedCount == 0 &&
@@ -1441,7 +1444,9 @@ internal static class Program
             }
 
             // Pre-cancel, expired batch, in-flight cancel, in-flight batch cutoff, and healthy recovery
+            if (!cert.TryRecover(budget)) throw new InvalidOperationException("Explicit recovery failed");
             var ePreCan = cert.Certify(a8, b8, 1, budget, DataSourceKind.Synthetic, "R4_pre_cancel", ct: new CancellationToken(true));
+            if (!cert.TryRecover(budget)) throw new InvalidOperationException("Explicit recovery failed");
             var eExpBatch = cert.Certify(a8, b8, 1, budget, DataSourceKind.Synthetic, "R4_expired_batch", "runtime", false, null, null, null, DateTime.UtcNow.AddSeconds(-1));
             bool okCtrl = ePreCan.Certification.Status == SpectrumCertificationStatus.Cancelled && ePreCan.Certification.PublishedCount == 0 &&
                 eExpBatch.Certification.Status == SpectrumCertificationStatus.RefusedTimeout && eExpBatch.Certification.PublishedCount == 0;
@@ -1452,9 +1457,11 @@ internal static class Program
                 var (hk, hg, hreq) = MatV5Reader.ReadBlindPencilFromMat(Path.Combine(g2Archive!, "in", "raw_ssPureBending1kNmL3000mmM123.mat"));
                 using var ctsInFlight = new CancellationTokenSource(250);
                 var swCan = Stopwatch.StartNew();
+                if (!cert.TryRecover(budget)) throw new InvalidOperationException("Explicit recovery failed");
                 var eCan = cert.Certify(hk, hg, hreq, budget, DataSourceKind.FrozenMatlab, "R4_inflight_cancel", ct: ctsInFlight.Token);
                 swCan.Stop();
                 var swCut = Stopwatch.StartNew();
+                if (!cert.TryRecover(budget)) throw new InvalidOperationException("Explicit recovery failed");
                 var eCut = cert.Certify(hk, hg, hreq, budget, DataSourceKind.FrozenMatlab, "R4_inflight_batch_cutoff", "runtime", false, null, null, null, DateTime.UtcNow.AddMilliseconds(250));
                 swCut.Stop();
                 Record("R4_05_InFlightCancelAndBatchCutoff", "R4",
@@ -1462,6 +1469,8 @@ internal static class Program
                     eCut.Certification.Status == SpectrumCertificationStatus.RefusedTimeout && eCut.Certification.PublishedCount == 0 && swCut.Elapsed.TotalMilliseconds < 1500.0,
                     $"inFlightCancel={eCan.Certification.Status}({swCan.Elapsed.TotalMilliseconds:F1}ms,pub=0); inFlightBatch={eCut.Certification.Status}({swCut.Elapsed.TotalMilliseconds:F1}ms,pub=0)");
             }
+
+            if (!cert.TryRecover(budget)) throw new InvalidOperationException("Explicit recovery failed");
 
             var eRec = cert.Certify(a8, b8, 1, budget, DataSourceKind.Synthetic, "R4_healthy_recovery");
             Record("R4_06_HealthyRecoveryAfterTimeoutsAndRefusals", "R4",
