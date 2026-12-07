@@ -213,12 +213,16 @@ public sealed class G3OnlineCertifier
                 kOriginal, kgOriginal, requestedModes, budget, _capability,
                 dataSource, caseLabel, sourceCommitOrArchive,
                 isDerivedSymmetrizedCopy, sourceKSha256, sourceKgSha256, dofReductionDigest,
-                remMs, stageAccounting.TotalExplicitBytes, ct,
+                effectiveDeadlineUtc, stageAccounting.TotalExplicitBytes, ct,
                 out var failStatus, out string failReason, out long peakWset, out long peakJob,
                 out var timedOutAttempt);
 
             if (workerEnv is not null)
             {
+                if (ct.IsCancellationRequested)
+                    return RefuseEarly(SpectrumCertificationStatus.Cancelled, "Cancelled", n);
+                if (DateTime.UtcNow >= effectiveDeadlineUtc || swTotal.ElapsedMilliseconds >= budget.FullPairTimeoutMs)
+                    return RefuseEarly(SpectrumCertificationStatus.RefusedTimeout, "PublicationDeadline", n);
                 var updated = workerEnv.Certification with
                 {
                     TotalElapsedMilliseconds = swTotal.Elapsed.TotalMilliseconds
@@ -1317,7 +1321,7 @@ public sealed class G3OnlineCertifier
                 maxWorkerWset = Math.Max(maxWorkerWset, res1.WorkerPeakWorkingSetBytes);
                 maxWorkerJob = Math.Max(maxWorkerJob, res1.WorkerPeakJobCommitBytes);
 
-                if (res1.ReturnCode == (int)NativeReturnCode.CapacityOrBudgetError)
+                if (res1.ReturnCode is (int)NativeReturnCode.CapacityOrBudgetError or (int)NativeReturnCode.AllocFailed)
                 {
                     attempts.Add(new(++seq, blockId, nb, CertificationTier.Tier1SymmetricReciprocalOnline, "DSYGVD",
                         "ITYPE=1,JOBZ=V,UPLO=L", SelectionRuleVersion, "Refused",
@@ -1470,7 +1474,7 @@ public sealed class G3OnlineCertifier
             maxWorkerWset = Math.Max(maxWorkerWset, res2.WorkerPeakWorkingSetBytes);
             maxWorkerJob = Math.Max(maxWorkerJob, res2.WorkerPeakJobCommitBytes);
 
-            if (res2.ReturnCode == (int)NativeReturnCode.CapacityOrBudgetError)
+            if (res2.ReturnCode is (int)NativeReturnCode.CapacityOrBudgetError or (int)NativeReturnCode.AllocFailed)
             {
                 attempts.Add(new(++seq, blockId, nb, CertificationTier.Tier2HomogeneousQzOnline, "DGGEVX-N",
                     "BALANC=N,SENSE=B", SelectionRuleVersion, "Refused",
@@ -1941,7 +1945,7 @@ public sealed class G3OnlineCertifier
                                     budget.MaxWorkCapBytes, remMs, ct);
                                 maxWorkerWset = Math.Max(maxWorkerWset, r1.WorkerPeakWorkingSetBytes);
                                 maxWorkerJob = Math.Max(maxWorkerJob, r1.WorkerPeakJobCommitBytes);
-                                if (r1.ReturnCode == (int)NativeReturnCode.CapacityOrBudgetError)
+                                if (r1.ReturnCode is (int)NativeReturnCode.CapacityOrBudgetError or (int)NativeReturnCode.AllocFailed)
                                     return (null, SpectrumCertificationStatus.RefusedResourceBudget, r1.ErrorMessage ?? "ExplicitStageBudgetExceededInTier3I");
                                 if (r1.ReturnCode == 0 && r1.OutputBuffer is not null)
                                 {
@@ -1981,7 +1985,7 @@ public sealed class G3OnlineCertifier
                                     budget.MaxWorkCapBytes, remMs, ct);
                                 maxWorkerWset = Math.Max(maxWorkerWset, r2.WorkerPeakWorkingSetBytes);
                                 maxWorkerJob = Math.Max(maxWorkerJob, r2.WorkerPeakJobCommitBytes);
-                                if (r2.ReturnCode == (int)NativeReturnCode.CapacityOrBudgetError)
+                                if (r2.ReturnCode is (int)NativeReturnCode.CapacityOrBudgetError or (int)NativeReturnCode.AllocFailed)
                                     return (null, SpectrumCertificationStatus.RefusedResourceBudget, r2.ErrorMessage ?? "ExplicitStageBudgetExceededInTier3I");
                                 if (r2.ReturnCode == 0 && r2.OutputBuffer is not null)
                                 {

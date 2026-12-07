@@ -20,8 +20,9 @@ public sealed record ExplicitStageAccounting(
     ulong MinWorkspaceBytes,
     ulong AccountedWorkspaceBytes)
 {
+    public ulong BlockAndTransformBytes { get; init; }
     public ulong FixedPreWorkspaceBytes => checked(
-        HeldOriginalInputsBytes +
+        BlockAndTransformBytes + HeldOriginalInputsBytes +
         ScaledTransformBytes +
         PinnedAbiInputsBytes +
         NativeShimInputCopiesBytes +
@@ -58,8 +59,8 @@ public sealed record WorkerLaunchTimeline(
     bool RefusedPreLaunch,
     bool AssignedBeforeResume,
     ulong RequestedJobLimitBytes,
-    ulong PreLaunchCommitFloorBytes,
-    ulong NativeImageFloorBytes,
+    ulong PreLaunchEstimateBytes,
+    ulong ImageSizeEstimateBytes,
     ulong ObservedIdleProbeCommitBytes,
     ulong PlannedStageBytes,
     ulong KernelReadbackJobLimitBytes,
@@ -93,13 +94,13 @@ public sealed record NativeCallSupervisionTimeline(
 
 /// <summary>
 /// Centralized pre-allocation explicit fp64 stage accounting, process memory guard,
-/// and pre-launch worker commit floor enforcement for Animusphere G3-R (R1-R4).
+/// and startup budget screening for Animusphere G3-R (R1-R4).
 /// </summary>
 public static class ResourceGuard
 {
     private const ulong AlignmentBytes = 64UL;
-    // Conservative minimum OS/CLR runtime stack + PEB/TEB/loader commit floor when cold (before any probe).
-    private const ulong ColdProcessMinimalOsFloorBytes = 256UL * 1024UL;
+    // Startup screening allowance; kernel commit is measured separately.
+    private const ulong StartupAllowanceBytes = 256UL * 1024UL;
 
     public static ulong Align64(ulong bytes) => checked((bytes + (AlignmentBytes - 1UL)) & ~(AlignmentBytes - 1UL));
 
@@ -120,6 +121,21 @@ public static class ResourceGuard
         IpcTransferBytes: 0UL,
         MinWorkspaceBytes: 0UL,
         AccountedWorkspaceBytes: 0UL);
+
+    // Temporary arrays in as_g3_perform_query, released before shim solve allocation.
+    public static ulong ComputeNativeQueryBytes(NativeOp op, int n)
+    {
+        ulong order = checked((ulong)n);
+        ulong matrix = checked(order * order * sizeof(double));
+        ulong vector = checked(order * sizeof(double));
+        return op switch
+        {
+            NativeOp.Dsygvd => checked(2 * matrix + vector),
+            NativeOp.Dggev => checked(4 * matrix + 3 * vector),
+            NativeOp.DggevxN => checked(4 * matrix + 7 * vector + (2 * order + 6) * sizeof(int)),
+            _ => throw new ArgumentOutOfRangeException(nameof(op))
+        };
+    }
 
     /// <summary>
     /// Minimum aligned LAPACK workspace bytes required by the C ABI v1 shim (docs/tasks/B2/abi.md).
@@ -154,7 +170,7 @@ public static class ResourceGuard
         int n,
         ulong? queriedWorkBytes,
         bool usesIpc,
-        bool includeCallerOriginalAndTransform = true)
+        bool includeCallerOriginalAndTransform = true, int? enclosingOrder = null, ulong? actualInputBytes = null)
     {
         ulong un = checked((ulong)n);
         ulong nn = checked(un * un);
@@ -162,14 +178,17 @@ public static class ResourceGuard
         ulong outElemCount = checked(checked(2UL * nn) + checked(7UL * un) + 2UL);
         ulong outBufBytes = checked(8UL * outElemCount);
 
-        ulong heldOriginal = includeCallerOriginalAndTransform ? matPairBytes : 0UL;
-        ulong scaledTransform = includeCallerOriginalAndTransform ? matPairBytes : 0UL;
-        ulong pinnedAbi = matPairBytes;
+        ulong fullOrder = checked((ulong)(enclosingOrder ?? n));
+        ulong fullPair = checked(16UL * fullOrder * fullOrder);
+        ulong inputs = actualInputBytes ?? matPairBytes;
+        ulong heldOriginal = includeCallerOriginalAndTransform ? fullPair : inputs;
+        ulong scaledTransform = includeCallerOriginalAndTransform ? fullPair : 0UL;
+        ulong pinnedAbi = inputs;
         ulong shimCopies = matPairBytes; // as_g3_abi_v1.c: a_copy + b_copy
         ulong callerOut = outBufBytes;   // outArr
         ulong shimOutTmp = outBufBytes;  // as_g3_abi_v1.c: out_tmp
         ulong shimAux = op == NativeOp.Dsygvd ? checked(8UL * un) : 0UL; // as_g3_abi_v1.c: w_mu
-        ulong ipcBytes = usesIpc ? matPairBytes : 0UL; // kBytes + kgBytes over pipe
+        ulong ipcBytes = usesIpc ? checked((includeCallerOriginalAndTransform ? 5UL * fullPair : inputs * 2UL) + outBufBytes) : 0UL; // kBytes + kgBytes over pipe
         ulong minWork = ComputeMinNativeWorkspaceBytes(op, n);
         ulong workBytes = queriedWorkBytes.HasValue
             ? Math.Max(queriedWorkBytes.Value, minWork)
@@ -187,7 +206,15 @@ public static class ResourceGuard
             NativeShimAuxBytes: shimAux,
             IpcTransferBytes: ipcBytes,
             MinWorkspaceBytes: minWork,
-            AccountedWorkspaceBytes: workBytes);
+            AccountedWorkspaceBytes: workBytes)
+        {
+            // Extracted block, transpose, symmetrized pair, diagonal scaling, column packing.
+            // Reserve full-order vectors retained from previously certified blocks and the
+            // enclosing involution split while a subproblem invokes the ABI.
+            BlockAndTransformBytes = includeCallerOriginalAndTransform
+                ? checked(5UL * matPairBytes + 3UL * fullPair + 8UL * un)
+                : 0UL
+        };
     }
 
     /// <summary>
@@ -208,11 +235,13 @@ public static class ResourceGuard
     /// <summary>
     /// Captures live process memory and managed heap usage for the executing process.
     /// </summary>
-    public static ProcessMemorySnapshot CaptureCurrentProcessMemory()
+    public static ProcessMemorySnapshot CaptureCurrentProcessMemory() => ReadProcessMemory(() => GC.GetTotalMemory(false));
+
+    internal static ProcessMemorySnapshot ReadProcessMemory(Func<long> readManagedHeap)
     {
-        long managed = GC.GetTotalMemory(forceFullCollection: false);
         try
         {
+            long managed = readManagedHeap();
             using var proc = Process.GetCurrentProcess();
             proc.Refresh();
             return new ProcessMemorySnapshot(
@@ -223,7 +252,7 @@ public static class ResourceGuard
         }
         catch
         {
-            return new ProcessMemorySnapshot(managed, managed, managed, managed);
+            return new ProcessMemorySnapshot(-1, -1, -1, -1);
         }
     }
 
@@ -238,6 +267,17 @@ public static class ResourceGuard
         out string refusalReason)
     {
         snapshot = CaptureCurrentProcessMemory();
+        return CheckSnapshot(snapshot, maxWorkerTreePeakBytes, plannedStageBytes, out refusalReason);
+    }
+
+    internal static bool CheckSnapshot(ProcessMemorySnapshot snapshot, ulong maxWorkerTreePeakBytes, ulong plannedStageBytes, out string refusalReason)
+    {
+        if (snapshot.WorkingSetBytes <= 0 || snapshot.PeakWorkingSetBytes <= 0 ||
+            snapshot.PrivateMemoryBytes <= 0 || snapshot.ManagedHeapBytes < 0)
+        {
+            refusalReason = "ProcessMemoryStatisticsUnavailable";
+            return false;
+        }
         if (plannedStageBytes > maxWorkerTreePeakBytes)
         {
             refusalReason = $"BudgetExceeded(ProcessTreeStage:{plannedStageBytes}>{maxWorkerTreePeakBytes})";
@@ -257,10 +297,9 @@ public static class ResourceGuard
     }
 
     /// <summary>
-    /// Resolves deterministic native binary + host executable image size on disk as a physical
-    /// lower bound on process startup commit before launching a child worker.
+    /// Resolves deterministic native binary + host executable image size on disk as a policy estimate for startup screening before launching a child worker.
     /// </summary>
-    public static ulong ComputeStaticBinaryImageFloorBytes(string nativeDirOrFile)
+    public static ulong EstimateStartupImageBytes(string nativeDirOrFile)
     {
         ulong nativeBytes = 0UL;
         try
@@ -289,22 +328,22 @@ public static class ResourceGuard
         }
         catch { }
 
-        return checked(nativeBytes + hostExeBytes + ColdProcessMinimalOsFloorBytes);
+        return checked(nativeBytes + hostExeBytes + StartupAllowanceBytes);
     }
 
     /// <summary>
-    /// Computes the minimum kernel commit floor (bytes) required before creating an isolated worker process.
-    /// Combines the static binary image floor, any previously measured idle worker probe Job commit peak,
+    /// Computes the startup screening estimate (bytes) required before creating an isolated worker process.
+    /// Combines the static image size estimate, any previously measured idle worker probe Job commit peak,
     /// and the planned explicit fp64 stage payload.
     /// </summary>
-    public static ulong ComputePreLaunchWorkerCommitFloorBytes(
+    public static ulong EstimateWorkerStartupBytes(
         string nativeDirOrFile,
         ulong observedIdleProbeCommitBytes,
         ulong plannedStageBytes,
-        out ulong nativeImageFloorBytes)
+        out ulong imageEstimateBytes)
     {
-        nativeImageFloorBytes = ComputeStaticBinaryImageFloorBytes(nativeDirOrFile);
-        ulong runtimeFloor = Math.Max(nativeImageFloorBytes, observedIdleProbeCommitBytes);
-        return checked(runtimeFloor + plannedStageBytes);
+        imageEstimateBytes = EstimateStartupImageBytes(nativeDirOrFile);
+        ulong runtimeEstimate = Math.Max(imageEstimateBytes, observedIdleProbeCommitBytes);
+        return checked(runtimeEstimate + plannedStageBytes);
     }
 }

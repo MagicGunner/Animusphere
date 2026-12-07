@@ -202,7 +202,8 @@ internal sealed partial class WindowsJobObject : IDisposable
     {
         if (_handle != IntPtr.Zero)
         {
-            TerminateJobObject(_handle, exitCode);
+            if (!TerminateJobObject(_handle, exitCode))
+                throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
         }
     }
 
@@ -274,6 +275,21 @@ internal static class WindowsSuspendedProcessLauncher
     }
 
     [StructLayout(LayoutKind.Sequential)]
+    private struct STARTUPINFOEX
+    {
+        public STARTUPINFOW StartupInfo;
+        public IntPtr AttributeList;
+    }
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern bool InitializeProcThreadAttributeList(IntPtr list, int count, int flags, ref nuint bytes);
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern bool UpdateProcThreadAttribute(IntPtr list, uint flags, nuint attribute,
+        IntPtr value, nuint size, IntPtr previousValue, IntPtr returnSize);
+    [DllImport("kernel32.dll")]
+    private static extern void DeleteProcThreadAttributeList(IntPtr list);
+
+    [StructLayout(LayoutKind.Sequential)]
     private struct PROCESS_INFORMATION
     {
         public IntPtr hProcess;
@@ -315,7 +331,7 @@ internal static class WindowsSuspendedProcessLauncher
         uint dwCreationFlags,
         byte[] lpEnvironment,
         string? lpCurrentDirectory,
-        ref STARTUPINFOW lpStartupInfo,
+        ref STARTUPINFOEX lpStartupInfo,
         out PROCESS_INFORMATION lpProcessInformation);
 
     [DllImport("kernel32.dll", SetLastError = true)]
@@ -341,8 +357,8 @@ internal static class WindowsSuspendedProcessLauncher
         IReadOnlyList<string> arguments,
         IReadOnlyDictionary<string, string>? extraEnv,
         ulong jobMemoryLimitBytes,
-        ulong preLaunchFloorBytes,
-        ulong nativeImageFloorBytes,
+        ulong startupEstimateBytes,
+        ulong imageEstimateBytes,
         ulong observedIdleProbeCommitBytes,
         ulong plannedStageBytes)
     {
@@ -352,6 +368,8 @@ internal static class WindowsSuspendedProcessLauncher
         IntPtr stdinRead = IntPtr.Zero, stdinWrite = IntPtr.Zero;
         IntPtr stdoutRead = IntPtr.Zero, stdoutWrite = IntPtr.Zero;
         IntPtr nulStdErr = IntPtr.Zero;
+        IntPtr attributeList = IntPtr.Zero, handleArray = IntPtr.Zero;
+        bool initialized = false;
         PROCESS_INFORMATION pi = default;
         WindowsJobObject? job = null;
         bool processCreated = false;
@@ -399,14 +417,30 @@ internal static class WindowsSuspendedProcessLauncher
 
             var si = new STARTUPINFOW
             {
-                cb = Marshal.SizeOf<STARTUPINFOW>(),
+                cb = Marshal.SizeOf<STARTUPINFOEX>(),
                 dwFlags = StartfUseStdHandles,
                 hStdInput = stdinRead,
                 hStdOutput = stdoutWrite,
                 hStdError = nulStdErr != IntPtr.Zero ? nulStdErr : stdoutWrite
             };
 
-            uint flags = CreateSuspended | CreateNoWindow | CreateUnicodeEnvironment;
+            nuint bytes = 0;
+            InitializeProcThreadAttributeList(IntPtr.Zero, 1, 0, ref bytes);
+            if (bytes == 0) throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
+            attributeList = Marshal.AllocHGlobal(checked((nint)bytes));
+            initialized = InitializeProcThreadAttributeList(attributeList, 1, 0, ref bytes);
+            if (!initialized) throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
+            IntPtr[] handles = nulStdErr == IntPtr.Zero ? [stdinRead, stdoutWrite] : [stdinRead, stdoutWrite, nulStdErr];
+            int handleBytes = handles.Length * IntPtr.Size;
+            handleArray = Marshal.AllocHGlobal(handleBytes);
+            Marshal.Copy(handles, 0, handleArray, handles.Length);
+            const uint ExtendedStartupInfoPresent = 0x00080000;
+            const nuint ProcThreadAttributeHandleList = 0x00020002;
+            if (!UpdateProcThreadAttribute(attributeList, 0, ProcThreadAttributeHandleList, handleArray,
+                (nuint)handleBytes, IntPtr.Zero, IntPtr.Zero))
+                throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
+            var startup = new STARTUPINFOEX { StartupInfo = si, AttributeList = attributeList };
+            uint flags = ExtendedStartupInfoPresent | CreateSuspended | CreateNoWindow | CreateUnicodeEnvironment;
             if (!CreateProcessW(
                 appName,
                 cmdBuilder,
@@ -416,7 +450,7 @@ internal static class WindowsSuspendedProcessLauncher
                 flags,
                 envBlock,
                 lpCurrentDirectory: null,
-                ref si,
+                ref startup,
                 out pi))
             {
                 throw new InvalidOperationException($"CreateProcessW(CREATE_SUSPENDED) failed (Win32 {Marshal.GetLastWin32Error()}).");
@@ -456,6 +490,7 @@ internal static class WindowsSuspendedProcessLauncher
 
             SafeClose(ref pi.hThread);
             Process proc = Process.GetProcessById((int)pi.dwProcessId);
+            _ = proc.SafeHandle; // Retain the kernel process object even after exit.
             SafeClose(ref pi.hProcess);
 
             var stdinStream = new FileStream(new SafeFileHandle(stdinWrite, ownsHandle: true), FileAccess.Write, bufferSize: 4096, isAsync: false);
@@ -468,8 +503,8 @@ internal static class WindowsSuspendedProcessLauncher
                 RefusedPreLaunch: false,
                 AssignedBeforeResume: true,
                 RequestedJobLimitBytes: jobMemoryLimitBytes,
-                PreLaunchCommitFloorBytes: preLaunchFloorBytes,
-                NativeImageFloorBytes: nativeImageFloorBytes,
+                PreLaunchEstimateBytes: startupEstimateBytes,
+                ImageSizeEstimateBytes: imageEstimateBytes,
                 ObservedIdleProbeCommitBytes: observedIdleProbeCommitBytes,
                 PlannedStageBytes: plannedStageBytes,
                 KernelReadbackJobLimitBytes: readbackLimit,
@@ -499,6 +534,12 @@ internal static class WindowsSuspendedProcessLauncher
             SafeClose(ref stdoutWrite);
             SafeClose(ref nulStdErr);
             throw;
+        }
+        finally
+        {
+            if (initialized) DeleteProcThreadAttributeList(attributeList);
+            Marshal.FreeHGlobal(attributeList);
+            Marshal.FreeHGlobal(handleArray);
         }
     }
 
@@ -667,21 +708,28 @@ public sealed class IsolatedNativeWorkerClient : INativeAbiRunner
             ? "Linux(cgroup-v2/VmHWM-not-verified-on-win-host)"
             : "macOS(rusage-RSS-not-verified-on-win-host)";
 
+    internal Func<Process, bool> ConfirmExit { private get; set; } = process => process.WaitForExit(0);
+    internal int? ActiveWorkerPid => _worker?.Id;
+    internal bool LastExitConfirmed { get; private set; }
+    internal int? LastExitedPid { get; private set; }
+    private bool _quarantined;
+
     private void EnsureWorkerStarted(ulong? overrideJobLimitBytes = null, ulong plannedStageBytes = 0UL)
     {
+        if (_quarantined) throw new InvalidOperationException("WorkerExitUnconfirmed");
         ulong desiredLimit = overrideJobLimitBytes.HasValue
             ? Math.Min(_budget.MaxWorkerTreePeakBytes, overrideJobLimitBytes.Value)
             : _budget.MaxWorkerTreePeakBytes;
 
-        ulong floor = ResourceGuard.ComputePreLaunchWorkerCommitFloorBytes(
+        ulong estimate = ResourceGuard.EstimateWorkerStartupBytes(
             _nativeDirOrFile,
             _observedIdleProbeCommitBytes,
             plannedStageBytes,
-            out ulong imageFloor);
+            out ulong imageEstimate);
 
         // Never reuse or inherit a cached worker whose active Job limit differs from desiredLimit,
-        // and refuse BEFORE creating any child process if desiredLimit cannot cover the startup floor.
-        if (desiredLimit == 0 || desiredLimit < floor)
+        // and refuse BEFORE creating any child process if desiredLimit cannot cover the startup estimate.
+        if (desiredLimit == 0 || desiredLimit < estimate)
         {
             TearDownWorker();
             LastLaunchTimeline = new WorkerLaunchTimeline(
@@ -689,8 +737,8 @@ public sealed class IsolatedNativeWorkerClient : INativeAbiRunner
                 RefusedPreLaunch: true,
                 AssignedBeforeResume: false,
                 RequestedJobLimitBytes: desiredLimit,
-                PreLaunchCommitFloorBytes: floor,
-                NativeImageFloorBytes: imageFloor,
+                PreLaunchEstimateBytes: estimate,
+                ImageSizeEstimateBytes: imageEstimate,
                 ObservedIdleProbeCommitBytes: _observedIdleProbeCommitBytes,
                 PlannedStageBytes: plannedStageBytes,
                 KernelReadbackJobLimitBytes: 0UL,
@@ -700,15 +748,18 @@ public sealed class IsolatedNativeWorkerClient : INativeAbiRunner
                 T1CreateSuspendedMs: 0.0,
                 T2JobAssignedMs: 0.0,
                 T3ThreadResumedMs: 0.0,
-                Detail: $"PreLaunchWorkerCommitFloorExceeded(floor={floor},cap={desiredLimit})");
+                Detail: $"StartupEstimateExceedsBudget(estimate={estimate},cap={desiredLimit})");
             throw new PreLaunchWorkerBudgetException(
-                $"PreLaunchWorkerCommitFloorExceeded(floor={floor},cap={desiredLimit})");
+                $"StartupEstimateExceedsBudget(estimate={estimate},cap={desiredLimit})");
         }
 
         if (_worker is not null && !_worker.HasExited && _activeJobLimitBytes == desiredLimit)
             return;
 
         TearDownWorker();
+        if (_quarantined) throw new InvalidOperationException("WorkerExitUnconfirmed");
+        LastExitConfirmed = false;
+        LastExitedPid = null;
 
         string entryAssembly = typeof(IsolatedNativeWorkerClient).Assembly.Location;
         string exePath = Environment.ProcessPath ?? "dotnet";
@@ -732,8 +783,8 @@ public sealed class IsolatedNativeWorkerClient : INativeAbiRunner
                 args,
                 _extraEnv,
                 desiredLimit,
-                floor,
-                imageFloor,
+                estimate,
+                imageEstimate,
                 _observedIdleProbeCommitBytes,
                 plannedStageBytes);
             _worker = launched.Process;
@@ -786,8 +837,8 @@ public sealed class IsolatedNativeWorkerClient : INativeAbiRunner
             RefusedPreLaunch: false,
             AssignedBeforeResume: false,
             RequestedJobLimitBytes: desiredLimit,
-            PreLaunchCommitFloorBytes: floor,
-            NativeImageFloorBytes: imageFloor,
+            PreLaunchEstimateBytes: estimate,
+            ImageSizeEstimateBytes: imageEstimate,
             ObservedIdleProbeCommitBytes: _observedIdleProbeCommitBytes,
             PlannedStageBytes: plannedStageBytes,
             KernelReadbackJobLimitBytes: 0UL,
@@ -879,9 +930,17 @@ public sealed class IsolatedNativeWorkerClient : INativeAbiRunner
         CancellationToken ct = default)
     {
         ct.ThrowIfCancellationRequested();
-        EnsureWorkerStarted();
-
         var sw = Stopwatch.StartNew();
+        if (_budget.SingleFp64TimeoutMs <= 0) throw new TimeoutException("WorkspaceQueryDeadline");
+        if (!Enum.IsDefined(op) || n is < 1 or > 240 || ld != n)
+            return new NativeQueryResponse((int)NativeReturnCode.ParamError, int.MinValue, 0, 0, 0, 0);
+        ulong queryBytes = ResourceGuard.ComputeNativeQueryBytes(op, n);
+        if (n > _budget.MaxOrder || queryBytes > _budget.MaxExplicitFp64StageBytes)
+            return new NativeQueryResponse((int)NativeReturnCode.CapacityOrBudgetError, int.MinValue, 0, 0, 0, 0);
+        EnsureWorkerStarted(plannedStageBytes: queryBytes);
+        using var guard = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        guard.CancelAfter(TimeSpan.FromMilliseconds(Math.Max(0, _budget.SingleFp64TimeoutMs - sw.Elapsed.TotalMilliseconds)));
+        using var registration = guard.Token.Register(() => ForceTerminateWorkerWithGrace(_budget.CancelGraceMs, true));
         try
         {
             WriteHeader(_writer!, CmdQuery);
@@ -896,6 +955,9 @@ public sealed class IsolatedNativeWorkerClient : INativeAbiRunner
             ulong workBytes = _reader.ReadUInt64();
             long workerWset = _reader.ReadInt64();
             var (hostWset, peakJob) = ReadWorkerMemoryPeaks();
+            ct.ThrowIfCancellationRequested();
+            if (guard.IsCancellationRequested || sw.Elapsed.TotalMilliseconds >= _budget.SingleFp64TimeoutMs)
+                throw new TimeoutException("WorkspaceQueryDeadline");
             return new NativeQueryResponse(
                 rc, info, workBytes, sw.Elapsed.TotalMilliseconds,
                 Math.Max(workerWset, hostWset), peakJob);
@@ -903,6 +965,9 @@ public sealed class IsolatedNativeWorkerClient : INativeAbiRunner
         catch (Exception)
         {
             TearDownWorker();
+            ct.ThrowIfCancellationRequested();
+            if (guard.IsCancellationRequested || sw.Elapsed.TotalMilliseconds >= _budget.SingleFp64TimeoutMs)
+                throw new TimeoutException("WorkspaceQueryDeadline");
             return new NativeQueryResponse(
                 (int)NativeReturnCode.InternalError, int.MinValue, 0, sw.Elapsed.TotalMilliseconds, 0, 0);
         }
@@ -923,37 +988,40 @@ public sealed class IsolatedNativeWorkerClient : INativeAbiRunner
         if (timeoutMs <= 0)
             throw new TimeoutException($"Native worker timeout <= 0 ({timeoutMs} ms).");
 
+        int validation = ValidateRun(op, n, ld, (ulong)kColMajor.Length, (ulong)kgColMajor.Length, _budget.MaxOrder);
+        if (validation != 0)
+            return new NativeRunResponse(validation, int.MinValue, 0, 0, 0, 0, 0, 0, true, null, "InvalidRunDimensionsOrCapacity");
+
+        var sw = Stopwatch.StartNew();
         // Pre-call itemized explicit fp64 stage accounting BEFORE launching worker or entering LAPACK.
         ulong effectiveWorkCap = workCapBytes;
         ulong plannedStageBytes = 0UL;
-        if (n >= 1 && n <= _budget.MaxOrder)
+        ExplicitStageAccounting acct;
+        try
         {
-            ExplicitStageAccounting acct;
-            try
-            {
-                acct = ResourceGuard.ComputeNativeStageAccounting(
-                    op, n, queriedWorkBytes: null, usesIpc: true, includeCallerOriginalAndTransform: false);
-            }
-            catch (OverflowException)
-            {
-                return new NativeRunResponse(
-                    (int)NativeReturnCode.CapacityOrBudgetError, int.MinValue, 0, 0, 0, 0.0, 0, 0, true, null,
-                    "Explicit stage accounting overflow.");
-            }
-
-            if (acct.FixedPreWorkspaceBytes > _budget.MaxExplicitFp64StageBytes ||
-                acct.TotalExplicitBytes > _budget.MaxExplicitFp64StageBytes)
-            {
-                return new NativeRunResponse(
-                    (int)NativeReturnCode.CapacityOrBudgetError, int.MinValue, 0, 0, 0, 0.0, 0, 0, true, null,
-                    $"Explicit stage bytes ({acct.TotalExplicitBytes}, fixed={acct.FixedPreWorkspaceBytes}, minWork={acct.MinWorkspaceBytes}) exceed budget ({_budget.MaxExplicitFp64StageBytes}).");
-            }
-
-            ulong remStageForWork = _budget.MaxExplicitFp64StageBytes - acct.FixedPreWorkspaceBytes;
-            if (effectiveWorkCap > remStageForWork)
-                effectiveWorkCap = remStageForWork;
-            plannedStageBytes = acct.TotalExplicitBytes;
+            acct = ResourceGuard.ComputeNativeStageAccounting(
+                op, n, queriedWorkBytes: null, usesIpc: true, includeCallerOriginalAndTransform: false,
+                actualInputBytes: checked(8UL * ((ulong)kColMajor.Length + (ulong)kgColMajor.Length)));
         }
+        catch (OverflowException)
+        {
+            return new NativeRunResponse(
+                (int)NativeReturnCode.CapacityOrBudgetError, int.MinValue, 0, 0, 0, 0.0, 0, 0, true, null,
+                "Explicit stage accounting overflow.");
+        }
+
+        if (acct.FixedPreWorkspaceBytes > _budget.MaxExplicitFp64StageBytes ||
+            acct.TotalExplicitBytes > _budget.MaxExplicitFp64StageBytes)
+        {
+            return new NativeRunResponse(
+                (int)NativeReturnCode.CapacityOrBudgetError, int.MinValue, 0, 0, 0, 0.0, 0, 0, true, null,
+                $"Explicit stage bytes ({acct.TotalExplicitBytes}, fixed={acct.FixedPreWorkspaceBytes}, minWork={acct.MinWorkspaceBytes}) exceed budget ({_budget.MaxExplicitFp64StageBytes}).");
+        }
+
+        ulong remStageForWork = _budget.MaxExplicitFp64StageBytes - acct.FixedPreWorkspaceBytes;
+        if (effectiveWorkCap > remStageForWork)
+            effectiveWorkCap = remStageForWork;
+        plannedStageBytes = acct.TotalExplicitBytes;
 
         try
         {
@@ -971,9 +1039,10 @@ public sealed class IsolatedNativeWorkerClient : INativeAbiRunner
         byte[] kHash = SHA256.HashData(kBytes);
         byte[] kgHash = SHA256.HashData(kgBytes);
 
-        var sw = Stopwatch.StartNew();
+        ct.ThrowIfCancellationRequested();
+        if (sw.Elapsed.TotalMilliseconds >= timeoutMs) throw new TimeoutException("NativeRunDeadline");
         using var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
-        linkedCts.CancelAfter(timeoutMs);
+        linkedCts.CancelAfter(TimeSpan.FromMilliseconds(Math.Max(0, timeoutMs - sw.Elapsed.TotalMilliseconds)));
 
         // Watchdog task enforces <= CancelGraceMs kill on cancellation or hard timeout.
         int timedOutOrCancelled = 0;
@@ -1010,6 +1079,8 @@ public sealed class IsolatedNativeWorkerClient : INativeAbiRunner
             int outByteLen = _reader.ReadInt32();
 
             double[]? output = null;
+            int requiredOutput = rc == 0 ? checked(8 * (2 * n * n + 7 * n + 2)) : 0;
+            if (outByteLen != requiredOutput) throw new InvalidDataException("Invalid native output length.");
             if (outByteLen > 0)
             {
                 byte[] outRaw = _reader.ReadBytes(outByteLen);
@@ -1100,7 +1171,7 @@ public sealed class IsolatedNativeWorkerClient : INativeAbiRunner
         string? sourceKSha256,
         string? sourceKgSha256,
         string? dofReductionDigest,
-        int remainingTimeoutMs,
+        DateTime deadlineUtc,
         ulong plannedStageBytes,
         CancellationToken ct,
         out SpectrumCertificationStatus failureStatus,
@@ -1135,7 +1206,7 @@ public sealed class IsolatedNativeWorkerClient : INativeAbiRunner
             failureReason = "Cancelled";
             return null;
         }
-        if (remainingTimeoutMs <= 0)
+        if (DateTime.UtcNow >= deadlineUtc)
         {
             failureStatus = SpectrumCertificationStatus.RefusedTimeout;
             failureReason = "Timeout";
@@ -1164,6 +1235,14 @@ public sealed class IsolatedNativeWorkerClient : INativeAbiRunner
             return null;
         }
 
+        if (ct.IsCancellationRequested || DateTime.UtcNow >= deadlineUtc)
+        {
+            TearDownWorker();
+            failureStatus = ct.IsCancellationRequested ? SpectrumCertificationStatus.Cancelled : SpectrumCertificationStatus.RefusedTimeout;
+            failureReason = ct.IsCancellationRequested ? "CancelledDuringStartup" : "DeadlineDuringStartup";
+            return null;
+        }
+
         double[] kCol = DenseVerificationMath.ToColMajor(kOriginal);
         double[] kgCol = DenseVerificationMath.ToColMajor(kgOriginal);
         byte[] kBytes = DoublesToLittleEndianBytes(kCol);
@@ -1172,7 +1251,7 @@ public sealed class IsolatedNativeWorkerClient : INativeAbiRunner
         byte[] kgHash = SHA256.HashData(kgBytes);
 
         using var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
-        linkedCts.CancelAfter(remainingTimeoutMs);
+        linkedCts.CancelAfter(TimeSpan.FromTicks(Math.Max(0, (deadlineUtc - DateTime.UtcNow).Ticks)));
 
         // 0 = none, 1 = cancelled, 2 = pair/batch timeout, 3 = single native stage timeout
         int timedOutOrCancelled = 0;
@@ -1234,7 +1313,7 @@ public sealed class IsolatedNativeWorkerClient : INativeAbiRunner
             WriteHeader(_writer!, CmdCertify);
             _writer!.Write(n);
             _writer.Write(requestedModes);
-            _writer.Write(remainingTimeoutMs);
+            _writer.Write(deadlineUtc.Ticks);
             _writer.Write((int)dataSource);
             _writer.Write(caseLabel);
             _writer.Write(sourceCommitOrArchive);
@@ -1324,13 +1403,13 @@ public sealed class IsolatedNativeWorkerClient : INativeAbiRunner
                         TimedOut: true,
                         SingleStageTimedOut: true,
                         Cancelled: false,
-                        WorkerTerminated: true,
-                        WorkerReaped: true,
+                        WorkerTerminated: LastExitConfirmed,
+                        WorkerReaped: LastExitConfirmed,
                         T0CallStartMs: 0.0,
                         T1FirstNativeStageBeginMs: t1FirstStageBeginMs,
                         T2DeadlineTriggeredMs: t2DeadlineTriggeredMs ?? reapedMs,
-                        T3WorkerTerminatedMs: t3WorkerTerminatedMs ?? reapedMs,
-                        T4WorkerReapedMs: reapedMs,
+                        T3WorkerTerminatedMs: LastExitConfirmed ? t3WorkerTerminatedMs ?? reapedMs : null,
+                        T4WorkerReapedMs: LastExitConfirmed ? reapedMs : null,
                         Detail: err);
                     return null;
                 }
@@ -1351,9 +1430,9 @@ public sealed class IsolatedNativeWorkerClient : INativeAbiRunner
 
                 long workerWset = _reader.ReadInt64();
                 string envJson = _reader.ReadString();
-                double[]? pubLeft = ReadOptionalDoubleArray(_reader);
-                double[]? fullRight = ReadOptionalDoubleArray(_reader);
-                double[]? fullLeft = ReadOptionalDoubleArray(_reader);
+                double[]? pubLeft = ReadOptionalDoubleArray(_reader, n);
+                double[]? fullRight = ReadOptionalDoubleArray(_reader, n);
+                double[]? fullLeft = ReadOptionalDoubleArray(_reader, n);
 
                 var (hostWset, peakJob) = ReadWorkerMemoryPeaks();
                 long peakWset = Math.Max(workerWset, hostWset);
@@ -1370,8 +1449,8 @@ public sealed class IsolatedNativeWorkerClient : INativeAbiRunner
                     LastCallTimeline = new NativeCallSupervisionTimeline(
                         nativeInvocationCount, firstOpCode, firstOrder, firstStageTimeoutMs,
                         TimedOut: false, SingleStageTimedOut: false, Cancelled: true,
-                        WorkerTerminated: true, WorkerReaped: true,
-                        0.0, t1FirstStageBeginMs, t2DeadlineTriggeredMs, t3WorkerTerminatedMs, reapedMs, "Cancelled");
+                        WorkerTerminated: LastExitConfirmed, WorkerReaped: LastExitConfirmed,
+                        0.0, t1FirstStageBeginMs, t2DeadlineTriggeredMs, LastExitConfirmed ? t3WorkerTerminatedMs : null, LastExitConfirmed ? reapedMs : null, "Cancelled");
                     return null;
                 }
                 if (signal == 2 || signal == 3)
@@ -1387,8 +1466,8 @@ public sealed class IsolatedNativeWorkerClient : INativeAbiRunner
                     LastCallTimeline = new NativeCallSupervisionTimeline(
                         nativeInvocationCount, firstOpCode, firstOrder, firstStageTimeoutMs,
                         TimedOut: true, SingleStageTimedOut: signal == 3, Cancelled: false,
-                        WorkerTerminated: true, WorkerReaped: true,
-                        0.0, t1FirstStageBeginMs, t2DeadlineTriggeredMs, t3WorkerTerminatedMs, reapedMs, failureReason);
+                        WorkerTerminated: LastExitConfirmed, WorkerReaped: LastExitConfirmed,
+                        0.0, t1FirstStageBeginMs, t2DeadlineTriggeredMs, LastExitConfirmed ? t3WorkerTerminatedMs : null, LastExitConfirmed ? reapedMs : null, failureReason);
                     return null;
                 }
 
@@ -1410,6 +1489,7 @@ public sealed class IsolatedNativeWorkerClient : INativeAbiRunner
                 }
 
                 bool envTimedOut = env.Certification.Status == SpectrumCertificationStatus.RefusedTimeout;
+                if (envTimedOut || env.Certification.Status == SpectrumCertificationStatus.Cancelled) TearDownWorker();
                 LastCallTimeline = new NativeCallSupervisionTimeline(
                     NativeInvocationCount: nativeInvocationCount,
                     FirstOpCode: firstOpCode,
@@ -1418,13 +1498,13 @@ public sealed class IsolatedNativeWorkerClient : INativeAbiRunner
                     TimedOut: envTimedOut,
                     SingleStageTimedOut: envTimedOut && env.Certification.ReasonCode.Contains("Timeout", StringComparison.OrdinalIgnoreCase),
                     Cancelled: env.Certification.Status == SpectrumCertificationStatus.Cancelled,
-                    WorkerTerminated: false,
-                    WorkerReaped: false,
+                    WorkerTerminated: LastExitConfirmed,
+                    WorkerReaped: LastExitConfirmed,
                     T0CallStartMs: 0.0,
                     T1FirstNativeStageBeginMs: t1FirstStageBeginMs,
                     T2DeadlineTriggeredMs: envTimedOut ? callSw.Elapsed.TotalMilliseconds : null,
                     T3WorkerTerminatedMs: null,
-                    T4WorkerReapedMs: null,
+                    T4WorkerReapedMs: LastExitConfirmed ? callSw.Elapsed.TotalMilliseconds : null,
                     Detail: $"{env.Certification.Status}:{env.Certification.ReasonCode}");
 
                 var updatedCert = env.Certification with
@@ -1441,6 +1521,7 @@ public sealed class IsolatedNativeWorkerClient : INativeAbiRunner
         catch (Exception ex)
         {
             DisarmStageTimer();
+            reg.Dispose(); // Join a running cancellation callback before disposing its process handle.
             var (hw, pj) = ReadWorkerMemoryPeaks();
             outPeakWset = hw;
             outPeakJob = pj;
@@ -1455,8 +1536,8 @@ public sealed class IsolatedNativeWorkerClient : INativeAbiRunner
                 LastCallTimeline = new NativeCallSupervisionTimeline(
                     nativeInvocationCount, firstOpCode, firstOrder, firstStageTimeoutMs,
                     TimedOut: false, SingleStageTimedOut: false, Cancelled: true,
-                    WorkerTerminated: true, WorkerReaped: true,
-                    0.0, t1FirstStageBeginMs, t2DeadlineTriggeredMs, t3WorkerTerminatedMs, reapedMs, "Cancelled");
+                    WorkerTerminated: LastExitConfirmed, WorkerReaped: LastExitConfirmed,
+                    0.0, t1FirstStageBeginMs, t2DeadlineTriggeredMs, LastExitConfirmed ? t3WorkerTerminatedMs : null, LastExitConfirmed ? reapedMs : null, "Cancelled");
                 return null;
             }
             if (signal == 3 || ex is TimeoutException)
@@ -1467,8 +1548,8 @@ public sealed class IsolatedNativeWorkerClient : INativeAbiRunner
                 LastCallTimeline = new NativeCallSupervisionTimeline(
                     nativeInvocationCount, firstOpCode, firstOrder, firstStageTimeoutMs,
                     TimedOut: true, SingleStageTimedOut: true, Cancelled: false,
-                    WorkerTerminated: true, WorkerReaped: true,
-                    0.0, t1FirstStageBeginMs, t2DeadlineTriggeredMs, t3WorkerTerminatedMs, reapedMs, failureReason);
+                    WorkerTerminated: LastExitConfirmed, WorkerReaped: LastExitConfirmed,
+                    0.0, t1FirstStageBeginMs, t2DeadlineTriggeredMs, LastExitConfirmed ? t3WorkerTerminatedMs : null, LastExitConfirmed ? reapedMs : null, failureReason);
                 return null;
             }
             if (signal == 2)
@@ -1478,8 +1559,8 @@ public sealed class IsolatedNativeWorkerClient : INativeAbiRunner
                 LastCallTimeline = new NativeCallSupervisionTimeline(
                     nativeInvocationCount, firstOpCode, firstOrder, firstStageTimeoutMs,
                     TimedOut: true, SingleStageTimedOut: false, Cancelled: false,
-                    WorkerTerminated: true, WorkerReaped: true,
-                    0.0, t1FirstStageBeginMs, t2DeadlineTriggeredMs, t3WorkerTerminatedMs, reapedMs, "Timeout");
+                    WorkerTerminated: LastExitConfirmed, WorkerReaped: LastExitConfirmed,
+                    0.0, t1FirstStageBeginMs, t2DeadlineTriggeredMs, LastExitConfirmed ? t3WorkerTerminatedMs : null, LastExitConfirmed ? reapedMs : null, "Timeout");
                 return null;
             }
 
@@ -1507,10 +1588,12 @@ public sealed class IsolatedNativeWorkerClient : INativeAbiRunner
         if (raw.Length > 0) w.Write(raw);
     }
 
-    private static double[]? ReadOptionalDoubleArray(BinaryReader r)
+    private static double[]? ReadOptionalDoubleArray(BinaryReader r, int order)
     {
         int byteLen = r.ReadInt32();
-        if (byteLen < 0) return null;
+        if (byteLen == -1) return null;
+        if (byteLen < 0 || byteLen % sizeof(double) != 0 || byteLen > checked(8 * order * order))
+            throw new InvalidDataException("Invalid certification vector length.");
         if (byteLen == 0) return [];
         byte[] raw = r.ReadBytes(byteLen);
         if (raw.Length != byteLen) throw new EndOfStreamException("Truncated IPC double array.");
@@ -1594,28 +1677,40 @@ public sealed class IsolatedNativeWorkerClient : INativeAbiRunner
         try { stdin?.Dispose(); } catch { }
         try { stdout?.Dispose(); } catch { }
 
+        // Closing the kill-on-close Job also covers descendants if a terminate call failed.
+        if (proc is not null)
+        {
+            try { if (!proc.HasExited) job?.Terminate(1); } catch (System.ComponentModel.Win32Exception) { }
+            try { if (!proc.HasExited) proc.Kill(entireProcessTree: true); }
+            catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception) { }
+        }
+        job?.Dispose();
         if (proc is not null)
         {
             try
             {
-                if (!proc.HasExited)
-                {
-                    job?.Terminate(1);
-                    proc.Kill(entireProcessTree: true);
-                    proc.WaitForExit(1000);
-                }
+                LastExitConfirmed = proc.WaitForExit(1000) && ConfirmExit(proc);
+                if (LastExitConfirmed) LastExitedPid = proc.Id;
             }
-            catch { }
-            try { proc.Dispose(); } catch { }
-        }
-
-        if (job is not null)
-        {
-            try { job.Dispose(); } catch { }
+            catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception)
+            {
+                LastExitConfirmed = false;
+            }
+            _quarantined |= !LastExitConfirmed;
+            proc.Dispose();
         }
     }
 
     public void Dispose() => TearDownWorker();
+
+    private static int ValidateRun(NativeOp op, int n, int ld, ulong kCount, ulong kgCount, int maxOrder)
+    {
+        if (!Enum.IsDefined(op) || n is < 1 or > 240 || ld != n)
+            return (int)NativeReturnCode.ParamError;
+        ulong required = (ulong)n * (ulong)n;
+        return n <= maxOrder && kCount == required && kgCount == required
+            ? 0 : (int)NativeReturnCode.CapacityOrBudgetError;
+    }
 
     private static void WriteHeader(BinaryWriter w, int cmd)
     {
@@ -1752,6 +1847,7 @@ public sealed class IsolatedNativeWorkerClient : INativeAbiRunner
                 ulong cap = reader.ReadUInt64();
                 ulong kCount = reader.ReadUInt64();
                 ulong kgCount = reader.ReadUInt64();
+                if (ValidateRun((NativeOp)op, n, ld, kCount, kgCount, 240) != 0) return 5;
                 byte[] expectedKHash = reader.ReadBytes(32);
                 byte[] expectedKgHash = reader.ReadBytes(32);
                 byte[] kRaw = reader.ReadBytes(checked((int)(kCount * sizeof(double))));
@@ -1830,7 +1926,7 @@ public sealed class IsolatedNativeWorkerClient : INativeAbiRunner
             {
                 int n = reader.ReadInt32();
                 int req = reader.ReadInt32();
-                int remMs = reader.ReadInt32();
+                var workerDeadline = new DateTime(reader.ReadInt64(), DateTimeKind.Utc);
                 var dataSource = (DataSourceKind)reader.ReadInt32();
                 string caseLabel = reader.ReadString();
                 string sourceCommit = reader.ReadString();
@@ -1842,9 +1938,13 @@ public sealed class IsolatedNativeWorkerClient : INativeAbiRunner
                 string capJson = reader.ReadString();
                 byte[] expectedKHash = reader.ReadBytes(32);
                 byte[] expectedKgHash = reader.ReadBytes(32);
+                if (n is < 1 or > 240) return 5;
+                int expectedBytes = checked(n * n * sizeof(double));
                 int kByteLen = reader.ReadInt32();
+                if (kByteLen != expectedBytes) return 5;
                 byte[] kRaw = reader.ReadBytes(kByteLen);
                 int kgByteLen = reader.ReadInt32();
+                if (kgByteLen != expectedBytes) return 5;
                 byte[] kgRaw = reader.ReadBytes(kgByteLen);
 
                 if (!SHA256.HashData(kRaw).AsSpan().SequenceEqual(expectedKHash) ||
@@ -1862,9 +1962,8 @@ public sealed class IsolatedNativeWorkerClient : INativeAbiRunner
                     double[,] kOrig = DenseVerificationMath.FromColMajor(kArr, n, n);
                     double[,] kgOrig = DenseVerificationMath.FromColMajor(kgArr, n, n);
 
-                    using var directRunner = new DirectInWorkerNativeAbiRunner(loaded, bud, writer);
+                    using var directRunner = new DirectInWorkerNativeAbiRunner(loaded, bud, n, writer);
                     var workerCert = new G3OnlineCertifier(directRunner, capRec);
-                    DateTime workerDeadline = DateTime.UtcNow.AddMilliseconds(Math.Max(1, remMs));
                     var env = workerCert.CertifyInProcess(
                         kOrig, kgOrig, req, bud, dataSource, caseLabel, sourceCommit,
                         isDerivedSym,
@@ -1921,15 +2020,18 @@ public sealed class IsolatedNativeWorkerClient : INativeAbiRunner
     {
         private readonly LoadedNativeLibraryInfo _loaded;
         private readonly G3BudgetV1 _budget;
+        private readonly int _enclosingOrder;
         private readonly BinaryWriter? _supervisionWriter;
 
         public DirectInWorkerNativeAbiRunner(
             LoadedNativeLibraryInfo loaded,
             G3BudgetV1 budget,
+            int enclosingOrder,
             BinaryWriter? supervisionWriter = null)
         {
             _loaded = loaded;
             _budget = budget;
+            _enclosingOrder = enclosingOrder;
             _supervisionWriter = supervisionWriter;
         }
 
@@ -1967,7 +2069,7 @@ public sealed class IsolatedNativeWorkerClient : INativeAbiRunner
                 try
                 {
                     preAcct = ResourceGuard.ComputeNativeStageAccounting(
-                        op, n, queriedWorkBytes: null, usesIpc: true, includeCallerOriginalAndTransform: true);
+                        op, n, queriedWorkBytes: null, usesIpc: true, includeCallerOriginalAndTransform: true, enclosingOrder: _enclosingOrder);
                 }
                 catch (OverflowException)
                 {
@@ -1988,44 +2090,6 @@ public sealed class IsolatedNativeWorkerClient : INativeAbiRunner
                     workCapBytes = remStageForWork;
             }
 
-            // Query LAPACK workspace BEFORE allocating outArr or entering RunSolver!
-            ulong workBytes = 0;
-            int qInfo = int.MinValue;
-            unsafe
-            {
-                int qrc = NativeAbiV1Imports.QueryWorkspace((int)op, n, ld, workCapBytes, &workBytes, &qInfo);
-                if (qrc != 0)
-                {
-                    return new NativeRunResponse(qrc, qInfo, 0, 0, workBytes, sw.Elapsed.TotalMilliseconds, 0, 0, true, null, "WorkspaceQueryFailed");
-                }
-            }
-
-            if (preAcct is not null)
-            {
-                var postQueryAcct = ResourceGuard.ComputeNativeStageAccounting(
-                    op, n, queriedWorkBytes: workBytes, usesIpc: true, includeCallerOriginalAndTransform: true);
-                if (workBytes > workCapBytes || postQueryAcct.TotalExplicitBytes > _budget.MaxExplicitFp64StageBytes)
-                {
-                    return new NativeRunResponse(
-                        (int)NativeReturnCode.CapacityOrBudgetError, int.MinValue, 0, 0, workBytes,
-                        sw.Elapsed.TotalMilliseconds, 0, 0, true, null,
-                        $"Queried stage bytes ({postQueryAcct.TotalExplicitBytes}, fixed={postQueryAcct.FixedPreWorkspaceBytes}, work={workBytes}) exceed budget ({_budget.MaxExplicitFp64StageBytes}).");
-                }
-            }
-
-            double[] kArr = kColMajor.ToArray();
-            double[] kgArr = kgColMajor.ToArray();
-            byte[] kHash = SHA256.HashData(DoublesToLittleEndianBytes(kArr));
-            byte[] kgHash = SHA256.HashData(DoublesToLittleEndianBytes(kgArr));
-
-            ulong outCount = (n >= 1 && n <= 240)
-                ? checked(2UL * (ulong)n * (ulong)n + 7UL * (ulong)n + 2UL)
-                : 1UL;
-            double[] outArr = new double[outCount];
-
-            int ilo = 0, ihi = 0, info = int.MinValue;
-            int rc;
-
             if (_supervisionWriter is not null)
             {
                 _supervisionWriter.Write(CertFrameNativeStageBegin);
@@ -2036,51 +2100,100 @@ public sealed class IsolatedNativeWorkerClient : INativeAbiRunner
             }
 
             var swCall = Stopwatch.StartNew();
-            unsafe
+            int stageRc = (int)NativeReturnCode.InternalError;
+            try
             {
-                ulong effectiveCap = workBytes <= workCapBytes ? workBytes : workCapBytes;
-                fixed (double* pk = kArr)
-                fixed (double* pkg = kgArr)
-                fixed (double* pout = outArr)
+                // Query LAPACK workspace BEFORE allocating outArr or entering RunSolver!
+                ulong workBytes = 0;
+                int qInfo = int.MinValue;
+                unsafe
                 {
-                    rc = NativeAbiV1Imports.RunSolver(
-                        (int)op, n, ld, pk, (ulong)kArr.Length, pkg, (ulong)kgArr.Length,
-                        effectiveCap, pout, outCount, &ilo, &ihi, &info);
+                    int qrc = NativeAbiV1Imports.QueryWorkspace((int)op, n, ld, workCapBytes, &workBytes, &qInfo);
+                    stageRc = qrc;
+                    if (swCall.Elapsed.TotalMilliseconds >= timeoutMs) throw new TimeoutException("WorkspaceQueryDeadline");
+                    if (qrc != 0)
+                    {
+                        return new NativeRunResponse(qrc, qInfo, 0, 0, workBytes, sw.Elapsed.TotalMilliseconds, 0, 0, true, null, $"WorkspaceQueryFailed({(NativeReturnCode)qrc})");
+                    }
+                }
+
+                if (preAcct is not null)
+                {
+                    var postQueryAcct = ResourceGuard.ComputeNativeStageAccounting(
+                        op, n, queriedWorkBytes: workBytes, usesIpc: true, includeCallerOriginalAndTransform: true, enclosingOrder: _enclosingOrder);
+                    if (workBytes > workCapBytes || postQueryAcct.TotalExplicitBytes > _budget.MaxExplicitFp64StageBytes)
+                    {
+                        return new NativeRunResponse(
+                            (int)NativeReturnCode.CapacityOrBudgetError, int.MinValue, 0, 0, workBytes,
+                            sw.Elapsed.TotalMilliseconds, 0, 0, true, null,
+                            $"Queried stage bytes ({postQueryAcct.TotalExplicitBytes}, fixed={postQueryAcct.FixedPreWorkspaceBytes}, work={workBytes}) exceed budget ({_budget.MaxExplicitFp64StageBytes}).");
+                    }
+                }
+
+                double[] kArr = kColMajor.ToArray();
+                double[] kgArr = kgColMajor.ToArray();
+                byte[] kHash = SHA256.HashData(DoublesToLittleEndianBytes(kArr));
+                byte[] kgHash = SHA256.HashData(DoublesToLittleEndianBytes(kgArr));
+
+                ct.ThrowIfCancellationRequested();
+                if (swCall.Elapsed.TotalMilliseconds >= timeoutMs)
+                    throw new TimeoutException("WorkspaceQueryDeadline");
+
+                ulong outCount = (n >= 1 && n <= 240)
+                    ? checked(2UL * (ulong)n * (ulong)n + 7UL * (ulong)n + 2UL)
+                    : 1UL;
+                double[] outArr = new double[outCount];
+
+                int ilo = 0, ihi = 0, info = int.MinValue;
+
+                unsafe
+                {
+                    ulong effectiveCap = workBytes <= workCapBytes ? workBytes : workCapBytes;
+                    fixed (double* pk = kArr)
+                    fixed (double* pkg = kgArr)
+                    fixed (double* pout = outArr)
+                    {
+                        stageRc = NativeAbiV1Imports.RunSolver(
+                            (int)op, n, ld, pk, (ulong)kArr.Length, pkg, (ulong)kgArr.Length,
+                            effectiveCap, pout, outCount, &ilo, &ihi, &info);
+                    }
+                }
+                double callElapsedMs = swCall.Elapsed.TotalMilliseconds;
+
+                // Enforce single-native-stage timeout even if the native call returned slightly past deadline!
+                if (callElapsedMs > timeoutMs)
+                {
+                    throw new TimeoutException($"SingleNativeStageTimeout(op={op},n={n},elapsedMs={callElapsedMs:F2},timeoutMs={timeoutMs})");
+                }
+
+                bool inputsUnchanged =
+                    SHA256.HashData(DoublesToLittleEndianBytes(kArr)).AsSpan().SequenceEqual(kHash) &&
+                    SHA256.HashData(DoublesToLittleEndianBytes(kgArr)).AsSpan().SequenceEqual(kgHash);
+
+                using var proc = Process.GetCurrentProcess();
+                proc.Refresh();
+                long wset = proc.PeakWorkingSet64;
+                if (wset > (long)_budget.MaxWorkerTreePeakBytes)
+                {
+                    return new NativeRunResponse(
+                        (int)NativeReturnCode.CapacityOrBudgetError, info, 0, 0, workBytes,
+                        sw.Elapsed.TotalMilliseconds, wset, 0, inputsUnchanged, null, "WorkerPeakMemoryExceeded");
+                }
+
+                return new NativeRunResponse(
+                    stageRc, info, ilo, ihi, workBytes, sw.Elapsed.TotalMilliseconds,
+                    wset, 0, inputsUnchanged, stageRc == 0 ? outArr : null, null);
+            }
+            finally
+            {
+                if (_supervisionWriter is not null)
+                {
+                    _supervisionWriter.Write(CertFrameNativeStageEnd);
+                    _supervisionWriter.Write(stageRc);
+                    _supervisionWriter.Write(swCall.Elapsed.TotalMilliseconds);
+                    _supervisionWriter.Flush();
                 }
             }
-            double callElapsedMs = swCall.Elapsed.TotalMilliseconds;
-
-            if (_supervisionWriter is not null)
-            {
-                _supervisionWriter.Write(CertFrameNativeStageEnd);
-                _supervisionWriter.Write(rc);
-                _supervisionWriter.Write(callElapsedMs);
-                _supervisionWriter.Flush();
-            }
-
-            // Enforce single-native-stage timeout even if the native call returned slightly past deadline!
-            if (callElapsedMs > timeoutMs)
-            {
-                throw new TimeoutException($"SingleNativeStageTimeout(op={op},n={n},elapsedMs={callElapsedMs:F2},timeoutMs={timeoutMs})");
-            }
-
-            bool inputsUnchanged =
-                SHA256.HashData(DoublesToLittleEndianBytes(kArr)).AsSpan().SequenceEqual(kHash) &&
-                SHA256.HashData(DoublesToLittleEndianBytes(kgArr)).AsSpan().SequenceEqual(kgHash);
-
-            using var proc = Process.GetCurrentProcess();
-            proc.Refresh();
-            long wset = proc.PeakWorkingSet64;
-            if (wset > (long)_budget.MaxWorkerTreePeakBytes)
-            {
-                return new NativeRunResponse(
-                    (int)NativeReturnCode.CapacityOrBudgetError, info, 0, 0, workBytes,
-                    sw.Elapsed.TotalMilliseconds, wset, 0, inputsUnchanged, null, "WorkerPeakMemoryExceeded");
-            }
-
-            return new NativeRunResponse(
-                rc, info, ilo, ihi, workBytes, sw.Elapsed.TotalMilliseconds,
-                wset, 0, inputsUnchanged, rc == 0 ? outArr : null, null);
         }
 
         public void Dispose() { }
