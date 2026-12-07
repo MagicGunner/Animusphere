@@ -30,6 +30,7 @@ public sealed class PresetSectionEditorViewModel : ObservableEditorObject
         LengthDisplayUnit.Meter
     ]);
 
+    private readonly EditorLabels _labels;
     private string _sectionId = "sec-st170-t40";
     private string _sectionName = "ST170x170x4.0 R40";
     private string _materialId = "steel-default";
@@ -57,8 +58,10 @@ public sealed class PresetSectionEditorViewModel : ObservableEditorObject
     private IReadOnlyList<Diagnostic> _diagnostics = [];
     private bool _suppressChangeNotification;
 
-    public PresetSectionEditorViewModel()
+    public PresetSectionEditorViewModel(EditorLabels? labels = null)
     {
+        _labels = labels ?? new EditorLabels();
+        _labels.PropertyChanged += OnLabelsChanged;
         ApplySt170Command = new EditorRelayCommand(ApplySt170FromIndexField);
         ApplyCoarseMeshCommand = new EditorRelayCommand(() => ApplyMeshDensityPreset(4, 4, "Coarse"));
         ApplyStandardMeshCommand = new EditorRelayCommand(() => ApplyMeshDensityPreset(8, 8, "Standard"));
@@ -82,12 +85,11 @@ public sealed class PresetSectionEditorViewModel : ObservableEditorObject
 
     public EditorRelayCommand ApplyFineMeshCommand { get; }
 
-    public string PresetOnlyNotice => EditorDiagnosticCodes.PresetOnlyEditorNotice;
+    public string PresetOnlyNotice => _labels.Text(EditorKeys.NoticePresetOnly);
 
-    public string St170AssumptionNotice => EditorDiagnosticCodes.St170AssumptionNotice;
+    public string St170AssumptionNotice => _labels.Text(EditorKeys.NoticeSt170);
 
-    public string MeshConvergenceNotice =>
-        "Straight and corner subdivisions can be refined independently. Recommended mesh densities will be frozen after P2 convergence studies.";
+    public string MeshConvergenceNotice => _labels.Text(EditorKeys.NoticeMeshConvergence);
 
     public bool IsCustomSectionEditorAvailable => false;
 
@@ -169,19 +171,19 @@ public sealed class PresetSectionEditorViewModel : ObservableEditorObject
 
     public string PrimaryDimensionLabel => _selectedPreset switch
     {
-        PresetSectionKind.Channel => "Outer Depth H",
-        PresetSectionKind.LippedChannel => "Outer Depth H",
-        PresetSectionKind.RectangularTube => "Outer Height H",
-        PresetSectionKind.RoundedCornerSquareTube => "Outer Side Length B",
-        _ => "Outer Height"
+        PresetSectionKind.Channel => _labels.Text(EditorKeys.SectionDimOuterDepthH),
+        PresetSectionKind.LippedChannel => _labels.Text(EditorKeys.SectionDimOuterDepthH),
+        PresetSectionKind.RectangularTube => _labels.Text(EditorKeys.SectionDimOuterHeightH),
+        PresetSectionKind.RoundedCornerSquareTube => _labels.Text(EditorKeys.SectionDimOuterSideB),
+        _ => _labels.Text(EditorKeys.SectionDimOuterHeightH)
     };
 
     public string SecondaryDimensionLabel => _selectedPreset switch
     {
-        PresetSectionKind.Channel => "Outer Flange Width B",
-        PresetSectionKind.LippedChannel => "Outer Flange Width B",
-        PresetSectionKind.RectangularTube => "Outer Width B",
-        _ => "Outer Width B"
+        PresetSectionKind.Channel => _labels.Text(EditorKeys.SectionDimOuterFlangeB),
+        PresetSectionKind.LippedChannel => _labels.Text(EditorKeys.SectionDimOuterFlangeB),
+        PresetSectionKind.RectangularTube => _labels.Text(EditorKeys.SectionDimOuterWidthB),
+        _ => _labels.Text(EditorKeys.SectionDimOuterWidthB)
     };
 
     public bool ShowSecondaryWidth => _selectedPreset != PresetSectionKind.RoundedCornerSquareTube;
@@ -311,19 +313,23 @@ public sealed class PresetSectionEditorViewModel : ObservableEditorObject
         {
             if (_builtMesh is null || _topologyReport is null)
             {
-                return "Mesh preview unavailable (fix preset geometry or discretization errors).";
+                return _labels.Text(EditorKeys.SectionMeshUnavailable);
             }
 
             string shortHash = string.IsNullOrEmpty(_builtMesh.ContentHash)
                 ? "none"
                 : _builtMesh.ContentHash.Length <= 12 ? _builtMesh.ContentHash : _builtMesh.ContentHash[..12];
 
-            return $"Topology: {_builtMesh.TopologyKind} | Nodes: {_builtMesh.Nodes.Count} | " +
-                   $"Strips: {_builtMesh.Strips.Count} (Corner strips: {_builtMesh.CornerStripIds.Count}) | " +
-                   $"Midline length: {_topologyReport.TotalMidlineLengthMm.ToString("F2", CultureInfo.InvariantCulture)} mm | " +
-                   $"Strip length: [{_topologyReport.MinStripLengthMm.ToString("F3", CultureInfo.InvariantCulture)}, " +
-                   $"{_topologyReport.MaxStripLengthMm.ToString("F3", CultureInfo.InvariantCulture)}] mm | " +
-                   $"Hash: {shortHash}";
+            return _labels.Format(
+                EditorKeys.SectionMeshSummary,
+                _builtMesh.TopologyKind,
+                _builtMesh.Nodes.Count,
+                _builtMesh.Strips.Count,
+                _builtMesh.CornerStripIds.Count,
+                _topologyReport.TotalMidlineLengthMm.ToString("F2", CultureInfo.InvariantCulture),
+                _topologyReport.MinStripLengthMm.ToString("F3", CultureInfo.InvariantCulture),
+                _topologyReport.MaxStripLengthMm.ToString("F3", CultureInfo.InvariantCulture),
+                shortHash);
         }
     }
 
@@ -544,6 +550,16 @@ public sealed class PresetSectionEditorViewModel : ObservableEditorObject
             field = EditorInputParsing.FormatNumber(EditorUnitConverter.FromCanonicalLengthMm(canonicalMm, newUnit));
             OnPropertyChanged(propertyName);
         }
+    }
+
+    private void OnLabelsChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        OnPropertyChanged(nameof(PresetOnlyNotice));
+        OnPropertyChanged(nameof(St170AssumptionNotice));
+        OnPropertyChanged(nameof(MeshConvergenceNotice));
+        OnPropertyChanged(nameof(PrimaryDimensionLabel));
+        OnPropertyChanged(nameof(SecondaryDimensionLabel));
+        OnPropertyChanged(nameof(MeshPreviewSummary));
     }
 
     private void RaisePresetVisibilityProperties()

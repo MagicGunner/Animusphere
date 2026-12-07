@@ -43,6 +43,7 @@ public sealed class DesktopEditorViewModel : ObservableEditorObject
     ]);
 
     private readonly EditorResultStateTracker _resultTracker;
+    private readonly EditorLabels _labels;
 
     private string _caseId = "ST170-T40-L6000-SS-MX1";
     private CaseOriginKind _caseOrigin = CaseOriginKind.Standardized;
@@ -51,22 +52,65 @@ public sealed class DesktopEditorViewModel : ObservableEditorObject
     private EditorValidationSummary _validationSummary;
     private EditorResultLifecycleSnapshot _resultLifecycle;
     private FrozenEditorInputSnapshot? _lastFrozenSnapshot;
+    private SectionPreviewData? _sectionPreviewData;
 
-    private const string NeedsFreeze = "Freeze current input to preview section properties and reference stress.";
-    public string SectionPreview { get; private set; } = NeedsFreeze;
+    private sealed record SectionPreviewData(
+        bool HasProperties,
+        double AreaMm2,
+        double IxxMm4,
+        double IzzMm4,
+        bool HasStress,
+        double MinStressMpa,
+        double MaxStressMpa);
 
-    private static string PreviewSection(FrozenEditorInputSnapshot snapshot)
+    public string SectionPreview => FormatSectionPreview(_sectionPreviewData);
+
+    private static SectionPreviewData ComputeSectionPreview(FrozenEditorInputSnapshot snapshot)
     {
         var input = snapshot.AnalysisInput;
         var properties = Animusphere.Cufsm.Section.SectionPropertiesCalculator.ComputeProperties(input.Mesh);
         if (!properties.IsSuccess || properties.Value is not { } p)
-            return "Section properties unavailable.";
-        var summary = $"E · mesh preview (no FSM)\nA = {p.AreaMm2:G8} mm²\nIxx = {p.IxxMm4:G8} mm⁴\nIzz = {p.IzzMm4:G8} mm⁴";
+        {
+            return new SectionPreviewData(false, 0, 0, 0, false, 0, 0);
+        }
+
         var stress = Animusphere.Cufsm.Loading.ReferenceStressBuilder.BuildReferenceStress(input.Mesh, input.Loading, p);
         if (!stress.IsSuccess || stress.Value is not { } result)
-            return summary + "\nReference stress unavailable.";
-        var values = result.NodalStresses.Select(n => n.LongitudinalStressMpa);
-        return summary + $"\nNode σ (+ compression)\n{values.Min():G7} … {values.Max():G7} MPa";
+        {
+            return new SectionPreviewData(true, p.AreaMm2, p.IxxMm4, p.IzzMm4, false, 0, 0);
+        }
+
+        double minSigma = result.NodalStresses.Min(n => n.LongitudinalStressMpa);
+        double maxSigma = result.NodalStresses.Max(n => n.LongitudinalStressMpa);
+        return new SectionPreviewData(true, p.AreaMm2, p.IxxMm4, p.IzzMm4, true, minSigma, maxSigma);
+    }
+
+    private string FormatSectionPreview(SectionPreviewData? data)
+    {
+        if (data is null)
+        {
+            return _labels.Text(EditorKeys.PreviewNeedsFreeze);
+        }
+
+        if (!data.HasProperties)
+        {
+            return _labels.Text(EditorKeys.PreviewPropsUnavailable);
+        }
+
+        string summary = _labels.Format(
+            EditorKeys.PreviewPropsSummary,
+            data.AreaMm2.ToString("G8", CultureInfo.InvariantCulture),
+            data.IxxMm4.ToString("G8", CultureInfo.InvariantCulture),
+            data.IzzMm4.ToString("G8", CultureInfo.InvariantCulture));
+        if (!data.HasStress)
+        {
+            return summary + "\n" + _labels.Text(EditorKeys.PreviewStressUnavailable);
+        }
+
+        return summary + "\n" + _labels.Format(
+            EditorKeys.PreviewStressSummary,
+            data.MinStressMpa.ToString("G7", CultureInfo.InvariantCulture),
+            data.MaxStressMpa.ToString("G7", CultureInfo.InvariantCulture));
     }
 
     public DesktopEditorViewModel(
@@ -74,7 +118,8 @@ public sealed class DesktopEditorViewModel : ObservableEditorObject
         PresetSectionEditorViewModel sectionEditor,
         LoadingEditorViewModel loadingEditor,
         AnalysisModeEditorViewModel analysisModeEditor,
-        EditorResultStateTracker resultTracker)
+        EditorResultStateTracker resultTracker,
+        EditorLabels? labels = null)
     {
         ArgumentNullException.ThrowIfNull(materialEditor);
         ArgumentNullException.ThrowIfNull(sectionEditor);
@@ -87,6 +132,8 @@ public sealed class DesktopEditorViewModel : ObservableEditorObject
         Loading = loadingEditor;
         AnalysisMode = analysisModeEditor;
         _resultTracker = resultTracker;
+        _labels = labels ?? new EditorLabels();
+        _labels.PropertyChanged += OnLabelsChanged;
 
         FreezeInputCommand = new EditorRelayCommand(FreezeCurrentInput, () => ValidationSummary.IsValid);
         RunSingleAnalysisCommand = new EditorRelayCommand(ExecuteLockedSolverStub, () => IsSolverExecutionUnlocked);
@@ -115,6 +162,8 @@ public sealed class DesktopEditorViewModel : ObservableEditorObject
 
     public AnalysisModeEditorViewModel AnalysisMode { get; }
 
+    public EditorLabels Labels => _labels;
+
     public IReadOnlyList<CaseOriginKind> AvailableCaseOrigins => SupportedCaseOrigins;
 
     public ObservableCollection<EditorDiagnosticDisplayItem> DiagnosticItems { get; } = [];
@@ -135,9 +184,9 @@ public sealed class DesktopEditorViewModel : ObservableEditorObject
 
     public bool IsPrincipalAxisLocked => EditorDiagnosticCodes.IsPrincipalAxisLocked;
 
-    public string SolverLockNotice => EditorDiagnosticCodes.SolverLockNotice;
+    public string SolverLockNotice => _labels.Text(EditorKeys.NoticeSolverLock);
 
-    public string A01LockNotice => EditorDiagnosticCodes.A01LockNotice;
+    public string A01LockNotice => _labels.Text(EditorKeys.NoticeA01Lock);
 
     public string ContractSchemaVersion => ContractMetadata.ContractSchemaVersion;
 
@@ -188,9 +237,14 @@ public sealed class DesktopEditorViewModel : ObservableEditorObject
     public bool IsInputValid => _validationSummary.IsValid;
 
     public string InputValidationBanner => _validationSummary.IsValid
-        ? $"INPUT VALID · Canonical Hash: {ShortHash(_validationSummary.FrozenSnapshot!.CanonicalInputHash)} " +
-          $"({_validationSummary.WarningCount} warnings)"
-        : $"INPUT INVALID · {_validationSummary.ErrorCount} error(s), {_validationSummary.WarningCount} warning(s)";
+        ? _labels.Format(
+            EditorKeys.StatusInputValid,
+            ShortHash(_validationSummary.FrozenSnapshot!.CanonicalInputHash),
+            _validationSummary.WarningCount)
+        : _labels.Format(
+            EditorKeys.StatusInputInvalid,
+            _validationSummary.ErrorCount,
+            _validationSummary.WarningCount);
 
     public string MatrixSizeEstimateSummary
     {
@@ -198,26 +252,49 @@ public sealed class DesktopEditorViewModel : ObservableEditorObject
         {
             if (_validationSummary.FrozenSnapshot is not { } snap)
             {
-                return "Unreduced DOF / dense pair memory estimate unavailable until mesh and terms are valid.";
+                return _labels.Text(EditorKeys.StatusMatrixUnavailable);
             }
 
             double mb = snap.EstimatedDensePairBytes / (1024.0 * 1024.0);
-            return $"Unreduced DOFs n = 4 × {snap.AnalysisInput.Mesh.Nodes.Count} nodes × {AnalysisMode.ActiveTermCount} term(s) = {snap.UnreducedDofCount} | " +
-                   $"Dense K & Kg pair (16 n² bytes): {mb.ToString("F2", CultureInfo.InvariantCulture)} MiB";
+            return _labels.Format(
+                EditorKeys.StatusMatrixEstimate,
+                snap.AnalysisInput.Mesh.Nodes.Count,
+                AnalysisMode.ActiveTermCount,
+                snap.UnreducedDofCount,
+                mb.ToString("F2", CultureInfo.InvariantCulture));
         }
     }
 
     public string LastFrozenSummary => _lastFrozenSnapshot is null
-        ? "No frozen input snapshot captured yet."
-        : $"Frozen Case '{_lastFrozenSnapshot.AnalysisInput.CaseId}' ({_lastFrozenSnapshot.AnalysisInput.AnalysisType}, " +
-          $"hash {ShortHash(_lastFrozenSnapshot.CanonicalInputHash)}, schema {_lastFrozenSnapshot.AnalysisInput.SchemaVersion}).";
+        ? _labels.Text(EditorKeys.StatusNoFrozenSnapshot)
+        : _labels.Format(
+            EditorKeys.StatusFrozenSnapshot,
+            _lastFrozenSnapshot.AnalysisInput.CaseId,
+            _lastFrozenSnapshot.AnalysisInput.AnalysisType,
+            ShortHash(_lastFrozenSnapshot.CanonicalInputHash),
+            _lastFrozenSnapshot.AnalysisInput.SchemaVersion);
 
     public string ResultFreshnessLabel => _resultLifecycle.Freshness switch
     {
-        EditorResultFreshness.None => "Result State: None",
-        EditorResultFreshness.Current => "Result State: Current",
-        EditorResultFreshness.Stale => "Result State: STALE (Recalculation Required)",
-        _ => "Result State: Unknown"
+        EditorResultFreshness.None => _labels.Text(EditorKeys.ResultStateNone),
+        EditorResultFreshness.Current => _labels.Text(EditorKeys.ResultStateCurrent),
+        EditorResultFreshness.Stale => _labels.Text(EditorKeys.ResultStateStale),
+        _ => _labels.Text(EditorKeys.ResultStateUnknown)
+    };
+
+    public string ResultLifecycleSummary => _resultLifecycle.Freshness switch
+    {
+        EditorResultFreshness.None => _labels.Text(EditorKeys.ResultSummaryNone),
+        EditorResultFreshness.Current => _labels.Format(
+            EditorKeys.ResultSummaryCurrent,
+            _resultLifecycle.AttachedCaseId ?? string.Empty,
+            ShortHash(_resultLifecycle.ResultInputHash ?? string.Empty)),
+        EditorResultFreshness.Stale => _labels.Format(
+            EditorKeys.ResultSummaryStale,
+            _resultLifecycle.AttachedCaseId ?? string.Empty,
+            ShortHash(_resultLifecycle.ResultInputHash ?? string.Empty),
+            string.IsNullOrEmpty(_resultLifecycle.CurrentInputHash) ? "<invalid>" : ShortHash(_resultLifecycle.CurrentInputHash)),
+        _ => _resultLifecycle.StatusSummary
     };
 
     /// <summary>
@@ -247,7 +324,7 @@ public sealed class DesktopEditorViewModel : ObservableEditorObject
             _lastFrozenSnapshot = _validationSummary.FrozenSnapshot;
             OnPropertyChanged(nameof(LastFrozenSnapshot));
             OnPropertyChanged(nameof(LastFrozenSummary));
-            SectionPreview = PreviewSection(_lastFrozenSnapshot);
+            _sectionPreviewData = ComputeSectionPreview(_lastFrozenSnapshot);
             OnPropertyChanged(nameof(SectionPreview));
         }
 
@@ -445,7 +522,7 @@ public sealed class DesktopEditorViewModel : ObservableEditorObject
 
         SyncResultLifecycleToUi();
 
-        SectionPreview = NeedsFreeze;
+        _sectionPreviewData = null;
         OnPropertyChanged(nameof(SectionPreview));
         OnPropertyChanged(nameof(ValidationSummary));
         OnPropertyChanged(nameof(IsInputValid));
@@ -466,7 +543,21 @@ public sealed class DesktopEditorViewModel : ObservableEditorObject
 
         OnPropertyChanged(nameof(ResultLifecycle));
         OnPropertyChanged(nameof(ResultFreshnessLabel));
+        OnPropertyChanged(nameof(ResultLifecycleSummary));
         ClearAttachedResultCommand.RaiseCanExecuteChanged();
+    }
+
+    private void OnLabelsChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        // Language switches refresh display labels only; never re-validate, mutate drafts, or touch dirty/hash state.
+        OnPropertyChanged(nameof(SolverLockNotice));
+        OnPropertyChanged(nameof(A01LockNotice));
+        OnPropertyChanged(nameof(InputValidationBanner));
+        OnPropertyChanged(nameof(MatrixSizeEstimateSummary));
+        OnPropertyChanged(nameof(LastFrozenSummary));
+        OnPropertyChanged(nameof(ResultFreshnessLabel));
+        OnPropertyChanged(nameof(ResultLifecycleSummary));
+        OnPropertyChanged(nameof(SectionPreview));
     }
 
     private static string ShortHash(string hash) => hash.Length <= 12 ? hash : hash[..12];

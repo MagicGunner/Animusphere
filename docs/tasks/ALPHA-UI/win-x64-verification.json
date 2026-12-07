@@ -1,0 +1,177 @@
+{
+  "timestampUtc": "2026-12-07T01:23:56.4097214\u002B00:00",
+  "platform": "Microsoft Windows 10.0.26300",
+  "rid": "win-x64",
+  "framework": ".NET 10.0.15",
+  "passed": 23,
+  "failed": 0,
+  "total": 23,
+  "checks": [
+    {
+      "Id": "UI-I18N-AUDIT",
+      "Passed": true,
+      "Detail": "All registered catalogs clean (0 issues)"
+    },
+    {
+      "Id": "UI-SLOT-EDITOR",
+      "Passed": true,
+      "Detail": "Editor slot available"
+    },
+    {
+      "Id": "UI-SLOT-CURVES",
+      "Passed": true,
+      "Detail": "BucklingCurve slot available"
+    },
+    {
+      "Id": "UI-EDITOR-FREEZE",
+      "Passed": true,
+      "Detail": "Hash=e9d961fdd402"
+    },
+    {
+      "Id": "SHOT-01-editor-zh-light.png",
+      "Passed": true,
+      "Detail": "1440x900, sha256=2100256f9be7"
+    },
+    {
+      "Id": "UI-EDITOR-DRAFT-PRESERVED",
+      "Passed": true,
+      "Detail": "ThicknessText=\u0027-\u0027, IsValid=False, IsDirty=True"
+    },
+    {
+      "Id": "UI-EDITOR-SOLVER-LOCKED",
+      "Passed": true,
+      "Detail": "Solver entry permanently locked in Editor"
+    },
+    {
+      "Id": "SHOT-02-editor-en-dark-draft.png",
+      "Passed": true,
+      "Detail": "1440x900, sha256=8eb50e19410c"
+    },
+    {
+      "Id": "UI-REF-LOAD-100x10",
+      "Passed": true,
+      "Detail": "Loaded official_batchcufsm5 100x10 read-only fixture"
+    },
+    {
+      "Id": "UI-REF-ATTACH",
+      "Passed": true,
+      "Detail": "Curves IsReady=True, Series=10"
+    },
+    {
+      "Id": "UI-CURVE-SELECT-LEN020",
+      "Passed": true,
+      "Detail": "len_020 a=95.63 mm, lambda=0.5501, DOFs=76, cluster=null"
+    },
+    {
+      "Id": "SHOT-03-curves-official-frozen-zh-light.png",
+      "Passed": true,
+      "Detail": "1440x900, sha256=4ae4ae3d20d8"
+    },
+    {
+      "Id": "UI-CURVE-LANG-PRESERVE",
+      "Passed": true,
+      "Detail": "Zoom/pan window, hidden mode 10, and len_020 Mode 1 selection preserved verbatim across zh-CN-\u003Een and Light-\u003EDark."
+    },
+    {
+      "Id": "SHOT-04-curves-official-frozen-en-dark-zoomed.png",
+      "Passed": true,
+      "Detail": "1440x900, sha256=f53383163251"
+    },
+    {
+      "Id": "UI-EXPORT-CSV",
+      "Passed": true,
+      "Detail": "CSV exported (154031 chars)"
+    },
+    {
+      "Id": "UI-EXPORT-JSON",
+      "Passed": true,
+      "Detail": "JSON exported (247705 chars)"
+    },
+    {
+      "Id": "UI-EXPORT-PNG",
+      "Passed": true,
+      "Detail": "Standalone PNG exported, sha256=2dae997dd3cb"
+    },
+    {
+      "Id": "UI-BREAKPOINT-REJECT-SELECT",
+      "Passed": true,
+      "Detail": "Failed sample in status strip rejected from selection"
+    },
+    {
+      "Id": "UI-EXTERNAL-PROVENANCE",
+      "Passed": true,
+      "Detail": "Verified ExternalImport displays both import channel and underlying FrozenMatlab identity"
+    },
+    {
+      "Id": "SHOT-05-curves-breakpoints-external-zh-light.png",
+      "Passed": true,
+      "Detail": "1440x900, sha256=45d7833c0043"
+    },
+    {
+      "Id": "UI-SYNTHETIC-BANNER",
+      "Passed": true,
+      "Detail": "Synthetic curve shows explicit SYNTHETIC development banner"
+    },
+    {
+      "Id": "SHOT-06-curves-synthetic-devmode-en-light.png",
+      "Passed": true,
+      "Detail": "1440x900, sha256=ca9055ea0659"
+    },
+    {
+      "Id": "UI-LIVE-STALE-REFUSAL",
+      "Passed": true,
+      "Detail": "Editing input immediately marks live curve Stale and disables export"
+    }
+  ],
+  "screenshots": [
+    {
+      "File": "01-editor-zh-light.png",
+      "Width": 1440,
+      "Height": 900,
+      "Sha256": "2100256f9be757412f2b3f3052d82e4dfeded10135114cf16e2de954656807f9",
+      "Description": "zh-CN \u002B Light: Shell hosting bilingual EditorWorkspaceView with ST170 preview and locked solver."
+    },
+    {
+      "File": "02-editor-en-dark-draft.png",
+      "Width": 1440,
+      "Height": 900,
+      "Sha256": "8eb50e19410caa95ddcf29db5384f830fb38d2bf717b415f105e853ab5c42395",
+      "Description": "en \u002B Dark: Bilingual Editor preserving incomplete draft \u0027-\u0027 and dirty flag with high-contrast lock banner."
+    },
+    {
+      "File": "03-curves-official-frozen-zh-light.png",
+      "Width": 1440,
+      "Height": 900,
+      "Sha256": "4ae4ae3d20d88f9c9207d47bba4e7c5f322b617fecada20956b2792ea1f9cb15",
+      "Description": "zh-CN \u002B Light: Official frozen MATLAB 100x10 signature curve, local minima ON, len_020 Mode 1 selected with tooltip and provenance."
+    },
+    {
+      "File": "04-curves-official-frozen-en-dark-zoomed.png",
+      "Width": 1440,
+      "Height": 900,
+      "Sha256": "f533831632512e12d238ba7af6e36b75089991517275debe7153ccd82e84e3a3",
+      "Description": "en \u002B Dark: Zoomed/panned official frozen curve with Mode 10 hidden and selection preserved after language/theme switch."
+    },
+    {
+      "File": "07-exported-curve-plot.png",
+      "Width": 1071,
+      "Height": 413,
+      "Sha256": "2dae997dd3cbb18ebf77ada8f1f7c9c56e679ecac8083786b61414b943d764db",
+      "Description": "Standalone exported PNG from CurvePlotControl carrying provenance, digest, units, and Unclassified status."
+    },
+    {
+      "File": "05-curves-breakpoints-external-zh-light.png",
+      "Width": 1440,
+      "Height": 900,
+      "Sha256": "45d7833c004318ca4ec4b14f99693505ff593c468baafa1e6f6a55401c6b58b6",
+      "Description": "zh-CN \u002B Light: Physical member length L (mm) curve with Failed/NotConverged/Missing breakpoints in status strip and ExternalImport\u002BFrozenMatlab provenance."
+    },
+    {
+      "File": "06-curves-synthetic-devmode-en-light.png",
+      "Width": 1440,
+      "Height": 900,
+      "Sha256": "ca9055ea065946a130bf0f4f09e403f061fe2f8989b0e8db8a591a28ce9db23d",
+      "Description": "en \u002B Light: Explicit dev-mode synthetic curve with prominent red SYNTHETIC non-engineering banner."
+    }
+  ]
+}

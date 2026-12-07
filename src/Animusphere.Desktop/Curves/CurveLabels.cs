@@ -1,0 +1,133 @@
+using System.ComponentModel;
+using System.Globalization;
+using Animusphere.Cufsm.Contracts;
+using Animusphere.Desktop.Curves.Model;
+using Animusphere.Desktop.Localization;
+using Animusphere.Desktop.Workspace;
+
+namespace Animusphere.Desktop.Curves;
+
+/// <summary>
+/// Localized text of the curves module. Strings are looked up lazily, so a language switch only has to raise
+/// <see cref="PropertyChanged"/>: it never touches zoom, pan, hidden series or the selection.
+/// Without a localization service the English resources are used (tests, standalone previews).
+/// </summary>
+public sealed class CurveLabels : INotifyPropertyChanged, IDisposable
+{
+    private readonly ILocalizationService? _service;
+    private readonly IReadOnlyDictionary<string, string> _englishFallback = CurveCatalog.Create().Entries(AppLanguage.En);
+    private bool _disposed;
+
+    public CurveLabels(ILocalizationService? service)
+    {
+        _service = service;
+        if (_service is not null)
+        {
+            _service.LanguageChanged += OnLanguageChanged;
+            _service.CatalogsChanged += OnCatalogsChanged;
+        }
+    }
+
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    public string Text(string key)
+    {
+        if (_service is not null)
+        {
+            return _service.Get(key);
+        }
+
+        return _englishFallback.TryGetValue(key, out string? text) ? text : $"[!{key}]";
+    }
+
+    public string Format(string key, params object?[] args)
+    {
+        if (_service is not null)
+        {
+            return _service.Format(key, args);
+        }
+
+        return string.Format(CultureInfo.InvariantCulture, Text(key), args);
+    }
+
+    public string Title => Text(CurveKeys.ViewTitle);
+    public string Hint => Text(CurveKeys.ViewHint);
+    public string ResetView => Text(CurveKeys.ToolbarResetView);
+    public string ClearSelection => Text(CurveKeys.ToolbarClearSelection);
+    public string LogX => Text(CurveKeys.ToolbarLogX);
+    public string LogY => Text(CurveKeys.ToolbarLogY);
+    public string ShowMarkers => Text(CurveKeys.ToolbarShowMarkers);
+    public string ShowMinima => Text(CurveKeys.ToolbarShowMinima);
+    public string ExportCsv => Text(CurveKeys.ToolbarExportCsv);
+    public string ExportJson => Text(CurveKeys.ToolbarExportJson);
+    public string ExportPng => Text(CurveKeys.ToolbarExportPng);
+    public string ProvenanceHeading => Text(CurveKeys.ProvenanceHeading);
+    public string ProvenanceSource => Text(CurveKeys.ProvenanceSource);
+    public string ProvenanceDataset => Text(CurveKeys.ProvenanceDataset);
+    public string ProvenanceModel => Text(CurveKeys.ProvenanceModel);
+    public string ProvenanceDigest => Text(CurveKeys.ProvenanceDigest);
+    public string ProvenanceUnits => Text(CurveKeys.ProvenanceUnits);
+    public string ProvenanceLengthKind => Text(CurveKeys.ProvenanceLengthKind);
+    public string ProvenanceVersion => Text(CurveKeys.ProvenanceVersion);
+    public string SelectionHint => Text(CurveKeys.SelectionHint);
+
+    public string AxisTitle(LengthParameterKind kind) => Text(kind == LengthParameterKind.HalfWavelength
+        ? CurveKeys.AxisHalfWavelength
+        : CurveKeys.AxisMemberLength);
+
+    public string LengthKindName(LengthParameterKind kind) => Text(kind == LengthParameterKind.HalfWavelength
+        ? CurveKeys.LengthKindHalfWavelength
+        : CurveKeys.LengthKindMemberLength);
+
+    public string SourceKindName(ResultSourceKind kind) => Text(kind switch
+    {
+        ResultSourceKind.FrozenMatlab => CurveKeys.SourceFrozenMatlab,
+        ResultSourceKind.ExternalImport => CurveKeys.SourceExternalImport,
+        ResultSourceKind.Synthetic => CurveKeys.SourceSynthetic,
+        ResultSourceKind.Autonomous => CurveKeys.SourceAutonomous,
+        ResultSourceKind.InternalMatlabExperiment => CurveKeys.SourceInternalMatlab,
+        _ => CurveKeys.SourceNone
+    });
+
+    public string StatusName(CurveSampleStatus status) => Text(status switch
+    {
+        CurveSampleStatus.Valid => CurveKeys.StatusValid,
+        CurveSampleStatus.Failed => CurveKeys.StatusFailed,
+        CurveSampleStatus.NotConverged => CurveKeys.StatusNotConverged,
+        _ => CurveKeys.StatusMissing
+    });
+
+    public string AvailabilityText(CurveAvailability availability) => availability switch
+    {
+        CurveAvailability.Ready => string.Empty,
+        CurveAvailability.NoResult => Text(CurveKeys.StateNoResult),
+        CurveAvailability.Stale => Text(CurveKeys.StateStale),
+        CurveAvailability.SyntheticBlocked => Text(CurveKeys.StateSyntheticBlocked),
+        CurveAvailability.NoAnalysisPoints => Text(CurveKeys.StateNoPoints),
+        CurveAvailability.MixedLengthKinds => Text(CurveKeys.StateMixedKinds),
+        CurveAvailability.NoPlottableSamples => Text(CurveKeys.StateNoPlottable),
+        _ => string.Empty
+    };
+
+    /// <summary>Re-raises every property so bindings pull the text of the current language.</summary>
+    public void Refresh() => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(string.Empty));
+
+    public void Dispose()
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        _disposed = true;
+        if (_service is not null)
+        {
+            _service.LanguageChanged -= OnLanguageChanged;
+            _service.CatalogsChanged -= OnCatalogsChanged;
+        }
+    }
+
+    private void OnLanguageChanged(object? sender, LanguageChangedEventArgs e) => Refresh();
+
+    private void OnCatalogsChanged(object? sender, EventArgs e) => Refresh();
+}
