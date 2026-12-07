@@ -63,8 +63,18 @@ public sealed class G3OnlineCertifier
         var swTotal = Stopwatch.StartNew();
         string runId = $"g3r-{Guid.NewGuid():N}"[..16];
 
-        G3CertificationEnvelope RefuseEarly(SpectrumCertificationStatus status, string reasonCode, int orderValue = 0, long peakWset = 0, long peakJob = 0)
+        G3CertificationEnvelope RefuseEarly(
+            SpectrumCertificationStatus status,
+            string reasonCode,
+            int orderValue = 0,
+            long peakWset = 0,
+            long peakJob = 0,
+            List<SolverAttemptRecord>? earlyAttempts = null)
         {
+            var attList = earlyAttempts ?? [];
+            CertificationTier highest = attList.Count == 0
+                ? CertificationTier.Tier0GuardOrExactZero
+                : attList.Max(a => a.Tier);
             var prov = new InputProvenanceRecord(
                 CaseLabel: caseLabel,
                 DataSource: dataSource,
@@ -97,7 +107,7 @@ public sealed class G3OnlineCertifier
             var certRec = new SpectrumCertificationRecord(
                 Status: status,
                 ReasonCode: reasonCode,
-                HighestTier: CertificationTier.Tier0GuardOrExactZero,
+                HighestTier: highest,
                 RouteSummary: $"Refused:{reasonCode}",
                 CertifierVersion: CertifierVersion,
                 Order: orderValue,
@@ -128,7 +138,7 @@ public sealed class G3OnlineCertifier
                 LdlInertiaChecks: [],
                 MaxPublishedLeftResidual: double.NaN,
                 PublishedClusters: []);
-            return new G3CertificationEnvelope(runId, _capability, prov, [], certRec, perms);
+            return new G3CertificationEnvelope(runId, _capability, prov, attList, certRec, perms);
         }
 
         // Stage 0A: Pre-cancellation, budget validity, and pair/batch deadlines BEFORE any allocation or matrix access!
@@ -164,33 +174,37 @@ public sealed class G3OnlineCertifier
         if (n > budget.MaxOrder)
             return RefuseEarly(SpectrumCertificationStatus.RefusedResourceBudget, $"BudgetExceeded(Order:{n}>{budget.MaxOrder})", orderValue: n);
 
-        ulong stageEstBytes;
+        bool usesWorkerIpc = n >= 2 && _native is IsolatedNativeWorkerClient;
+        ExplicitStageAccounting stageAccounting;
         try
         {
-            ulong un = (ulong)n;
-            ulong nn = checked(un * un);
-            stageEstBytes = checked(8UL * checked(checked(6UL * nn) + checked(7UL * un) + 2UL));
+            stageAccounting = ResourceGuard.ComputeCertPreEntryStageAccounting(n, usesIpc: usesWorkerIpc);
         }
         catch (OverflowException)
         {
             return RefuseEarly(SpectrumCertificationStatus.RefusedResourceBudget, "BudgetExceeded(StageBytesOverflow)", orderValue: n);
         }
 
-        if (stageEstBytes > budget.MaxExplicitFp64StageBytes)
-            return RefuseEarly(SpectrumCertificationStatus.RefusedResourceBudget, $"BudgetExceeded(StageBytes:{stageEstBytes}>{budget.MaxExplicitFp64StageBytes})", orderValue: n);
-        if (stageEstBytes > budget.MaxWorkerTreePeakBytes)
-            return RefuseEarly(SpectrumCertificationStatus.RefusedResourceBudget, $"BudgetExceeded(WorkerTreeBytes:{stageEstBytes}>{budget.MaxWorkerTreePeakBytes})", orderValue: n);
+        if (stageAccounting.TotalExplicitBytes > budget.MaxExplicitFp64StageBytes)
+        {
+            return RefuseEarly(
+                SpectrumCertificationStatus.RefusedResourceBudget,
+                $"BudgetExceeded(StageBytes:{stageAccounting.TotalExplicitBytes}>{budget.MaxExplicitFp64StageBytes};fixed={stageAccounting.FixedPreWorkspaceBytes},minWork={stageAccounting.MinWorkspaceBytes})",
+                orderValue: n);
+        }
+        if (stageAccounting.TotalExplicitBytes > budget.MaxWorkerTreePeakBytes)
+        {
+            return RefuseEarly(
+                SpectrumCertificationStatus.RefusedResourceBudget,
+                $"BudgetExceeded(WorkerTreeBytes:{stageAccounting.TotalExplicitBytes}>{budget.MaxWorkerTreePeakBytes})",
+                orderValue: n);
+        }
 
         // If backed by the out-of-process isolated worker (Windows Job Object hard commit cap = MaxWorkerTreePeakBytes),
         // delegate n >= 2 certification into the Job-bounded worker so BOTH native LAPACK AND managed
         // 288-bit/exact/biorthogonalization/cluster certification are strictly governed by the kernel memory cap!
-        // (n == 1 scalar exact path runs zero-worker in-process with <= 120 B fp64 stage footprint.)
         if (n >= 2 && _native is IsolatedNativeWorkerClient workerClient)
         {
-            ulong ipcStageBytes = checked(stageEstBytes + 16UL * (ulong)n * (ulong)n);
-            if (ipcStageBytes > budget.MaxExplicitFp64StageBytes)
-                return RefuseEarly(SpectrumCertificationStatus.RefusedResourceBudget, $"BudgetExceeded(StageWithIpcBytes:{ipcStageBytes}>{budget.MaxExplicitFp64StageBytes})", orderValue: n);
-
             int remMs = (int)Math.Ceiling((effectiveDeadlineUtc - DateTime.UtcNow).TotalMilliseconds);
             if (remMs <= 0)
                 return RefuseEarly(SpectrumCertificationStatus.RefusedTimeout, batchDeadlineUtc.HasValue && effectiveDeadlineUtc == batchDeadlineUtc.Value ? "BatchTimeout" : "Timeout", orderValue: n);
@@ -199,8 +213,9 @@ public sealed class G3OnlineCertifier
                 kOriginal, kgOriginal, requestedModes, budget, _capability,
                 dataSource, caseLabel, sourceCommitOrArchive,
                 isDerivedSymmetrizedCopy, sourceKSha256, sourceKgSha256, dofReductionDigest,
-                remMs, ct,
-                out var failStatus, out string failReason, out long peakWset, out long peakJob);
+                remMs, stageAccounting.TotalExplicitBytes, ct,
+                out var failStatus, out string failReason, out long peakWset, out long peakJob,
+                out var timedOutAttempt);
 
             if (workerEnv is not null)
             {
@@ -216,7 +231,20 @@ public sealed class G3OnlineCertifier
             {
                 failReason = "BatchTimeout";
             }
-            return RefuseEarly(failStatus, failReason, orderValue: n, peakWset: peakWset, peakJob: peakJob);
+            var earlyAttempts = timedOutAttempt is not null
+                ? new List<SolverAttemptRecord> { timedOutAttempt }
+                : null;
+            return RefuseEarly(failStatus, failReason, orderValue: n, peakWset: peakWset, peakJob: peakJob, earlyAttempts: earlyAttempts);
+        }
+
+        // In-process execution path (including n == 1 exact scalar): enforce process memory cap BEFORE certification!
+        if (!ResourceGuard.CheckCurrentProcessTreeBudget(
+            budget.MaxWorkerTreePeakBytes,
+            stageAccounting.TotalExplicitBytes,
+            out _,
+            out string procBudgetReason))
+        {
+            return RefuseEarly(SpectrumCertificationStatus.RefusedResourceBudget, procBudgetReason, orderValue: n);
         }
 
         return CertifyInProcess(
@@ -348,25 +376,9 @@ public sealed class G3OnlineCertifier
             return new G3CertificationEnvelope(runId, _capability, MakeProvenance(ek, eg), attempts, cert, MakePermissions());
         }
 
-        // Live managed/process memory guard enforcing budget.MaxWorkerTreePeakBytes inside certification process
-        bool CheckManagedMemoryBudget(ulong plannedBytes)
-        {
-            try
-            {
-                using var proc = Process.GetCurrentProcess();
-                proc.Refresh();
-                ulong curMem = (ulong)Math.Max(0L, Math.Max(proc.WorkingSet64, proc.PrivateMemorySize64));
-                ulong managedMem = (ulong)Math.Max(0L, GC.GetTotalMemory(false));
-                ulong observed = Math.Max(curMem, managedMem);
-                if (plannedBytes > budget.MaxWorkerTreePeakBytes) return false;
-                if (observed > budget.MaxWorkerTreePeakBytes - plannedBytes) return false;
-                return true;
-            }
-            catch
-            {
-                return plannedBytes <= budget.MaxWorkerTreePeakBytes;
-            }
-        }
+        // Live managed/process memory guard enforcing budget.MaxWorkerTreePeakBytes on ALL paths (including n == 1)
+        bool CheckManagedMemoryBudget(ulong plannedBytes) =>
+            ResourceGuard.CheckCurrentProcessTreeBudget(budget.MaxWorkerTreePeakBytes, plannedBytes, out _, out _);
 
         // Stage 0A: Pre-cancellation / timeout
         if (ct.IsCancellationRequested)
@@ -374,8 +386,9 @@ public sealed class G3OnlineCertifier
         if (DateTime.UtcNow > deadlineUtc)
             return Refuse(SpectrumCertificationStatus.RefusedTimeout, "Timeout");
 
-        // Stage 0B: Live managed memory check before allocating working copies
-        if (n >= 2 && !CheckManagedMemoryBudget(checked(16UL * (ulong)n * (ulong)n)))
+        // Stage 0B: Live process & managed memory check before allocating working copies (covers scalar n == 1 too!)
+        ulong initialPlannedBytes = n == 1 ? 120UL : checked(16UL * (ulong)n * (ulong)n);
+        if (!CheckManagedMemoryBudget(initialPlannedBytes))
             return Refuse(SpectrumCertificationStatus.RefusedResourceBudget, $"BudgetExceeded(ManagedProcessMemory>{budget.MaxWorkerTreePeakBytes})");
 
         // Stage 0C: Finiteness guard
@@ -786,11 +799,13 @@ public sealed class G3OnlineCertifier
             }
         }
 
-        // Final pre-commit cancellation & timeout check per B2 abi.md
+        // Final pre-commit cancellation, timeout & process memory budget check per B2 abi.md
         if (ct.IsCancellationRequested)
             return Refuse(SpectrumCertificationStatus.Cancelled, "CancelledBeforeCommit", kPd: true, blkOrders: blockOrders, ek: eK, eg: eG);
         if (DateTime.UtcNow > deadlineUtc)
             return Refuse(SpectrumCertificationStatus.RefusedTimeout, "TimeoutBeforeCommit", kPd: true, blkOrders: blockOrders, ek: eK, eg: eG);
+        if (!CheckManagedMemoryBudget(0UL))
+            return Refuse(SpectrumCertificationStatus.RefusedResourceBudget, $"BudgetExceeded(ProcessMemoryBeforeCommit>{budget.MaxWorkerTreePeakBytes})", kPd: true, blkOrders: blockOrders, ek: eK, eg: eG);
 
         var certOk = new SpectrumCertificationRecord(
             Status: SpectrumCertificationStatus.CertifiedFullSpectrum,
@@ -1138,6 +1153,16 @@ public sealed class G3OnlineCertifier
         return true;
     }
 
+    private static int ComputeNativeCallTimeoutMs(G3BudgetV1 budget, DateTime deadlineUtc)
+    {
+        if (budget.SingleFp64TimeoutMs <= 0)
+            return 0;
+        double pairRemMs = (deadlineUtc - DateTime.UtcNow).TotalMilliseconds;
+        if (pairRemMs <= 0.0)
+            return 0;
+        return (int)Math.Min(budget.SingleFp64TimeoutMs, Math.Ceiling(pairRemMs));
+    }
+
     private sealed record BlockCertInternal(
         int BlockId,
         int[] Indices,
@@ -1267,17 +1292,39 @@ public sealed class G3OnlineCertifier
                 NativeRunResponse res1;
                 try
                 {
-                    int remMs = Math.Min(budget.SingleFp64TimeoutMs, Math.Max(100, (int)(deadlineUtc - DateTime.UtcNow).TotalMilliseconds));
+                    int remMs = ComputeNativeCallTimeoutMs(budget, deadlineUtc);
+                    if (remMs <= 0)
+                    {
+                        attempts.Add(new(++seq, blockId, nb, CertificationTier.Tier1SymmetricReciprocalOnline, "DSYGVD",
+                            $"timeoutMs={budget.SingleFp64TimeoutMs}", SelectionRuleVersion, "Timeout",
+                            "SingleNativeStageTimeout(<=0ms)", sw.Elapsed.TotalMilliseconds, 0, 0, null, null, "AbortedOnSingleNativeTimeout"));
+                        return (null, SpectrumCertificationStatus.RefusedTimeout, "TimeoutInTier1");
+                    }
                     res1 = _native.Run(NativeOp.Dsygvd, nb, nb,
                         DenseVerificationMath.ToColMajor(ka),
                         DenseVerificationMath.ToColMajor(ga),
                         budget.MaxWorkCapBytes, remMs, ct);
                 }
                 catch (OperationCanceledException) { return (null, SpectrumCertificationStatus.Cancelled, "CancelledInTier1"); }
-                catch (TimeoutException) { return (null, SpectrumCertificationStatus.RefusedTimeout, "TimeoutInTier1"); }
+                catch (TimeoutException ex)
+                {
+                    attempts.Add(new(++seq, blockId, nb, CertificationTier.Tier1SymmetricReciprocalOnline, "DSYGVD",
+                        $"timeoutMs={budget.SingleFp64TimeoutMs}", SelectionRuleVersion, "Timeout",
+                        ex.Message, sw.Elapsed.TotalMilliseconds, 0, 0, null, null, "AbortedOnSingleNativeTimeout"));
+                    return (null, SpectrumCertificationStatus.RefusedTimeout, "TimeoutInTier1");
+                }
 
                 maxWorkerWset = Math.Max(maxWorkerWset, res1.WorkerPeakWorkingSetBytes);
                 maxWorkerJob = Math.Max(maxWorkerJob, res1.WorkerPeakJobCommitBytes);
+
+                if (res1.ReturnCode == (int)NativeReturnCode.CapacityOrBudgetError)
+                {
+                    attempts.Add(new(++seq, blockId, nb, CertificationTier.Tier1SymmetricReciprocalOnline, "DSYGVD",
+                        "ITYPE=1,JOBZ=V,UPLO=L", SelectionRuleVersion, "Refused",
+                        res1.ErrorMessage ?? "ExplicitStageBudgetExceeded", sw.Elapsed.TotalMilliseconds,
+                        res1.WorkBytes, res1.WorkerPeakWorkingSetBytes, res1.ReturnCode, res1.LapackInfo, null));
+                    return (null, SpectrumCertificationStatus.RefusedResourceBudget, res1.ErrorMessage ?? "ExplicitStageBudgetExceeded");
+                }
 
                 if (res1.ReturnCode == 0 && res1.OutputBuffer is not null)
                 {
@@ -1398,17 +1445,39 @@ public sealed class G3OnlineCertifier
             NativeRunResponse res2;
             try
             {
-                int remMs = Math.Min(budget.SingleFp64TimeoutMs, Math.Max(100, (int)(deadlineUtc - DateTime.UtcNow).TotalMilliseconds));
+                int remMs = ComputeNativeCallTimeoutMs(budget, deadlineUtc);
+                if (remMs <= 0)
+                {
+                    attempts.Add(new(++seq, blockId, nb, CertificationTier.Tier2HomogeneousQzOnline, "DGGEVX-N",
+                        $"timeoutMs={budget.SingleFp64TimeoutMs}", SelectionRuleVersion, "Timeout",
+                        "SingleNativeStageTimeout(<=0ms)", sw2.Elapsed.TotalMilliseconds, 0, 0, null, null, "AbortedOnSingleNativeTimeout"));
+                    return (null, SpectrumCertificationStatus.RefusedTimeout, "TimeoutInTier2");
+                }
                 res2 = _native.Run(NativeOp.DggevxN, nb, nb,
                     DenseVerificationMath.ToColMajor(kBlk),
                     DenseVerificationMath.ToColMajor(gBlk),
                     budget.MaxWorkCapBytes, remMs, ct);
             }
             catch (OperationCanceledException) { return (null, SpectrumCertificationStatus.Cancelled, "CancelledInTier2"); }
-            catch (TimeoutException) { return (null, SpectrumCertificationStatus.RefusedTimeout, "TimeoutInTier2"); }
+            catch (TimeoutException ex)
+            {
+                attempts.Add(new(++seq, blockId, nb, CertificationTier.Tier2HomogeneousQzOnline, "DGGEVX-N",
+                    $"timeoutMs={budget.SingleFp64TimeoutMs}", SelectionRuleVersion, "Timeout",
+                    ex.Message, sw2.Elapsed.TotalMilliseconds, 0, 0, null, null, "AbortedOnSingleNativeTimeout"));
+                return (null, SpectrumCertificationStatus.RefusedTimeout, "TimeoutInTier2");
+            }
 
             maxWorkerWset = Math.Max(maxWorkerWset, res2.WorkerPeakWorkingSetBytes);
             maxWorkerJob = Math.Max(maxWorkerJob, res2.WorkerPeakJobCommitBytes);
+
+            if (res2.ReturnCode == (int)NativeReturnCode.CapacityOrBudgetError)
+            {
+                attempts.Add(new(++seq, blockId, nb, CertificationTier.Tier2HomogeneousQzOnline, "DGGEVX-N",
+                    "BALANC=N,SENSE=B", SelectionRuleVersion, "Refused",
+                    res2.ErrorMessage ?? "ExplicitStageBudgetExceeded", sw2.Elapsed.TotalMilliseconds,
+                    res2.WorkBytes, res2.WorkerPeakWorkingSetBytes, res2.ReturnCode, res2.LapackInfo, null));
+                return (null, SpectrumCertificationStatus.RefusedResourceBudget, res2.ErrorMessage ?? "ExplicitStageBudgetExceeded");
+            }
 
             if (res2.ReturnCode == 0 && res2.OutputBuffer is not null)
             {
@@ -1863,13 +1932,17 @@ public sealed class G3OnlineCertifier
                                 }
                             try
                             {
-                                int remMs = Math.Min(budget.SingleFp64TimeoutMs, Math.Max(100, (int)(deadlineUtc - DateTime.UtcNow).TotalMilliseconds));
+                                int remMs = ComputeNativeCallTimeoutMs(budget, deadlineUtc);
+                                if (remMs <= 0)
+                                    return (null, SpectrumCertificationStatus.RefusedTimeout, "TimeoutInTier3I");
                                 var r1 = _native.Run(NativeOp.Dsygvd, dc, dc,
                                     DenseVerificationMath.ToColMajor(ka),
                                     DenseVerificationMath.ToColMajor(ga),
                                     budget.MaxWorkCapBytes, remMs, ct);
                                 maxWorkerWset = Math.Max(maxWorkerWset, r1.WorkerPeakWorkingSetBytes);
                                 maxWorkerJob = Math.Max(maxWorkerJob, r1.WorkerPeakJobCommitBytes);
+                                if (r1.ReturnCode == (int)NativeReturnCode.CapacityOrBudgetError)
+                                    return (null, SpectrumCertificationStatus.RefusedResourceBudget, r1.ErrorMessage ?? "ExplicitStageBudgetExceededInTier3I");
                                 if (r1.ReturnCode == 0 && r1.OutputBuffer is not null)
                                 {
                                     int vrOff = 7 * dc + 2 + dc * dc;
@@ -1899,13 +1972,17 @@ public sealed class G3OnlineCertifier
                         {
                             try
                             {
-                                int remMs = Math.Min(budget.SingleFp64TimeoutMs, Math.Max(100, (int)(deadlineUtc - DateTime.UtcNow).TotalMilliseconds));
+                                int remMs = ComputeNativeCallTimeoutMs(budget, deadlineUtc);
+                                if (remMs <= 0)
+                                    return (null, SpectrumCertificationStatus.RefusedTimeout, "TimeoutInTier3I");
                                 var r2 = _native.Run(NativeOp.DggevxN, dc, dc,
                                     DenseVerificationMath.ToColMajor(kSubDbl),
                                     DenseVerificationMath.ToColMajor(gSubDbl),
                                     budget.MaxWorkCapBytes, remMs, ct);
                                 maxWorkerWset = Math.Max(maxWorkerWset, r2.WorkerPeakWorkingSetBytes);
                                 maxWorkerJob = Math.Max(maxWorkerJob, r2.WorkerPeakJobCommitBytes);
+                                if (r2.ReturnCode == (int)NativeReturnCode.CapacityOrBudgetError)
+                                    return (null, SpectrumCertificationStatus.RefusedResourceBudget, r2.ErrorMessage ?? "ExplicitStageBudgetExceededInTier3I");
                                 if (r2.ReturnCode == 0 && r2.OutputBuffer is not null)
                                 {
                                     bool cplx = false;
