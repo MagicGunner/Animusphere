@@ -1,5 +1,15 @@
 # Animusphere 项目状态
 
+## B 最终交付验收 · 生产准入待离线实证
+
+Windows x64 B 候选源码 `c10f2d15862a145c0f694b69ea7c788f6c4ab6ff` 和交接 `eaac2ac0b20640b577f1b6b241d65942c9dfca5c` 已分别以 `p3-b-win64-review-source`、`p3-b-win64-review-handoff` 冻结。交付包的 339 个文件逐项通过 SHA-256 验证，清单摘要为 `61bd2c08d93a7449d4049689b00517983e609f91f7131c4158b4c5dcd117f0eb`。
+
+独立审查在现有 Windows x64 主机从原交付目录启动 EXE。实载 Native ABI v1、LP64、Job Object、超时及取消、隔离与显式恢复、Shell/Workspace/Storage 往返和结果锁，以及部署拒绝均取得实证。独立此前四次无参数启动退出 -1，后按 Windows 隐藏启动方式成功显示主窗口并正常退出 0，初始原因未确定。独立观察器初次工程重开未定位参考包，在包目录重跑后通过。保留所有初次和重跑证据。
+
+独立报告、命令、退出码、截图与 93 个文件的 SHA-256 清单位于 `C:/Users/MissBlue/Documents/ChatGPT/光伏支架全栈软件设计/B-Production-c10f2d1-independent-win-x64-20261207`。总控的依赖清单、系统 PATH 限制复验、客体探测及可携带离线复验脚本位于 `C:/Users/MissBlue/Documents/ChatGPT/光伏支架全栈软件设计/Animusphere-B-WIN64-P3-Review`。独立报告 SHA-256 为 `7daea977fb5d105d97e521aaf2e40213a9db8c7ddd1e01ab7a8b75faa9bbd0e0`，独立证据清单 SHA-256 为 `e2750c00c358f2a2af6339d38b09ede4bfcab52e17f12315eac211ad41709d21`。宿主实跑确认使用系统 VCRUNTIME140.dll，干净主机是否预装该依赖尚待验证。
+
+干净断网 Windows x64 实跑为 NotRun。按 [B 任务书](agents/B.md) 的离线实机门槛，P3 生产准入暂缓。B-K、K 及公开计算入口继续等待。Linux x64 和 macOS ARM64 为 NotRun。
+
 ## G3-R 冻结，B-PROD-WIN64 已签发
 
 N2-R4 在 Windows x64 的隔离原型验收通过。冻结开发标签 `g3-r-win-x64-frozen` 指向 `f7eba00746c79c2f1c43b12ab38ad7c6cc3d27ea`；签署基线 `p3-b-n-r4` 为 `73c06ce1c32413061c215a5b24ba9d61413fca33`。停止 G3-R 数学与 Resource Guard 研究。后续实际缺陷另案登记。B 生产准入待验证，普通 FSM 及公开主轴锁继续生效。

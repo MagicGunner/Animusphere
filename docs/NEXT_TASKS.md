@@ -1,6 +1,12 @@
 # 双线任务分配 · 2026-12-06
 
-## 当前签发 · B-PROD-WIN64 生产准入
+## 当前状态 · B-PROD-WIN64 最终交付验收
+
+B 候选包及交接已冻结。标签 `p3-b-win64-review-source` 指向 `c10f2d15862a145c0f694b69ea7c788f6c4ab6ff`，标签 `p3-b-win64-review-handoff` 指向 `eaac2ac0b20640b577f1b6b241d65942c9dfca5c`。候选包位于 `D:/00-Code/Animusphere-Evidence/releases/B-Production-c10f2d1-win-x64`。
+
+现有 Windows x64 主机实机独立检查见[项目状态](PROJECT_STATUS.md)。干净断网 Windows x64 客体为 NotRun，P3 暂缓签署 B 生产准入。后续在可用的干净离线宿主补齐原生依赖及实机链路证据后，再按 [B 任务书](agents/B.md)审定。B-K、K 和公开计算入口继续等待签署。Linux x64、macOS ARM64 为 NotRun。
+
+## 历史签发 · B-PROD-WIN64 生产准入
 
 G3-R 修复阶段结束。Windows x64 技术基线为 `g3-r-win-x64-frozen`，对应开发提交 `f7eba00746c79c2f1c43b12ab38ad7c6cc3d27ea`；独立基线 `p3-b-n-r4` 对应 `73c06ce1c32413061c215a5b24ba9d61413fca33`。冻结范围、报告及逐轮证据摘要见[项目状态](PROJECT_STATUS.md)。真实缺陷另签任务、另存证据。
 
@@ -48,7 +54,7 @@ G3-R 定点修复提交 `b4ecf61192b071c847106e5798c4dfd0948f48c8` 已通过交�
 
 Windows x64 是当前唯一主交付平台。G3-R 与 N2 须完成该 RID 的原有强制实测和资源专项。B 仅在 Windows x64 证据齐备后签署该 RID 及获准工况。Linux x64、macOS ARM64 分别如实登记 Blocked / NotRun，后续独立安排实机与原生资源验收。其环境缺口只影响各自准入。[平台决策](adr/ADR-0010-p3.md)
 
-G3-R 和 N2-R4 已结案。当前仅签发 B 生产准入，后续依次为 B-K、K 普通 FSM 集成、Windows x64 Alpha 3.1 独立实机交付。
+G3-R 和 N2-R4 已结案。B 候选包已冻结，P3 暂缓生产准入。离线实证与 B 签署完成后，依次为 B-K、K 普通 FSM 集成、Windows x64 Alpha 3.1 独立实机交付。
 
 待 K 经审查后另签产品 SHA，按 [Alpha 3 桌面交付任务书](agents/ALPHA3-DELIVERY.md) 验收。首包在已签署开口轴压域内完成自定义截面编辑、自主组装和求解、进度与错误显示、曲线与三维联动、工程往返及导出，含独立 CUFSM 对照。后续按[批次路线](07-roadmap.md)逐项扩域。每个通过独立验收的计算阶段交付 Windows x64 EXE、完整运行目录、启动说明、测试报告及 SHA-256。依赖签署、人工桌面实跑和产品证据齐备后方可交付。
 
