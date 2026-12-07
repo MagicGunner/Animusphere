@@ -127,10 +127,17 @@
                 <StackPanel Spacing="8" IsVisible="{Binding IsPresetMode}">
                   <TextBlock Text="{Binding Labels.SectionHeading}" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap" />
                   <Grid ColumnDefinitions="128,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="6">
-                    <TextBlock Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Text="{Binding Labels.SectionPresetType}" TextWrapping="Wrap" />
+                    <TextBlock Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Text="{Binding Labels.SectionPresetType}" FontSize="12" TextWrapping="Wrap" />
                     <ComboBox Grid.Row="0" Grid.Column="1"
-                              AutomationProperties.AutomationId="K1PresetTypeCombo"
-                              ItemsSource="{Binding ActiveModePresets}"
+                              AutomationProperties.AutomationId="K1OpenPresetTypeCombo"
+                              IsVisible="{Binding IsOpenPresetMode}"
+                              ItemsSource="{Binding Section.AvailableOpenPresets}"
+                              SelectedItem="{Binding Section.SelectedPreset}"
+                              HorizontalAlignment="Stretch" />
+                    <ComboBox Grid.Row="0" Grid.Column="1"
+                              AutomationProperties.AutomationId="K1ClosedPresetTypeCombo"
+                              IsVisible="{Binding IsClosedPresetMode}"
+                              ItemsSource="{Binding Section.AvailableClosedPresets}"
                               SelectedItem="{Binding Section.SelectedPreset}"
                               HorizontalAlignment="Stretch" />
 
@@ -582,11 +589,11 @@
                           </TextBlock>
                           <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding AnalysisMode.MemberLengthText}" />
 
-                          <TextBlock Grid.Row="3" Grid.Column="0" VerticalAlignment="Center" Text="{Binding Labels.AnalysisLongitudinalTermsM}" TextWrapping="Wrap" />
-                          <Grid Grid.Row="3" Grid.Column="1" ColumnDefinitions="*,Auto" ColumnSpacing="4">
-                            <TextBox Grid.Column="0" Text="{Binding AnalysisMode.LongitudinalTermsText}" />
-                            <Button Grid.Column="1" Content="{Binding Labels.AnalysisSortTerms}" Command="{Binding AnalysisMode.CanonicalizeTermsCommand}" Padding="6,4" />
-                          </Grid>
+                          <TextBlock Grid.Row="3" Grid.Column="0" VerticalAlignment="Top" Margin="0,4,0,0" Text="{Binding Labels.AnalysisLongitudinalTermsM}" FontSize="12" TextWrapping="Wrap" />
+                          <StackPanel Grid.Row="3" Grid.Column="1" Spacing="4">
+                            <TextBox Text="{Binding AnalysisMode.LongitudinalTermsText}" />
+                            <Button Content="{Binding Labels.AnalysisSortTerms}" Command="{Binding AnalysisMode.CanonicalizeTermsCommand}" HorizontalAlignment="Left" FontSize="11" Padding="7,3" />
+                          </StackPanel>
                         </Grid>
                         <TextBlock Text="{Binding AnalysisMode.EndConditionOrientationNote}" FontSize="11" TextWrapping="Wrap" Opacity="0.85" />
                       </StackPanel>
