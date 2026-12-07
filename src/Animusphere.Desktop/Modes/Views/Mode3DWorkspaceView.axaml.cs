@@ -1,0 +1,314 @@
+using System.Diagnostics;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Interactivity;
+using Avalonia.Media;
+using Avalonia.Media.Imaging;
+using Avalonia.Threading;
+using Animusphere.Desktop.Modes.Controls;
+using Animusphere.Desktop.Modes.Rendering;
+using Animusphere.Desktop.Modes.Scene;
+
+namespace Animusphere.Desktop.Modes.Views;
+
+/// <summary>
+/// Avalonia 12 product view hosting <see cref="ModeViewport3D"/> and binding to <see cref="Mode3DViewModel"/>.
+/// Supports real-time orbit/pan/zoom, deformation scaling, harmonic animation, live bilingual switching
+/// (preserving camera viewpoint), explicit viewport clearing on invalidation/mismatch, and collision-safe
+/// provenance-stamped PNG export.
+/// </summary>
+public sealed partial class Mode3DWorkspaceView : UserControl
+{
+    private readonly DispatcherTimer _animationTimer;
+    private readonly Stopwatch _animClock = Stopwatch.StartNew();
+    private Mode3DViewModel? _viewModel;
+    private double _lastAnimTimeSec;
+
+    public Mode3DViewModel ViewModel => _viewModel
+        ?? throw new InvalidOperationException("Mode3DWorkspaceView has not been bound to a Mode3DViewModel.");
+
+    public ModeViewport3D Viewport => Viewport3D;
+
+    public Mode3DWorkspaceView()
+    {
+        InitializeComponent();
+
+        _animationTimer = new DispatcherTimer
+        {
+            Interval = TimeSpan.FromMilliseconds(16)
+        };
+        _animationTimer.Tick += (_, _) =>
+        {
+            if (_viewModel is null)
+            {
+                return;
+            }
+
+            double now = _animClock.Elapsed.TotalSeconds;
+            double dt = Math.Clamp(now - _lastAnimTimeSec, 0.0, 0.1);
+            _lastAnimTimeSec = now;
+            _viewModel.StepAnimation(dt);
+        };
+    }
+
+    public Mode3DWorkspaceView(Mode3DViewModel viewModel)
+        : this()
+    {
+        ArgumentNullException.ThrowIfNull(viewModel);
+        AttachViewModel(viewModel);
+    }
+
+    private void AttachViewModel(Mode3DViewModel viewModel)
+    {
+        _viewModel = viewModel;
+        DataContext = viewModel;
+
+        viewModel.SceneUpdated += OnSceneUpdated;
+        viewModel.SceneCleared += OnSceneCleared;
+        viewModel.OptionsChanged += OnOptionsChanged;
+        viewModel.ProjectionChanged += OnProjectionChanged;
+
+        Viewport3D.FramePresented += (stats, copyMs, totalMs, p95Ms) =>
+        {
+            viewModel.UpdateTelemetry(stats, copyMs, totalMs, p95Ms, Viewport3D.CurrentDpiScale);
+        };
+        Viewport3D.HoverPicked += hit => viewModel.UpdatePick(hit);
+
+        Viewport3D.SetOptions(viewModel.BuildRenderOptions());
+        UpdateLegendGradient(viewModel.SelectedColorMapOption.Value);
+        if (viewModel.ActiveScene is { } initialScene)
+        {
+            Viewport3D.SetScene(initialScene, fitCamera: true);
+        }
+        else
+        {
+            Viewport3D.ClearScene();
+        }
+    }
+
+    public string ExportViewportPng(
+        string? directoryOverride = null,
+        DateTimeOffset? timestampOverride = null,
+        int width = 1920,
+        int height = 1080)
+    {
+        Mode3DViewModel vm = ViewModel;
+        if (!vm.HasActiveScene)
+        {
+            vm.RecordExportFailure(ModesDiagnosticCodes.ExportNoScene);
+            throw new InvalidOperationException("Cannot export PNG without an active valid 3D scene.");
+        }
+
+        string reservedPath = vm.ReserveExportPath("animusphere-mode3d-viewport", directoryOverride, timestampOverride);
+        try
+        {
+            var (line1, line2) = vm.BuildExportProvenanceLines();
+            Viewport3D.ExportViewportPngToReservedPath(reservedPath, line1, line2, width, height);
+            vm.RecordExportSuccess(reservedPath, isViewport: true);
+            return reservedPath;
+        }
+        catch
+        {
+            vm.RecordExportFailure(ModesDiagnosticCodes.ExportFailed);
+            throw;
+        }
+    }
+
+    public string ExportPanelPng(
+        string? directoryOverride = null,
+        DateTimeOffset? timestampOverride = null)
+    {
+        Mode3DViewModel vm = ViewModel;
+        if (!vm.HasActiveScene)
+        {
+            vm.RecordExportFailure(ModesDiagnosticCodes.ExportNoScene);
+            throw new InvalidOperationException("Cannot export panel PNG without an active valid 3D scene.");
+        }
+
+        string reservedPath = vm.ReserveExportPath("animusphere-mode3d-view", directoryOverride, timestampOverride);
+        try
+        {
+            double scaling = TopLevel.GetTopLevel(this)?.RenderScaling ?? 1.0;
+            if (scaling <= 0) scaling = 1.0;
+
+            int pixelW = Math.Max(64, (int)Math.Round(Bounds.Width * scaling));
+            int pixelH = Math.Max(64, (int)Math.Round(Bounds.Height * scaling));
+            double dpi = 96.0 * scaling;
+
+            ModePngExportPathAllocator.CommitPngToReservedPath(reservedPath, tempPath =>
+            {
+                using var rtb = new RenderTargetBitmap(new PixelSize(pixelW, pixelH), new Vector(dpi, dpi));
+                rtb.Render(this);
+                rtb.Save(tempPath, new PngBitmapEncoderOptions());
+            });
+
+            vm.RecordExportSuccess(reservedPath, isViewport: false);
+            return reservedPath;
+        }
+        catch
+        {
+            vm.RecordExportFailure(ModesDiagnosticCodes.ExportFailed);
+            throw;
+        }
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnDetachedFromVisualTree(e);
+        _animationTimer.Stop();
+    }
+
+    private void OnSceneUpdated(ModeRenderScene scene, bool fitCamera)
+    {
+        if (Dispatcher.UIThread.CheckAccess())
+        {
+            ApplySceneOnUiThread(scene, fitCamera);
+        }
+        else
+        {
+            Dispatcher.UIThread.Post(() => ApplySceneOnUiThread(scene, fitCamera));
+        }
+    }
+
+    private void ApplySceneOnUiThread(ModeRenderScene scene, bool fitCamera)
+    {
+        if (_viewModel is null)
+        {
+            return;
+        }
+
+        Viewport3D.SetOptions(_viewModel.BuildRenderOptions());
+        Viewport3D.SetScene(scene, fitCamera);
+        UpdateLegendGradient(_viewModel.SelectedColorMapOption.Value);
+    }
+
+    private void OnSceneCleared(string diagnosticCode, string reason)
+    {
+        _ = diagnosticCode;
+        _ = reason;
+
+        if (Dispatcher.UIThread.CheckAccess())
+        {
+            ClearViewportOnUiThread();
+        }
+        else
+        {
+            Dispatcher.UIThread.Post(ClearViewportOnUiThread);
+        }
+    }
+
+    private void ClearViewportOnUiThread()
+    {
+        _animationTimer.Stop();
+        Viewport3D.ClearScene();
+    }
+
+    private void OnOptionsChanged(ModeRenderOptions options)
+    {
+        if (Dispatcher.UIThread.CheckAccess())
+        {
+            Viewport3D.SetOptions(options);
+            UpdateLegendGradient(options.ColorMap);
+        }
+        else
+        {
+            Dispatcher.UIThread.Post(() =>
+            {
+                Viewport3D.SetOptions(options);
+                UpdateLegendGradient(options.ColorMap);
+            });
+        }
+    }
+
+    private void OnProjectionChanged(ModeProjectionKind projection)
+    {
+        if (Dispatcher.UIThread.CheckAccess())
+        {
+            Viewport3D.SetProjection(projection);
+        }
+        else
+        {
+            Dispatcher.UIThread.Post(() => Viewport3D.SetProjection(projection));
+        }
+    }
+
+    private void UpdateLegendGradient(ModeColorMapKind kind)
+    {
+        var stops = new GradientStops();
+        const int steps = 12;
+        for (int i = 0; i <= steps; i++)
+        {
+            float offset = (float)i / steps;
+            var (r, g, b) = ModeColorMap.Sample(kind, 1f - offset);
+            stops.Add(new GradientStop(Color.FromRgb(r, g, b), offset));
+        }
+
+        ColorLegendBar.Background = new LinearGradientBrush
+        {
+            StartPoint = new RelativePoint(0.5, 0.0, RelativeUnit.Relative),
+            EndPoint = new RelativePoint(0.5, 1.0, RelativeUnit.Relative),
+            GradientStops = stops
+        };
+    }
+
+    private void OnResetView(object? sender, RoutedEventArgs e)
+    {
+        if (_viewModel is not null)
+        {
+            _viewModel.SelectedProjectionOption = _viewModel.ProjectionOptions[0];
+        }
+
+        Viewport3D.ResetView();
+    }
+
+    private void OnPresetIsometric(object? sender, RoutedEventArgs e) => Viewport3D.ApplyCameraPreset(ModeCameraPreset.Isometric);
+    private void OnPresetFront(object? sender, RoutedEventArgs e) => Viewport3D.ApplyCameraPreset(ModeCameraPreset.FrontSection);
+    private void OnPresetSide(object? sender, RoutedEventArgs e) => Viewport3D.ApplyCameraPreset(ModeCameraPreset.SideElevation);
+    private void OnPresetTop(object? sender, RoutedEventArgs e) => Viewport3D.ApplyCameraPreset(ModeCameraPreset.TopPlan);
+    private void OnPresetCloseEnd(object? sender, RoutedEventArgs e) => Viewport3D.ApplyCameraPreset(ModeCameraPreset.CloseEndView);
+
+    private void OnToggleModeDirection(object? sender, RoutedEventArgs e) => _viewModel?.ToggleModeDirection();
+
+    private void OnToggleAnimation(object? sender, RoutedEventArgs e)
+    {
+        if (_viewModel is null)
+        {
+            return;
+        }
+
+        _viewModel.IsAnimating = !_viewModel.IsAnimating;
+        if (_viewModel.IsAnimating)
+        {
+            _lastAnimTimeSec = _animClock.Elapsed.TotalSeconds;
+            _animationTimer.Start();
+        }
+        else
+        {
+            _animationTimer.Stop();
+        }
+    }
+
+    private void OnExportViewportPng(object? sender, RoutedEventArgs e)
+    {
+        try
+        {
+            _ = ExportViewportPng();
+        }
+        catch
+        {
+            // Diagnostic status already recorded on ViewModel.
+        }
+    }
+
+    private void OnExportPanelPng(object? sender, RoutedEventArgs e)
+    {
+        try
+        {
+            _ = ExportPanelPng();
+        }
+        catch
+        {
+            // Diagnostic status already recorded on ViewModel.
+        }
+    }
+}

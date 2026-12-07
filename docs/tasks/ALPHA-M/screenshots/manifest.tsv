@@ -1,0 +1,13 @@
+﻿file	capture_kind	language	width	height	bytes	sha256	description
+01-len020-zh.png	Full Avalonia Window	zh-CN	2960	1800	790363	32b533a397721876b070d45e40cb00202fb7d97d94c64028fe017c1076eeb3da	ALPHA-M len_020 (zh-CN): Frozen MATLAB reference, Unclassified (未分类)
+11-export-viewport-len020-zh.png	1080p Viewport Export	zh-CN	1920	1080	282533	63efac7d03fd6a142cbac17dc13e3fae183f708905a1340acb0cd6661f8c86c6	ALPHA-M 1080p Viewport PNG export (len_020, zh-CN) with baked provenance & 未分类 header strip
+02-len020-en.png	Full Avalonia Window	en	2960	1800	758927	8566373de87fab716c9b2a569b9dcd076eb72e119deb0fa8d84379d93cb79e47	ALPHA-M len_020 (en): Frozen MATLAB reference, Unclassified, camera preserved on language switch
+04-len048-en.png	Full Avalonia Window	en	2960	1800	921943	f563e4c9d18d3ed550989528b5276e4864ad0eb818fc20ad672be3f819094310	ALPHA-M len_048 (en): Frozen MATLAB reference, Viridis colormap, Unclassified
+03-len048-zh.png	Full Avalonia Window	zh-CN	2960	1800	930396	4beb5e1ce4a3b22517037eb5c5eaf8c3fc3be92db5a73dbc821fc72ec7a1cb84	ALPHA-M len_048 (zh-CN): Frozen MATLAB reference, Viridis colormap, 未分类
+05-len084-zh.png	Full Avalonia Window	zh-CN	2960	1800	618072	084f4bdd817690bd8b78d8a3b687bcbf5b3d7f25fb3384f476fc521797a11e5a	ALPHA-M len_084 (zh-CN): Frozen MATLAB reference, Turbo colormap, 未分类
+06-len084-en.png	Full Avalonia Window	en	2960	1800	600776	52be7c5b0f9510f317dec95ce2a92fa43b7d7528b8ef0a0fb046969120cebd2e	ALPHA-M len_084 (en): Frozen MATLAB reference, Turbo colormap, Unclassified
+09-cleared-missing-vector-zh.png	Full Avalonia Window	zh-CN	2960	1800	374871	15785adda4844ff0c79c3392f8bc333b110543ba405295ad405734d208ffe50b	ALPHA-M cleared viewport state on missing eigenvector (MODES_MISSING_EIGENVECTOR, zh-CN)
+10-cleared-cross-source-en.png	Full Avalonia Window	en	2960	1800	344805	2db8eab16d5ae31c44eb7d716841d14329806c679fb1f24019162e14807ea4af	ALPHA-M cleared viewport state on cross-source mismatch (MODES_CROSS_SOURCE_MISMATCH, en)
+07-synthetic-st170-zh.png	Full Avalonia Window	zh-CN	2960	1800	837293	6a92e7f4d81873b070148b16c7bc170731221724b1933a7481912ad28d2afbe4	ALPHA-M test-only synthetic ST170x170 R40 (zh-CN): 合成测试数据 · 未分类
+08-synthetic-st170-en.png	Full Avalonia Window	en	2960	1800	805295	abcf39471c4b6bb79c9c3a4a68f70d47bd079f5455b7cd0a01bca1d2160ef8d5	ALPHA-M test-only synthetic ST170x170 R40 (en): Synthetic Test Data · Unclassified
+12-export-viewport-st170-en.png	1080p Viewport Export	en	1920	1080	271162	ec10a45353123585cb418d1fe80334b4f0725ee4db2c7cb5547bae419b585089	ALPHA-M 1080p Viewport PNG export (test synthetic ST170, en) with baked provenance & Unclassified header strip

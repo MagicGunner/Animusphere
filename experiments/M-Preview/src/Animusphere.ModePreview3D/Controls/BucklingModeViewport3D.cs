@@ -76,6 +76,19 @@ public sealed class BucklingModeViewport3D : Control, IDisposable
         RequestRenderNow();
     }
 
+    public void ClearScene()
+    {
+        _requestManager.CancelPendingRequests();
+        _scene = null;
+        LastRenderStats = default;
+        LastBitmapCopyMs = 0;
+        LastTotalPresentMs = 0;
+        LastPickResult = default;
+        DisposeBitmaps();
+        HoverPicked?.Invoke(default);
+        InvalidateVisual();
+    }
+
     public void SetOptions(PreviewRenderOptions options)
     {
         _options = options;
@@ -187,26 +200,30 @@ public sealed class BucklingModeViewport3D : Control, IDisposable
         // The exported viewport must carry its source even when separated from the window.
         var size = new PixelSize(exportBuffers.Width, exportBuffers.Height);
         var dpi = new Vector(96, 96);
-        using var target = new RenderTargetBitmap(size, dpi);
-        unsafe
+        var bannerFont = new FontFamily("Microsoft YaHei UI, PingFang SC, Noto Sans CJK SC, Inter, Segoe UI, sans-serif");
+        PngExportPathAllocator.CommitPngToReservedPath(outputPath, tempPath =>
         {
-            fixed (uint* pixels = exportBuffers.ColorBuffer)
+            using var target = new RenderTargetBitmap(size, dpi);
+            unsafe
             {
-                using var frame = new Bitmap(PixelFormat.Bgra8888, AlphaFormat.Opaque,
-                    (IntPtr)pixels, size, dpi, checked(size.Width * 4));
-                using var dc = target.CreateDrawingContext();
-                dc.DrawImage(frame, new Rect(0, 0, size.Width, size.Height));
-                var label = new FormattedText(
-                    _scene.Provenance.BannerText + " · 未分类 · 禁止规范验算",
-                    System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
-                    Typeface.Default, Math.Clamp(size.Width / 75.0, 10, 24), Brushes.White)
-                    { MaxTextWidth = Math.Max(1, size.Width - 16) };
-                dc.FillRectangle(Brushes.Black, new Rect(0, 0, size.Width, label.Height + 12));
-                dc.DrawText(label, new Point(8, 6));
+                fixed (uint* pixels = exportBuffers.ColorBuffer)
+                {
+                    using var frame = new Bitmap(PixelFormat.Bgra8888, AlphaFormat.Opaque,
+                        (IntPtr)pixels, size, dpi, checked(size.Width * 4));
+                    using var dc = target.CreateDrawingContext();
+                    dc.DrawImage(frame, new Rect(0, 0, size.Width, size.Height));
+                    var label = new FormattedText(
+                        _scene.Provenance.BannerText + " · 未分类 · 禁止规范验算",
+                        System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
+                        new Typeface(bannerFont, FontStyle.Normal, FontWeight.SemiBold), Math.Clamp(size.Width / 75.0, 10, 24), Brushes.White)
+                        { MaxTextWidth = Math.Max(1, size.Width - 16) };
+                    dc.FillRectangle(Brushes.Black, new Rect(0, 0, size.Width, label.Height + 12));
+                    dc.DrawText(label, new Point(8, 6));
+                }
             }
-        }
-        Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(outputPath))!);
-        target.Save(outputPath, new PngBitmapEncoderOptions());
+
+            target.Save(tempPath, new PngBitmapEncoderOptions());
+        });
     }
 
     public override void Render(DrawingContext context)

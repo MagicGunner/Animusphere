@@ -1,0 +1,283 @@
+﻿{
+  "GeneratedAtUtc": "2026-12-06T15:36:27.6063780Z",
+  "RuntimeIdentifier": "win-x64",
+  "OsDescription": "Microsoft Windows 10.0.26300",
+  "DotNetVersion": "10.0.15",
+  "PassedCount": 25,
+  "FailedCount": 0,
+  "TotalCount": 25,
+  "Checks": [
+    {
+      "Id": "DI-01",
+      "Category": "DI",
+      "Passed": true,
+      "Detail": "Mode3D slot availability=Available, resolved=Mode3DWorkspaceView"
+    },
+    {
+      "Id": "DI-02",
+      "Category": "Localization",
+      "Passed": true,
+      "Detail": "LocalizationAudit IsClean=True, issues=330 keys, 3 modules, 0 issues"
+    },
+    {
+      "Id": "DI-03",
+      "Category": "Localization",
+      "Passed": true,
+      "Detail": "All 12 ModesDiagnosticCodes exact in zh-CN \u0026 en; missing=0, fallback=0"
+    },
+    {
+      "Id": "INIT-01",
+      "Category": "ClearState",
+      "Passed": true,
+      "Detail": "Initial state cleared=True, code=MODES_NO_ACTIVE_RESULT, hasFrame=False"
+    },
+    {
+      "Id": "REF-01",
+      "Category": "SingleSource",
+      "Passed": true,
+      "Detail": "Imported read-only reference: status=Completed, digest=d3a63beab03f"
+    },
+    {
+      "Id": "REF-02",
+      "Category": "SingleSource",
+      "Passed": true,
+      "Detail": "len_020 rendered: a=95.63 mm, lambda=0.5501, tris=2880, badge=\u0027\u5206\u7C7B\uFF1A\u672A\u5206\u7C7B \u00B7 \u7981\u6B62\u89C4\u8303\u8F93\u5165\u0027"
+    },
+    {
+      "Id": "PNG-01",
+      "Category": "Export",
+      "Passed": true,
+      "Detail": "Same-second 5 exports distinct: animusphere-mode3d-viewport-20261206-233510.png, animusphere-mode3d-viewport-20261206-233510-01.png, animusphere-mode3d-viewport-20261206-233510-02.png, animusphere-mode3d-view-20261206-233510.png, animusphere-mode3d-view-20261206-233510-01.png"
+    },
+    {
+      "Id": "I18N-01",
+      "Category": "Bilingual",
+      "Passed": true,
+      "Detail": "zh-CN -\u003E en preserved scene ref \u0026 exact camera (-0.703, 455.2), badge=\u0027Classification: Unclassified \u00B7 Not For Design Input\u0027"
+    },
+    {
+      "Id": "REF-03",
+      "Category": "SingleSource",
+      "Passed": true,
+      "Detail": "len_048 rendered: a=674.65 mm, lambda=0.7027"
+    },
+    {
+      "Id": "REF-04",
+      "Category": "SingleSource",
+      "Passed": true,
+      "Detail": "len_084 rendered: a=8317.35 mm, lambda=0.1090"
+    },
+    {
+      "Id": "INTERACT-01",
+      "Category": "Interaction",
+      "Passed": true,
+      "Detail": "Orbit/Pan/Zoom/Reset=True, Animation=True, RawEigenvectorImmutable=True"
+    },
+    {
+      "Id": "FAST-01",
+      "Category": "FastSwitch",
+      "Passed": true,
+      "Detail": "50 rapid sync switches ended cleanly on len_100 mode #2"
+    },
+    {
+      "Id": "FAST-02",
+      "Category": "FastSwitch",
+      "Passed": true,
+      "Detail": "Superseded async len_020 discarded (slowApplied=False, discarded=1), active stayed on len_084"
+    },
+    {
+      "Id": "MISSING-01",
+      "Category": "MissingVector",
+      "Passed": true,
+      "Detail": "Missing vector cleared previous len_084 immediately: cleared=True, code=MODES_MISSING_EIGENVECTOR, hasFrame=False"
+    },
+    {
+      "Id": "PNG-02",
+      "Category": "Export",
+      "Passed": true,
+      "Detail": "Export refused when cleared=True, extra files=0"
+    },
+    {
+      "Id": "MISSING-02",
+      "Category": "InvalidVector",
+      "Passed": true,
+      "Detail": "Non-finite vector rejected \u0026 cleared old scene: code=MODES_INVALID_EIGENVECTOR"
+    },
+    {
+      "Id": "XSRC-01",
+      "Category": "CrossSource",
+      "Passed": true,
+      "Detail": "Cross-source eigenpair rejected \u0026 cleared old len_020: code=MODES_CROSS_SOURCE_MISMATCH, hasFrame=False"
+    },
+    {
+      "Id": "XSRC-02",
+      "Category": "NoClamping",
+      "Passed": true,
+      "Detail": "Out-of-range index 999 rejected without Math.Clamp and cleared old scene: diag=WORKSPACE_SELECTION_INDEX_OUT_OF_RANGE, vmCode=MODES_SELECTION_INDEX_OUT_OF_RANGE"
+    },
+    {
+      "Id": "XSRC-03",
+      "Category": "CrossSource",
+      "Passed": true,
+      "Detail": "Wrong digest selection rejected and cleared old scene: diag=WORKSPACE_SELECTION_DIGEST_MISMATCH, vmCode=MODES_CROSS_SOURCE_MISMATCH"
+    },
+    {
+      "Id": "INVAL-03",
+      "Category": "Invalidation",
+      "Passed": true,
+      "Detail": "Explicit ClearSelection cleared viewport: code=MODES_NO_SELECTION"
+    },
+    {
+      "Id": "INVAL-01",
+      "Category": "Invalidation",
+      "Passed": true,
+      "Detail": "CopyReferenceToEditableProject cleared viewport \u0026 stopped animation: cleared=True, animating=False"
+    },
+    {
+      "Id": "SYNTH-01",
+      "Category": "SyntheticGate",
+      "Passed": true,
+      "Detail": "Product workspace (devMode=false) blocked synthetic mode: diag=WORKSPACE_SELECTION_NO_ACTIVE_RESULT, cleared=True"
+    },
+    {
+      "Id": "SYNTH-02",
+      "Category": "SyntheticST170",
+      "Passed": true,
+      "Detail": "Dev/test synthetic ST170 rendered (zh-CN): closed=True, tris=26880, badge=\u0027\u5408\u6210\u6D4B\u8BD5\u6570\u636E\uFF08\u4EC5\u5F00\u53D1/\u6D4B\u8BD5\u6A21\u5F0F \u00B7 \u975E\u6C42\u89E3\u7ED3\u679C\uFF09\u0027"
+    },
+    {
+      "Id": "SYNTH-03",
+      "Category": "SyntheticST170",
+      "Passed": true,
+      "Detail": "Dev/test synthetic ST170 bilingual (en): provenance=\u0027Synthetic Test Data (Dev/Test Only \u00B7 Not Solver Output)\u0027, class=\u0027Classification: Unclassified \u00B7 Not For Design Input\u0027"
+    },
+    {
+      "Id": "INVAL-02",
+      "Category": "Invalidation",
+      "Passed": true,
+      "Detail": "Editor input change invalidated ST170 result and cleared 3D viewport: code=MODES_RESULT_STALE"
+    }
+  ],
+  "Screenshots": [
+    {
+      "FileName": "01-len020-zh.png",
+      "CaptureKind": "Full Avalonia Window",
+      "Language": "zh-CN",
+      "Width": 2960,
+      "Height": 1800,
+      "SizeBytes": 790363,
+      "Sha256": "32b533a397721876b070d45e40cb00202fb7d97d94c64028fe017c1076eeb3da",
+      "Description": "ALPHA-M len_020 (zh-CN): Frozen MATLAB reference, Unclassified (\u672A\u5206\u7C7B)"
+    },
+    {
+      "FileName": "11-export-viewport-len020-zh.png",
+      "CaptureKind": "1080p Viewport Export",
+      "Language": "zh-CN",
+      "Width": 1920,
+      "Height": 1080,
+      "SizeBytes": 282533,
+      "Sha256": "63efac7d03fd6a142cbac17dc13e3fae183f708905a1340acb0cd6661f8c86c6",
+      "Description": "ALPHA-M 1080p Viewport PNG export (len_020, zh-CN) with baked provenance \u0026 \u672A\u5206\u7C7B header strip"
+    },
+    {
+      "FileName": "02-len020-en.png",
+      "CaptureKind": "Full Avalonia Window",
+      "Language": "en",
+      "Width": 2960,
+      "Height": 1800,
+      "SizeBytes": 758927,
+      "Sha256": "8566373de87fab716c9b2a569b9dcd076eb72e119deb0fa8d84379d93cb79e47",
+      "Description": "ALPHA-M len_020 (en): Frozen MATLAB reference, Unclassified, camera preserved on language switch"
+    },
+    {
+      "FileName": "04-len048-en.png",
+      "CaptureKind": "Full Avalonia Window",
+      "Language": "en",
+      "Width": 2960,
+      "Height": 1800,
+      "SizeBytes": 921943,
+      "Sha256": "f563e4c9d18d3ed550989528b5276e4864ad0eb818fc20ad672be3f819094310",
+      "Description": "ALPHA-M len_048 (en): Frozen MATLAB reference, Viridis colormap, Unclassified"
+    },
+    {
+      "FileName": "03-len048-zh.png",
+      "CaptureKind": "Full Avalonia Window",
+      "Language": "zh-CN",
+      "Width": 2960,
+      "Height": 1800,
+      "SizeBytes": 930396,
+      "Sha256": "4beb5e1ce4a3b22517037eb5c5eaf8c3fc3be92db5a73dbc821fc72ec7a1cb84",
+      "Description": "ALPHA-M len_048 (zh-CN): Frozen MATLAB reference, Viridis colormap, \u672A\u5206\u7C7B"
+    },
+    {
+      "FileName": "05-len084-zh.png",
+      "CaptureKind": "Full Avalonia Window",
+      "Language": "zh-CN",
+      "Width": 2960,
+      "Height": 1800,
+      "SizeBytes": 618072,
+      "Sha256": "084f4bdd817690bd8b78d8a3b687bcbf5b3d7f25fb3384f476fc521797a11e5a",
+      "Description": "ALPHA-M len_084 (zh-CN): Frozen MATLAB reference, Turbo colormap, \u672A\u5206\u7C7B"
+    },
+    {
+      "FileName": "06-len084-en.png",
+      "CaptureKind": "Full Avalonia Window",
+      "Language": "en",
+      "Width": 2960,
+      "Height": 1800,
+      "SizeBytes": 600776,
+      "Sha256": "52be7c5b0f9510f317dec95ce2a92fa43b7d7528b8ef0a0fb046969120cebd2e",
+      "Description": "ALPHA-M len_084 (en): Frozen MATLAB reference, Turbo colormap, Unclassified"
+    },
+    {
+      "FileName": "09-cleared-missing-vector-zh.png",
+      "CaptureKind": "Full Avalonia Window",
+      "Language": "zh-CN",
+      "Width": 2960,
+      "Height": 1800,
+      "SizeBytes": 374871,
+      "Sha256": "15785adda4844ff0c79c3392f8bc333b110543ba405295ad405734d208ffe50b",
+      "Description": "ALPHA-M cleared viewport state on missing eigenvector (MODES_MISSING_EIGENVECTOR, zh-CN)"
+    },
+    {
+      "FileName": "10-cleared-cross-source-en.png",
+      "CaptureKind": "Full Avalonia Window",
+      "Language": "en",
+      "Width": 2960,
+      "Height": 1800,
+      "SizeBytes": 344805,
+      "Sha256": "2db8eab16d5ae31c44eb7d716841d14329806c679fb1f24019162e14807ea4af",
+      "Description": "ALPHA-M cleared viewport state on cross-source mismatch (MODES_CROSS_SOURCE_MISMATCH, en)"
+    },
+    {
+      "FileName": "07-synthetic-st170-zh.png",
+      "CaptureKind": "Full Avalonia Window",
+      "Language": "zh-CN",
+      "Width": 2960,
+      "Height": 1800,
+      "SizeBytes": 837293,
+      "Sha256": "6a92e7f4d81873b070148b16c7bc170731221724b1933a7481912ad28d2afbe4",
+      "Description": "ALPHA-M test-only synthetic ST170x170 R40 (zh-CN): \u5408\u6210\u6D4B\u8BD5\u6570\u636E \u00B7 \u672A\u5206\u7C7B"
+    },
+    {
+      "FileName": "08-synthetic-st170-en.png",
+      "CaptureKind": "Full Avalonia Window",
+      "Language": "en",
+      "Width": 2960,
+      "Height": 1800,
+      "SizeBytes": 805295,
+      "Sha256": "abcf39471c4b6bb79c9c3a4a68f70d47bd079f5455b7cd0a01bca1d2160ef8d5",
+      "Description": "ALPHA-M test-only synthetic ST170x170 R40 (en): Synthetic Test Data \u00B7 Unclassified"
+    },
+    {
+      "FileName": "12-export-viewport-st170-en.png",
+      "CaptureKind": "1080p Viewport Export",
+      "Language": "en",
+      "Width": 1920,
+      "Height": 1080,
+      "SizeBytes": 271162,
+      "Sha256": "ec10a45353123585cb418d1fe80334b4f0725ee4db2c7cb5547bae419b585089",
+      "Description": "ALPHA-M 1080p Viewport PNG export (test synthetic ST170, en) with baked provenance \u0026 Unclassified header strip"
+    }
+  ]
+}
