@@ -82,9 +82,17 @@ internal static class BProductionCheck
                 DataSourceKind.Synthetic, ct: cancellation.Token);
             Require(cancelled.Certification.Status == SpectrumCertificationStatus.Cancelled &&
                     cancelled.Certification.PublishedCount == 0, "pre-cancelled request");
+            var whileQuarantined = session.Certifier.Certify(k, kg, 1, budget, DataSourceKind.Synthetic);
+            Require(whileQuarantined.Certification.ReasonCode == "CertificationQuarantined" &&
+                    whileQuarantined.Certification.PublishedCount == 0, "cancelled session stays quarantined");
+            Require(session.Certifier.TryRecover(budget), "explicit recovery after cancellation");
             var expired = session.Certifier.Certify(k, kg, 1, budget,
                 DataSourceKind.Synthetic, "expired-batch", WindowsG3Backend.FrozenSource, false,
                 null, null, null, DateTime.UtcNow.AddSeconds(-1));
+            Require(session.Certifier.TryRecover(budget), "explicit recovery after expired deadline");
+            var recovered = session.Certifier.Certify(k, kg, 1, budget, DataSourceKind.Synthetic);
+            Require(recovered.Certification.Status == SpectrumCertificationStatus.CertifiedFullSpectrum &&
+                    recovered.Certification.PublishedCount == 1, "healthy computation after recovery");
             Require(expired.Certification.Status == SpectrumCertificationStatus.RefusedTimeout &&
                     expired.Certification.PublishedCount == 0, "expired batch request");
 
@@ -95,7 +103,8 @@ internal static class BProductionCheck
                 passed = true, capability, session.Native, budget, pid, modules, launchEvidence, callEvidence,
                 workerExited = process.HasExited, healthy = healthy.Certification,
                 guarded = guarded.Certification, startup = startup.Certification,
-                cancelled = cancelled.Certification, expired = expired.Certification
+                cancelled = cancelled.Certification, quarantine = whileQuarantined.Certification,
+                expired = expired.Certification, recovered = recovered.Certification
             });
             return 0;
         }
