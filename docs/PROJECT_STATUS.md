@@ -1,6 +1,12 @@
 # Animusphere 项目状态
 
-## B 最终交付验收 · 生产准入待离线实证
+## K1 已签发 · B 干净环境复验 Deferred
+
+B Windows x64 现有主机独立交付验收通过。干净、断网 Windows x64 客户机验证本阶段排期 Deferred，执行仍为 NotRun。系统 VCRUNTIME140.dll 在干净环境上的可用性待验，B 完整生产准入尚未签署。现有 EXE、B 候选源码与交接标签、SHA-256、独立报告和证据保持冻结。G3-R 继续通过既定公共契约使用。
+
+K1 核心与 UI 已使用独立工作树签发在 `p3-k1-development-base`（`eaac2ac0b20640b577f1b6b241d65942c9dfca5c`）。先交付可运行 Windows x64 截面建模、材料及板件网格版本。K2 等 K1 实跑验收后另签，随后在隔离环境接入普通 FSM 求解、模态与工程结果。Windows x64 是当前主平台，Linux x64 和 macOS ARM64 当前 NotRun，仅影响各自验收。公开普通 FSM 和主轴锁继续等待生产签署。[任务分配](NEXT_TASKS.md) · [K 任务书](agents/K.md)
+
+## B 最终交付验收记录 · 生产准入待离线实证
 
 Windows x64 B 候选源码 `c10f2d15862a145c0f694b69ea7c788f6c4ab6ff` 和交接 `eaac2ac0b20640b577f1b6b241d65942c9dfca5c` 已分别以 `p3-b-win64-review-source`、`p3-b-win64-review-handoff` 冻结。交付包的 339 个文件逐项通过 SHA-256 验证，清单摘要为 `61bd2c08d93a7449d4049689b00517983e609f91f7131c4158b4c5dcd117f0eb`。
 

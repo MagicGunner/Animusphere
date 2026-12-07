@@ -1,6 +1,18 @@
 # 双线任务分配 · 2026-12-06
 
-## 当前状态 · B-PROD-WIN64 最终交付验收
+## 当前签发 · K1 截面建模与板件网格
+
+B 当前 Windows x64 主机独立交付验收通过。干净断网客户机验证排期 **Deferred**，执行状态仍 **NotRun**。VCRUNTIME140.dll 待干净环境验证，B 完整生产准入尚未签署。现有 B 包、摘要和验收证据作为只读交付记录。该缺口只保留在生产签署门槛，K 可在独立工作树内部开发和测试。
+
+|优先级|任务|执行方|授权状态|
+|---|---|---|---|
+|1|K1 核心与集成|Codex Sol High|已签发，`codex/k1-core`|
+|1|K1 桌面 UI|Antigravity Gemini Neon High|已签发，`codex/k1-ui`|
+|2|K2 核心计算与结果集成、K2 曲线及三维 UI|分别由 Codex Sol High 与 Antigravity Gemini Neon High 执行|等待 K1 实跑验收及新基线|
+
+K1 两树从 `p3-k1-development-base` = `eaac2ac0b20640b577f1b6b241d65942c9dfca5c` 开工。工作树路径、签发白名单、验收要求和可复制指令见 [K 任务书](agents/K.md)。K1 交付 Windows x64 截面与网格验证版，K2 交付 Windows x64 普通 FSM 内部验证版。每阶段交 EXE、完整运行目录、构建、测试、实机截图和验收报告。正式生产计算仍须按范围完成独立签署。
+
+## 历史状态 · B-PROD-WIN64 最终交付验收
 
 B 候选包及交接已冻结。标签 `p3-b-win64-review-source` 指向 `c10f2d15862a145c0f694b69ea7c788f6c4ab6ff`，标签 `p3-b-win64-review-handoff` 指向 `eaac2ac0b20640b577f1b6b241d65942c9dfca5c`。候选包位于 `D:/00-Code/Animusphere-Evidence/releases/B-Production-c10f2d1-win-x64`。
 
@@ -54,7 +66,7 @@ G3-R 定点修复提交 `b4ecf61192b071c847106e5798c4dfd0948f48c8` 已通过交�
 
 Windows x64 是当前唯一主交付平台。G3-R 与 N2 须完成该 RID 的原有强制实测和资源专项。B 仅在 Windows x64 证据齐备后签署该 RID 及获准工况。Linux x64、macOS ARM64 分别如实登记 Blocked / NotRun，后续独立安排实机与原生资源验收。其环境缺口只影响各自准入。[平台决策](adr/ADR-0010-p3.md)
 
-G3-R 和 N2-R4 已结案。B 候选包已冻结，P3 暂缓生产准入。离线实证与 B 签署完成后，依次为 B-K、K 普通 FSM 集成、Windows x64 Alpha 3.1 独立实机交付。
+G3-R 和 N2-R4 已结案。当前推进 K1 建模与网格，再签发 K2 普通 FSM 内部计算验证。B 生产准入和最终产品签署用于开放正式入口。
 
 待 K 经审查后另签产品 SHA，按 [Alpha 3 桌面交付任务书](agents/ALPHA3-DELIVERY.md) 验收。首包在已签署开口轴压域内完成自定义截面编辑、自主组装和求解、进度与错误显示、曲线与三维联动、工程往返及导出，含独立 CUFSM 对照。后续按[批次路线](07-roadmap.md)逐项扩域。每个通过独立验收的计算阶段交付 Windows x64 EXE、完整运行目录、启动说明、测试报告及 SHA-256。依赖签署、人工桌面实跑和产品证据齐备后方可交付。
 
