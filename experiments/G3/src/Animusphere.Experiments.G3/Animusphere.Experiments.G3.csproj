@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Animusphere.Experiments.G3</RootNamespace>
+    <AssemblyName>Animusphere.Experiments.G3</AssemblyName>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <NoWarn>$(NoWarn);CA1814;CA1510;CA1031;CA1848;CA1305;CA1307;CA1310;CA1859;CA1861;CA2000;CA5394;CA1822;CA1062;CA1001;CA1051;CA1707;CA1819</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Reference locked Release build of Animusphere.Cufsm without modifying src/, tests/, or lockfiles. -->
+    <Reference Include="Animusphere.Cufsm">
+      <HintPath>..\..\..\..\src\Animusphere.Cufsm\bin\Release\net10.0\Animusphere.Cufsm.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+</Project>

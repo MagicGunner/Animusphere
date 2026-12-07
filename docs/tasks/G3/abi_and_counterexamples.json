@@ -1,0 +1,238 @@
+{
+  "passed": 33,
+  "failed": 0,
+  "total": 33,
+  "cases": [
+    {
+      "Id": "LOAD_01_RelativePathRefused",
+      "Category": "SupplyChain",
+      "Passed": true,
+      "Detail": "Refused: Refusing non-absolute native path: \u0027relative\\path\\animusphere_g3_abi_v1.dll\u0027.",
+      "ElapsedMs": 2.2104
+    },
+    {
+      "Id": "LOAD_02_MissingBinaryRefused",
+      "Category": "SupplyChain",
+      "Passed": true,
+      "Detail": "Refused cleanly: Worker capability probe failed: FileNotFoundException: Native shim binary not found: \u0027C:\\Users\\MissBlue\\AppData\\Local\\Temp\\animusphere-g3-missing-1129d72a8e51426995ad3c20fa0f8692\u0027.",
+      "ElapsedMs": 68.8909
+    },
+    {
+      "Id": "LOAD_03_MissingManifestRefused",
+      "Category": "SupplyChain",
+      "Passed": true,
+      "Detail": "Refused cleanly: Worker capability probe failed: FileNotFoundException: Required supply-chain manifest missing: \u0027C:\\Users\\MissBlue\\AppData\\Local\\Temp\\animusphere-g3-nomanifest-6d7b7271616c4a2898addd813501057b\\native-manifest.json\u0027.",
+      "ElapsedMs": 74.0161
+    },
+    {
+      "Id": "LOAD_04_TamperedSha256Refused",
+      "Category": "SupplyChain",
+      "Passed": true,
+      "Detail": "Refused cleanly: Worker capability probe failed: InvalidOperationException: Native binary SHA-256 mismatch! Expected \u0027aae9916fbc5a97f6402967d11adb40b02a601e2051b41420ccdcfab676b44115\u0027, actual \u00273ae9916fbc5a97f6402967d11adb40b02a601e2051b41420ccdcfab676b44115\u0027.",
+      "ElapsedMs": 138.9685
+    },
+    {
+      "Id": "LOAD_05_WrongArchDllRefused",
+      "Category": "SupplyChain",
+      "Passed": true,
+      "Detail": "Refused cleanly: Worker capability probe failed: DllNotFoundException: Win32 LoadLibraryExW failed for \u0027C:\\Users\\MissBlue\\AppData\\Local\\Temp\\animusphere-g3-wrongarch-69e3a893e378444fb3bbbf8b7b22131c\\animusphere_g3_abi_v1.dll\u0027 (Win32 error 193).",
+      "ElapsedMs": 137.9581
+    },
+    {
+      "Id": "LOAD_06_OfflineReadOnlyDirAndPathHijackBlocked",
+      "Category": "OfflineLoad",
+      "Passed": true,
+      "Detail": "Loaded pinned read-only DLL despite poisoned PATH \u0026 stripped Python/MATLAB env; SHA=3ae9916fbc5a97f6..., Policy=Win32:LoadLibraryExW(LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR|LOAD_LIBRARY_SEARCH_SYSTEM32)",
+      "ElapsedMs": 110.8813
+    },
+    {
+      "Id": "ABI_01_InvalidParamsDimensionsAndBudget",
+      "Category": "AbiContract",
+      "Passed": true,
+      "Detail": "op=0/4, n=0/241/INT_MAX, ld!=n -\u003E rc=1 (info=INT32_MIN); tinyCap/over16MiB -\u003E rc=3",
+      "ElapsedMs": 213.2911
+    },
+    {
+      "Id": "ABI_02_NaNInfAndNonSymmetricAndNonPdInfo",
+      "Category": "AbiContract",
+      "Passed": true,
+      "Detail": "NaN/Inf/Asym(op=1)-\u003Erc=2; IndefK(op=1)-\u003Erc=6,info=3,output=null,inputsUnchanged=true",
+      "ElapsedMs": 139.149
+    },
+    {
+      "Id": "ABI_03_NullAliasShortBufferAndPointerNoWrite",
+      "Category": "AbiContract",
+      "Passed": true,
+      "Detail": "Direct ABI pointer/NULL/alias/misaligned/short-buffer/overflow/no-write invariants PASSED",
+      "ElapsedMs": 110.8394
+    },
+    {
+      "Id": "FAULT_01_WrongAbiVersionAndIlp64Rejected",
+      "Category": "FaultInjection",
+      "Passed": true,
+      "Detail": "Wrong ABI 0x00020000 and simulated ILP64 0x00000000 both rejected at worker load probe",
+      "ElapsedMs": 148.0809
+    },
+    {
+      "Id": "FAULT_02_CorruptedQueriesRejected",
+      "Category": "FaultInjection",
+      "Passed": true,
+      "Detail": "m10-\u003Erc=5,info=0; m11-\u003Erc=5,info=0; m12-\u003Erc=5,info=0; m13-\u003Erc=5,info=0; m14-\u003Erc=5,info=0; m15-\u003Erc=5,info=-4",
+      "ElapsedMs": 465.1251
+    },
+    {
+      "Id": "FAULT_03_PositiveNegativeInfoAndUnknownRcRejected",
+      "Category": "FaultInjection",
+      "Passed": true,
+      "Detail": "INFO=\u002B3-\u003Erc=6; INFO=-7-\u003Erc=6; unknown rc=99-\u003Erc=7 (all outputs discarded)",
+      "ElapsedMs": 238.966
+    },
+    {
+      "Id": "FAULT_04_WorkerCrashRecoveryAndRepeatCalls",
+      "Category": "Isolation",
+      "Passed": true,
+      "Detail": "Worker crash cleanly caught (Worker crash or IPC failure: EndOfStreamException: Unable to read beyond the end of the stream.); 3 subsequent real calls succeeded",
+      "ElapsedMs": 366.0018
+    },
+    {
+      "Id": "FAULT_05_PreCancelAndInFlightCancelUnder1s",
+      "Category": "Cancellation",
+      "Passed": true,
+      "Detail": "Pre-cancel immediate; in-flight cancel killed 5s worker tree in 359.7 ms (signal at 80 ms)",
+      "ElapsedMs": 425.2161
+    },
+    {
+      "Id": "SMALL_01_Order1AllThreeOps",
+      "Category": "SmallPencils",
+      "Passed": true,
+      "Detail": "n=1 exact lambda=3.0 across op=1,2,3 with exact ilo/ihi \u0026 zeroed unused slots",
+      "ElapsedMs": 33.0668
+    },
+    {
+      "Id": "SMALL_02_AsymmetricTransposeDistinguishableLayout",
+      "Category": "SmallPencils",
+      "Passed": true,
+      "Detail": "op=1 rejected asym(rc=2); op=2 maxRightRes=0.00E\u002B000, maxLeftRes=2.91E-017, swappedRes=3.40E-001 (layout verified)",
+      "ElapsedMs": 23.1314
+    },
+    {
+      "Id": "SMALL_03_ConjugatePairLayoutPositiveImagFirst",
+      "Category": "SmallPencils",
+      "Passed": true,
+      "Detail": "Conjugate pair exact: ai=(\u002B1.000000,-\u002B1.000000) positive imag first",
+      "ElapsedMs": 8.3991
+    },
+    {
+      "Id": "SMALL_04_SingularKgCommonNullNearRepeatedAndTinyBeta",
+      "Category": "SmallPencils",
+      "Passed": true,
+      "Detail": "SingularKg(exact beta=0), CommonNull(0/0 detected), TinyBeta(2^-52 preserved) all verified",
+      "ElapsedMs": 24.8459
+    },
+    {
+      "Id": "SMALL_05_IGeneralizedEigenSolverAndDofReductionRoundTrip",
+      "Category": "IntegrationBoundary",
+      "Passed": true,
+      "Detail": "IGeneralizedEigenSolver completed on J ReducedSystem (n=32): 7 modes (complete 6/7 cluster), lam1=456.926187, expanded DOF=32",
+      "ElapsedMs": 123.0508
+    },
+    {
+      "Id": "BND_01_Alpha2BoundaryPyExact",
+      "Category": "BoundaryExact",
+      "Passed": true,
+      "Detail": "PASS: boundary.py exact gap 1e6/(1e12\u002B1) \u003C 1e-6 =\u003E Certified pub=2",
+      "ElapsedMs": 1.2377
+    },
+    {
+      "Id": "BND_02_BoundaryExactEquality",
+      "Category": "BoundaryExact",
+      "Passed": true,
+      "Detail": "PASS: exact gap == 1e-6 =\u003E Certified pub=2",
+      "ElapsedMs": 0.3843
+    },
+    {
+      "Id": "BND_03_BoundaryStrictlyAbove",
+      "Category": "BoundaryExact",
+      "Passed": true,
+      "Detail": "PASS: exact gap 1e6/(1e12-1) \u003E 1e-6 =\u003E Certified pub=1",
+      "ElapsedMs": 0.3511
+    },
+    {
+      "Id": "BND_04_BoundaryReorderedScaledAndChainedCluster",
+      "Category": "BoundaryExact",
+      "Passed": true,
+      "Detail": "PASS: reordered \u002B 2^40 scaled \u002B 3-root chained cluster =\u003E Certified pub=3",
+      "ElapsedMs": 0.4533
+    },
+    {
+      "Id": "CE_01_TinySkewComplexPair",
+      "Category": "CERT-Counterexample",
+      "Passed": true,
+      "Detail": "Refused: Block0Failed(ComplexSpectrum)",
+      "ElapsedMs": 30.6387
+    },
+    {
+      "Id": "CE_02_NearSymDoubleRoot1e16Skew",
+      "Category": "CERT-Counterexample",
+      "Passed": true,
+      "Detail": "Refused: Block0Failed(ComplexSpectrum)",
+      "ElapsedMs": 22.438
+    },
+    {
+      "Id": "CE_03_TinySkewRankLift",
+      "Category": "CERT-Counterexample",
+      "Passed": true,
+      "Detail": "Certified 2 pos, 0 inf (lambda2~1e28 preserved, not dropped by averaging)",
+      "ElapsedMs": 35.4301
+    },
+    {
+      "Id": "CE_04_ResidualOkRootWrongD52",
+      "Category": "CERT-Counterexample",
+      "Passed": true,
+      "Detail": "Tier3 certified exact lambda2=4.503600E\u002B015 (relErr=0.00E\u002B000, rejecting 20%/27% fp64 error)",
+      "ElapsedMs": 23.0453
+    },
+    {
+      "Id": "CE_05_TrueNullVsWeakFinite_n17",
+      "Category": "CERT-Counterexample",
+      "Passed": true,
+      "Detail": "d=0-\u003E16pos/1inf (Tier2HomogeneousQzOnline); d=2^-48-\u003E17pos/0inf (Tier3BHighPrecisionBall)",
+      "ElapsedMs": 437.9399
+    },
+    {
+      "Id": "CE_06_FloorExactCoupled",
+      "Category": "CERT-Counterexample",
+      "Passed": true,
+      "Detail": "Exact floor 1e-12 classified as floor=2, pos=0 =\u003E InsufficientPositiveRoots",
+      "ElapsedMs": 0.4752
+    },
+    {
+      "Id": "CE_07_DefectiveInfiniteChainAndAsymmetry",
+      "Category": "CERT-Counterexample",
+      "Passed": true,
+      "Detail": "FSM-\u003EAsymmetry; General-\u003EBlock0Failed(DefectiveInfiniteChain)",
+      "ElapsedMs": 15.4595
+    },
+    {
+      "Id": "CE_08_CommonNullSmallPivotIndefiniteK",
+      "Category": "CERT-Counterexample",
+      "Passed": true,
+      "Detail": "SingularPencil(rank=2\u003C3) | SmallPivot | NonPositiveK(ShiftedCholeskyFailed)",
+      "ElapsedMs": 1.2102
+    },
+    {
+      "Id": "CE_09_HiddenTailRootTier3AllowedVsBlocked",
+      "Category": "CERT-Counterexample",
+      "Passed": true,
+      "Detail": "AllowTier3-\u003ECertified 18/18; BlockTier3-\u003EBlock16Failed(EscalationBudgetRefused) pub=0",
+      "ElapsedMs": 39.6388
+    },
+    {
+      "Id": "CE_10_OrderMemoryTimeoutCancelGuards",
+      "Category": "CERT-Counterexample",
+      "Passed": true,
+      "Detail": "Order, StageMemory, Timeout, PreCancel guards all refused cleanly with pub=0",
+      "ElapsedMs": 0.6594
+    }
+  ]
+}

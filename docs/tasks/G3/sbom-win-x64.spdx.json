@@ -1,0 +1,74 @@
+{
+  "spdxVersion": "SPDX-2.3",
+  "dataLicense": "CC0-1.0",
+  "SPDXID": "SPDXRef-DOCUMENT",
+  "name": "animusphere-g3-abi-v1-win-x64",
+  "documentNamespace": "https://animusphere.local/spdx/g3/win-x64/v1",
+  "creationInfo": {
+    "created": "2026-12-06T15:30:00Z",
+    "creators": [
+      "Tool: Animusphere-G3-Audit-1.0"
+    ]
+  },
+  "packages": [
+    {
+      "SPDXID": "SPDXRef-G3Shim",
+      "name": "animusphere_g3_abi_v1.dll",
+      "versionInfo": "1.0.0-g3-prototype",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "3ae9916fbc5a97f6402967d11adb40b02a601e2051b41420ccdcfab676b44115"
+        }
+      ],
+      "licenseConcluded": "BSD-3-Clause",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "Animusphere G3 Isolated Prototype + OpenBLAS/LAPACK/LAPACKE BSD-3-Clause notices"
+    },
+    {
+      "SPDXID": "SPDXRef-OpenBLAS",
+      "name": "OpenBLAS",
+      "versionInfo": "0.3.30",
+      "downloadLocation": "https://codeload.github.com/OpenMathLib/OpenBLAS/tar.gz/refs/tags/v0.3.30",
+      "filesAnalyzed": false,
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "27342cff518646afb4c2b976d809102e368957974c250a25ccc965e53063c95d"
+        }
+      ],
+      "licenseConcluded": "BSD-3-Clause",
+      "licenseDeclared": "BSD-3-Clause",
+      "copyrightText": "The OpenBLAS Project; University of Tennessee; UC Berkeley; University of Colorado Denver; Intel Corp."
+    },
+    {
+      "SPDXID": "SPDXRef-VCRuntime",
+      "name": "Microsoft Visual C++ Runtime (VCRUNTIME140.dll)",
+      "versionInfo": "14.52.37025",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "LicenseRef-Microsoft-VCRedist",
+      "licenseDeclared": "LicenseRef-Microsoft-VCRedist",
+      "copyrightText": "Copyright (c) Microsoft Corporation"
+    }
+  ],
+  "relationships": [
+    {
+      "spdxElementId": "SPDXRef-DOCUMENT",
+      "relationshipType": "DESCRIBES",
+      "relatedSpdxElement": "SPDXRef-G3Shim"
+    },
+    {
+      "spdxElementId": "SPDXRef-G3Shim",
+      "relationshipType": "STATIC_LINK",
+      "relatedSpdxElement": "SPDXRef-OpenBLAS"
+    },
+    {
+      "spdxElementId": "SPDXRef-G3Shim",
+      "relationshipType": "DYNAMIC_LINK",
+      "relatedSpdxElement": "SPDXRef-VCRuntime"
+    }
+  ]
+}

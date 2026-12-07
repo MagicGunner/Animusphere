@@ -1,0 +1,166 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-06T23:30:00+08:00",
+    "component": {
+      "type": "library",
+      "bom-ref": "animusphere-g3-abi-v1-win-x64",
+      "name": "animusphere_g3_abi_v1.dll",
+      "version": "1.0.0-g3-prototype",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "3ae9916fbc5a97f6402967d11adb40b02a601e2051b41420ccdcfab676b44115"
+        }
+      ],
+      "properties": [
+        {
+          "name": "animusphere:rid",
+          "value": "win-x64"
+        },
+        {
+          "name": "animusphere:abiVersion",
+          "value": "0x00010000"
+        },
+        {
+          "name": "animusphere:integerWidth",
+          "value": "LP64"
+        },
+        {
+          "name": "animusphere:threading",
+          "value": "SingleThreadSequential"
+        },
+        {
+          "name": "animusphere:authenticodeStatus",
+          "value": "NotSigned"
+        },
+        {
+          "name": "animusphere:distributionApproved",
+          "value": "false"
+        }
+      ]
+    }
+  },
+  "components": [
+    {
+      "type": "library",
+      "bom-ref": "openblas-0.3.30-static",
+      "name": "OpenBLAS",
+      "version": "0.3.30",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ],
+      "copyright": "Copyright (c) 2011-2025, The OpenBLAS Project; Copyright (c) 1999-2010, The University of Texas at Austin",
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://codeload.github.com/OpenMathLib/OpenBLAS/tar.gz/refs/tags/v0.3.30",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "27342cff518646afb4c2b976d809102e368957974c250a25ccc965e53063c95d"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "animusphere:linkage",
+          "value": "static"
+        },
+        {
+          "name": "animusphere:upstreamCommit",
+          "value": "993fad6aebbce34a97d3f8c34d6d79d35b64cc48"
+        },
+        {
+          "name": "animusphere:buildFlags",
+          "value": "C_LAPACK=ON;NOFORTRAN=1;TARGET=GENERIC;DYNAMIC_ARCH=OFF;USE_THREAD=0;USE_OPENMP=0;INTERFACE64=0;BUILD_RELAPACK=OFF;BUILD_DOUBLE=ON;/fp:precise"
+        },
+        {
+          "name": "animusphere:linkedObjectCount",
+          "value": "248"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lapack-netlib-3.12.0-in-openblas",
+      "name": "Reference LAPACK + LAPACKE (bundled in OpenBLAS v0.3.30 C_LAPACK)",
+      "version": "3.12.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ],
+      "copyright": "Copyright (c) 1992-2024 The University of Tennessee and The University of Tennessee Research Foundation; University of California Berkeley; University of Colorado Denver; Intel Corp. (LAPACKE)",
+      "properties": [
+        {
+          "name": "animusphere:linkage",
+          "value": "static"
+        },
+        {
+          "name": "animusphere:sourceObligation",
+          "value": "none (BSD-3-Clause notice preservation only)"
+        }
+      ]
+    },
+    {
+      "type": "operating-system",
+      "bom-ref": "windows-ucrt-and-kernel32",
+      "name": "Windows OS System Libraries (KERNEL32 + UCRT api-ms-win-crt-*)",
+      "version": "Windows 10.0.26300 x64",
+      "properties": [
+        {
+          "name": "animusphere:linkage",
+          "value": "system-dynamic"
+        },
+        {
+          "name": "animusphere:modules",
+          "value": "KERNEL32.dll,api-ms-win-crt-heap-l1-1-0.dll,api-ms-win-crt-math-l1-1-0.dll,api-ms-win-crt-stdio-l1-1-0.dll,api-ms-win-crt-string-l1-1-0.dll,api-ms-win-crt-convert-l1-1-0.dll,api-ms-win-crt-runtime-l1-1-0.dll"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "msvc-vcruntime140",
+      "name": "Microsoft Visual C++ Runtime (VCRUNTIME140.dll)",
+      "version": "MSVC 14.52.37025 (VS 2026 18.12.1)",
+      "licenses": [
+        {
+          "license": {
+            "name": "Microsoft Visual Studio / Visual C++ Redistributable License"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "animusphere:linkage",
+          "value": "system-dynamic"
+        },
+        {
+          "name": "animusphere:notes",
+          "value": "Dynamic CRT (/MD), resolved from System32/host runtime; not bundled by G3 prototype."
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "animusphere-g3-abi-v1-win-x64",
+      "dependsOn": [
+        "openblas-0.3.30-static",
+        "lapack-netlib-3.12.0-in-openblas",
+        "windows-ucrt-and-kernel32",
+        "msvc-vcruntime140"
+      ]
+    }
+  ]
+}

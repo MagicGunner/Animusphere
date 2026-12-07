@@ -1,0 +1,5 @@
+LIBRARY animusphere_g3_abi_fault_fixture
+EXPORTS
+    as_g3_abi_v1
+    as_g3_query_v1
+    as_g3_run_v1
