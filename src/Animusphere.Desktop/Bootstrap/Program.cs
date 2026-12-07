@@ -8,6 +8,13 @@ public static class Program
     [STAThread]
     public static int Main(string[] args)
     {
+        if (args is ["--worker", "--native-path", var nativePath])
+            return WindowsG3Backend.RunWorker(nativePath);
+        if (args is ["--verify-b-production", var evidence])
+            return BProductionCheck.Run(evidence);
+        if (args is ["--verify-b-deployment-refusal", var refusalEvidence, var expectedRefusal])
+            return BProductionCheck.Run(refusalEvidence, expectedRefusal);
+
         if (args.Contains("--smoke-test", StringComparer.OrdinalIgnoreCase))
         {
             return RunStartupSmokeTest();
