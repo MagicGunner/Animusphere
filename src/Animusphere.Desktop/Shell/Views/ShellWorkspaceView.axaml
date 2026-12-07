@@ -10,12 +10,13 @@
       <Menu>
         <MenuItem Header="{Binding MenuFileHeader}">
           <MenuItem Header="{Binding MenuFileNewText}" Command="{Binding FileNewCommand}" />
-          <MenuItem Header="{Binding MenuFileOpenText}" Command="{Binding FileOpenCommand}" />
-          <MenuItem Header="{Binding MenuFileSaveText}" Command="{Binding FileSaveCommand}" />
-          <MenuItem Header="{Binding MenuFileSaveAsText}" Command="{Binding FileSaveAsCommand}" />
+          <MenuItem Header="{Binding MenuFileOpenText}" Click="OnFileAction" Tag="Open" />
+          <MenuItem Header="{Binding RecentText}" Click="OnFileAction" Tag="Recent" />
+          <MenuItem Header="{Binding MenuFileSaveText}" Click="OnFileAction" Tag="Save" />
+          <MenuItem Header="{Binding MenuFileSaveAsText}" Click="OnFileAction" Tag="SaveAs" />
           <MenuItem Header="{Binding MenuFileCloseText}" Command="{Binding FileCloseCommand}" />
           <Separator />
-          <MenuItem Header="{Binding MenuFileImportReferenceText}" Command="{Binding ReferenceImportCommand}" />
+          <MenuItem Header="{Binding MenuFileImportReferenceText}" Click="OnFileAction" Tag="Import" />
           <MenuItem Header="{Binding MenuFileReloadReferenceText}" Command="{Binding ReferenceReloadCommand}" />
           <MenuItem Header="{Binding MenuFileCopyReferenceToEditableText}" Command="{Binding ReferenceCopyToEditableCommand}" />
           <Separator />
@@ -60,11 +61,11 @@
     <Border DockPanel.Dock="Top" Padding="8,6" BorderBrush="Gray" BorderThickness="0,0,0,1">
       <WrapPanel Orientation="Horizontal">
         <Button Content="{Binding ToolbarNewText}" Command="{Binding FileNewCommand}" Margin="0,0,6,4" />
-        <Button Content="{Binding ToolbarOpenText}" Command="{Binding FileOpenCommand}" Margin="0,0,6,4" />
-        <Button Content="{Binding ToolbarSaveText}" Command="{Binding FileSaveCommand}" Margin="0,0,6,4" />
+        <Button Content="{Binding ToolbarOpenText}" Click="OnFileAction" Tag="Open" Margin="0,0,6,4" />
+        <Button Content="{Binding ToolbarSaveText}" Click="OnFileAction" Tag="Save" Margin="0,0,6,4" />
         <Button Content="{Binding ToolbarCloseText}" Command="{Binding FileCloseCommand}" Margin="0,0,12,4" />
 
-        <Button Content="{Binding ToolbarImportRefText}" Command="{Binding ReferenceImportCommand}" Margin="0,0,6,4" />
+        <Button Content="{Binding ToolbarImportRefText}" Click="OnFileAction" Tag="Import" Margin="0,0,6,4" />
         <Button Content="{Binding ToolbarCopyEditableText}" Command="{Binding ReferenceCopyToEditableCommand}" Margin="0,0,12,4" />
 
         <Button Content="{Binding ToolbarRunSingleLockedText}"
@@ -195,7 +196,7 @@
       <!-- Active Hosted Control (e.g., Task H EditorWorkspaceView or wired A1+ module) -->
       <ContentControl Grid.Row="1"
                       IsVisible="{Binding ShowHostedControl}"
-                      IsEnabled="{Binding IsEditorInteractive}"
+                      IsEnabled="{Binding IsHostedControlInteractive}"
                       Content="{Binding ActiveHostedControl}" />
 
       <!-- Explicit Module Unavailable Card for Unwired Modules (ALPHA-UI / ALPHA-M / ALPHA-REF) -->

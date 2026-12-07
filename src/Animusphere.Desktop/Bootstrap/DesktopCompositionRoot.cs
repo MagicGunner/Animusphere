@@ -1,4 +1,8 @@
 using Animusphere.Desktop.Editor;
+using Animusphere.Desktop.Storage;
+using Animusphere.Desktop.ReferenceData;
+using Animusphere.Desktop.Curves;
+using Animusphere.Desktop.Modes;
 using Animusphere.Desktop.Localization;
 using Animusphere.Desktop.Shell;
 using Animusphere.Desktop.Shell.Localization;
@@ -32,7 +36,18 @@ public static class DesktopCompositionRoot
                 return (ShellLanguageBridge.Key(key), zh, en);
             }).ToArray()));
         services.AddSingleton<IShellLocalizationBackend, ShellLanguageBridge>();
+        services.AddProjectStorage();
+        services.AddDesktopReferenceData();
+        services.AddSingleton(sp => new ActiveProjectWorkspace(
+            sp.GetRequiredService<DesktopEditorViewModel>(), sp.GetRequiredService<IFsmAnalysisService>(),
+            sp.GetRequiredService<IProjectStoragePort>(), sp.GetRequiredService<IReferenceDataPort>(),
+            sp.GetRequiredService<IDirtyProjectPrompt>())
+        {
+            RestoreReference = sp.GetRequiredService<OfficialFrozenReferenceDataPort>().RestoreVerifiedAsync
+        });
         services.AddDesktopShell();
+        services.AddDesktopCurves();
+        services.AddDesktopModes();
         // - Task I: Versioned project package storage and Open XML Excel export services
         // - Task M: Curve/3D result presentation and bounded-concurrency batch runner
 

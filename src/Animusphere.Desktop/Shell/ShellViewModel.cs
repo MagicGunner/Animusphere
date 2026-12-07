@@ -132,7 +132,7 @@ public sealed class ShellViewModel : ObservableEditorObject, IDisposable
 
         ReferenceImportCommand = new ShellAsyncCommand(p => _commandRouter.ExecuteAsync(ShellCommandId.ReferenceImport, p));
         ReferenceReloadCommand = new ShellAsyncCommand(_ => _commandRouter.ExecuteAsync(ShellCommandId.ReferenceReload), _ => _workspace.IsReadOnlyReference);
-        ReferenceCopyToEditableCommand = new ShellAsyncCommand(_ => _commandRouter.ExecuteAsync(ShellCommandId.ReferenceCopyToEditable), _ => _workspace.IsReadOnlyReference);
+        ReferenceCopyToEditableCommand = new ShellAsyncCommand(_ => _commandRouter.ExecuteAsync(ShellCommandId.ReferenceCopyToEditable), _ => CanCopyReference);
 
         ShowEditorCommand = new ShellAsyncCommand(_ => _commandRouter.ExecuteAsync(ShellCommandId.ViewShowEditor));
         ShowCurvesCommand = new ShellAsyncCommand(_ => _commandRouter.ExecuteAsync(ShellCommandId.ViewShowCurves));
@@ -231,10 +231,13 @@ public sealed class ShellViewModel : ObservableEditorObject, IDisposable
     public bool IsReferenceSlotActive => _activeSlot == ShellModuleSlot.ReferenceInspector;
     public bool IsDiagnosticsSlotActive => _activeSlot == ShellModuleSlot.AnalysisDiagnostics;
 
-    public bool ShowHostedControl => !IsDiagnosticsSlotActive && _activeHostedControl is not null;
+    public bool CanCopyReference => IsReadOnlyReference && _workspace.ActiveResult?.Provenance.DatasetId != ReferenceData.TrustedFrozenManifestCatalog.OfficialDatasetId;
+    public bool ShowHostedControl => (!IsEditorSlotActive || !IsReadOnlyReference || CanCopyReference) && !IsDiagnosticsSlotActive && _activeHostedControl is not null;
     public bool ShowUnavailableModuleCard => !IsDiagnosticsSlotActive && _activeHostedControl is null;
 
     public bool IsReadOnlyReference => _workspace.IsReadOnlyReference;
+    public bool IsHostedControlInteractive => !IsEditorSlotActive || IsEditorInteractive;
+    public string RecentText => _localization.CurrentCultureCode == "en" ? "Recent projects" : "最近工程";
     public bool IsEditorInteractive => !_workspace.IsReadOnlyReference;
     public bool IsAnalysisUnlocked => _workspace.AnalysisService.GetCapabilityReport().IsRunnable;
 
@@ -400,6 +403,8 @@ public sealed class ShellViewModel : ObservableEditorObject, IDisposable
         get
         {
             WorkspaceSnapshot snap = _workspace.CurrentSnapshot;
+            if (IsReadOnlyReference && _workspace.ActiveResult is { } reference)
+                return $"{reference.Provenance.DatasetId} · SHA-256 {ShortText(reference.Provenance.ResultDigestSha256, 12)}";
             return _localization.Format(
                 "shell.statusbar.hashFormat",
                 ShortText(snap.CurrentInputHash, 12),
@@ -564,7 +569,7 @@ public sealed class ShellViewModel : ObservableEditorObject, IDisposable
         _commandRouter.Register(
             new ShellCommandDescriptor(ShellCommandId.ReferenceCopyToEditable, "shell.menu.file.copyReferenceToEditable", false, false),
             (param, _) => Task.FromResult(ToCommandResult(ShellCommandId.ReferenceCopyToEditable, _workspace.CopyReferenceToEditableProject(param as string))),
-            _ => _workspace.IsReadOnlyReference);
+            _ => CanCopyReference);
 
         // View navigation commands
         RegisterViewCommand(ShellCommandId.ViewShowEditor, "shell.menu.view.editor", ShellModuleSlot.Editor);

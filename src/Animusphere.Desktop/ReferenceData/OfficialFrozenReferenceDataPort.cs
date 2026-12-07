@@ -50,9 +50,31 @@ public sealed class OfficialFrozenReferenceDataPort : IOfficialFrozenReferenceRe
         return _verifiedDatasets.TryGetValue(resultId.Trim(), out dataset);
     }
 
-    public async Task<OperationResult<LoadedReferenceDataset>> ImportFrozenReferenceAsync(
+    public Task<OperationResult<LoadedReferenceDataset>> ImportFrozenReferenceAsync(
         string directoryPath,
         CancellationToken cancellationToken = default)
+        => ReadVerifiedAsync(directoryPath, false, cancellationToken);
+
+    internal async Task<OperationResult<LoadedReferenceDataset>> RestoreVerifiedAsync(
+        ResultProvenanceDescriptor stored, CancellationToken ct)
+    {
+        var fresh = await ReadVerifiedAsync(_officialBundledFixtureDirectory ?? string.Empty,
+            stored.SourceKind == ResultSourceKind.ExternalImport, ct);
+        if (!fresh.IsSuccess || fresh.Value is null) return fresh;
+        var actual = fresh.Value.ResultDescriptor.Provenance;
+        // Storage deliberately strips trust on read. Re-establish it only from verified bytes.
+        if (actual.SourceKind != stored.SourceKind || actual.DatasetId != stored.DatasetId ||
+            actual.ModelId != stored.ModelId || actual.ResultDigestSha256 != stored.ResultDigestSha256 ||
+            actual.ImportChannel != stored.ImportChannel || actual.UpstreamCommit != stored.UpstreamCommit ||
+            actual.UnderlyingFrozenSourceKind != stored.UnderlyingFrozenSourceKind ||
+            actual.SourcePathOrManifestId != stored.SourcePathOrManifestId || actual.UnitsSummary != stored.UnitsSummary ||
+            actual.IsReadOnlyReference != stored.IsReadOnlyReference || actual.IsSyntheticDevelopmentOnly != stored.IsSyntheticDevelopmentOnly)
+            return FailedImport(ReferenceDataDiagnosticCodes.UnsupportedFormat, "Stored reference identity differs from the trusted fixture.");
+        return fresh;
+    }
+
+    private async Task<OperationResult<LoadedReferenceDataset>> ReadVerifiedAsync(string directoryPath,
+        bool restoredExternalCopy, CancellationToken cancellationToken)
     {
         if (cancellationToken.IsCancellationRequested)
         {
@@ -242,7 +264,7 @@ public sealed class OfficialFrozenReferenceDataPort : IOfficialFrozenReferenceRe
             ShapesBinBytes: readBytesByFile[TrustedFrozenManifestCatalog.ShapesBinFileName]);
 
         // 6. Determine honest provenance: bundled official fixture vs verified external frozen directory copy.
-        bool isBundledOfficial = IsSameDirectoryPath(normalizedDir, _officialBundledFixtureDirectory);
+        bool isBundledOfficial = !restoredExternalCopy && IsSameDirectoryPath(normalizedDir, _officialBundledFixtureDirectory);
         ResultSourceKind sourceKind = isBundledOfficial
             ? ResultSourceKind.FrozenMatlab
             : ResultSourceKind.ExternalImport;

@@ -80,7 +80,7 @@ public static class ShellStringResources
             ["shell.banner.dirty.modified"] = "未保存更改 (*)",
             ["shell.banner.provenanceFormat"] = "结果来源：{0} · 状态：{1}",
             ["shell.banner.classificationFormat"] = "分类状态：{0} · 规范设计输入：禁止 (IsEligibleForDesignCodeInput=false)",
-            ["shell.banner.readonlyEditorNotice"] = "当前为只读参考算例：模型、单位、端部与项集绑定参考自身。如需编辑，请先点击“复制参考为可编辑模型”（将清除参考结果资格）。",
+            ["shell.banner.readonlyEditorNotice"] = "当前为只读参考算例：模型、单位、端部与项集绑定参考自身。可在参考视图浏览原网格。选择“新建”开始可编辑工程。",
 
             // Result Sources & Statuses
             ["source.none"] = "无结果 (None)",
@@ -227,7 +227,7 @@ public static class ShellStringResources
             ["shell.banner.dirty.modified"] = "Unsaved Changes (*)",
             ["shell.banner.provenanceFormat"] = "Result Source: {0} · State: {1}",
             ["shell.banner.classificationFormat"] = "Classification: {0} · Design-Code Input: Prohibited (IsEligibleForDesignCodeInput=false)",
-            ["shell.banner.readonlyEditorNotice"] = "Active case is a read-only reference: model, units, end condition, and terms stay bound to the reference. Use 'Copy Reference to Editable Model' to edit (clears result eligibility).",
+            ["shell.banner.readonlyEditorNotice"] = "Active case is a read-only reference: model, units, end condition, and terms stay bound to the reference. Inspect the original mesh in the reference views. Choose New to start an editable project.",
 
             // Result Sources & Statuses
             ["source.none"] = "None",

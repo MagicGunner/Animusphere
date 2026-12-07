@@ -156,6 +156,7 @@ public sealed class ActiveProjectWorkspace : IActiveProjectWorkspace
     private readonly IFsmAnalysisService _analysisService;
     private readonly IProjectStoragePort _storagePort;
     private readonly IReferenceDataPort _referenceDataPort;
+    internal Func<ResultProvenanceDescriptor, CancellationToken, Task<OperationResult<LoadedReferenceDataset>>>? RestoreReference { get; init; }
     private readonly IDirtyProjectPrompt _dirtyPrompt;
     private readonly bool _syntheticDevelopmentMode;
 
@@ -538,6 +539,20 @@ public sealed class ActiveProjectWorkspace : IActiveProjectWorkspace
         }
 
         LoadedProjectPackage loaded = openResult.Value;
+        string? restoredDirectory = null;
+        if (RestoreReference is { } restore && loaded.LoadedResult is { } stored)
+        {
+            if (!stored.IsReadOnlyReference)
+                return new ProjectTransitionResult(ExecutionStatus.Failed, false, BuildSnapshot(),
+                    [Diagnostic.Create(WorkspaceDiagnosticCodes.TransitionFailedPreserved, DiagnosticSeverity.Error,
+                        AnalysisStage.Storage, "Stored result source is outside the supported reference scope.")]);
+            var fresh = await restore(stored.Provenance, cancellationToken);
+            if (!CanApplyAsyncResult(asyncToken) || !fresh.IsSuccess || fresh.Value is null)
+                return new ProjectTransitionResult(ExecutionStatus.Failed, false, BuildSnapshot(), fresh.Diagnostics);
+            loaded = loaded with { LoadedResult = fresh.Value.ResultDescriptor };
+            restoredDirectory = stored.Provenance.SourceKind == ResultSourceKind.FrozenMatlab
+                ? fresh.Value.SourceDirectoryPath : null;
+        }
         var diagnostics = new List<Diagnostic>(loaded.Diagnostics);
 
         // ADR-0008: Never trust self-claimed approval status inside a project package; re-evaluate admission on reopen.
@@ -578,7 +593,7 @@ public sealed class ActiveProjectWorkspace : IActiveProjectWorkspace
         _projectId = Guid.NewGuid();
         _projectName = string.IsNullOrWhiteSpace(loaded.ProjectName) ? Path.GetFileNameWithoutExtension(loaded.FilePath) : loaded.ProjectName.Trim();
         _projectFilePath = loaded.FilePath;
-        _referenceSourceDirectory = null;
+        _referenceSourceDirectory = restoredDirectory;
         _accessMode = loaded.LoadedResult?.IsReadOnlyReference == true
             ? ProjectAccessMode.ReadOnlyReference
             : ProjectAccessMode.Editable;
@@ -654,8 +669,8 @@ public sealed class ActiveProjectWorkspace : IActiveProjectWorkspace
             ProjectName: _projectName,
             TargetFilePath: resolvedPath,
             EditorDraft: EditorDraftSnapshot.Capture(_editor),
-            FrozenAnalysisInput: _editor.ValidationSummary.FrozenSnapshot?.AnalysisInput,
-            CanonicalInputHash: _editor.ValidationSummary.FrozenSnapshot?.CanonicalInputHash,
+            FrozenAnalysisInput: IsReadOnlyReference ? null : _editor.ValidationSummary.FrozenSnapshot?.AnalysisInput,
+            CanonicalInputHash: IsReadOnlyReference ? null : _editor.ValidationSummary.FrozenSnapshot?.CanonicalInputHash,
             AttachedResult: _activeResult,
             ActiveSelection: _activeSelection,
             OverwriteExisting: overwriteExisting);
@@ -776,6 +791,11 @@ public sealed class ActiveProjectWorkspace : IActiveProjectWorkspace
         }
 
         // ADR-0008: Copying a read-only reference to an editable model MUST clear result eligibility and selection.
+        if (_activeResult?.Provenance.UnderlyingFrozenSourceKind == ResultSourceKind.FrozenMatlab)
+            return new ProjectTransitionResult(ExecutionStatus.Failed, false, BuildSnapshot(),
+                [Diagnostic.Create(WorkspaceDiagnosticCodes.TransitionFailedPreserved, DiagnosticSeverity.Warning,
+                    AnalysisStage.InputValidation, "The frozen arbitrary mesh has no editable preset draft.")]);
+
         InvalidateAsyncAndClearSelection(bumpEditVersion: true, reason: "Copied read-only reference to editable project; cleared result eligibility.");
 
         _suppressEditorTracking = true;

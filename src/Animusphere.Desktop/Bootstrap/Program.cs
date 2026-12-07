@@ -13,6 +13,8 @@ public static class Program
             return RunStartupSmokeTest();
         }
 
+        if (args is ["--verify-product", var target])
+            return ProductCheck.Run(target);
         if (args is ["--verify-shell", var output])
             return ShellCheck.Run(output);
 
