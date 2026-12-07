@@ -46,6 +46,11 @@ internal static class Program
                     RequireOpt(opts, "--repo-root"),
                     opts.GetValueOrDefault("--g2-archive"),
                     RequireOpt(opts, "--out")),
+                "verify-g3r" => RunG3RGapAndBoundarySuite(
+                    RequireOpt(opts, "--native-dir"),
+                    RequireOpt(opts, "--repo-root"),
+                    RequireOpt(opts, "--g2-archive"),
+                    RequireOpt(opts, "--out")),
                 _ => UnknownCommand(cmd)
             };
         }
@@ -71,6 +76,7 @@ internal static class Program
         Console.WriteLine("  verify-abi  --native-dir <dir> [--fault-dll <path>] [--out <dir>]");
         Console.WriteLine("  compare     --native-dir <dir> --repo-root <dir> [--g2-archive <dir>] --out <dir>");
         Console.WriteLine("  certify-all --native-dir <dir> --repo-root <dir> [--g2-archive <dir>] --out <dir>");
+        Console.WriteLine("  verify-g3r  --native-dir <dir> --repo-root <dir> --g2-archive <dir> --out <dir>");
     }
 
     private static Dictionary<string, string> ParseOptions(string[] args)
@@ -276,7 +282,7 @@ internal static class Program
         Console.WriteLine("=== 1. Certifying Actual Task J Assembled Matrices ===");
         var jCases = AssembleAllTaskJCases(repoRoot);
         var jCsv = new StringBuilder();
-        jCsv.AppendLine("name,order,request,k_sha256_row,kg_sha256_row,symmetry_class,is_derived_sym,status,highest_tier,route,pos,neg,inf,floor,published,first_lambda,last_lambda,max_pub_res,min_svd_ratio,elapsed_ms,peak_wset_bytes,peak_job_bytes,reason");
+        jCsv.AppendLine("name,order,request,k_sha256_row,kg_sha256_row,symmetry_class,is_derived_sym,status,highest_tier,route,pos,neg,inf,floor,published,first_lambda,last_lambda,max_pub_res,min_svd_ratio,elapsed_ms,peak_wset_bytes,peak_job_bytes,reason,max_pub_left_res");
 
         foreach (var jc in jCases)
         {
@@ -284,8 +290,9 @@ internal static class Program
                 isDerivedSymmetrizedCopy: jc.IsDerivedSym, sourceKSha256: jc.SourceKSha, sourceKgSha256: jc.SourceKgSha);
             var c = env.Certification;
             var p = env.Provenance;
-            AppendCertCsvRow(jCsv, jc.Name, p, c);
-            Console.WriteLine($"[J ] {jc.Name,-34} n={c.Order,3} {p.SymmetryClass,-15} {c.Status,-25} {c.HighestTier,-30} pos/neg/inf={c.PositiveCount}/{c.NegativeCount}/{c.InfiniteCount} pub={c.PublishedCount} res={c.MaxPublishedResidual:E2} {c.TotalElapsedMilliseconds:F1}ms");
+            string lRes = double.IsFinite(c.MaxPublishedLeftResidual) ? c.MaxPublishedLeftResidual.ToString("E3", CultureInfo.InvariantCulture) : "";
+            AppendCertCsvRow(jCsv, jc.Name, p, c, extraCols: $",{lRes}");
+            Console.WriteLine($"[J ] {jc.Name,-34} n={c.Order,3} {p.SymmetryClass,-15} {c.Status,-25} {c.HighestTier,-30} pos/neg/inf={c.PositiveCount}/{c.NegativeCount}/{c.InfiniteCount} pub={c.PublishedCount} res={c.MaxPublishedResidual:E2} lRes={c.MaxPublishedLeftResidual:E2} {c.TotalElapsedMilliseconds:F1}ms");
             File.WriteAllText(Path.Combine(outDir, $"envelope_J_{jc.Name}.json"), JsonSerializer.Serialize(env, JsonOpts));
         }
         File.WriteAllText(Path.Combine(outDir, "g3_j_summary.csv"), jCsv.ToString(), Encoding.UTF8);
@@ -293,7 +300,7 @@ internal static class Program
         // 2. C-R Candidate Closed-Box Supplements (benchmarks/supplements/CR-v1/)
         Console.WriteLine("=== 2. Certifying C-R Candidate Closed-Box Supplements ===");
         var crCsv = new StringBuilder();
-        crCsv.AppendLine("name,order,request,k_sha256_row,kg_sha256_row,symmetry_class,is_derived_sym,status,highest_tier,route,pos,neg,inf,floor,published,first_lambda,last_lambda,max_pub_res,min_svd_ratio,elapsed_ms,peak_wset_bytes,peak_job_bytes,reason,max_rel_diff_vs_cr,max_cluster_angle_rad");
+        crCsv.AppendLine("name,order,request,k_sha256_row,kg_sha256_row,symmetry_class,is_derived_sym,status,highest_tier,route,pos,neg,inf,floor,published,first_lambda,last_lambda,max_pub_res,min_svd_ratio,elapsed_ms,peak_wset_bytes,peak_job_bytes,reason,max_rel_diff_vs_cr,max_cluster_angle_rad,max_pub_left_res");
         string crDir = Path.Combine(repoRoot, "benchmarks", "supplements", "CR-v1");
         foreach (string caseName in new[] { "ssUniformCompressionA200mm", "ccUniformCompressionL3000mmM123" })
         {
@@ -326,7 +333,9 @@ internal static class Program
                 maxAngle = Math.Max(a23, a67);
             }
 
-            AppendCertCsvRow(crCsv, $"CR_{caseName}", p, c, extraCols: $",{(double.IsNaN(maxRelDiff) ? "" : maxRelDiff.ToString("E3", CultureInfo.InvariantCulture))},{(double.IsNaN(maxAngle) ? "" : maxAngle.ToString("E3", CultureInfo.InvariantCulture))}");
+            string lRes = double.IsFinite(c.MaxPublishedLeftResidual) ? c.MaxPublishedLeftResidual.ToString("E3", CultureInfo.InvariantCulture) : "";
+            AppendCertCsvRow(crCsv, $"CR_{caseName}", p, c, extraCols: $",{(double.IsNaN(maxRelDiff) ? "" : maxRelDiff.ToString("E3", CultureInfo.InvariantCulture))},{(double.IsNaN(maxAngle) ? "" : maxAngle.ToString("E3", CultureInfo.InvariantCulture))},{lRes}");
+            File.WriteAllText(Path.Combine(outDir, $"envelope_CR_{caseName}.json"), JsonSerializer.Serialize(env, JsonOpts));
             Console.WriteLine($"[CR] {caseName,-34} n={n,3} {c.Status,-25} pub={c.PublishedCount} maxRelDiff={maxRelDiff:E2} maxClusterAngle={maxAngle:E2}rad {c.TotalElapsedMilliseconds:F1}ms");
         }
         File.WriteAllText(Path.Combine(outDir, "g3_cr_summary.csv"), crCsv.ToString(), Encoding.UTF8);
@@ -336,8 +345,10 @@ internal static class Program
         {
             Console.WriteLine("=== 3. Blind Online Certification of All 179 G2 Archived Pairs ===");
             string[] matFiles = Directory.GetFiles(Path.Combine(g2Archive, "in"), "*.mat").OrderBy(x => x, StringComparer.Ordinal).ToArray();
+            string g2EnvDir = Path.Combine(outDir, "g2_envelopes");
+            Directory.CreateDirectory(g2EnvDir);
             var g2Csv = new StringBuilder();
-            g2Csv.AppendLine("name,order,request,k_sha256_row,kg_sha256_row,symmetry_class,is_derived_sym,status,highest_tier,route,pos,neg,inf,floor,published,first_lambda,last_lambda,max_pub_res,min_svd_ratio,elapsed_ms,peak_wset_bytes,peak_job_bytes,reason");
+            g2Csv.AppendLine("name,order,request,k_sha256_row,kg_sha256_row,symmetry_class,is_derived_sym,status,highest_tier,route,pos,neg,inf,floor,published,first_lambda,last_lambda,max_pub_res,min_svd_ratio,elapsed_ms,peak_wset_bytes,peak_job_bytes,reason,max_pub_left_res");
 
             int certCount = 0, insCount = 0, guardCount = 0, mathRefCount = 0, otherRefCount = 0;
             var swBatch = Stopwatch.StartNew();
@@ -349,7 +360,9 @@ internal static class Program
                 var (K, G, req) = MatV5Reader.ReadBlindPencilFromMat(mp);
                 var env = cert.Certify(K, G, req, budget, DataSourceKind.FrozenMatlab, name, "D:/00-Code/Animusphere-Evidence/G2/8ce38ef");
                 var c = env.Certification;
-                AppendCertCsvRow(g2Csv, name, env.Provenance, c);
+                string lRes = double.IsFinite(c.MaxPublishedLeftResidual) ? c.MaxPublishedLeftResidual.ToString("E3", CultureInfo.InvariantCulture) : "";
+                AppendCertCsvRow(g2Csv, name, env.Provenance, c, extraCols: $",{lRes}");
+                File.WriteAllText(Path.Combine(g2EnvDir, $"{name}.json"), JsonSerializer.Serialize(env, JsonOpts));
                 switch (c.Status)
                 {
                     case SpectrumCertificationStatus.CertifiedFullSpectrum: certCount++; break;
@@ -496,5 +509,399 @@ internal static class Program
             for (int i = 0; i < r; i++)
                 s[i, j] = m[i, startCol + j];
         return s;
+    }
+
+    private static int RunG3RGapAndBoundarySuite(string nativeDir, string repoRoot, string g2Archive, string outDir)
+    {
+        Directory.CreateDirectory(outDir);
+        var budget = new G3BudgetV1();
+        using var cli = new IsolatedNativeWorkerClient(nativeDir, budget);
+        var probe = cli.CapabilityProbe()!;
+        var cap = AbiAndCounterexampleSuite.BuildCapabilityRecord(probe, cli.MemoryLimitMechanism, budget);
+        var cert = new G3OnlineCertifier(cli, cap);
+
+        var suiteResults = new List<object>();
+        int suiteFailed = 0;
+
+        void Check(string id, string cat, Func<string> fn)
+        {
+            var sw = Stopwatch.StartNew();
+            try
+            {
+                string detail = fn();
+                Console.WriteLine($"[PASS] {cat}/{id} ({sw.Elapsed.TotalMilliseconds:F1} ms): {detail}");
+                suiteResults.Add(new { id, category = cat, passed = true, elapsedMs = sw.Elapsed.TotalMilliseconds, detail });
+            }
+            catch (Exception ex)
+            {
+                suiteFailed++;
+                Console.WriteLine($"[FAIL] {cat}/{id} ({sw.Elapsed.TotalMilliseconds:F1} ms): {ex.Message}");
+                suiteResults.Add(new { id, category = cat, passed = false, elapsedMs = sw.Elapsed.TotalMilliseconds, detail = ex.Message });
+            }
+        }
+
+        Console.WriteLine("=== 1. G3-R Exact Arithmetic & Outward Rounding Primitives ===");
+        Check("PRIM_01_OutwardFloatRoundingAndIntervalOps", "Primitives", () =>
+        {
+            ExactRational[] qs = [
+                new(999999000001L, 1000000000001L),
+                new(999998999999L, 999999999999L),
+                new(999999L, 1000000L),
+                ExactRational.FloorThreshold,
+                new(1, 3),
+                new(-1, 3),
+                new(1, System.Numerics.BigInteger.Pow(10, 300)),
+                new(System.Numerics.BigInteger.Pow(10, 300), 1),
+                new(-System.Numerics.BigInteger.Pow(10, 300), 1),
+                ExactRational.ClusterGapThreshold + new ExactRational(1, System.Numerics.BigInteger.Pow(10, 25)),
+                ExactRational.ClusterGapThreshold - new ExactRational(1, System.Numerics.BigInteger.Pow(10, 25)),
+            ];
+            foreach (var q in qs)
+            {
+                double lo = q.ToDoubleDown();
+                double hi = q.ToDoubleUp();
+                if (double.IsFinite(lo) && ExactRational.FromDoubleExact(lo) > q)
+                    throw new Exception($"ToDoubleDown violated for {q}: {lo}");
+                if (double.IsFinite(hi) && ExactRational.FromDoubleExact(hi) < q)
+                    throw new Exception($"ToDoubleUp violated for {q}: {hi}");
+                if (lo > hi) throw new Exception($"lo > hi for {q}");
+            }
+            var qBnd = new ExactRational(999999000001L, 1000000000001L);
+            if (!(ExactRational.FromDoubleExact(qBnd.ToDoubleDown()) < qBnd && qBnd < ExactRational.FromDoubleExact(qBnd.ToDoubleUp())))
+                throw new Exception("boundary.py value not strictly enclosed by outward bounds");
+
+            var iv = ExactInterval.FromPoint(qBnd);
+            var ivRt = iv.ScaleByPowerOfTwo(100).Reciprocal().ScaleByPowerOfTwo(100).Reciprocal();
+            if (!(ivRt.Lo <= qBnd && qBnd <= ivRt.Hi))
+                throw new Exception("Reciprocal/Scale roundtrip failed");
+
+            var gIn = new ExactRational(999999000001L, 1000000000001L);
+            var gEq = new ExactRational(999999L, 1000000L);
+            var gOut = new ExactRational(999998999999L, 999999999999L);
+            if (ExactInterval.IntervalWithinClusterGap(gIn, gIn, ExactRational.One, ExactRational.One, ExactRational.ClusterGapThreshold) != "same")
+                throw new Exception("gIn != same");
+            if (ExactInterval.IntervalWithinClusterGap(gEq, gEq, ExactRational.One, ExactRational.One, ExactRational.ClusterGapThreshold) != "same")
+                throw new Exception("gEq != same");
+            if (ExactInterval.IntervalWithinClusterGap(gOut, gOut, ExactRational.One, ExactRational.One, ExactRational.ClusterGapThreshold) != "separated")
+                throw new Exception("gOut != separated");
+            if (ExactInterval.IntervalWithinClusterGap(gOut, gIn, ExactRational.One, ExactRational.One, ExactRational.ClusterGapThreshold) != "ambiguous")
+                throw new Exception("gOut..gIn != ambiguous");
+            return $"Verified {qs.Length} outward rationals, roundtrip, and 3-valued gap logic";
+        });
+
+        Check("PRIM_02_BigFloat288VsExactRationalAccuracy", "Primitives", () =>
+        {
+            var rng = new Random(20261207);
+            double worstRel = 0.0;
+            double tol = Math.ScaleB(1.0, -280);
+            for (int t = 0; t < 500; t++)
+            {
+                double a = (rng.NextDouble() * 2.0 - 1.0) * Math.ScaleB(1.0, rng.Next(-100, 100));
+                double b = (rng.NextDouble() * 2.0 - 1.0) * Math.ScaleB(1.0, rng.Next(-100, 100));
+                if (b == 0.0) b = 1.0;
+                var ra = ExactRational.FromDoubleExact(a);
+                var rb = ExactRational.FromDoubleExact(b);
+                var ba = BigFloat288.FromDouble(a);
+                var bb = BigFloat288.FromDouble(b);
+
+                void CheckOp(string op, BigFloat288 got, ExactRational exact)
+                {
+                    ExactRational diff = (got.ToExactRational() - exact).Abs();
+                    double rel = exact.IsZero ? diff.ToDoubleNearest() : (diff / exact.Abs()).ToDoubleNearest();
+                    if (rel > worstRel) worstRel = rel;
+                    if (rel > tol) throw new Exception($"{op} rel error {rel:E3} > {tol:E3}");
+                }
+
+                CheckOp("Add", BigFloat288.Add(ba, bb), ra + rb);
+                CheckOp("Sub", BigFloat288.Sub(ba, bb), ra - rb);
+                CheckOp("Mul", BigFloat288.Mul(ba, bb), ra * rb);
+                CheckOp("Div", BigFloat288.Div(ba, bb), ra / rb);
+                var posA = ba.Abs();
+                var sq = BigFloat288.Sqrt(posA);
+                CheckOp("Sqrt^2", BigFloat288.Mul(sq, sq), ra.Abs());
+            }
+            return $"2500 BigFloat288 ops verified vs ExactRational: maxRelErr={worstRel:E3} (tol={tol:E2})";
+        });
+
+        Console.WriteLine("=== 2. G3-R Extended Boundary, Scale, Order, Chain & Explicit Refusal Suite ===");
+        static (double[,] K, double[,] G) Hadamard2(double k0, double k1, double g0, double g1) =>
+            (new double[,] { { k0 + k1, k0 - k1 }, { k0 - k1, k0 + k1 } },
+             new double[,] { { g0 + g1, g0 - g1 }, { g0 - g1, g0 + g1 } });
+
+        double gInD = 1000000000001.0, gEqD = 1000000000000.0, gOutD = 999999999999.0;
+
+        Check("BND_G3R_01_Alpha2BoundaryPy", "BoundaryThreshold", () =>
+        {
+            double[,] K = { { gInD - 1e6, 0 }, { 0, gInD } }, G = { { gInD, 0 }, { 0, gInD } };
+            var env = cert.Certify(K, G, 1, budget, DataSourceKind.Synthetic);
+            var c = env.Certification;
+            if (c.Status != SpectrumCertificationStatus.CertifiedFullSpectrum || c.PublishedCount != 2 || c.PublishedClusters?.Count != 1)
+                throw new Exception($"Got {c.Status} pub={c.PublishedCount}");
+            return $"Certified pub=2, clusters=1, svdRatio={c.MinPublishedClusterSvdRatio:F6}";
+        });
+
+        foreach (var (id, gv, expPub) in new[] {
+            ("BND_G3R_02_CoupledInside", gInD, 2),
+            ("BND_G3R_03_CoupledExactEqual", gEqD, 2),
+            ("BND_G3R_04_CoupledOutside", gOutD, 1) })
+        {
+            Check(id, "BoundaryCoupled", () =>
+            {
+                var (K, G) = Hadamard2(gv - 1e6, gv, gv, gv);
+                var env = cert.Certify(K, G, 1, budget, DataSourceKind.Synthetic);
+                var c = env.Certification;
+                if (c.Status != SpectrumCertificationStatus.CertifiedFullSpectrum || c.PublishedCount != expPub)
+                    throw new Exception($"Expected Certified pub={expPub}, got {c.Status} pub={c.PublishedCount} ({c.ReasonCode})");
+                return $"Certified pub={c.PublishedCount} ({c.RouteSummary})";
+            });
+        }
+
+        Check("BND_G3R_05_OrderInvarianceAnd5x5Permuted", "OrderInvariance", () =>
+        {
+            double[,] Krev = { { gInD, 0 }, { 0, gInD - 1e6 } }, Grev = { { gInD, 0 }, { 0, gInD } };
+            var e1 = cert.Certify(Krev, Grev, 1, budget, DataSourceKind.Synthetic);
+            if (e1.Certification.Status != SpectrumCertificationStatus.CertifiedFullSpectrum || e1.Certification.PublishedCount != 2)
+                throw new Exception($"Reversed inside failed: {e1.Certification.Status} pub={e1.Certification.PublishedCount}");
+
+            double[,] KrevOut = { { gOutD, 0 }, { 0, gOutD - 1e6 } }, GrevOut = { { gOutD, 0 }, { 0, gOutD } };
+            var e2 = cert.Certify(KrevOut, GrevOut, 1, budget, DataSourceKind.Synthetic);
+            if (e2.Certification.Status != SpectrumCertificationStatus.CertifiedFullSpectrum || e2.Certification.PublishedCount != 1)
+                throw new Exception($"Reversed outside failed: {e2.Certification.Status} pub={e2.Certification.PublishedCount}");
+
+            // 5x5 permuted 4-root chained cluster (total span 2.7e-6 > 1e-6, adjacent ~0.9e-6 <= 1e-6) + 5th separated
+            double[] kDiag = [1000000000.0, 1000000900.0, 1000001800.0, 1000002700.0, 1005000000.0];
+            int[] perm = [3, 0, 4, 1, 2];
+            var K5 = new double[5, 5]; var G5 = new double[5, 5];
+            for (int i = 0; i < 5; i++) { K5[i, i] = kDiag[perm[i]]; G5[i, i] = 1000000000.0; }
+            var e5 = cert.Certify(K5, G5, 1, budget, DataSourceKind.Synthetic);
+            if (e5.Certification.Status != SpectrumCertificationStatus.CertifiedFullSpectrum || e5.Certification.PublishedCount != 4)
+                throw new Exception($"5x5 chained failed: {e5.Certification.Status} pub={e5.Certification.PublishedCount}");
+            return "Reversed inside/outside & 5x5 permuted 4-root chain all invariant";
+        });
+
+        Check("BND_G3R_06_ExtremeCommonAndUnequalScales", "ScaleInvariance", () =>
+        {
+            foreach (double sc in new[] { Math.ScaleB(1.0, -400), Math.ScaleB(1.0, 400), 3.0, 7.0 })
+            {
+                double[,] K = { { sc * (gInD - 1e6), 0 }, { 0, sc * gInD } }, G = { { sc * gInD, 0 }, { 0, sc * gInD } };
+                var e = cert.Certify(K, G, 1, budget, DataSourceKind.Synthetic);
+                if (e.Certification.Status != SpectrumCertificationStatus.CertifiedFullSpectrum || e.Certification.PublishedCount != 2)
+                    throw new Exception($"Common scale {sc:E2} failed: {e.Certification.Status} pub={e.Certification.PublishedCount}");
+            }
+            // Unequal K/G scales: (2^300, 2^-300) -> lambda ~ 2^600, pub=2
+            double sK = Math.ScaleB(1.0, 300), sG = Math.ScaleB(1.0, -300);
+            var (Ku, Gu) = Hadamard2(sK * (gInD - 1e6), sK * gInD, sG * gInD, sG * gInD);
+            var eu = cert.Certify(Ku, Gu, 1, budget, DataSourceKind.Synthetic);
+            if (eu.Certification.Status != SpectrumCertificationStatus.CertifiedFullSpectrum || eu.Certification.PublishedCount != 2)
+                throw new Exception($"Unequal scale (2^300,2^-300) failed: {eu.Certification.Status} pub={eu.Certification.PublishedCount} ({eu.Certification.ReasonCode})");
+            // Sub-floor unequal scale: (2^-200, 2^200) -> lambda ~ 2^-400 < 1e-12 => floor=2, InsufficientPositiveRoots!
+            double sKf = Math.ScaleB(1.0, -200), sGf = Math.ScaleB(1.0, 200);
+            double[,] Kf = { { sKf, 0 }, { 0, sKf * 2.0 } }, Gf = { { sGf, 0 }, { 0, sGf } };
+            var ef = cert.Certify(Kf, Gf, 1, budget, DataSourceKind.Synthetic);
+            if (ef.Certification.Status != SpectrumCertificationStatus.InsufficientPositiveRoots || ef.Certification.FloorCount != 2 || ef.Certification.PublishedCount != 0)
+                throw new Exception($"Sub-floor scale failed: {ef.Certification.Status} floor={ef.Certification.FloorCount}");
+            return "Common 2^+-400/3/7, coupled unequal (2^300,2^-300), and sub-floor (2^-200,2^200) all exact";
+        });
+
+        Check("BND_G3R_07_CrossBlockCoupledPlus1x1Chain", "ChainedCluster", () =>
+        {
+            // Block 0 (2x2 coupled): roots (10^6-1)/10^6 and 1; Block 1 (1x1): 10^6/(10^6-1) [exact == 1e-6 from 1!]; Block 2 (1x1): 2.0
+            var (K2, G2) = Hadamard2(999999.0, 1000000.0, 1000000.0, 1000000.0);
+            var K = new double[4, 4]; var G = new double[4, 4];
+            for (int i = 0; i < 2; i++) for (int j = 0; j < 2; j++) { K[i, j] = K2[i, j]; G[i, j] = G2[i, j]; }
+            K[2, 2] = 1000000.0; G[2, 2] = 999999.0;
+            K[3, 3] = 2.0; G[3, 3] = 1.0;
+            var e = cert.Certify(K, G, 1, budget, DataSourceKind.Synthetic);
+            if (e.Certification.Status != SpectrumCertificationStatus.CertifiedFullSpectrum || e.Certification.PublishedCount != 3)
+                throw new Exception($"Expected Certified pub=3, got {e.Certification.Status} pub={e.Certification.PublishedCount} ({e.Certification.ReasonCode})");
+            return "Cross-block coupled 2x2 + 1x1 exact-equality chain => Certified pub=3";
+        });
+
+        Check("BND_G3R_08_RefuseAmbiguousIrrationalExactEq", "ExplicitRefusal", () =>
+        {
+            // Two irrational roots whose exact ratio is 1000000/999999 (gap == 1e-6 exactly):
+            // Block 0: K = I, G = [[2,1],[1,1]] => eigenvalues phi^2 and phi^-2 (irrational sqrt(5)!)
+            // Block 1: K = 1000000*I, G = 999999*[[2,1],[1,1]] => eigenvalues (1000000/999999)*phi^-2 (exact 1e-6 ratio!)
+            // Any 288-bit ball around irrational roots straddles exact 1e-6 -> MUST explicitly refuse AmbiguousClusterBoundary!
+            var K = new double[4, 4]; var G = new double[4, 4];
+            K[0, 0] = 1.0; K[1, 1] = 1.0;
+            G[0, 0] = 2.0; G[0, 1] = 1.0; G[1, 0] = 1.0; G[1, 1] = 1.0;
+            K[2, 2] = 1000000.0; K[3, 3] = 1000000.0;
+            G[2, 2] = 2.0 * 999999.0; G[2, 3] = 999999.0; G[3, 2] = 999999.0; G[3, 3] = 999999.0;
+            var e = cert.Certify(K, G, 1, budget, DataSourceKind.Synthetic);
+            if (e.Certification.Status != SpectrumCertificationStatus.RefusedMathematical ||
+                !e.Certification.ReasonCode.Contains("AmbiguousClusterBoundary") ||
+                e.Certification.PublishedCount != 0)
+                throw new Exception($"Expected RefusedMathematical(AmbiguousClusterBoundary) pub=0, got {e.Certification.Status}:{e.Certification.ReasonCode} pub={e.Certification.PublishedCount}");
+            return $"Explicitly refused {e.Certification.ReasonCode} with pub=0";
+        });
+
+        Check("BND_G3R_09_RefuseTinyNormAsymmetryAndDefectiveJordan", "ExplicitRefusal", () =>
+        {
+            double tiny = 1e-200;
+            double[,] Ka = { { tiny, tiny }, { 0.0, tiny } };
+            double[,] Ga = { { tiny, 0.0 }, { 0.0, tiny } };
+            var ea = cert.Certify(Ka, Ga, 1, budget, DataSourceKind.Synthetic);
+            if (ea.Certification.Status != SpectrumCertificationStatus.RefusedGuard || !ea.Certification.ReasonCode.Contains("Asymmetry") || ea.Certification.PublishedCount != 0)
+                throw new Exception($"Tiny-norm asym not refused: {ea.Certification.Status}:{ea.Certification.ReasonCode}");
+
+            // Near-symmetric defective Jordan block (no exact symmetry, non-diagonalizable double root)
+            double[,] Kj = { { 1.0, 0.0 }, { 0.0, 1.0 } };
+            double[,] Gj = { { 1.0, 1e-15 }, { 0.0, 1.0 } };
+            var ej = cert.Certify(Kj, Gj, 1, budget, DataSourceKind.Synthetic);
+            if (ej.Certification.Status != SpectrumCertificationStatus.RefusedMathematical || ej.Certification.PublishedCount != 0)
+                throw new Exception($"NearSym defective Jordan not refused: {ej.Certification.Status}:{ej.Certification.ReasonCode}");
+            return $"TinyNorm->{ea.Certification.ReasonCode} (pub=0); DefectiveJordan->{ej.Certification.ReasonCode} (pub=0)";
+        });
+
+        File.WriteAllText(Path.Combine(outDir, "g3r_boundary_suite.json"),
+            JsonSerializer.Serialize(new { passed = suiteResults.Count - suiteFailed, failed = suiteFailed, total = suiteResults.Count, cases = suiteResults }, JsonOpts));
+
+        Console.WriteLine("=== 3. Blind Run of the 9 Locked Gap Inputs (+ Separate sym_J_Box_CC Contrast) ===");
+        string[] gapG2Names = [
+            "R40_20_3000_S-C_P_2",
+            "R40_20_6000_S-S_P_2",
+            "R40_40_6000_S-C_P_2",
+            "R40_60_9000_C-C_P_2",
+            "R40_60_9000_S-C_P_2",
+            "average_ssPureBending1kNmL3000mmM123",
+            "integral_ssPureBending1kNmL3000mmM123",
+            "raw_ssPureBending1kNmL3000mmM123",
+        ];
+
+        var gapCsv = new StringBuilder();
+        gapCsv.AppendLine("name,order,request,k_sha256_row,kg_sha256_row,symmetry_class,is_derived_sym,status,highest_tier,route,pos,neg,inf,floor,published,first_lambda,last_lambda,max_pub_right_res,max_pub_left_res,min_svd_ratio,elapsed_ms,peak_wset_bytes,peak_job_bytes,reason");
+        var gapDetails = new List<object>();
+        int gapFailed = 0;
+
+        foreach (string name in gapG2Names)
+        {
+            string mp = Path.Combine(g2Archive, "in", name + ".mat");
+            var (K, G, req) = MatV5Reader.ReadBlindPencilFromMat(mp);
+            var env = cert.Certify(K, G, req, budget, DataSourceKind.FrozenMatlab, name, g2Archive);
+            var c = env.Certification;
+            var p = env.Provenance;
+            if (c.Status != SpectrumCertificationStatus.CertifiedFullSpectrum) gapFailed++;
+            gapCsv.AppendLine(FormatG3RCsvRow(name, p, c));
+            Console.WriteLine($"[GAP] {name,-38} n={c.Order,3} {c.Status,-22} {c.HighestTier,-24} pos/neg/inf={c.PositiveCount}/{c.NegativeCount}/{c.InfiniteCount} pub={c.PublishedCount} rRes={c.MaxPublishedResidual:E2} lRes={c.MaxPublishedLeftResidual:E2} {c.TotalElapsedMilliseconds:F1}ms");
+            File.WriteAllText(Path.Combine(outDir, $"envelope_gap_{name}.json"), JsonSerializer.Serialize(env, JsonOpts));
+            gapDetails.Add(new { name, provenance = p, certification = c, attempts = env.Attempts });
+        }
+
+        // Raw J_Box_CC_UniformComp_L3000 + separately numbered sym contrast
+        var jCases = AssembleAllTaskJCases(repoRoot);
+        var rawJBox = jCases.Single(x => x.Name == "J_Box_CC_UniformComp_L3000");
+        var symJBox = jCases.Single(x => x.Name == "sym_J_Box_CC_UniformComp_L3000");
+
+        var envRaw = cert.Certify(rawJBox.K, rawJBox.G, rawJBox.Request, budget, DataSourceKind.Autonomous, rawJBox.Name, "TaskJ-GlobalMatrixAssembler");
+        var envSym = cert.Certify(symJBox.K, symJBox.G, symJBox.Request, budget, DataSourceKind.Autonomous, symJBox.Name, "TaskJ-GlobalMatrixAssembler",
+            isDerivedSymmetrizedCopy: true, sourceKSha256: symJBox.SourceKSha, sourceKgSha256: symJBox.SourceKgSha);
+
+        if (envRaw.Certification.Status != SpectrumCertificationStatus.CertifiedFullSpectrum || envRaw.Certification.PublishedCount != 7)
+            gapFailed++;
+
+        gapCsv.AppendLine(FormatG3RCsvRow(rawJBox.Name, envRaw.Provenance, envRaw.Certification));
+        gapCsv.AppendLine(FormatG3RCsvRow(symJBox.Name, envSym.Provenance, envSym.Certification));
+        Console.WriteLine($"[GAP] {rawJBox.Name,-38} n={envRaw.Certification.Order,3} {envRaw.Certification.Status,-22} {envRaw.Certification.HighestTier,-24} pos/neg/inf={envRaw.Certification.PositiveCount}/{envRaw.Certification.NegativeCount}/{envRaw.Certification.InfiniteCount} pub={envRaw.Certification.PublishedCount} rRes={envRaw.Certification.MaxPublishedResidual:E2} lRes={envRaw.Certification.MaxPublishedLeftResidual:E2} {envRaw.Certification.TotalElapsedMilliseconds:F1}ms");
+        Console.WriteLine($"[SYM] {symJBox.Name,-38} n={envSym.Certification.Order,3} {envSym.Certification.Status,-22} {envSym.Certification.HighestTier,-24} pos/neg/inf={envSym.Certification.PositiveCount}/{envSym.Certification.NegativeCount}/{envSym.Certification.InfiniteCount} pub={envSym.Certification.PublishedCount} rRes={envSym.Certification.MaxPublishedResidual:E2} lRes={envSym.Certification.MaxPublishedLeftResidual:E2} {envSym.Certification.TotalElapsedMilliseconds:F1}ms");
+
+        File.WriteAllText(Path.Combine(outDir, "envelope_gap_J_Box_CC_UniformComp_L3000.json"), JsonSerializer.Serialize(envRaw, JsonOpts));
+        File.WriteAllText(Path.Combine(outDir, "envelope_gap_sym_J_Box_CC_UniformComp_L3000.json"), JsonSerializer.Serialize(envSym, JsonOpts));
+        File.WriteAllText(Path.Combine(outDir, "g3r_9_gaps_summary.csv"), gapCsv.ToString(), Encoding.UTF8);
+
+        // Full-spectrum 96-mode & raw-vs-sym subspace audit for J_Box_CC_UniformComp_L3000
+        if (envRaw.Certification.Status == SpectrumCertificationStatus.CertifiedFullSpectrum &&
+            envRaw.Certification.FullLambdas is not null &&
+            envRaw.Certification.FullRightVectorsColMajor is not null &&
+            envRaw.Certification.FullLeftVectorsColMajor is not null)
+        {
+            int n = rawJBox.K.GetLength(0);
+            double[,] vFullR = DenseVerificationMath.FromColMajor(envRaw.Certification.FullRightVectorsColMajor, n, n);
+            double[,] vFullL = DenseVerificationMath.FromColMajor(envRaw.Certification.FullLeftVectorsColMajor, n, n);
+            // Normalize columns for full-spectrum SVD rank check
+            var vFullRNorm = new double[n, n];
+            for (int j = 0; j < n; j++)
+            {
+                double ns = 0.0;
+                for (int i = 0; i < n; i++) ns += vFullR[i, j] * vFullR[i, j];
+                double nm = Math.Sqrt(ns);
+                for (int i = 0; i < n; i++) vFullRNorm[i, j] = vFullR[i, j] / nm;
+            }
+            double[] fullRRes = DenseVerificationMath.HomogeneousResiduals(rawJBox.K, rawJBox.G, envRaw.Certification.FullLambdas, vFullR);
+            double[] fullLRes = DenseVerificationMath.HomogeneousResiduals(DenseVerificationMath.Transpose(rawJBox.K), DenseVerificationMath.Transpose(rawJBox.G), envRaw.Certification.FullLambdas, vFullL);
+            double[] fullSv = DenseVerificationMath.SingularValues(vFullRNorm);
+            int fullRank = fullSv.Count(s => s > DenseVerificationMath.RankRatioTolerance * fullSv[0]);
+            double[] lowest12 = envRaw.Certification.FullLambdas.OrderBy(x => x).Take(12).ToArray();
+
+            double maxRelRawVsSym = double.NaN;
+            var clusterAngles = new List<object>();
+            if (envSym.Certification.Status == SpectrumCertificationStatus.CertifiedFullSpectrum &&
+                envRaw.Certification.PublishedLambdas is not null && envSym.Certification.PublishedLambdas is not null &&
+                envRaw.Certification.PublishedVectorsColMajor is not null && envSym.Certification.PublishedVectorsColMajor is not null &&
+                envRaw.Certification.PublishedClusters is not null)
+            {
+                maxRelRawVsSym = Enumerable.Range(0, 7).Max(i =>
+                    Math.Abs(envRaw.Certification.PublishedLambdas[i] - envSym.Certification.PublishedLambdas[i]) / Math.Abs(envRaw.Certification.PublishedLambdas[i]));
+                double[,] rawPubV = DenseVerificationMath.FromColMajor(envRaw.Certification.PublishedVectorsColMajor, n, 7);
+                double[,] symPubV = DenseVerificationMath.FromColMajor(envSym.Certification.PublishedVectorsColMajor, n, 7);
+                foreach (var cl in envRaw.Certification.PublishedClusters)
+                {
+                    int start = cl.ModeIndices1Based[0] - 1;
+                    int cnt = cl.Multiplicity;
+                    double ang = DenseVerificationMath.MaxPrincipalAngleRadians(SliceCols(rawPubV, start, cnt), SliceCols(symPubV, start, cnt));
+                    clusterAngles.Add(new { modes_1based = cl.ModeIndices1Based, principal_angle_rad = ang });
+                }
+            }
+
+            var jboxFullAudit = new
+            {
+                raw_k_sha256 = envRaw.Provenance.KSha256RowMajor,
+                raw_g_sha256 = envRaw.Provenance.KgSha256RowMajor,
+                raw_status = envRaw.Certification.Status.ToString(),
+                raw_highest_tier = envRaw.Certification.HighestTier.ToString(),
+                raw_route = envRaw.Certification.RouteSummary,
+                counts = new { pos = envRaw.Certification.PositiveCount, neg = envRaw.Certification.NegativeCount, inf = envRaw.Certification.InfiniteCount, floor = envRaw.Certification.FloorCount, published = envRaw.Certification.PublishedCount },
+                published_clusters = envRaw.Certification.PublishedClusters,
+                full_spectrum_count = n,
+                full_spectrum_lambda_min = envRaw.Certification.FullLambdas.Min(),
+                full_spectrum_lambda_max = envRaw.Certification.FullLambdas.Max(),
+                full_spectrum_max_right_residual_raw = fullRRes.Max(),
+                full_spectrum_max_left_residual_raw = fullLRes.Max(),
+                full_spectrum_right_eigenvector_svd_ratio = fullSv[^1] / fullSv[0],
+                full_spectrum_right_eigenvector_numeric_rank = fullRank,
+                lowest_12_lambdas_raw = lowest12,
+                symmetrized_contrast_separate = new
+                {
+                    sym_k_sha256 = envSym.Provenance.KSha256RowMajor,
+                    sym_g_sha256 = envSym.Provenance.KgSha256RowMajor,
+                    sym_status = envSym.Certification.Status.ToString(),
+                    sym_published_count = envSym.Certification.PublishedCount,
+                    max_rel_lambda_diff_raw_vs_sym = maxRelRawVsSym,
+                    cluster_subspace_angles_raw_vs_sym = clusterAngles
+                }
+            };
+            File.WriteAllText(Path.Combine(outDir, "g3r_jbox_cc_raw_full_audit.json"), JsonSerializer.Serialize(jboxFullAudit, JsonOpts));
+            Console.WriteLine($"[JBOX-FULL] rank={fullRank}/{n}, svdRatio={fullSv[^1] / fullSv[0]:F5}, fullRRes={fullRRes.Max():E3}, fullLRes={fullLRes.Max():E3}, rawVsSymMaxRel={maxRelRawVsSym:E3}");
+        }
+
+        Console.WriteLine($"G3-R SUITE SUMMARY: boundaryFailed={suiteFailed}, gapFailed={gapFailed}");
+        return (suiteFailed == 0 && gapFailed == 0) ? 0 : 1;
+    }
+
+    private static string FormatG3RCsvRow(string name, InputProvenanceRecord p, SpectrumCertificationRecord c)
+    {
+        string firstLam = (c.PublishedLambdas is { Length: > 0 }) ? c.PublishedLambdas[0].ToString("G15", CultureInfo.InvariantCulture) : "";
+        string lastLam = (c.PublishedLambdas is { Length: > 0 }) ? c.PublishedLambdas[^1].ToString("G15", CultureInfo.InvariantCulture) : "";
+        string maxPubR = double.IsFinite(c.MaxPublishedResidual) ? c.MaxPublishedResidual.ToString("E3", CultureInfo.InvariantCulture) : "";
+        string maxPubL = double.IsFinite(c.MaxPublishedLeftResidual) ? c.MaxPublishedLeftResidual.ToString("E3", CultureInfo.InvariantCulture) : "";
+        string minSvd = double.IsFinite(c.MinPublishedClusterSvdRatio) ? c.MinPublishedClusterSvdRatio.ToString("E3", CultureInfo.InvariantCulture) : "";
+        string reasonSafe = c.ReasonCode.Replace(',', ';');
+        return string.Join(",",
+            name, c.Order, c.RequestedCount, p.KSha256RowMajor, p.KgSha256RowMajor,
+            p.SymmetryClass, p.IsDerivedSymmetrizedCopy, c.Status, c.HighestTier, c.RouteSummary,
+            c.PositiveCount, c.NegativeCount, c.InfiniteCount, c.FloorCount, c.PublishedCount,
+            firstLam, lastLam, maxPubR, maxPubL, minSvd,
+            c.TotalElapsedMilliseconds.ToString("F3", CultureInfo.InvariantCulture),
+            c.WorkerPeakWorkingSetBytes, c.WorkerPeakJobCommitBytes, reasonSafe);
     }
 }
