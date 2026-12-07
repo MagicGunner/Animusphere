@@ -24,8 +24,8 @@
         3575.686517718318
       ],
       "ExactIntervalStr": "[3.57568651771831810E\u002B003, 3.57568651771831856E\u002B003]",
-      "MaxRightResidual": 1.0091313125335614E-19,
-      "MaxLeftResidual": 1.0189660792970225E-19,
+      "MaxRightResidual": 1.0117015402435953E-19,
+      "MaxLeftResidual": 1.0224220237535776E-19,
       "SvdSingularValues": [
         1
       ],
@@ -47,8 +47,8 @@
         3667.956662297358
       ],
       "ExactIntervalStr": "[3.66795666229735798E\u002B003, 3.66795666229735843E\u002B003]",
-      "MaxRightResidual": 4.742564698678271E-18,
-      "MaxLeftResidual": 2.6108224068127844E-18,
+      "MaxRightResidual": 4.7423320282082704E-18,
+      "MaxLeftResidual": 2.610768473333724E-18,
       "SvdSingularValues": [
         1,
         0.9999999999999999
@@ -69,8 +69,8 @@
         5293.968405217547
       ],
       "ExactIntervalStr": "[5.29396840489325950E\u002B003, 5.29396840554181654E\u002B003]",
-      "MaxRightResidual": 5.4715657534937105E-18,
-      "MaxLeftResidual": 5.4715657534937105E-18,
+      "MaxRightResidual": 5.4717480940603835E-18,
+      "MaxLeftResidual": 5.4717480940603835E-18,
       "SvdSingularValues": [
         1
       ],
@@ -90,8 +90,8 @@
         5636.501443275431
       ],
       "ExactIntervalStr": "[5.63650144327543057E\u002B003, 5.63650144327543148E\u002B003]",
-      "MaxRightResidual": 1.5781111788226602E-18,
-      "MaxLeftResidual": 3.0713074968062244E-18,
+      "MaxRightResidual": 1.5776114410540143E-18,
+      "MaxLeftResidual": 3.071273376948487E-18,
       "SvdSingularValues": [
         1.0000000000000004
       ],
@@ -113,8 +113,8 @@
         6018.21036959351
       ],
       "ExactIntervalStr": "[6.01821036936643668E\u002B003, 6.01821036982003898E\u002B003]",
-      "MaxRightResidual": 3.7815614263920864E-18,
-      "MaxLeftResidual": 3.7815614263920864E-18,
+      "MaxRightResidual": 3.7814603104582474E-18,
+      "MaxLeftResidual": 3.7814603104582474E-18,
       "SvdSingularValues": [
         1.0000000000000002,
         1
@@ -127,8 +127,8 @@
   "full_spectrum_count": 96,
   "full_spectrum_lambda_min": 3575.686517718318,
   "full_spectrum_lambda_max": 262918696.46066058,
-  "full_spectrum_max_right_residual_raw": 8.798433345109358E-16,
-  "full_spectrum_max_left_residual_raw": 8.798433345109358E-16,
+  "full_spectrum_max_right_residual_raw": 8.80563324086172E-16,
+  "full_spectrum_max_left_residual_raw": 8.80563324086172E-16,
   "full_spectrum_right_eigenvector_svd_ratio": 0.03380997852678762,
   "full_spectrum_right_eigenvector_numeric_rank": 96,
   "lowest_12_lambdas_raw": [

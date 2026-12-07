@@ -243,11 +243,31 @@ public readonly struct ExactRational : IComparable<ExactRational>, IEquatable<Ex
         return d;
     }
 
-    public override string ToString()
+    public string ToExactString() => Den.IsOne ? Num.ToString() : $"{Num}/{Den}";
+
+    public static bool TryParseExact(string? text, out ExactRational value)
     {
-        string s = Den.IsOne ? Num.ToString() : $"{Num}/{Den}";
-        return s.Length <= 80 ? s : $"{s[..36]}...({s.Length} chars)...{s[^20..]}";
+        value = Zero;
+        if (string.IsNullOrWhiteSpace(text)) return false;
+        string s = text.Trim();
+        int slash = s.IndexOf('/');
+        if (slash < 0)
+        {
+            if (!BigInteger.TryParse(s, System.Globalization.NumberStyles.AllowLeadingSign, System.Globalization.CultureInfo.InvariantCulture, out BigInteger num))
+                return false;
+            value = new ExactRational(num, BigInteger.One, normalized: true);
+            return true;
+        }
+        if (s.IndexOf('/', slash + 1) >= 0) return false;
+        if (!BigInteger.TryParse(s.AsSpan(0, slash), System.Globalization.NumberStyles.AllowLeadingSign, System.Globalization.CultureInfo.InvariantCulture, out BigInteger n) ||
+            !BigInteger.TryParse(s.AsSpan(slash + 1), System.Globalization.NumberStyles.AllowLeadingSign, System.Globalization.CultureInfo.InvariantCulture, out BigInteger d) ||
+            d.IsZero)
+            return false;
+        value = new ExactRational(n, d);
+        return true;
     }
+
+    public override string ToString() => ToExactString();
 }
 
 /// <summary>

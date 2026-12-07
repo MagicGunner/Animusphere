@@ -1,84 +1,119 @@
 {
-  "passed": 11,
+  "passed": 16,
   "failed": 0,
-  "total": 11,
+  "total": 16,
   "cases": [
     {
       "id": "PRIM_01_OutwardFloatRoundingAndIntervalOps",
       "category": "Primitives",
       "passed": true,
-      "elapsedMs": 6.8668,
+      "elapsedMs": 6.0891,
       "detail": "Verified 11 outward rationals, roundtrip, and 3-valued gap logic"
     },
     {
       "id": "PRIM_02_BigFloat288VsExactRationalAccuracy",
       "category": "Primitives",
       "passed": true,
-      "elapsedMs": 28.2488,
+      "elapsedMs": 27.8038,
       "detail": "2500 BigFloat288 ops verified vs ExactRational: maxRelErr=1.024E-086 (tol=5.15E-085)"
     },
     {
       "id": "BND_G3R_01_Alpha2BoundaryPy",
       "category": "BoundaryThreshold",
       "passed": true,
-      "elapsedMs": 33.0905,
+      "elapsedMs": 144.3858,
       "detail": "Certified pub=2, clusters=1, svdRatio=1.000000"
     },
     {
       "id": "BND_G3R_02_CoupledInside",
       "category": "BoundaryCoupled",
       "passed": true,
-      "elapsedMs": 65.4361,
+      "elapsedMs": 61.1497,
       "detail": "Certified pub=2 (ExactInvolution\u002BBall288)"
     },
     {
       "id": "BND_G3R_03_CoupledExactEqual",
       "category": "BoundaryCoupled",
       "passed": true,
-      "elapsedMs": 21.3284,
+      "elapsedMs": 34.157,
       "detail": "Certified pub=2 (ExactInvolution\u002BBall288)"
     },
     {
       "id": "BND_G3R_04_CoupledOutside",
       "category": "BoundaryCoupled",
       "passed": true,
-      "elapsedMs": 22.8311,
+      "elapsedMs": 37.2578,
       "detail": "Certified pub=1 (ExactInvolution\u002BBall288)"
     },
     {
       "id": "BND_G3R_05_OrderInvarianceAnd5x5Permuted",
       "category": "OrderInvariance",
       "passed": true,
-      "elapsedMs": 0.9641,
+      "elapsedMs": 42.3873,
       "detail": "Reversed inside/outside \u0026 5x5 permuted 4-root chain all invariant"
     },
     {
       "id": "BND_G3R_06_ExtremeCommonAndUnequalScales",
       "category": "ScaleInvariance",
       "passed": true,
-      "elapsedMs": 22.0652,
+      "elapsedMs": 116.2877,
       "detail": "Common 2^\u002B-400/3/7, coupled unequal (2^300,2^-300), and sub-floor (2^-200,2^200) all exact"
     },
     {
       "id": "BND_G3R_07_CrossBlockCoupledPlus1x1Chain",
       "category": "ChainedCluster",
       "passed": true,
-      "elapsedMs": 21.8597,
+      "elapsedMs": 34.5667,
       "detail": "Cross-block coupled 2x2 \u002B 1x1 exact-equality chain =\u003E Certified pub=3"
     },
     {
       "id": "BND_G3R_08_RefuseAmbiguousIrrationalExactEq",
       "category": "ExplicitRefusal",
       "passed": true,
-      "elapsedMs": 51.0671,
+      "elapsedMs": 57.2402,
       "detail": "Explicitly refused AmbiguousClusterBoundary with pub=0"
     },
     {
       "id": "BND_G3R_09_RefuseTinyNormAsymmetryAndDefectiveJordan",
       "category": "ExplicitRefusal",
       "passed": true,
-      "elapsedMs": 23.5292,
+      "elapsedMs": 45.9977,
       "detail": "TinyNorm-\u003EAsymmetry (pub=0); DefectiveJordan-\u003EBlock0Failed(UncertifiedSpectrum) (pub=0)"
+    },
+    {
+      "id": "N2FIX_01_PrefixInternalBoundaryClusterSeparation",
+      "category": "N2TargetedFix",
+      "passed": true,
+      "elapsedMs": 100.5948,
+      "detail": "outside req=1-\u003E[1], req=2-\u003E[1,1]; exact-eq req=2-\u003E[2]"
+    },
+    {
+      "id": "N2FIX_02_PreAllocationBudgetShapeAndBatchDeadline",
+      "category": "N2TargetedFix",
+      "passed": true,
+      "elapsedMs": 43.3907,
+      "detail": "InvalidShape-\u003ERefusedGuard; 128x128@64B-\u003ERefusedResourceBudget(alloc=1032B); 1x1@120B-\u003ECertified; TreeCap-\u003ERefusedResourceBudget; BatchDeadline-\u003ERefusedTimeout"
+    },
+    {
+      "id": "N2FIX_03_ExactRationalFullPersistenceRoundTrip",
+      "category": "N2TargetedFix",
+      "passed": true,
+      "elapsedMs": 1.4591,
+      "detail": "ExactRational \u003E170 chars roundtrips losslessly (len=173, zero ellipsis)"
+    },
+    {
+      "id": "N2FIX_04_JOfficialLen100FullLeftAndRightResiduals",
+      "category": "N2TargetedFix",
+      "passed": true,
+      "elapsedMs": 345.8398,
+      "detail": "Certified 76/76: actualMaxR=3.397E-016, actualMaxL=1.965E-016, claimedMaxL=1.965E-016"
+    },
+    {
+      "id": "N2FIX_05_ClosedPureBendingExactKernelAndFullSpectrum",
+      "category": "N2TargetedFix",
+      "passed": true,
+      "elapsedMs": 21616.7648,
+      "detail": "raw(angR=8.44E-016,angL=8.43E-016,resR=3.09E-018,resL=3.78E-018); average(angR=8.44E-016,angL=8.43E-016,resR=3.09E-018,resL=3.78E-018)"
     }
   ]
 }
