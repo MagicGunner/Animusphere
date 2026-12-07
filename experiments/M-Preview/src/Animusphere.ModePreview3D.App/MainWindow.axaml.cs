@@ -140,7 +140,7 @@ public sealed partial class MainWindow : Window
     private void OnExportViewportPng(object? sender, RoutedEventArgs e)
     {
         string dir = Path.Combine(Environment.CurrentDirectory, "exports");
-        string path = Path.Combine(dir, $"m-preview-viewport-{DateTime.Now:yyyyMMdd-HHmmss}.png");
+        string path = PngExportPathAllocator.ReserveUniquePngPath(dir, "m-preview-viewport");
         Viewport3D.ExportViewportPng(path, 1920, 1080);
         _viewModel.ExportStatus = $"已导出 1080p 视口 PNG: {path}";
     }
@@ -148,8 +148,8 @@ public sealed partial class MainWindow : Window
     private void OnExportWindowPng(object? sender, RoutedEventArgs e)
     {
         string dir = Path.Combine(Environment.CurrentDirectory, "exports");
-        string path = Path.Combine(dir, $"m-preview-window-{DateTime.Now:yyyyMMdd-HHmmss}.png");
-        CaptureWindowPng(path);
+        string path = PngExportPathAllocator.ReserveUniquePngPath(dir, "m-preview-window");
+        PngExportPathAllocator.CommitPngToReservedPath(path, CaptureWindowPng);
         _viewModel.ExportStatus = $"已导出完整界面 PNG: {path}";
     }
 }

@@ -34,6 +34,22 @@ public sealed class RenderFrameRequestManager : IDisposable
         }
     }
 
+    public void CancelPendingRequests()
+    {
+        lock (_gate)
+        {
+            if (_disposed) return;
+            if (_activeCts is not null)
+            {
+                _activeCts.Cancel();
+                _activeCts.Dispose();
+                _activeCts = null;
+            }
+
+            Interlocked.Increment(ref _latestVersion);
+        }
+    }
+
     public bool TryAcceptCompletedFrame(long version)
     {
         lock (_gate)

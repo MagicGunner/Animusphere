@@ -1,0 +1,257 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:modes="using:Animusphere.Desktop.Modes"
+             xmlns:controls="using:Animusphere.Desktop.Modes.Controls"
+             x:Class="Animusphere.Desktop.Modes.Views.Mode3DWorkspaceView"
+             x:DataType="modes:Mode3DViewModel">
+
+  <Grid ColumnDefinitions="360,*" RowDefinitions="Auto,*,Auto" Background="#10141C">
+
+    <!-- Top Header + Provenance & Unclassified Badges + Camera Presets -->
+    <Border Grid.Row="0" Grid.ColumnSpan="2" Background="#192130" BorderBrush="#2A364B" BorderThickness="0,0,0,1" Padding="12,8">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+        <StackPanel Spacing="4">
+          <WrapPanel Orientation="Horizontal">
+            <TextBlock Text="{Binding HeaderTitle}" FontWeight="Bold" FontSize="15" Foreground="#E9F0FA" VerticalAlignment="Center" Margin="0,0,10,2" />
+            <Border Background="{Binding ProvenanceBadgeBackground}" BorderBrush="{Binding ProvenanceBadgeBorder}" BorderThickness="1" CornerRadius="4" Padding="8,2" Margin="0,0,8,2">
+              <TextBlock Text="{Binding ProvenanceBadgeText}" FontSize="11" FontWeight="SemiBold" Foreground="{Binding ProvenanceBadgeForeground}" />
+            </Border>
+            <Border Background="#451A03" BorderBrush="#F59E0B" BorderThickness="1" CornerRadius="4" Padding="8,2" Margin="0,0,0,2">
+              <TextBlock Text="{Binding ClassificationBadgeText}" FontSize="11" FontWeight="Bold" Foreground="#FEF3C7" />
+            </Border>
+          </WrapPanel>
+          <TextBlock Text="{Binding HeaderSubtitle}" FontSize="11" Foreground="#9DB0CC" TextWrapping="Wrap" />
+        </StackPanel>
+
+        <WrapPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+          <Button Content="{Binding ResetViewText}" Click="OnResetView" IsEnabled="{Binding HasActiveScene}" Padding="9,5" FontSize="11" Background="#244B73" Foreground="#F0F7FF" FontWeight="SemiBold" Margin="0,0,5,2" />
+          <Button Content="{Binding PresetIsometricText}" Click="OnPresetIsometric" IsEnabled="{Binding HasActiveScene}" Padding="8,5" FontSize="11" Margin="0,0,4,2" />
+          <Button Content="{Binding PresetFrontText}" Click="OnPresetFront" IsEnabled="{Binding HasActiveScene}" Padding="8,5" FontSize="11" Margin="0,0,4,2" />
+          <Button Content="{Binding PresetSideText}" Click="OnPresetSide" IsEnabled="{Binding HasActiveScene}" Padding="8,5" FontSize="11" Margin="0,0,4,2" />
+          <Button Content="{Binding PresetTopText}" Click="OnPresetTop" IsEnabled="{Binding HasActiveScene}" Padding="8,5" FontSize="11" Margin="0,0,4,2" />
+          <Button Content="{Binding PresetCloseEndText}" Click="OnPresetCloseEnd" IsEnabled="{Binding HasActiveScene}" Padding="8,5" FontSize="11" Margin="0,0,0,2" />
+        </WrapPanel>
+      </Grid>
+    </Border>
+
+    <!-- Left Control Panel -->
+    <Border Grid.Row="1" Grid.Column="0" Background="#151B26" BorderBrush="#263144" BorderThickness="0,0,1,0">
+      <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="12" Spacing="10">
+
+          <!-- 1. Single-Source Provenance & Selection Readout -->
+          <TextBlock Text="{Binding SectionProvenanceTitle}" FontWeight="Bold" FontSize="13" Foreground="#7CC4FA" TextWrapping="Wrap" />
+          <Border Background="#1B2230" BorderBrush="#2C3950" BorderThickness="1" CornerRadius="6" Padding="10,8">
+            <StackPanel Spacing="3">
+              <TextBlock Text="{Binding SourceLineText}" FontSize="11" Foreground="#E2ECF8" TextWrapping="Wrap" FontWeight="SemiBold" />
+              <TextBlock Text="{Binding DatasetModelLineText}" FontSize="11" Foreground="#B9C7DC" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding DigestLineText}" FontSize="11" Foreground="#9DB0CC" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding SelectionLineText}" FontSize="11" Foreground="#A8D5FF" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding LengthLineText}" FontSize="11" Foreground="#E2ECF8" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding LoadFactorLineText}" FontSize="11" Foreground="#7CE2B2" TextWrapping="Wrap" FontWeight="SemiBold" />
+              <TextBlock Text="{Binding EndConditionLineText}" FontSize="11" Foreground="#B9C7DC" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding TermsLineText}" FontSize="11" Foreground="#B9C7DC" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding UnitsLineText}" FontSize="11" Foreground="#9DB0CC" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding MeshSummaryLineText}" FontSize="11" Foreground="#9DB0CC" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding ClusterLineText}" FontSize="11" Foreground="#FCD34D" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding ClassificationLineText}" FontSize="11" Foreground="#FDE68A" TextWrapping="Wrap" FontWeight="SemiBold" />
+              <TextBlock Text="{Binding DesignLockNoticeText}" FontSize="10" Foreground="#FCA5A5" TextWrapping="Wrap" />
+            </StackPanel>
+          </Border>
+
+          <Separator Background="#263144" Height="1" />
+
+          <!-- 2. Sampling, Mesh & Deformation Scale -->
+          <TextBlock Text="{Binding SectionDisplayTitle}" FontWeight="Bold" FontSize="13" Foreground="#7CC4FA" TextWrapping="Wrap" />
+
+          <StackPanel Spacing="4">
+            <TextBlock Text="{Binding SamplingDensityLabel}" FontSize="12" Foreground="#B9C7DC" />
+            <ComboBox ItemsSource="{Binding DensityOptions}" SelectedItem="{Binding SelectedDensityOption}" HorizontalAlignment="Stretch">
+              <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="modes:ModeSamplingDensityOption">
+                  <TextBlock Text="{Binding Label}" />
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+          </StackPanel>
+
+          <CheckBox Content="{Binding ReverseEndDisplayLabel}" IsChecked="{Binding ReverseLongitudinalDisplay}" IsEnabled="{Binding CanReverseEndDisplay}" FontSize="11" Foreground="#D4DFEE" />
+
+          <StackPanel Spacing="4">
+            <TextBlock Text="{Binding DisplayModeLabel}" FontSize="12" Foreground="#B9C7DC" />
+            <ComboBox ItemsSource="{Binding DisplayModeOptions}" SelectedItem="{Binding SelectedDisplayModeOption}" HorizontalAlignment="Stretch">
+              <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="modes:IModeLabeledOption">
+                  <TextBlock Text="{Binding Label}" />
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+          </StackPanel>
+
+          <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+            <CheckBox Grid.Column="0" Content="{Binding ShowNodesLabel}" IsChecked="{Binding ShowSectionNodes}" FontSize="12" Foreground="#D4DFEE" />
+            <CheckBox Grid.Column="1" Content="{Binding ShowUndeformedLabel}" IsChecked="{Binding ShowUndeformedOverlay}" FontSize="12" Foreground="#D4DFEE" />
+          </Grid>
+
+          <StackPanel Spacing="2">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Text="{Binding DeformationScaleLabel}" FontSize="12" Foreground="#B9C7DC" />
+              <TextBlock Grid.Column="1" Text="{Binding DeformationScaleText}" FontSize="12" FontWeight="SemiBold" Foreground="#FFD57E" />
+            </Grid>
+            <Slider Minimum="0.0" Maximum="3.0" Value="{Binding DeformationScale}" TickFrequency="0.1" />
+          </StackPanel>
+
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+            <Button Grid.Column="0" Content="{Binding ModeDirectionButtonLabel}" Click="OnToggleModeDirection" IsEnabled="{Binding HasActiveScene}" HorizontalAlignment="Stretch" FontSize="11" />
+            <Border Grid.Column="1" Background="#1D2636" BorderBrush="#33435E" BorderThickness="1" CornerRadius="4" Padding="8,5">
+              <TextBlock Text="{Binding ModeDirectionText}" FontSize="11" FontWeight="SemiBold" Foreground="#8DE0B2" VerticalAlignment="Center" />
+            </Border>
+          </Grid>
+
+          <Separator Background="#263144" Height="1" />
+
+          <!-- 3. Colormap, Projection, Axes & Slice -->
+          <TextBlock Text="{Binding SectionColormapTitle}" FontWeight="Bold" FontSize="13" Foreground="#7CC4FA" TextWrapping="Wrap" />
+
+          <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+            <StackPanel Grid.Column="0" Spacing="4">
+              <TextBlock Text="{Binding ColormapLabel}" FontSize="12" Foreground="#B9C7DC" />
+              <ComboBox ItemsSource="{Binding ColorMapOptions}" SelectedItem="{Binding SelectedColorMapOption}" HorizontalAlignment="Stretch">
+                <ComboBox.ItemTemplate>
+                  <DataTemplate x:DataType="modes:IModeLabeledOption">
+                    <TextBlock Text="{Binding Label}" />
+                  </DataTemplate>
+                </ComboBox.ItemTemplate>
+              </ComboBox>
+            </StackPanel>
+            <StackPanel Grid.Column="1" Spacing="4">
+              <TextBlock Text="{Binding ComponentLabel}" FontSize="12" Foreground="#B9C7DC" />
+              <ComboBox ItemsSource="{Binding ComponentOptions}" SelectedItem="{Binding SelectedComponentOption}" HorizontalAlignment="Stretch">
+                <ComboBox.ItemTemplate>
+                  <DataTemplate x:DataType="modes:IModeLabeledOption">
+                    <TextBlock Text="{Binding Label}" />
+                  </DataTemplate>
+                </ComboBox.ItemTemplate>
+              </ComboBox>
+            </StackPanel>
+          </Grid>
+
+          <StackPanel Spacing="4">
+            <TextBlock Text="{Binding ProjectionLabel}" FontSize="12" Foreground="#B9C7DC" />
+            <ComboBox ItemsSource="{Binding ProjectionOptions}" SelectedItem="{Binding SelectedProjectionOption}" HorizontalAlignment="Stretch">
+              <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="modes:IModeLabeledOption">
+                  <TextBlock Text="{Binding Label}" />
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+          </StackPanel>
+
+          <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+            <CheckBox Grid.Column="0" Content="{Binding ShowTriadLabel}" IsChecked="{Binding ShowOrientationTriad}" FontSize="12" Foreground="#D4DFEE" />
+            <CheckBox Grid.Column="1" Content="{Binding ShowAxesLabel}" IsChecked="{Binding ShowWorldAxes}" FontSize="12" Foreground="#D4DFEE" />
+          </Grid>
+
+          <StackPanel Spacing="2">
+            <CheckBox Content="{Binding ShowSliceLabel}" IsChecked="{Binding ShowSlicePlane}" FontSize="12" Foreground="#D4DFEE" />
+            <Grid ColumnDefinitions="*,Auto" IsEnabled="{Binding ShowSlicePlane}">
+              <TextBlock Text="{Binding SlicePositionLabel}" FontSize="11" Foreground="#9DB0CC" />
+              <TextBlock Grid.Column="1" Text="{Binding SliceRatioText}" FontSize="11" Foreground="#FFD57E" />
+            </Grid>
+            <Slider Minimum="0.08" Maximum="1.0" Value="{Binding SliceRatioY}" IsEnabled="{Binding ShowSlicePlane}" />
+          </StackPanel>
+
+          <Separator Background="#263144" Height="1" />
+
+          <!-- 4. Harmonic Mode Animation -->
+          <TextBlock Text="{Binding SectionAnimationTitle}" FontWeight="Bold" FontSize="13" Foreground="#7CC4FA" TextWrapping="Wrap" />
+
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+            <Button Content="{Binding AnimationToggleLabel}" Click="OnToggleAnimation" IsEnabled="{Binding HasActiveScene}" HorizontalAlignment="Stretch" FontSize="12" />
+            <Border Grid.Column="1" Background="#1D2636" CornerRadius="4" Padding="8,6">
+              <TextBlock Text="{Binding AnimationPhaseText}" FontSize="11" Foreground="#8DE0B2" VerticalAlignment="Center" />
+            </Border>
+          </Grid>
+
+          <StackPanel Spacing="2">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Text="{Binding AnimationSpeedLabel}" FontSize="12" Foreground="#B9C7DC" />
+              <TextBlock Grid.Column="1" Text="{Binding AnimationSpeedText}" FontSize="12" Foreground="#B9C7DC" />
+            </Grid>
+            <Slider Minimum="0.25" Maximum="2.5" Value="{Binding AnimationSpeedHz}" />
+          </StackPanel>
+
+          <Separator Background="#263144" Height="1" />
+
+          <!-- 5. Provenance PNG Export -->
+          <TextBlock Text="{Binding SectionExportTitle}" FontWeight="Bold" FontSize="13" Foreground="#7CC4FA" TextWrapping="Wrap" />
+          <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+            <Button Grid.Column="0" Content="{Binding ExportViewportButtonText}" Click="OnExportViewportPng" IsEnabled="{Binding CanExportPng}" HorizontalAlignment="Stretch" FontSize="11" />
+            <Button Grid.Column="1" Content="{Binding ExportPanelButtonText}" Click="OnExportPanelPng" IsEnabled="{Binding CanExportPng}" HorizontalAlignment="Stretch" FontSize="11" />
+          </Grid>
+          <TextBlock Text="{Binding ExportStatusText}" FontSize="11" Foreground="#9DB0CC" TextWrapping="Wrap" />
+
+          <Border Background="#1B2230" BorderBrush="#2C3950" BorderThickness="1" CornerRadius="6" Padding="8,6">
+            <TextBlock Text="{Binding InteractionHintText}" FontSize="11" Foreground="#9AB0CE" TextWrapping="Wrap" />
+          </Border>
+        </StackPanel>
+      </ScrollViewer>
+    </Border>
+
+    <!-- Main 3D Viewport Area -->
+    <Grid Grid.Row="1" Grid.Column="1" Background="#12161E">
+      <controls:ModeViewport3D x:Name="Viewport3D" />
+
+      <!-- Active Mode Overlay Badge (Top-Left, hidden when viewport cleared) -->
+      <Border HorizontalAlignment="Left" VerticalAlignment="Top" Margin="14"
+              IsVisible="{Binding HasActiveScene}"
+              Background="#CC121722" BorderBrush="#31415C" BorderThickness="1" CornerRadius="6" Padding="12,8"
+              IsHitTestVisible="False">
+        <StackPanel Spacing="2">
+          <TextBlock Text="{Binding OverlayTitleText}" FontSize="14" FontWeight="Bold" Foreground="#F0F5FC" />
+          <TextBlock Text="{Binding OverlayMetricsText}" FontSize="12" Foreground="#B4C6E0" />
+          <TextBlock Text="{Binding ClassificationBadgeText}" FontSize="11" FontWeight="SemiBold" Foreground="#FDE68A" />
+          <TextBlock Text="{Binding PickSummary}" FontSize="11" Foreground="#7CE2B2" />
+        </StackPanel>
+      </Border>
+
+      <!-- Displacement Color Legend (Right-Center, hidden when viewport cleared) -->
+      <Border HorizontalAlignment="Right" VerticalAlignment="Center" Margin="16"
+              IsVisible="{Binding HasActiveScene}"
+              Background="#CC121722" BorderBrush="#31415C" BorderThickness="1" CornerRadius="6" Padding="10,10"
+              IsHitTestVisible="False">
+        <StackPanel Spacing="6" HorizontalAlignment="Center">
+          <TextBlock Text="{Binding LegendTitle}" FontSize="11" FontWeight="SemiBold" Foreground="#E4ECF7" HorizontalAlignment="Center" />
+          <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="8">
+            <Border x:Name="ColorLegendBar" Width="18" Height="180" CornerRadius="3" BorderBrush="#4C5D7A" BorderThickness="1" />
+            <Grid Grid.Column="1" RowDefinitions="Auto,*,Auto,*,Auto" Height="180">
+              <TextBlock Grid.Row="0" Text="{Binding LegendMaxText}" FontSize="11" Foreground="#E4ECF7" />
+              <TextBlock Grid.Row="2" Text="{Binding LegendMidText}" FontSize="11" Foreground="#B9C7DC" VerticalAlignment="Center" />
+              <TextBlock Grid.Row="4" Text="{Binding LegendMinText}" FontSize="11" Foreground="#E4ECF7" VerticalAlignment="Bottom" />
+            </Grid>
+          </Grid>
+          <TextBlock Text="{Binding LegendRelativeNote}" FontSize="10" Foreground="#98ACC8" HorizontalAlignment="Center" />
+        </StackPanel>
+      </Border>
+
+      <!-- Explicit Cleared / Error State Card (Visible whenever scene is cleared) -->
+      <Border HorizontalAlignment="Center" VerticalAlignment="Center" Margin="24"
+              IsVisible="{Binding IsViewportCleared}"
+              MaxWidth="640"
+              Background="#E61A2230" BorderBrush="#D97706" BorderThickness="2" CornerRadius="8" Padding="20,16">
+        <StackPanel Spacing="8">
+          <TextBlock Text="{Binding ClearedTitleText}" FontSize="16" FontWeight="Bold" Foreground="#FDE68A" TextWrapping="Wrap" />
+          <TextBlock Text="{Binding ClearedCodeLineText}" FontSize="12" FontWeight="SemiBold" Foreground="#93C5FD" FontFamily="Consolas, Menlo, monospace" TextWrapping="Wrap" />
+          <TextBlock Text="{Binding ClearedReasonLineText}" FontSize="13" Foreground="#F1F5F9" TextWrapping="Wrap" />
+          <TextBlock Text="{Binding ClearedDetailLineText}" FontSize="11" Foreground="#CBD5E1" TextWrapping="Wrap" />
+          <TextBlock Text="{Binding ClearedNoFallbackNoteText}" FontSize="11" Foreground="#FCD34D" TextWrapping="Wrap" />
+        </StackPanel>
+      </Border>
+    </Grid>
+
+    <!-- Bottom Live Telemetry Status Bar -->
+    <Border Grid.Row="2" Grid.ColumnSpan="2" Background="#131924" BorderBrush="#263144" BorderThickness="0,1,0,0" Padding="12,6">
+      <TextBlock Text="{Binding TelemetrySummary}" FontSize="12" Foreground="#C4D4EA" FontFamily="Consolas, Menlo, monospace" />
+    </Border>
+  </Grid>
+</UserControl>
