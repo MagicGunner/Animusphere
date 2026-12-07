@@ -1,6 +1,12 @@
 # Animusphere 项目状态
 
-## 2026-12-07 · P3 接管完成，G3-R 已签发
+## N2 独立验收完成 · Failed
+
+受测 B-N 为 `c615d537c5dba1efe34360f2db133b3f573c1ce8`。独立报告已提交到 `codex/n2` 的 `4859d3609b09facf7f35e4304a1ebdd3221b54d9`。Windows x64 复现退出 0，ABI/故障 33/33、边界 11/11、Release 292/292；独立复核发现三组全谱认证假阳性，一个实际官方开口例受影响。另有前缀误合簇、资源护栏与精确端点证据缺口。Linux x64、macOS ARM64 环境 Blocked，实跑用例 NotRun。生产可准入范围为空。
+
+外部归档 `D:/00-Code/Animusphere-Evidence/N2/c615d53-win-x64-c13f5c76` 的 1,104 个文件已由总控逐项核对，`all-files.csv` SHA-256 为 `b8bcbb1fa7ff2ba48fd26e3227a9fcaf4ea0b49c1dcbe65411489274297084d7`。仅安排 [G3-R 定点修复](NEXT_TASKS.md)，B、K、自主 FSM 及公开主轴继续等待相应签署。
+
+## 2026-12-07 · P3 接管记录
 
 总控树 `D:/00-Code/Animusphere-integration-p3`、`codex/integration-p3` 核验时干净，HEAD 与 `p3-handover-base` 同为 `6788e104c4d0aca77995f77c181cfc1deaab2b59`。G3-R 现有树核验时干净，HEAD 与 `g3-r-base` 一致。Alpha 2 Windows x64 产品标签和便携入口 SHA-256 与签署记录一致，本次沿用既有实测。P2 工程验收仍开放。
 
