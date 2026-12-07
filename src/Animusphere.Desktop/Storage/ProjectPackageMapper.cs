@@ -1,6 +1,7 @@
 using System.Buffers.Binary;
 using System.Security.Cryptography;
 using Animusphere.Cufsm.Contracts;
+using Animusphere.Cufsm.Geometry;
 using Animusphere.Cufsm.Engineering;
 using Animusphere.Desktop.Workspace;
 
@@ -155,14 +156,38 @@ internal static class ProjectPackageMapper
         mesh.Strips.Select(s => new StripDto(
             s.Id, s.StartNodeId, s.EndNodeId, s.ThicknessMm, s.MaterialId, s.RegionId, s.RegionKind)).ToArray());
 
-    private static SectionMesh FromDto(MeshDto d) => Guarded(() => new SectionMesh(
-        d.SectionId,
-        d.SourceKind,
-        d.TopologyKind,
-        d.Nodes.Select(n => new SectionNode(n.Id, n.XMm, n.ZMm, new NodeDofFlags(n.FreeU, n.FreeV, n.FreeW, n.FreeR))).ToArray(),
-        d.Strips.Select(s => new SectionStrip(s.Id, s.StartNodeId, s.EndNodeId, s.ThicknessMm, s.MaterialId, s.RegionId, s.RegionKind)).ToArray(),
-        d.TemplateVersion,
-        d.ContentHash));
+    private static SectionMesh FromDto(MeshDto d) => Guarded(() =>
+    {
+        bool plateLayout = d.SourceKind == SectionGeometrySourceKind.CustomPlateLayout;
+        if (plateLayout && (d.Strips.Count > CustomPlateMesher.MaximumMeshStrips ||
+            d.Nodes.Count > CustomPlateMesher.MaximumMeshStrips + 1 || d.TemplateVersion is not null))
+        {
+            throw Schema("The custom plate mesh metadata exceeds the limits of layout v1.");
+        }
+
+        var mesh = new SectionMesh(
+            d.SectionId, d.SourceKind, d.TopologyKind,
+            d.Nodes.Select(n => new SectionNode(n.Id, n.XMm, n.ZMm, new NodeDofFlags(n.FreeU, n.FreeV, n.FreeW, n.FreeR))).ToArray(),
+            d.Strips.Select(s => new SectionStrip(s.Id, s.StartNodeId, s.EndNodeId, s.ThicknessMm, s.MaterialId, s.RegionId, s.RegionKind)).ToArray(),
+            d.TemplateVersion, d.ContentHash);
+        if (plateLayout)
+        {
+            string expected = SectionMeshBuilder.ComputeContentHash(
+                mesh.SectionId, mesh.SourceKind, mesh.TopologyKind, mesh.TemplateVersion, mesh.Nodes, mesh.Strips);
+            if (!string.Equals(expected, mesh.ContentHash, StringComparison.Ordinal))
+            {
+                throw new StoragePackageException(StorageDiagnosticCodes.InputHashMismatch, "The custom plate mesh hash does not match its stored content.");
+            }
+
+            SectionMeshTopologyReport topology = SectionGeometryValidator.Analyze(mesh);
+            if (topology.HasErrors || topology.DetectedTopology != mesh.TopologyKind)
+            {
+                throw Schema("The stored custom plate mesh has invalid geometry or topology.");
+            }
+        }
+
+        return mesh;
+    });
 
     private static LoadingDto ToDto(LoadingDefinition l) => new(
         l.Id,

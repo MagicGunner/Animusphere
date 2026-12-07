@@ -539,6 +539,12 @@ public sealed class ActiveProjectWorkspace : IActiveProjectWorkspace
         }
 
         LoadedProjectPackage loaded = openResult.Value;
+        if (loaded.EditorDraft?.CustomPlates is not null && EditorDraftSnapshot.GetCustomPlateEditor(_editor) is null)
+        {
+            return new ProjectTransitionResult(ExecutionStatus.Failed, false, BuildSnapshot(),
+                [Diagnostic.Create(WorkspaceDiagnosticCodes.TransitionFailedPreserved, DiagnosticSeverity.Error,
+                    AnalysisStage.Storage, "Opening this project requires the K1 custom plate editor.")]);
+        }
         string? restoredDirectory = null;
         if (RestoreReference is { } restore && loaded.LoadedResult is { } stored)
         {

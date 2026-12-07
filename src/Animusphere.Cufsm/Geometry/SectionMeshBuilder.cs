@@ -254,6 +254,8 @@ public static class SectionMeshBuilder
             }
         }
 
+        cancellationToken.ThrowIfCancellationRequested();
+
         string hash = ComputeContentHash(
             definition.Id,
             definition.SourceKind,

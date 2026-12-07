@@ -214,6 +214,16 @@ internal static class ProjectPackageReader
                 "The input snapshot hash does not match the stored editor draft.");
         }
 
+        bool hasPlateDraft = draft.CustomPlates is not null;
+        bool plateSchema = manifest.PackageSchemaVersion == ProjectPackageFormat.PlateDraftPackageSchemaVersion;
+        if (hasPlateDraft != plateSchema ||
+            (input is not null && (input.Mesh.SourceKind == SectionGeometrySourceKind.CustomPlateLayout) !=
+                (draft.CustomPlates?.IsSelected == true)))
+        {
+            throw new StoragePackageException(StorageDiagnosticCodes.PackageSchemaInvalid,
+                "The package version, active section draft and frozen input are inconsistent.");
+        }
+
         WorkspaceResultDescriptor? result = null;
         ResultStalenessState staleness = manifest.StalenessState;
         if (contents.TryGetValue(ProjectPackageFormat.ResultEntry, out byte[]? resultBytes))
@@ -341,6 +351,13 @@ internal static class ProjectPackageReader
             throw new StoragePackageException(StorageDiagnosticCodes.PackageSchemaInvalid, "The editor draft lacks nodal stress entries.");
         }
 
+        if (draft.CustomPlates is { } plates &&
+            (plates.JointRowsText is null || plates.PlateRowsText is null || !Enum.IsDefined(plates.DeclaredTopology)))
+        {
+            throw new StoragePackageException(StorageDiagnosticCodes.PackageSchemaInvalid,
+                "The custom plate editor draft has missing rows or an unsupported topology.");
+        }
+
         var seenNodes = new HashSet<int>();
         foreach (NodalStressDraftEntry entry in draft.NodalStressDrafts)
         {
@@ -362,11 +379,11 @@ internal static class ProjectPackageReader
         }
 
         string? value = version.GetString();
-        if (!string.Equals(value, ProjectPackageFormat.PackageSchemaVersion, StringComparison.Ordinal))
+        if (value is not (ProjectPackageFormat.PackageSchemaVersion or ProjectPackageFormat.PlateDraftPackageSchemaVersion))
         {
             throw new StoragePackageException(
                 StorageDiagnosticCodes.PackageUnknownVersion,
-                $"Package schema version '{value}' is not supported (this build reads '{ProjectPackageFormat.PackageSchemaVersion}').");
+                $"Package schema version '{value}' is not supported (this build reads '{ProjectPackageFormat.PackageSchemaVersion}' and '{ProjectPackageFormat.PlateDraftPackageSchemaVersion}').");
         }
 
         if (doc.RootElement.TryGetProperty(nameof(PackageManifestDto.ContractSchemaVersion), out JsonElement contract) &&

@@ -20,6 +20,8 @@ public static class Program
             return RunStartupSmokeTest();
         }
 
+        if (args is ["--verify-k1-core", var k1Evidence])
+            return K1CoreCheck.Run(k1Evidence);
         if (args is ["--verify-product", var target])
             return ProductCheck.Run(target);
         if (args is ["--verify-shell", var output])

@@ -12,7 +12,7 @@
 
 板件网格保留每块板的材料引用和厚度。K1 桌面沿用 `MaterialDefinition.CreateIsotropic` 与当前单材料工程输入，将当前有效 UI 材料的 ID 用于各板，校验所有引用后再冻结。涉及不同材料 ID 的布局可用于几何验证。工程冻结入口按现有 `AnalysisInput` 拒绝未匹配的材料引用。端部用现有 `EndConditionKind` 和 `MemberAnalysisSpecification`，S-C 仍是 y=0 简支、y=L 固支。签名曲线规格记录半波长，构件规格记录物理长度。
 
-预览使用生成的 `SectionMesh`，工程编辑草稿应保留板件与接点原始文本。与核心集成约定由 `PresetSectionEditorViewModel` 实现 `Workspace.ICustomPlateDraftEditor`，提供 `CaptureCustomPlateDraft()` 和 `RestoreCustomPlateDraft(CustomPlateDraft? draft)`。草稿字段为 `IsSelected`、`JointRowsText`、`PlateRowsText` 及 `DeclaredTopology`，长度单位复用现有截面单位字段。接口接入及项目格式由核心集成阶段提供。传入空草稿时清空已有自定义字段并使用预设模式。重新加载时按草稿生成网格，复用现有冻结输入、输入摘要和结果失效机制。
+预览使用生成的 `SectionMesh`，工程编辑草稿应保留板件与接点原始文本。与核心集成约定由 `PresetSectionEditorViewModel` 实现 `Workspace.ICustomPlateDraftEditor`，提供 `CaptureCustomPlateDraft()` 和 `RestoreCustomPlateDraft(CustomPlateDraft? draft)`。草稿字段为 `IsSelected`、`JointRowsText`、`PlateRowsText` 及 `DeclaredTopology`，长度单位复用现有截面单位字段。工程包将自定义草稿保存到 1.1.0 格式，旧预设草稿继续用 1.0.0。草稿文本格式由 UI 持有，工作区逐字保存。编辑事件沿用 Section.InputChanged，确保工作区标脏并清除过期选择。传入空草稿时清空已有自定义字段并使用预设模式。重新加载时按草稿生成网格，复用现有冻结输入、输入摘要和结果失效机制。
 
 ## 示例
 

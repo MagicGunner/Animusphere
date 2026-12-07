@@ -117,7 +117,9 @@ internal static class ProjectPackageWriter
 
         AnalysisResult? analysis = request.AttachedResult?.AnalysisResult;
         var core = new ProjectPackageManifest(
-            ProjectPackageFormat.PackageSchemaVersion,
+            request.EditorDraft.CustomPlates is null
+                ? ProjectPackageFormat.PackageSchemaVersion
+                : ProjectPackageFormat.PlateDraftPackageSchemaVersion,
             ContractMetadata.ContractSchemaVersion,
             options.CreatedByVersion,
             ContractMetadata.PinnedUpstreamCommit,

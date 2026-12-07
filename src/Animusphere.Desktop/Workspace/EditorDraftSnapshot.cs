@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using Animusphere.Cufsm.Contracts;
 using Animusphere.Cufsm.Engineering;
 using Animusphere.Desktop.Editor;
@@ -66,6 +67,12 @@ public sealed record EditorDraftSnapshot(
     string SymmetryToleranceText,
     string PositiveEigenvalueFloorText)
 {
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public CustomPlateDraft? CustomPlates { get; init; }
+
+    internal static ICustomPlateDraftEditor? GetCustomPlateEditor(DesktopEditorViewModel editor) =>
+        (object)editor.Section as ICustomPlateDraftEditor;
+
     public static EditorDraftSnapshot CreateCanonicalDefault()
     {
         return new EditorDraftSnapshot(
@@ -177,7 +184,10 @@ public sealed record EditorDraftSnapshot(
             IncludeClusterCompletion: editor.AnalysisMode.IncludeClusterCompletion,
             NormalizedResidualToleranceText: editor.AnalysisMode.NormalizedResidualToleranceText,
             SymmetryToleranceText: editor.AnalysisMode.SymmetryToleranceText,
-            PositiveEigenvalueFloorText: editor.AnalysisMode.PositiveEigenvalueFloorText);
+            PositiveEigenvalueFloorText: editor.AnalysisMode.PositiveEigenvalueFloorText)
+        {
+            CustomPlates = GetCustomPlateEditor(editor)?.CaptureCustomPlateDraft()
+        };
     }
 
     public void ApplyTo(DesktopEditorViewModel editor)
@@ -210,6 +220,8 @@ public sealed record EditorDraftSnapshot(
         editor.Section.StraightSubdivisionsText = StraightSubdivisionsText;
         editor.Section.CornerSubdivisionsText = CornerSubdivisionsText;
         editor.Section.St170ThicknessTenthsText = St170ThicknessTenthsText;
+
+        GetCustomPlateEditor(editor)?.RestoreCustomPlateDraft(CustomPlates);
 
         // Loading
         editor.Loading.ClearPrincipalAxisAttemptNotice();
