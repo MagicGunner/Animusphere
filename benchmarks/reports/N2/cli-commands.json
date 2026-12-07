@@ -1,0 +1,209 @@
+[
+  {
+    "exe": "C:\\Program Files\\dotnet\\dotnet.exe",
+    "args": [
+      "--version"
+    ],
+    "exit": 0
+  },
+  {
+    "exe": "C:\\Program Files\\dotnet\\dotnet.exe",
+    "args": [
+      "restore",
+      "Animusphere.slnx",
+      "--locked-mode"
+    ],
+    "exit": 0
+  },
+  {
+    "exe": "C:\\Program Files\\dotnet\\dotnet.exe",
+    "args": [
+      "build",
+      "Animusphere.slnx",
+      "-c",
+      "Release",
+      "--no-restore"
+    ],
+    "exit": 0
+  },
+  {
+    "exe": "C:\\Program Files\\dotnet\\dotnet.exe",
+    "args": [
+      "test",
+      "Animusphere.slnx",
+      "-c",
+      "Release",
+      "--no-build",
+      "--logger",
+      "console;verbosity=minimal"
+    ],
+    "exit": 0
+  },
+  {
+    "exe": "C:\\Program Files\\dotnet\\dotnet.exe",
+    "args": [
+      "build",
+      "experiments/G3/src/Animusphere.Experiments.G3/Animusphere.Experiments.G3.csproj",
+      "-c",
+      "Release"
+    ],
+    "exit": 0
+  },
+  {
+    "exe": "C:\\Program Files\\dotnet\\dotnet.exe",
+    "args": [
+      "run",
+      "--project",
+      "experiments/G3/src/Animusphere.Experiments.G3/Animusphere.Experiments.G3.csproj",
+      "-c",
+      "Release",
+      "--no-build",
+      "probe",
+      "--native-dir",
+      "C:\\Users\\MissBlue\\AppData\\Local\\Temp/Animusphere-G3-build/native-out/win-x64"
+    ],
+    "exit": 0
+  },
+  {
+    "exe": "C:\\Program Files\\dotnet\\dotnet.exe",
+    "args": [
+      "run",
+      "--project",
+      "experiments/G3/src/Animusphere.Experiments.G3/Animusphere.Experiments.G3.csproj",
+      "-c",
+      "Release",
+      "--no-build",
+      "verify-abi",
+      "--native-dir",
+      "C:\\Users\\MissBlue\\AppData\\Local\\Temp/Animusphere-G3-build/native-out/win-x64",
+      "--fault-dll",
+      "C:/Users/MissBlue/AppData/Local/Temp/Animusphere-N2-c13f5c76e8ac467c84c58fa367f42c88/native/native-fault/win-x64/animusphere_g3_abi_fault_fixture.dll",
+      "--out",
+      "C:\\Users\\MissBlue\\AppData\\Local\\Temp\\Animusphere-N2-c13f5c76e8ac467c84c58fa367f42c88\\run\\developer\\abi"
+    ],
+    "exit": 0
+  },
+  {
+    "exe": "C:\\Program Files\\dotnet\\dotnet.exe",
+    "args": [
+      "run",
+      "--project",
+      "experiments/G3/src/Animusphere.Experiments.G3/Animusphere.Experiments.G3.csproj",
+      "-c",
+      "Release",
+      "--no-build",
+      "verify-g3r",
+      "--native-dir",
+      "C:\\Users\\MissBlue\\AppData\\Local\\Temp/Animusphere-G3-build/native-out/win-x64",
+      "--repo-root",
+      "C:/Users/MissBlue/.codex/worktrees/animusphere-n2/Animusphere",
+      "--g2-archive",
+      "D:/00-Code/Animusphere-Evidence/G2/8ce38ef",
+      "--out",
+      "C:\\Users\\MissBlue\\AppData\\Local\\Temp\\Animusphere-N2-c13f5c76e8ac467c84c58fa367f42c88\\run\\developer\\gaps"
+    ],
+    "exit": 0
+  },
+  {
+    "exe": "C:\\Program Files\\dotnet\\dotnet.exe",
+    "args": [
+      "run",
+      "--project",
+      "experiments/G3/src/Animusphere.Experiments.G3/Animusphere.Experiments.G3.csproj",
+      "-c",
+      "Release",
+      "--no-build",
+      "certify-all",
+      "--native-dir",
+      "C:\\Users\\MissBlue\\AppData\\Local\\Temp/Animusphere-G3-build/native-out/win-x64",
+      "--repo-root",
+      "C:/Users/MissBlue/.codex/worktrees/animusphere-n2/Animusphere",
+      "--g2-archive",
+      "D:/00-Code/Animusphere-Evidence/G2/8ce38ef",
+      "--out",
+      "C:\\Users\\MissBlue\\AppData\\Local\\Temp\\Animusphere-N2-c13f5c76e8ac467c84c58fa367f42c88\\run\\developer\\full_run"
+    ],
+    "exit": 0
+  },
+  {
+    "exe": "C:/Users/MissBlue/AppData/Local/Temp/Animusphere-N2-c13f5c76e8ac467c84c58fa367f42c88/env/Scripts/python.exe",
+    "args": [
+      "experiments/G3-R/audit_g3r.py",
+      "--repo",
+      "C:/Users/MissBlue/.codex/worktrees/animusphere-n2/Animusphere",
+      "--archive",
+      "D:/00-Code/Animusphere-Evidence/G2/8ce38ef",
+      "--full-run",
+      "C:/Users/MissBlue/AppData/Local/Temp/Animusphere-N2-c13f5c76e8ac467c84c58fa367f42c88/run/developer/full_run",
+      "--gaps-run",
+      "C:/Users/MissBlue/AppData/Local/Temp/Animusphere-N2-c13f5c76e8ac467c84c58fa367f42c88/run/developer/gaps",
+      "--abi-json",
+      "C:/Users/MissBlue/AppData/Local/Temp/Animusphere-N2-c13f5c76e8ac467c84c58fa367f42c88/run/developer/abi/abi_and_counterexamples.json",
+      "--out-audit-json",
+      "C:/Users/MissBlue/AppData/Local/Temp/Animusphere-N2-c13f5c76e8ac467c84c58fa367f42c88/run/developer/g3r_independent_audit.json",
+      "--out-gaps-csv",
+      "C:/Users/MissBlue/AppData/Local/Temp/Animusphere-N2-c13f5c76e8ac467c84c58fa367f42c88/run/developer/g3r_9_gaps_old_vs_new.csv"
+    ],
+    "exit": 0
+  },
+  {
+    "args": [
+      "test",
+      "Animusphere.slnx",
+      "-c",
+      "Release",
+      "--no-build",
+      "--logger",
+      "trx;LogFileName=n2.trx",
+      "--results-directory",
+      "C:/Users/MissBlue/AppData/Local/Temp/Animusphere-N2-c13f5c76e8ac467c84c58fa367f42c88/separate/trx"
+    ],
+    "name": "release",
+    "exe": "dotnet",
+    "exit": 0
+  },
+  {
+    "args": [
+      "run",
+      "--project",
+      "experiments/G3/src/Animusphere.Experiments.G3/Animusphere.Experiments.G3.csproj",
+      "-c",
+      "Release",
+      "--no-build",
+      "--",
+      "verify-abi",
+      "--native-dir",
+      "C:\\Users\\MissBlue\\AppData\\Local\\Temp/Animusphere-G3-build/native-out/win-x64",
+      "--fault-dll",
+      "C:/Users/MissBlue/AppData/Local/Temp/Animusphere-N2-c13f5c76e8ac467c84c58fa367f42c88/native/native-fault/win-x64/animusphere_g3_abi_fault_fixture.dll",
+      "--out",
+      "C:/Users/MissBlue/AppData/Local/Temp/Animusphere-N2-c13f5c76e8ac467c84c58fa367f42c88/separate/abi"
+    ],
+    "name": "abi",
+    "exe": "dotnet",
+    "exit": 0
+  },
+  {
+    "args": [
+      "run",
+      "--project",
+      "experiments/G3/src/Animusphere.Experiments.G3/Animusphere.Experiments.G3.csproj",
+      "-c",
+      "Release",
+      "--no-build",
+      "--",
+      "verify-g3r",
+      "--native-dir",
+      "C:\\Users\\MissBlue\\AppData\\Local\\Temp/Animusphere-G3-build/native-out/win-x64",
+      "--repo-root",
+      "C:/Users/MissBlue/.codex/worktrees/animusphere-n2/Animusphere",
+      "--g2-archive",
+      "D:/00-Code/Animusphere-Evidence/G2/8ce38ef",
+      "--out",
+      "C:/Users/MissBlue/AppData/Local/Temp/Animusphere-N2-c13f5c76e8ac467c84c58fa367f42c88/separate/gaps"
+    ],
+    "name": "boundary",
+    "exe": "dotnet",
+    "exit": 0
+  }
+]

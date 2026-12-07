@@ -1,0 +1,141 @@
+using System.Diagnostics;
+using System.Reflection;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using System.Numerics;
+using Animusphere.Experiments.G3;
+
+// Separate executable referencing the unmodified B-N Release assembly.
+// The worker protocol belongs to that assembly, including its native limits.
+if (args[0] == "--worker")
+    return IsolatedNativeWorkerClient.RunWorkerMain(args[2], args.Contains("--allow-fault-fixture"));
+
+string native = args[0], work = args[1], repo = args[2], archive = args[3];
+string output = Path.Combine(work, "capture");
+Directory.CreateDirectory(output);
+var budget = new G3BudgetV1();
+using var worker = new IsolatedNativeWorkerClient(native, budget);
+var capability = AbiAndCounterexampleSuite.BuildCapabilityRecord(worker.CapabilityProbe()!, worker.MemoryLimitMechanism, budget);
+var solver = new G3OnlineCertifier(worker, capability);
+var options = new JsonSerializerOptions { NumberHandling = JsonNumberHandling.AllowNamedFloatingPointLiterals };
+
+void Capture(string id, double[,] k, double[,] g, int request)
+{
+    // Deliberately withhold labels, origins and reference answers from the solver.
+    var envelope = solver.Certify(k, g, request, budget);
+    var c = envelope.Certification;
+    string path = Path.Combine(output, id);
+    File.WriteAllText(path + ".json", JsonSerializer.Serialize(envelope, options));
+    using var data = new BinaryWriter(File.Create(path + ".bin"));
+    foreach (var v in new[] { c.FullLambdas, c.FullRightVectorsColMajor, c.FullLeftVectorsColMajor,
+                              c.PublishedLambdas, c.PublishedVectorsColMajor, c.PublishedLeftVectorsColMajor })
+    {
+        data.Write(v?.Length ?? 0);
+        if (v is not null)
+            foreach (double x in v) data.Write(x);
+    }
+}
+
+double[,] ReadMatrix(string path, int n, bool columnMajor)
+{
+    using var reader = new BinaryReader(File.OpenRead(path));
+    var a = new double[n,n];
+    for (int i=0; i<n; i++)
+        for (int j=0; j<n; j++)
+            if (columnMajor) a[j,i] = reader.ReadDouble();
+            else a[i,j] = reader.ReadDouble();
+    if (reader.BaseStream.Position != reader.BaseStream.Length) throw new InvalidDataException(path);
+    return a;
+}
+
+if (args.Length == 5 && args[4] == "bases")
+{
+    const string name = "J_Box_CC_UniformComp_L3000";
+    var k=ReadMatrix(Path.Combine(work,"j_inputs",name+"_K.bin"),96,false);
+    var g=ReadMatrix(Path.Combine(work,"j_inputs",name+"_Kg.bin"),96,false);
+    var blocks=new List<object>();
+    foreach(var ix in DenseVerificationMath.ExactConnectedBlocks(k,g))
+    {
+        var kb=DenseVerificationMath.ExtractSubmatrix(k,ix);
+        var gb=DenseVerificationMath.ExtractSubmatrix(g,ix);
+        var decomp=ExactInvolutionDecomposer.FindExactInvolutionDecomposition(kb,gb);
+        var columns=decomp?.SubspaceBases.Select(h =>
+            Enumerable.Range(0,h.GetLength(1)).Select(j=>
+                Enumerable.Range(0,h.GetLength(0)).Select(i=>h[i,j]).ToArray()).ToArray()).ToArray();
+        blocks.Add(new {ix,columns,generators=decomp?.NumGenerators});
+    }
+    File.WriteAllText(Path.Combine(work,"involution-bases.json"),JsonSerializer.Serialize(blocks));
+    return 0;
+}
+if (args.Length == 5 && args[4] == "resources")
+{
+    const string name="raw_ssPureBending1kNmL3000mmM123";
+    var (k,g,req)=MatV5Reader.ReadBlindPencilFromMat(Path.Combine(archive,"in",name+".mat"));
+    using var self=Process.GetCurrentProcess();
+    var cert=solver.Certify(k,g,req,budget).Certification;
+    self.Refresh();
+    var sample=new {name,status=cert.Status.ToString(),cert.TotalElapsedMilliseconds,
+        self.PeakWorkingSet64,self.PeakPagedMemorySize64,cert.WorkerPeakWorkingSetBytes,
+        cert.WorkerPeakJobCommitBytes,budget.MaxWorkerTreePeakBytes};
+    File.WriteAllText(Path.Combine(work,"resources.json"),JsonSerializer.Serialize(sample));
+    return 0;
+}
+var findings = new List<object>();
+void Probe(string name, double[,] k, double[,] g, int count, G3BudgetV1 b)
+{
+    long start = GC.GetAllocatedBytesForCurrentThread();
+    try
+    {
+        var c = solver.Certify(k, g, count, b).Certification;
+        findings.Add(new { name, status=c.Status.ToString(), c.ReasonCode, c.PublishedCount,
+            dimensions=c.PublishedClusters?.Select(x=>x.Multiplicity), c.WorkerPeakJobCommitBytes,
+            allocated=GC.GetAllocatedBytesForCurrentThread()-start });
+    }
+    catch(Exception ex) { findings.Add(new { name, exception=ex.GetType().Name }); }
+}
+double d = 999999999999d;
+var ko = new double[,] {{2*d-1e6,-1e6},{-1e6,2*d-1e6}};
+var go = new double[,] {{2*d,0},{0,2*d}};
+Probe("outside-request-one",ko,go,1,budget);
+Probe("outside-request-both",ko,go,2,budget);
+Probe("tall-invalid-shape",new double[2,1],new double[2,2],1,budget);
+Probe("resource-before-allocation",new double[128,128],new double[128,128],1,budget with { MaxExplicitFp64StageBytes=64 });
+var ka=new double[,] {{1}};
+var ga=new double[,] {{1}};
+Probe("scalar-tiny-stage-cap",ka,ga,1,budget with {MaxExplicitFp64StageBytes=120});
+File.WriteAllText(Path.Combine(work,"probes.json"), JsonSerializer.Serialize(findings,options));
+
+// Check independent exact integer oracles at the subnormal and overflow boundaries.
+var rationals = new[] {new ExactRational(1,BigInteger.One<<1075), new ExactRational(-1,BigInteger.One<<1075),
+    new ExactRational(BigInteger.One<<1100,1),new ExactRational(-(BigInteger.One<<1100),1),new ExactRational(2,7)};
+var limits=rationals.Select(q=>new {num=q.Num.ToString(),den=q.Den.ToString(),
+    lo=q.ToDoubleDown(),hi=q.ToDoubleUp()});
+File.WriteAllText(Path.Combine(work,"rounding.json"),JsonSerializer.Serialize(limits,options));
+
+using var jDoc=JsonDocument.Parse(File.ReadAllText(Path.Combine(work,"j_inputs","j_manifest.json")));
+foreach(var entry in jDoc.RootElement.EnumerateArray())
+{
+    int n=entry.GetProperty("Order").GetInt32(), req=entry.GetProperty("Request").GetInt32();
+    string id=entry.GetProperty("Name").GetString()!;
+    var k=ReadMatrix(Path.Combine(work,"j_inputs",entry.GetProperty("KFile").GetString()!),n,false);
+    var g=ReadMatrix(Path.Combine(work,"j_inputs",entry.GetProperty("KgFile").GetString()!),n,false);
+    Capture("J_"+id,k,g,req);
+    if(id=="J_Box_CC_UniformComp_L3000")
+    {
+        Capture("J_sym_"+id,DenseVerificationMath.SymmetrizeAverage(k),DenseVerificationMath.SymmetrizeAverage(g),req);
+    }
+}
+foreach(string path in Directory.GetDirectories(Path.Combine(repo,"benchmarks","supplements","CR-v1")))
+{
+    string kp=Path.Combine(path,"K.bin");
+    if(!File.Exists(kp)) continue;
+    int n=(int)Math.Sqrt(new FileInfo(kp).Length/8);
+    Capture("CR_"+Path.GetFileName(path),ReadMatrix(kp,n,true),ReadMatrix(Path.Combine(path,"Kg.bin"),n,true),6);
+}
+foreach(string path in Directory.GetFiles(Path.Combine(archive,"in"),"*.mat").Order())
+{
+    var (k,g,request)=MatV5Reader.ReadBlindPencilFromMat(path);
+    Capture(Path.GetFileNameWithoutExtension(path),k,g,request);
+}
+Console.WriteLine($"Captured {Directory.GetFiles(output,"*.bin").Length} matrix pairs");
+return 0;

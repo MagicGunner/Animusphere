@@ -1,0 +1,104 @@
+{
+  "head": "c615d537c5dba1efe34360f2db133b3f573c1ce8",
+  "parents": "1a6bad48342f01d2249be88c7568369183d64e13 0b531c45e33d4340edb3570821decb69a8460b7f",
+  "tag": "c615d537c5dba1efe34360f2db133b3f573c1ce8",
+  "rid": "win-x64",
+  "os": "Microsoft Windows NT 10.0.26300.0",
+  "pwsh": "7.6.9",
+  "git": "git version 2.51.2.windows.1",
+  "sdk": "10.0.115",
+  "dotnet": [
+    "Microsoft.AspNetCore.App 6.0.8 [C:\\Program Files\\dotnet\\shared\\Microsoft.AspNetCore.App]",
+    "Microsoft.AspNetCore.App 8.0.22 [C:\\Program Files\\dotnet\\shared\\Microsoft.AspNetCore.App]",
+    "Microsoft.AspNetCore.App 8.0.34 [C:\\Program Files\\dotnet\\shared\\Microsoft.AspNetCore.App]",
+    "Microsoft.AspNetCore.App 10.0.15 [C:\\Program Files\\dotnet\\shared\\Microsoft.AspNetCore.App]",
+    "Microsoft.AspNetCore.App 11.0.0 [C:\\Program Files\\dotnet\\shared\\Microsoft.AspNetCore.App]",
+    "Microsoft.NETCore.App 6.0.36 [C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App]",
+    "Microsoft.NETCore.App 8.0.22 [C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App]",
+    "Microsoft.NETCore.App 8.0.34 [C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App]",
+    "Microsoft.NETCore.App 9.0.23 [C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App]",
+    "Microsoft.NETCore.App 10.0.15 [C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App]",
+    "Microsoft.NETCore.App 11.0.0 [C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App]",
+    "Microsoft.WindowsDesktop.App 6.0.36 [C:\\Program Files\\dotnet\\shared\\Microsoft.WindowsDesktop.App]",
+    "Microsoft.WindowsDesktop.App 8.0.22 [C:\\Program Files\\dotnet\\shared\\Microsoft.WindowsDesktop.App]",
+    "Microsoft.WindowsDesktop.App 8.0.34 [C:\\Program Files\\dotnet\\shared\\Microsoft.WindowsDesktop.App]",
+    "Microsoft.WindowsDesktop.App 9.0.23 [C:\\Program Files\\dotnet\\shared\\Microsoft.WindowsDesktop.App]",
+    "Microsoft.WindowsDesktop.App 10.0.15 [C:\\Program Files\\dotnet\\shared\\Microsoft.WindowsDesktop.App]",
+    "Microsoft.WindowsDesktop.App 11.0.0 [C:\\Program Files\\dotnet\\shared\\Microsoft.WindowsDesktop.App]"
+  ],
+  "native": [
+    {
+      "sha256": "3ae9916fbc5a97f6402967d11adb40b02a601e2051b41420ccdcfab676b44115",
+      "dependencies": [
+        "KERNEL32.dll",
+        "VCRUNTIME140.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-math-l1-1-0.dll",
+        "api-ms-win-crt-stdio-l1-1-0.dll",
+        "api-ms-win-crt-string-l1-1-0.dll",
+        "api-ms-win-crt-convert-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll"
+      ],
+      "path": "C:\\Users\\MissBlue\\AppData\\Local\\Temp/Animusphere-G3-build/native-out/win-x64/animusphere_g3_abi_v1.dll",
+      "exports": [
+        "          1    0 00001000 as_g3_abi_v1",
+        "          2    1 00001910 as_g3_query_v1",
+        "          3    2 00001A80 as_g3_run_v1"
+      ],
+      "bytes": 450560
+    },
+    {
+      "sha256": "60019c9e9f9d3c278426fe4d350c2b6bc78616e925d3b5e4edab655e7c0c1c42",
+      "dependencies": [
+        "KERNEL32.dll",
+        "VCRUNTIME140.dll",
+        "api-ms-win-crt-convert-l1-1-0.dll",
+        "api-ms-win-crt-environment-l1-1-0.dll",
+        "api-ms-win-crt-math-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll"
+      ],
+      "path": "C:/Users/MissBlue/AppData/Local/Temp/Animusphere-N2-c13f5c76e8ac467c84c58fa367f42c88/native/native-fault/win-x64/animusphere_g3_abi_fault_fixture.dll",
+      "exports": [
+        "          1    0 00001000 as_g3_abi_v1",
+        "          2    1 00001060 as_g3_query_v1",
+        "          3    2 000012B0 as_g3_run_v1"
+      ],
+      "bytes": 11776
+    }
+  ],
+  "source": "27342cff518646afb4c2b976d809102e368957974c250a25ccc965e53063c95d",
+  "nativeManifest": "b1f8de169d438ad8e1b47e5388fe19956e214bebfe559d83645ad8c7f01e1747",
+  "freshPrimary": "f2c90cf1a5f79e65549f28f17e6c90672ca3f8c768382eb0140fafd83a7a1cfc",
+  "python": "C:/Users/MissBlue/AppData/Local/Temp/Animusphere-N2-c13f5c76e8ac467c84c58fa367f42c88/env/Scripts/python.exe",
+  "pythonSha": "21bb438c0d4a6f1f164b9a646f6ee000340185e5871180aec06db8d3f07c0082",
+  "baseSha": "5f7b89a612c9b8af1d6456cdfcd1dbe5ca630849e79aebced9bee9a6694952ec",
+  "pythonDllSha": "0817a2a657a24c0d5fbb60df56960f42fc66b3039d522ec952dab83e2d869364",
+  "versions": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)] 2.4.6 1.17.1 0.9.0 3.6.0 7.2.2 3.8.0",
+  "wheels": [
+    "https://pypi.org/pypi/numpy/2.4.6/json https://files.pythonhosted.org/packages/c5/31/7fc6239c12bce7e931463251cca4426c465e1876ba3cc785402ef4dd8f4e/numpy-2.4.6-cp311-cp311-win_amd64.whl 1e254a00cdf42b1e4d5b3d68d33af63268d41340d8885df2ab6470f2e1500147",
+    "https://pypi.org/pypi/scipy/1.17.1/json https://files.pythonhosted.org/packages/95/da/0d1df507cf574b3f224ccc3d45244c9a1d732c81dcb26b1e8a766ae271a8/scipy-1.17.1-cp311-cp311-win_amd64.whl d30e57c72013c2a4fe441c2fcb8e77b14e152ad48b5464858e07e2ad9fbfceff",
+    "https://pypi.org/pypi/python-flint/0.9.0/json https://files.pythonhosted.org/packages/63/dd/4b49e36612e924707090c569cf5c3daa9ba3c3e3050897715e3136d055af/python_flint-0.9.0-cp310-abi3-win_amd64.whl 8f1059536b7393e48b1444894c3b54ce1b961e4aa4a356e19217b26690f20db0",
+    "https://pypi.org/pypi/psutil/7.2.2/json https://files.pythonhosted.org/packages/b4/90/e2159492b5426be0c1fef7acba807a03511f97c5f86b3caeda6ad92351a7/psutil-7.2.2-cp37-abi3-win_amd64.whl eb7e81434c8d223ec4a219b5fc1c47d0417b12be7ea866e24fb5ad6e84b3d988",
+    "https://pypi.org/pypi/threadpoolctl/3.8.0/json https://files.pythonhosted.org/packages/54/1b/831f2de4840a25db1dd7b1afea433ccafe6bb10aca07e13264f2079462d0/threadpoolctl-3.8.0-py3-none-any.whl f1b49c82704d50f13ffae019c727b0fa4f6791a58f48f06a09c45face1be66da"
+  ],
+  "blas": [
+    {
+      "path": "C:\\Users\\MissBlue\\AppData\\Local\\Temp\\Animusphere-N2-c13f5c76e8ac467c84c58fa367f42c88\\env\\Lib\\site-packages\\numpy.libs\\libscipy_openblas64_-63c857e738469261263c764a36be9436.dll",
+      "sha256": "63c857e738469261263c764a36be9436ebdeaa272e340a828f42047a97131080"
+    },
+    {
+      "path": "C:\\Users\\MissBlue\\AppData\\Local\\Temp\\Animusphere-N2-c13f5c76e8ac467c84c58fa367f42c88\\env\\Lib\\site-packages\\scipy.libs\\libscipy_openblas-64eda39e79589aedb16f58e5547eb599.dll",
+      "sha256": "64eda39e79589aedb16f58e5547eb599f0b5855505d56b9d40022e2eee354a0b"
+    }
+  ],
+  "nativeModules": 176,
+  "pythonNativeManifest": "39e9bad1d9303708a55fc297b8ae65d094f83cf71d54ce4f449b43a68de304a7",
+  "developerIntake": {
+    "count": 209,
+    "bytes": 18350489
+  },
+  "g2": {
+    "count": 1037,
+    "bytes": 734992472
+  }
+}

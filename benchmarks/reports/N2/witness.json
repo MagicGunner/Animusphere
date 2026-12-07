@@ -1,0 +1,246 @@
+{
+  "sources": {
+    "fixtures": [
+      71,
+      1890796,
+      "ba143be4736c3a604cafd52eb3f1f4fcc857e96b92bd566e2f7b5a1c25e64d94"
+    ],
+    "CR-v1": [
+      20,
+      485867,
+      "404f16747ffe68b4561d4ae3cc7ea7b0af3c233fb570bdd62aad3002e21f6141"
+    ]
+  },
+  "rounding": [
+    [
+      "1/404804506614621236704990693437834614099113299528284236713802716054860679135990693783920767402874248990374155728633623822779617474771586953734026799881477019843034848553132722728933815484186432682479535356945490137124014966849385397236206711298319112681620113024717539104666829230461005064372655017292012526615415482186989568",
+      "0x0.0p+0",
+      "0x0.0000000000001p-1022"
+    ],
+    [
+      "-1/404804506614621236704990693437834614099113299528284236713802716054860679135990693783920767402874248990374155728633623822779617474771586953734026799881477019843034848553132722728933815484186432682479535356945490137124014966849385397236206711298319112681620113024717539104666829230461005064372655017292012526615415482186989568",
+      "-0x0.0000000000001p-1022",
+      "0x0.0p+0"
+    ],
+    [
+      "13582985290493858492773514283592667786034938469317445497485196697278130927542418487205392083207560592298578262953847383475038725543234929971155548342800628721885763499406390331782864144164680730766837160526223176512798435772129956553355286032203080380775759732320198985094884004069116123084147875437183658467465148948790552744165376",
+      "0x1.fffffffffffffp+1023",
+      "inf"
+    ],
+    [
+      "-13582985290493858492773514283592667786034938469317445497485196697278130927542418487205392083207560592298578262953847383475038725543234929971155548342800628721885763499406390331782864144164680730766837160526223176512798435772129956553355286032203080380775759732320198985094884004069116123084147875437183658467465148948790552744165376",
+      "-inf",
+      "-0x1.fffffffffffffp+1023"
+    ],
+    [
+      "2/7",
+      "0x1.2492492492492p-2",
+      "0x1.2492492492493p-2"
+    ]
+  ],
+  "twoMode": {
+    "lower": "999998999999/999999999999",
+    "upper": "1",
+    "actualGap": "1000000/999999999999",
+    "excess": "1/999999999999000000",
+    "probes": [
+      {
+        "name": "outside-request-one",
+        "status": "CertifiedFullSpectrum",
+        "ReasonCode": "Certified(ExactInvolution+Ball288)",
+        "PublishedCount": 1,
+        "dimensions": [
+          1
+        ],
+        "WorkerPeakJobCommitBytes": 143171584,
+        "allocated": 96040
+      },
+      {
+        "name": "outside-request-both",
+        "status": "CertifiedFullSpectrum",
+        "ReasonCode": "Certified(DSYGVD+Gershgorin+VerifiedLDL)",
+        "PublishedCount": 2,
+        "dimensions": [
+          2
+        ],
+        "WorkerPeakJobCommitBytes": 143171584,
+        "allocated": 45872
+      },
+      {
+        "name": "tall-invalid-shape",
+        "exception": "IndexOutOfRangeException"
+      },
+      {
+        "name": "resource-before-allocation",
+        "status": "RefusedResourceBudget",
+        "ReasonCode": "BudgetExceeded(StageBytes:793616>64)",
+        "PublishedCount": 0,
+        "dimensions": [],
+        "WorkerPeakJobCommitBytes": 0,
+        "allocated": 1051560
+      },
+      {
+        "name": "scalar-tiny-stage-cap",
+        "status": "CertifiedFullSpectrum",
+        "ReasonCode": "Certified(ExactScalar1x1)",
+        "PublishedCount": 1,
+        "dimensions": [
+          1
+        ],
+        "WorkerPeakJobCommitBytes": 0,
+        "allocated": 11528
+      }
+    ]
+  },
+  "J_Official_len_100": {
+    "bufferColumn1": 7,
+    "orderedIndex1": 70,
+    "lambda": 662783412.3227866,
+    "returnedLeftResidual": "[1.18868890311428172986928564868984450632902940515e-7 +/- 3.75e-55]",
+    "claimedFullLeft": 1.964514578448423e-16,
+    "leftColumnSha": "93dbd7fdc4e1ce7b723fea02cd0bc7998569d79efa55df54e809cadb33394c41"
+  },
+  "raw_ssPureBending1kNmL3000mmM123": {
+    "exactKernelAnglesRL": [
+      2.1210606405157506e-15,
+      1.4448599909952753
+    ],
+    "archivedMinorWorstRightMac": 0.002581880006666606,
+    "finiteSortedIndex1": 89,
+    "bufferColumn1": 31,
+    "lambda": 6.954294496095077e+24
+  },
+  "average_ssPureBending1kNmL3000mmM123": {
+    "exactKernelAnglesRL": [
+      2.1210606405157506e-15,
+      1.4448599909952753
+    ],
+    "archivedMinorWorstRightMac": 0.002581880006666606,
+    "finiteSortedIndex1": 89,
+    "bufferColumn1": 31,
+    "lambda": 6.954294496095077e+24
+  },
+  "sc123Frozen": {
+    "relativeFirst6": 9.64472945952366e-12,
+    "mode1MAC": 1.0,
+    "mode1Residual": 3.3179156965930525e-17,
+    "matrixFiles": {}
+  },
+  "involution": [
+    {
+      "order": 64,
+      "generators": 3,
+      "dimensions": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "verified": "positive diagonal Gram, zero K/G cross blocks, left/right lifting identities over Q"
+    },
+    {
+      "order": 32,
+      "generators": 3,
+      "dimensions": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "verified": "positive diagonal Gram, zero K/G cross blocks, left/right lifting identities over Q"
+    }
+  ],
+  "matchingJInputs": {
+    "J01_PB_Centroid": [
+      "raw_ssPureBending1kNmL3000mmM123",
+      1.5881732371696857e-16,
+      1.4643661122859373e-16
+    ],
+    "J01_PB_FrozenStress": [
+      "raw_ssPureBending1kNmL3000mmM123",
+      1.5881732371696857e-16,
+      4.3298101481290926e-18
+    ],
+    "J_Box_CC_UniformComp_L3000": [
+      "raw_ccUniformCompressionL3000mmM123",
+      1.9216073462385423e-16,
+      4.2396136887634974e-18
+    ],
+    "J_Box_SS_UniformComp_a200": [
+      "raw_ssUniformCompressionA200mm",
+      1.3975561289361793e-16,
+      4.930778275060753e-18
+    ],
+    "J_Official_len_001": [
+      "len_001",
+      2.509740062673261e-16,
+      1.5174727472020294e-16
+    ],
+    "J_Official_len_055": [
+      "len_055",
+      9.671136700196335e-17,
+      1.394961805628695e-16
+    ],
+    "J_Official_len_100": [
+      "len_100",
+      9.859780971507282e-17,
+      9.077888286339422e-17
+    ],
+    "J_Derived_cc_135": [
+      "cc_135",
+      1.0141465464358025e-16,
+      1.41814236300195e-16
+    ],
+    "J_Derived_pb_a30": [
+      "bend_30",
+      9.91190643243022e-17,
+      1.7404003216784125e-16
+    ]
+  },
+  "CRv1": {
+    "ccUniformCompressionL3000mmM123": {
+      "dimensions": [
+        1,
+        2,
+        1,
+        1,
+        2
+      ],
+      "macAngleRatio": [
+        1.0,
+        4.168967852199976e-13,
+        0.9999999999999998
+      ],
+      "rootError": 6.177280909014371e-13,
+      "matlabResidual": 1.4376670641918777e-17
+    },
+    "ssUniformCompressionA200mm": {
+      "dimensions": [
+        1,
+        2,
+        1,
+        1,
+        2
+      ],
+      "macAngleRatio": [
+        0.9999999999999998,
+        6.896274631810392e-14,
+        0.9999999999999996
+      ],
+      "rootError": 4.418687638008123e-14,
+      "matlabResidual": 4.192836179061858e-15
+    }
+  },
+  "gapReplay": {
+    "average_ssPureBending1kNmL3000mmM123": 6,
+    "integral_ssPureBending1kNmL3000mmM123": 6,
+    "J_Box_CC_UniformComp_L3000": 7,
+    "R40_20_3000_S-C_P_2": 6,
+    "R40_20_6000_S-S_P_2": 6,
+    "R40_40_6000_S-C_P_2": 6,
+    "R40_60_9000_C-C_P_2": 6,
+    "R40_60_9000_S-C_P_2": 6,
+    "raw_ssPureBending1kNmL3000mmM123": 6,
+    "sym_J_Box_CC_UniformComp_L3000": 7
+  }
+}
