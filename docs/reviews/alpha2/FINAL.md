@@ -7,7 +7,7 @@ Windows x64 内部便携版通过。产品标签 alpha2-product-release 为 f099
 |任务与最终提交|签发基点|审查结论与证据|
 |---|---|---|
 |I ca1eb92c29482e06aabb3647c7ac29fe0aa230d6|A1|工程读写、最近工程、恢复和失效通过。存储专项 46/46。[交付](../../tasks/I/acceptance.md)|
-|ALPHA-REF ccfffe0b19ce5bb9c965af305ce3fff3f538f380|A1|分发清单约束导入，官方四元来源及原始索引贯穿组合根。100×10 特征对、76,000 DOF 逐项对照。[交付](../../tasks/ALPHA-REF/acceptance.md)|
+|ALPHA-REF ccfffe0b19ce5bb9c965af305ce3fff3f538f380|A1|分发清单约束导入，数据来源与原始长度、模态索引贯穿组合根。100×10 特征对、76,000 DOF 逐项对照。[交付](../../tasks/ALPHA-REF/acceptance.md)|
 |ALPHA-UI ada7d0b2f6ce7b24fb31ffbc733f92472bb2f793|A1|统一壳承载曲线和编辑器，双语切换保护数字草稿，参考模式允许取点。专项 12/12。[交付](../../tasks/ALPHA-UI/acceptance.md)|
 |ALPHA-M 431d813927ba756377f33a1c50fde6d7daa64b0e|A1|同源选择驱动真实三维重构和导出。专项 30/30。[交付](../../tasks/ALPHA-M/acceptance.md)|
 |A-01-R df2019940d486b634133575fea0ee830802907af|B-L|内部双轴闭环及拒绝通过阶段审查。6 截面×12 工况，强类型弧度、保留 Ixz、独立应力积分和旋转对照。方管、ST170 等惯性轴不可唯一确定，主轴输入明确拒绝。公开准入待审。[报告](../../tasks/A-01-R/README.md)|

@@ -1,5 +1,18 @@
 # 双线任务分配 · 2026-12-06
 
+## 2026-12-07 · P3 当前签发
+
+第二批七项任务均已结束。产品交付 Alpha 2，本轮没有开动下游开发。[验收与完整提交](reviews/alpha2/FINAL.md) · [基线及可复制指令](handover/P3.md)
+
+|顺序|任务与执行方|开工条件及检出|
+|---|---|---|
+|1|[G3-R](agents/G3-R.md) · Antigravity / Gemini Pro High|已签 g3-r-base = d8f8ef602e5e1f96e194240f9c55e3b7224788e0；codex/g3-r；D:/00-Code/Animusphere-Worktrees/Animusphere-g3-r|
+|2|[N2](agents/N2.md) · Codex Astra High，疑难复核 Extra High|G3-R 集成审查通过且其他原前置齐备后，签发唯一 B-N；独立复核三平台与工程适用域|
+|3|[B](agents/B.md) · Codex Astra Extra High|N2 通过规定门槛，逐域审定、部署和锁策略获批后实施生产接线并签 B-K|
+|4|[K](agents/K.md) · Antigravity / Gemini Pro High，Codex 独立验收|D/E/F/J、双轴及正式后端准入齐备，B-K 签发后实施普通 FSM 闭环|
+
+总控沿用 codex/integration-p3。第 2 至 4 项等书面 SHA，历史树暂留原址，Copilot 备用。下文为历史分配记录。
+
 ## 后续任务调度
 
 后续新签发的开发任务默认由 Antigravity 实施。Codex 负责架构决策、核心数学审查、独立数值验收、阶段集成和软件发布验收。Copilot 仅作备用。旧任务表的工具建议作为签发时记录保留，后续开工指令按本节分工。

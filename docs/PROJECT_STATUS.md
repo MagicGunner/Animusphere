@@ -1,5 +1,11 @@
 # Animusphere 项目状态
 
+## 2026-12-07 · Alpha 2 Windows 内部便携版已交付，P2 工程验收开放
+
+产品标签 alpha2-product-release 指向 f099bdeab41d452791b1b734e15c354c019fd544。Windows 实包已通过工程重开、双语草稿保护、官方数据 1000 对与 76000 分量及曲线/三维联动。A-01-R、G3、CERT-R 已按内部试验范围集成。普通 FSM 与公开主轴入口锁定。下一步仅 G3-R 已签发。[最终验收](reviews/alpha2/FINAL.md) · [P3 总控交接](handover/P3.md) · [试用方法](reviews/alpha2/PRODUCT-TRIAL.md)
+
+以下各节保留历史阶段签发状态。
+
 ## A1 桌面试用已交付，P2 开放
 
 [当前验收](reviews/alpha2/README.md) · [启动与限制](reviews/alpha2/TRIAL.md) · [任务分配](NEXT_TASKS.md) · [交付决策](adr/ADR-0009-delivery.md)
