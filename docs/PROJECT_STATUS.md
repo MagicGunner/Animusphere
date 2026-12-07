@@ -4,6 +4,8 @@
 
 第二轮独立验收在 `7b12819afa4c88a3d68f79f6c8f660a61004e361` 交付。Windows x64 的 192 对数值、44,164 个精确有理端点和四类数学修复通过，完整验收因资源门槛为 Failed。剩余见证为 120 B 标量进程、5,200 B 显式阶段、32,768 B 进程启动上限和 100 ms 单次原生调用。Linux x64 与 macOS ARM64 环境 Blocked，用例 NotRun。总控已重新核验第二轮归档的 1,137 个文件，首轮报告和两轮证据均保留。
 
+当前交付目标为 Windows x64 Alpha 3.1，Windows 的完整数值与资源验收仍待 G3-R 修复后的独立复验。Linux x64 与 macOS ARM64 的验收单独规划。[平台策略](adr/ADR-0010-p3.md)
+
 仅签发 [G3-R Resource Guard 定点修复](agents/G3-R-RESOURCE-GUARD.md)。修复交付后由原 N2 会话独立复验，生产准入及计算解锁继续等待。
 
 ## N2 第二轮签发记录

@@ -2,9 +2,9 @@
 
 Codex / Astra · Extra High，复用现有 `codex/integration-p3`。本轮只签发规划。以后每次集成均需用户授权，逐批记录实际起止 SHA、合入项与未通过项。B 职能的集成人独占 Bootstrap，B2 不写 Bootstrap。新增公共类型须 B 审，首批优先桌面内部端口。
 
-## Alpha 3 产品验收
+## Alpha 3.1 产品验收
 
-按 [Alpha 3 桌面交付任务书](ALPHA3-DELIVERY.md) 分批签发。各计算阶段在实际产品 SHA 上独立实跑，通过后交付 Windows x64 EXE、完整运行目录、启动说明、测试报告及 SHA-256。首包须验证用户自行编辑的获准开口截面，从桌面输入到自主计算、曲线与三维结果、工程往返及导出。复用 Alpha 2 模块与来源标记，独立确认计算来自获准后端，域外明确显示 NotSupported 或 Blocked。桌面接线按模块另行授权。
+按 [Alpha 3 桌面交付任务书](ALPHA3-DELIVERY.md) 分批签发。各计算阶段在实际产品 SHA 上独立实跑，通过后交付 Windows x64 EXE、完整运行目录、启动说明、测试报告及 SHA-256。首包须验证用户自行编辑的获准开口截面，从桌面输入到自主计算、曲线与三维结果、工程往返及导出。复用 Alpha 2 模块与来源标记，独立确认计算来自获准后端，域外明确显示 NotSupported 或 Blocked。桌面接线按模块另行授权。当前签署仅覆盖 Windows x64，完整构建、测试、实机、数值、资源安全及工程门槛以 [ADR-0010](../adr/ADR-0010-p3.md) 为准。Linux x64 与 macOS ARM64 另排验收。
 
 ```text
 仅在获得本批集成授权后打开 D:/00-Code/Animusphere-integration-p3，核对 codex/integration-p3、总控上次签署的完整 HEAD、工作树状态和待审分支。首批为 alpha2-plan-base。缺基点或有他人改动即停止。
