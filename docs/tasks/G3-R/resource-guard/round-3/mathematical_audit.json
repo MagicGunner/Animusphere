@@ -1,0 +1,78 @@
+{
+  "blindnessAudit": {
+    "passed": true,
+    "checkedFiles": [
+      "ExactMath.cs",
+      "ExactInvolution.cs",
+      "DenseVerificationMath.cs",
+      "HighPrecisionCertifier.cs",
+      "OnlineCertifier.cs"
+    ]
+  },
+  "g2_179": {
+    "totalPairs": 179,
+    "inputSha256Matches": 179,
+    "exactCertifiedMatches": 167,
+    "exactInsufficientMatches": 7,
+    "exactGuardRefusalMatches": 5,
+    "remainingRefusals": [],
+    "falsePositives": [],
+    "countMismatches": [],
+    "worstPublishedRelErrVsG2Ref": 3.3913714481137447e-07,
+    "worstIsolated1MinusMac": 1.1799450305716164e-12,
+    "worstClusterPrincipalAngleRad": 6.17960449211179e-11,
+    "worstPublishedRightResidual": 3.532e-15,
+    "worstPublishedLeftResidual": 3.532e-15,
+    "worstIndependentOriginalResidual": 3.532187451045201e-15,
+    "totalBatchElapsedSeconds": 103.651,
+    "maxWorkerPeakWorkingSetBytes": 127586304,
+    "maxWorkerPeakJobCommitBytes": 228413440
+  },
+  "taskJ_raw10_plus_sym1": {
+    "rawCertifiedCount": 10,
+    "rawTotal": 10,
+    "separateSymContrastCertified": true,
+    "worstRelDiffVsCertR": 5.048035583300923e-08,
+    "worstPublishedRightResidual": 5.22e-15,
+    "worstPublishedLeftResidual": 5.22e-15,
+    "rawJBoxCCFullSpectrumRank": 96,
+    "rawJBoxCCFullSpectrumRightRes": 8.80563324086172e-16,
+    "rawJBoxCCFullSpectrumLeftRes": 8.80563324086172e-16,
+    "rawJBoxCCRawVsSymMaxRelDiff": 3.4391604577164037e-13
+  },
+  "cr_candidates_2": {
+    "certifiedCount": 2,
+    "cases": [
+      {
+        "name": "CR_ssUniformCompressionA200mm",
+        "published": 7,
+        "maxRelDiffVsCR": 4.414e-14,
+        "maxClusterAngleRad": 6.897e-14,
+        "maxPubRightRes": 1.915e-17,
+        "maxPubLeftRes": 1.919e-17
+      },
+      {
+        "name": "CR_ccUniformCompressionL3000mmM123",
+        "published": 7,
+        "maxRelDiffVsCR": 6.178e-13,
+        "maxClusterAngleRad": 4.169e-13,
+        "maxPubRightRes": 3.357e-18,
+        "maxPubLeftRes": 3.456e-18
+      }
+    ]
+  },
+  "abiAndCounterexamples33": {
+    "passed": 33,
+    "failed": 0,
+    "total": 33
+  },
+  "g3rBoundaryAndPrimitives": {
+    "passed": 16,
+    "failed": 0,
+    "total": 16
+  },
+  "exactRationalEndpoints": {
+    "totalChecked": 44164,
+    "clippedCount": 0
+  }
+}

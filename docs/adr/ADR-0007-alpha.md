@@ -28,8 +28,8 @@ B2 优先在编排层提供只读伴随元数据，兼容旧 schema。先在隔�
 
 ## 原型审批与许可证
 
-批准送 B 审定的唯一实现范围为隔离目录 `experiments/G3/` 与其报告。优先自建可追溯 OpenBLAS/LAPACK 的薄 C ABI，固定导出版本、LP64、列主序和 leading dimension。复制只读输入，查询并限制工作区，检查整数溢出和 Fortran 字符参数，C# 不直接绑定私有符号。校验本地加载路径、线程、取消、原生内存归属与异常返回。逐 RID 真实验证 win-x64、osx-arm64、linux-x64，记录失败加载、离线依赖和实测资源。任何超范围变更须新决定。
+批准送 B 审定的唯一实现范围为隔离目录 `experiments/G3/` 与其报告。优先自建可追溯 OpenBLAS/LAPACK 的薄 C ABI，固定导出版本、LP64、列主序和 leading dimension。复制只读输入，查询并限制工作区，检查整数溢出和 Fortran 字符参数，C# 不直接绑定私有符号。校验本地加载路径、线程、取消、原生内存归属与异常返回。每个 RID 在准入前进行实测，记录失败加载、离线依赖和实测资源。当前先验证 win-x64，osx-arm64 与 linux-x64 随各自后续交付验证。任何超范围变更须新决定。
 
 [研究库版本与哈希](../tasks/G2/libs.json) 仅代表本轮研究环境。NumPy 与 SciPy 的库/整数宽度不可互换。核查 [LAPACK](https://www.netlib.org/lapack/LICENSE.txt)、[OpenBLAS](https://github.com/OpenMathLib/OpenBLAS/blob/v0.3.30/LICENSE) 及确切发行物、编译器和线程运行库的版权、许可全文、通知、源码供应义务和 SBOM。禁止直接分发 wheel 私有库。pyCUFSM LGPL-3.0、FLINT 及打包运行库另审，均不进入产品。Alpha 包仅汇集现有 NuGet 元数据、可得的顶层通知、.NET 与 CUFSM 许可，尚无对外再分发审定。
 
-签署顺序为 B2 ABI/许可/预算 → G3 隔离原型+认证机制 → 三平台与 N2 → B 与总控生产准入 → K → 端到端、收敛与工程签署。[任务书](../NEXT_TASKS.md)载明并行范围。[阶段交付制度](../reviews/alpha1/BUILD.md)适用于后续所有主要版本。
+签署顺序为 B2 ABI/许可/预算 → G3 隔离原型+认证机制 → N2 按当前交付 RID 独立复核（平台顺序见 [ADR-0010](ADR-0010-p3.md)）→ B 与总控生产准入 → K → 端到端、收敛与工程签署。[任务书](../NEXT_TASKS.md)载明并行范围。[阶段交付制度](../reviews/alpha1/BUILD.md)适用于后续所有主要版本。

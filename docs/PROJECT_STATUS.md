@@ -1,6 +1,26 @@
 # Animusphere 项目状态
 
-## 2026-12-07 · P3 接管完成，G3-R 已签发
+## N2 第二轮完成 · 仅 Resource Guard 未通过
+
+第二轮独立验收在 `7b12819afa4c88a3d68f79f6c8f660a61004e361` 交付。Windows x64 的 192 对数值、44,164 个精确有理端点和四类数学修复通过，完整验收因资源门槛为 Failed。剩余见证为 120 B 标量进程、5,200 B 显式阶段、32,768 B 进程启动上限和 100 ms 单次原生调用。Linux x64 与 macOS ARM64 环境 Blocked，用例 NotRun。总控已重新核验第二轮归档的 1,137 个文件，首轮报告和两轮证据均保留。
+
+当前交付目标为 Windows x64 Alpha 3.1，Windows 的完整数值与资源验收仍待 G3-R 修复后的独立复验。Linux x64 与 macOS ARM64 的验收单独规划。[平台策略](adr/ADR-0010-p3.md)
+
+仅签发 [G3-R Resource Guard 定点修复](agents/G3-R-RESOURCE-GUARD.md)。修复交付后由原 N2 会话独立复验，生产准入及计算解锁继续等待。
+
+## N2 第二轮签发记录
+
+G3-R 修复 `b4ecf61192b071c847106e5798c4dfd0948f48c8` 已核验。总控重跑 Windows x64 锁定还原、Release 构建与测试，292/292 通过。核对 21 个交付清单项、214 个外部文件、192 个参考谱输入身份及 44,164 个精确有理端点。交付包中的 G2 为 167 认证、7 不足、5 拒绝，J 为 10 个原对加一个对称化对照，C-R 为两个候选原对。上述结果用于交付核验，第二轮独立结论待出。
+
+新基点为 `p3-b-n-r2` = `22d32ce0021a1462f170935a72e0c7558c6afb66`。首轮 Failed 审查提交及其 1,104 个归档文件仍完整。独立复验范围见[当前签发](NEXT_TASKS.md)。B、K 及计算解锁仍等待正式签署。
+
+## N2 独立验收完成 · Failed
+
+受测 B-N 为 `c615d537c5dba1efe34360f2db133b3f573c1ce8`。独立报告已提交到 `codex/n2` 的 `4859d3609b09facf7f35e4304a1ebdd3221b54d9`。Windows x64 复现退出 0，ABI/故障 33/33、边界 11/11、Release 292/292；独立复核发现三组全谱认证假阳性，一个实际官方开口例受影响。另有前缀误合簇、资源护栏与精确端点证据缺口。Linux x64、macOS ARM64 环境 Blocked，实跑用例 NotRun。生产可准入范围为空。
+
+外部归档 `D:/00-Code/Animusphere-Evidence/N2/c615d53-win-x64-c13f5c76` 的 1,104 个文件已由总控逐项核对，`all-files.csv` SHA-256 为 `b8bcbb1fa7ff2ba48fd26e3227a9fcaf4ea0b49c1dcbe65411489274297084d7`。仅安排 [G3-R 定点修复](NEXT_TASKS.md)，B、K、自主 FSM 及公开主轴继续等待相应签署。
+
+## 2026-12-07 · P3 接管记录
 
 总控树 `D:/00-Code/Animusphere-integration-p3`、`codex/integration-p3` 核验时干净，HEAD 与 `p3-handover-base` 同为 `6788e104c4d0aca77995f77c181cfc1deaab2b59`。G3-R 现有树核验时干净，HEAD 与 `g3-r-base` 一致。Alpha 2 Windows x64 产品标签和便携入口 SHA-256 与签署记录一致，本次沿用既有实测。P2 工程验收仍开放。
 

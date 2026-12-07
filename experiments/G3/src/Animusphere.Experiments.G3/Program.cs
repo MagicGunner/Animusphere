@@ -51,6 +51,11 @@ internal static class Program
                     RequireOpt(opts, "--repo-root"),
                     RequireOpt(opts, "--g2-archive"),
                     RequireOpt(opts, "--out")),
+                "verify-resource-guard" => RunResourceGuardVerificationSuite(
+                    RequireOpt(opts, "--native-dir"),
+                    RequireOpt(opts, "--fault-dll"),
+                    RequireOpt(opts, "--g2-archive"),
+                    opts.GetValueOrDefault("--out")),
                 _ => UnknownCommand(cmd)
             };
         }
@@ -76,7 +81,8 @@ internal static class Program
         Console.WriteLine("  verify-abi  --native-dir <dir> [--fault-dll <path>] [--out <dir>]");
         Console.WriteLine("  compare     --native-dir <dir> --repo-root <dir> [--g2-archive <dir>] --out <dir>");
         Console.WriteLine("  certify-all --native-dir <dir> --repo-root <dir> [--g2-archive <dir>] --out <dir>");
-        Console.WriteLine("  verify-g3r  --native-dir <dir> --repo-root <dir> --g2-archive <dir> --out <dir>");
+        Console.WriteLine("  verify-g3r            --native-dir <dir> --repo-root <dir> --g2-archive <dir> --out <dir>");
+        Console.WriteLine("  verify-resource-guard --native-dir <dir> --fault-dll <path> --g2-archive <dir> [--out <dir>]");
     }
 
     private static Dictionary<string, string> ParseOptions(string[] args)
@@ -1035,6 +1041,466 @@ internal static class Program
 
         Console.WriteLine($"G3-R SUITE SUMMARY: boundaryFailed={suiteFailed}, gapFailed={gapFailed}");
         return (suiteFailed == 0 && gapFailed == 0) ? 0 : 1;
+    }
+
+    private static int RunResourceGuardVerificationSuite(string nativeDir, string faultDll, string? g2Archive, string? outDir)
+    {
+        var budget = new G3BudgetV1();
+        var results = new List<object>();
+        int failed = 0;
+
+        foreach (string input in new[] { "len_100.mat", "raw_ssPureBending1kNmL3000mmM123.mat" })
+        {
+            if (!File.Exists(Path.Combine(g2Archive!, "in", input)))
+            {
+                Console.Error.WriteLine($"Blocked: missing required G2 input {input}");
+                return 2;
+            }
+        }
+
+        var outstanding = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "R1_01_WarmScalarControl",
+            "R1_02_ScalarStage119Control",
+            "R1_03_Scalar120Stage120ProcessWitness",
+            "R1_04_Scalar120StageDefaultProcessControl",
+            "R2_01_Order8Stage5200PreAllocationWitness",
+            "R2_02_Order8Stage8500BeforeWorkspaceAllocation",
+            "R2_03_DirectNativeRun5200RefusedPreLapack",
+            "UnequalInputLengths",
+            "QueryAllocationBudget",
+            "ConcurrentHandleIsolation",
+            "R3_01_Order8Control256MiBBoundBeforeResume",
+            "R3_02_Order8Impossible32768BRefusedPreLaunchNoInheritance",
+            "R3_03_Order8Cold32768BRefusedPreLaunch",
+            "R3_04_Order8Intermediate16MiBKernelJobEnforced",
+            "R4_01_FaultMode31SingleTimeout100msNoEscalation",
+            "R4_02_SingleNativeTimeoutZeroMs",
+            "R4_03_SingleNativeTimeoutOneMs",
+            "R4_04_PreCancelAndExpiredBatch",
+            "R4_05_InFlightCancelAndBatchCutoff",
+            "R4_06_HealthyRecoveryAfterTimeoutsAndRefusals",
+            "UnavailableGcStatistics",
+            "AccountedStageBoundary",
+            "LiveMatrices_9823",
+            "LiveMatrices_9824",
+            "LiveMatrices_10771",
+            "NativeFault_40",
+            "NativeFault_41",
+            "NativeFault_31",
+        };
+
+        static (double[,] K, double[,] G) MakeOrder8Tridiag()
+        {
+            const int n = 8;
+            var a = new double[n, n];
+            var b = new double[n, n];
+            for (int i = 0; i < n; i++)
+            {
+                a[i, i] = 4.0;
+                b[i, i] = 1.0;
+                if (i > 0) a[i, i - 1] = a[i - 1, i] = 1.0;
+            }
+            return (a, b);
+        }
+
+        static object? ReadKernelJobInfo(IsolatedNativeWorkerClient client)
+        {
+            const System.Reflection.BindingFlags bf = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+            var jobObj = client.GetType().GetField("_job", bf)?.GetValue(client);
+            if (jobObj is not WindowsJobObject wj) return null;
+            var (flags, limit, peakProc, peakJob) = wj.QueryExtendedLimits();
+            return new { flags, jobMemoryLimitBytes = limit, peakProcessCommitBytes = peakProc, peakJobCommitBytes = peakJob };
+        }
+
+        void Record(string id, string group, bool passed, string detail, object? metrics = null)
+        {
+            passed &= outstanding.Remove(id);
+            if (!passed) failed++;
+            Console.WriteLine($"[{(passed ? "PASS" : "FAIL")}] {group}/{id}: {detail}");
+            results.Add(new { id, group, passed, detail, metrics });
+        }
+
+        using var worker = new IsolatedNativeWorkerClient(nativeDir, budget);
+        var probe = worker.CapabilityProbe()!;
+        var cap = AbiAndCounterexampleSuite.BuildCapabilityRecord(probe, worker.MemoryLimitMechanism, budget);
+        var cert = new G3OnlineCertifier(worker, cap);
+
+        // --- R1: 120 B Process Budget (Scalar & Controls) ---
+        {
+            var sK = new double[,] { { 1.0 } };
+            var sG = new double[,] { { 1.0 } };
+            var scalarAcct = ResourceGuard.ComputeScalarInProcessStageAccounting();
+
+            var eWarm = cert.Certify(sK, sG, 1, budget, DataSourceKind.Synthetic, "R1_warm_scalar");
+            Record("R1_01_WarmScalarControl", "R1",
+                eWarm.Certification.Status == SpectrumCertificationStatus.CertifiedFullSpectrum && eWarm.Certification.PublishedCount == 1,
+                $"status={eWarm.Certification.Status}, pub={eWarm.Certification.PublishedCount}, stageBytes={scalarAcct.TotalExplicitBytes}",
+                new { stageAccounting = scalarAcct, status = eWarm.Certification.Status.ToString(), eWarm.Certification.PublishedCount });
+
+            long a119 = GC.GetAllocatedBytesForCurrentThread();
+            var e119 = cert.Certify(sK, sG, 1, budget with { MaxExplicitFp64StageBytes = 119 }, DataSourceKind.Synthetic, "R1_ctrl_119");
+            long alloc119 = GC.GetAllocatedBytesForCurrentThread() - a119;
+            Record("R1_02_ScalarStage119Control", "R1",
+                e119.Certification.Status == SpectrumCertificationStatus.RefusedResourceBudget && e119.Certification.PublishedCount == 0 && e119.Attempts.Count == 0,
+                $"status={e119.Certification.Status}, pub={e119.Certification.PublishedCount}, alloc={alloc119}B, reason={e119.Certification.ReasonCode}",
+                new { status = e119.Certification.Status.ToString(), e119.Certification.PublishedCount, mainThreadAllocatedBytes = alloc119, e119.Certification.ReasonCode });
+
+            var snapBefore = ResourceGuard.CaptureCurrentProcessMemory();
+            long a120 = GC.GetAllocatedBytesForCurrentThread();
+            var sw120 = Stopwatch.StartNew();
+            var e120 = cert.Certify(sK, sG, 1, budget with { MaxExplicitFp64StageBytes = 120, MaxWorkerTreePeakBytes = 120 }, DataSourceKind.Synthetic, "R1_witness_120_120");
+            sw120.Stop();
+            long alloc120 = GC.GetAllocatedBytesForCurrentThread() - a120;
+            var snapAfter = ResourceGuard.CaptureCurrentProcessMemory();
+            Record("R1_03_Scalar120Stage120ProcessWitness", "R1",
+                e120.Certification.Status == SpectrumCertificationStatus.RefusedResourceBudget &&
+                e120.Certification.PublishedCount == 0 &&
+                e120.Attempts.Count == 0,
+                $"status={e120.Certification.Status}, pub={e120.Certification.PublishedCount}, attempts={e120.Attempts.Count}, alloc={alloc120}B, parentPeakWS={snapAfter.PeakWorkingSetBytes}B, reason={e120.Certification.ReasonCode}",
+                new
+                {
+                    status = e120.Certification.Status.ToString(),
+                    e120.Certification.PublishedCount,
+                    attemptsCount = e120.Attempts.Count,
+                    elapsedMs = sw120.Elapsed.TotalMilliseconds,
+                    explicitFp64StageBytes = scalarAcct.TotalExplicitBytes,
+                    mainThreadAllocatedBytes = alloc120,
+                    processMemoryBefore = snapBefore,
+                    processMemoryAfter = snapAfter,
+                    e120.Certification.ReasonCode
+                });
+
+            var e120TreeOk = cert.Certify(sK, sG, 1, budget with { MaxExplicitFp64StageBytes = 120 }, DataSourceKind.Synthetic, "R1_ctrl_120_512MiB");
+            Record("R1_04_Scalar120StageDefaultProcessControl", "R1",
+                e120TreeOk.Certification.Status == SpectrumCertificationStatus.CertifiedFullSpectrum && e120TreeOk.Certification.PublishedCount == 1,
+                $"status={e120TreeOk.Certification.Status}, pub={e120TreeOk.Certification.PublishedCount}",
+                new { status = e120TreeOk.Certification.Status.ToString(), e120TreeOk.Certification.PublishedCount });
+        }
+
+        // --- R2: Order-8 Stage 5,200 B Budget ---
+        var (a8, b8) = MakeOrder8Tridiag();
+        {
+            var q8 = worker.Query(NativeOp.Dsygvd, 8, 8, budget.MaxWorkCapBytes);
+            var acct8 = ResourceGuard.ComputeNativeStageAccounting(NativeOp.Dsygvd, 8, q8.WorkBytes, usesIpc: true, includeCallerOriginalAndTransform: true);
+            ulong minimalN2Lower = 8UL * (6UL * 64UL + 2UL * (2UL * 64UL + 56UL + 2UL)); // 6048 B
+
+            long a5200 = GC.GetAllocatedBytesForCurrentThread();
+            var sw5200 = Stopwatch.StartNew();
+            var e5200 = cert.Certify(a8, b8, 1, budget with { MaxExplicitFp64StageBytes = 5200 }, DataSourceKind.Synthetic, "R2_witness_n8_5200");
+            sw5200.Stop();
+            long alloc5200 = GC.GetAllocatedBytesForCurrentThread() - a5200;
+
+            bool r2Pass = q8.ReturnCode == 0 && q8.WorkBytes == 1664UL &&
+                minimalN2Lower == 6048UL &&
+                e5200.Certification.Status == SpectrumCertificationStatus.RefusedResourceBudget &&
+                e5200.Certification.PublishedCount == 0 &&
+                e5200.Attempts.Count == 0 &&
+                alloc5200 < 65536;
+
+            Record("R2_01_Order8Stage5200PreAllocationWitness", "R2", r2Pass,
+                $"status={e5200.Certification.Status}, pub={e5200.Certification.PublishedCount}, attempts={e5200.Attempts.Count}, queryWork={q8.WorkBytes}B, minimalLower={minimalN2Lower}B, itemizedFixed={acct8.FixedPreWorkspaceBytes}B, itemizedTotal={acct8.TotalExplicitBytes}B, alloc={alloc5200}B",
+                new
+                {
+                    queryReturnCode = q8.ReturnCode,
+                    queriedWorkspaceBytes = q8.WorkBytes,
+                    minimalExplicitPayloadLowerBoundBytes = minimalN2Lower,
+                    itemizedAccounting = acct8,
+                    status = e5200.Certification.Status.ToString(),
+                    e5200.Certification.PublishedCount,
+                    attemptsCount = e5200.Attempts.Count,
+                    elapsedMs = sw5200.Elapsed.TotalMilliseconds,
+                    mainThreadAllocatedBytes = alloc5200,
+                    e5200.Certification.ReasonCode
+                });
+
+            // Boundary just above fixed payload (8,500 B > 8,160 B fixed, < 9,824 B fixed+workspace) must also refuse before LAPACK allocation!
+            var e8500 = cert.Certify(a8, b8, 1, budget with { MaxExplicitFp64StageBytes = 8500 }, DataSourceKind.Synthetic, "R2_boundary_n8_8500");
+            Record("R2_02_Order8Stage8500BeforeWorkspaceAllocation", "R2",
+                e8500.Certification.Status == SpectrumCertificationStatus.RefusedResourceBudget && e8500.Certification.PublishedCount == 0 && e8500.Attempts.Count == 0,
+                $"status={e8500.Certification.Status}, pub={e8500.Certification.PublishedCount}, attempts={e8500.Attempts.Count}, reason={e8500.Certification.ReasonCode}",
+                new { status = e8500.Certification.Status.ToString(), e8500.Certification.PublishedCount, attemptsCount = e8500.Attempts.Count, e8500.Certification.ReasonCode });
+
+            // Direct native worker Run() with 5,200 B cap must also refuse pre-IPC / pre-LAPACK!
+            using var tightCli = new IsolatedNativeWorkerClient(nativeDir, budget with { MaxExplicitFp64StageBytes = 5200 });
+            var rDirect = tightCli.Run(NativeOp.Dsygvd, 8, 8, DenseVerificationMath.ToColMajor(a8), DenseVerificationMath.ToColMajor(b8), budget.MaxWorkCapBytes, 5000);
+            Record("R2_03_DirectNativeRun5200RefusedPreLapack", "R2",
+                rDirect.ReturnCode == (int)NativeReturnCode.CapacityOrBudgetError && rDirect.OutputBuffer is null && tightCli.LastLaunchTimeline is null,
+                $"rc={rDirect.ReturnCode}, workerCreated={tightCli.LastLaunchTimeline is not null}, err={rDirect.ErrorMessage}",
+                new { rDirect.ReturnCode, workerCreated = tightCli.LastLaunchTimeline is not null, rDirect.ErrorMessage });
+        }
+
+        var unavailable = ResourceGuard.ReadProcessMemory(() => throw new InvalidOperationException("Injected observation failure"));
+        bool observed = ResourceGuard.CheckSnapshot(unavailable, budget.MaxWorkerTreePeakBytes, 120, out string observationReason);
+        Record("UnavailableGcStatistics", "Round3", !observed && observationReason == "ProcessMemoryStatisticsUnavailable", observationReason);
+
+        ulong stageBoundary = ResourceGuard.ComputeCertPreEntryStageAccounting(8, true).TotalExplicitBytes;
+        var below = cert.Certify(a8, b8, 1, budget with { MaxExplicitFp64StageBytes = stageBoundary - 1 }, DataSourceKind.Synthetic, "stage-boundary");
+        var at = cert.Certify(a8, b8, 1, budget with { MaxExplicitFp64StageBytes = stageBoundary }, DataSourceKind.Synthetic, "stage-boundary");
+        Record("AccountedStageBoundary", "Round3",
+            below.Certification.Status == SpectrumCertificationStatus.RefusedResourceBudget && below.Certification.PublishedCount == 0 &&
+            at.Certification.Status == SpectrumCertificationStatus.CertifiedFullSpectrum && at.Certification.PublishedCount == 1,
+            $"budget={stageBoundary}, below={below.Certification.Status}, at={at.Certification.Status}");
+        foreach (ulong stageCap in new ulong[] { 9823, 9824, 10771 })
+        {
+            var env = cert.Certify(a8, b8, 1, budget with { MaxExplicitFp64StageBytes = stageCap },
+                DataSourceKind.Synthetic, "multi-matrix-budget");
+            Record($"LiveMatrices_{stageCap}", "Round3", env.Certification.Status == SpectrumCertificationStatus.RefusedResourceBudget &&
+                env.Certification.PublishedCount == 0 && env.Attempts.Count == 0, env.Certification.ReasonCode);
+        }
+        using (var client = new IsolatedNativeWorkerClient(nativeDir, budget))
+        {
+            var mismatch = client.Run(NativeOp.Dsygvd, 8, 8, new double[65], new double[63], budget.MaxWorkCapBytes, 1000);
+            Record("UnequalInputLengths", "Round3", mismatch.ReturnCode == (int)NativeReturnCode.CapacityOrBudgetError &&
+                client.LastLaunchTimeline is null && mismatch.OutputBuffer is null, $"rc={mismatch.ReturnCode}");
+        }
+        using (var client = new IsolatedNativeWorkerClient(nativeDir, budget with { MaxExplicitFp64StageBytes = 1024 }))
+        {
+            var query = client.Query(NativeOp.Dsygvd, 8, 8, budget.MaxWorkCapBytes);
+            Record("QueryAllocationBudget", "Round3", query.ReturnCode == (int)NativeReturnCode.CapacityOrBudgetError &&
+                client.ActiveWorkerPid is null, $"queryBytes={ResourceGuard.ComputeNativeQueryBytes(NativeOp.Dsygvd, 8)}, rc={query.ReturnCode}");
+        }
+        foreach (int mode in new[] { 40, 41, 31 })
+        {
+            using var client = new IsolatedNativeWorkerClient(faultDll, budget, requireManifest: false,
+                allowFaultFixture: true, extraEnv: new() { ["AS_G3_FAULT_MODE"] = mode.ToString() });
+            var capability = AbiAndCounterexampleSuite.BuildCapabilityRecord(client.CapabilityProbe()!, client.MemoryLimitMechanism, budget);
+            var verifier = new G3OnlineCertifier(client, capability);
+            using var witness = Process.GetProcessById(client.ActiveWorkerPid!.Value);
+            _ = witness.Handle;
+            if (mode == 31) client.ConfirmExit = _ => false;
+            var envelope = verifier.Certify(a8, b8, 1, budget with { SingleFp64TimeoutMs = 100 },
+                DataSourceKind.Synthetic, "native-fault");
+            var timeline = client.LastCallTimeline;
+            bool passed = envelope.Certification.PublishedCount == 0 && envelope.Attempts.Count == 1;
+            if (mode == 40)
+                passed &= envelope.Certification.Status == SpectrumCertificationStatus.RefusedResourceBudget &&
+                    envelope.Attempts[0].AbiReturnCode == 4;
+            else
+                passed &= envelope.Certification.Status == SpectrumCertificationStatus.RefusedTimeout &&
+                    witness.WaitForExit(0) && timeline?.WorkerReaped == (mode == 41);
+            if (mode == 31)
+            {
+                var next = verifier.Certify(a8, b8, 1, budget, DataSourceKind.Synthetic, "quarantine");
+                passed &= next.Certification.PublishedCount == 0 && client.ActiveWorkerPid is null;
+            }
+            Record($"NativeFault_{mode}", "Round3", passed, envelope.Certification.ReasonCode,
+                new { witness.Id, exited = witness.HasExited, timeline, envelope.Attempts, envelope.Certification.PublishedCount });
+        }
+        using (var canary = new System.IO.Pipes.AnonymousPipeServerStream(System.IO.Pipes.PipeDirection.In,
+            HandleInheritability.Inheritable))
+        using (var first = new IsolatedNativeWorkerClient(nativeDir, budget))
+        using (var second = new IsolatedNativeWorkerClient(nativeDir, budget))
+        {
+            Parallel.Invoke(() => first.CapabilityProbe(), () => second.CapabilityProbe());
+            canary.DisposeLocalCopyOfClientHandle();
+            var eof = Task.Run(canary.ReadByte);
+            bool isolated = eof.Wait(1000) && eof.Result == -1;
+            Record("ConcurrentHandleIsolation", "Round3", isolated,
+                $"eofWithBothWorkersAlive={isolated}, pids={first.ActiveWorkerPid},{second.ActiveWorkerPid}");
+        }
+
+        // --- R3: Order-8 Process Startup Peak (32,768 B cap vs 256 MiB control & live kernel enforcement) ---
+        {
+            ulong cap256 = 256UL << 20;
+            var e256 = cert.Certify(a8, b8, 1, budget with { MaxWorkerTreePeakBytes = cap256 }, DataSourceKind.Synthetic, "R3_ctrl_256MiB");
+            var tl256 = worker.LastLaunchTimeline;
+            var job256 = ReadKernelJobInfo(worker);
+            bool ok256 = e256.Certification.Status == SpectrumCertificationStatus.CertifiedFullSpectrum &&
+                e256.Certification.PublishedCount == 1 &&
+                tl256 is not null && tl256.ProcessCreated && tl256.AssignedBeforeResume &&
+                tl256.KernelReadbackJobLimitBytes == cap256 &&
+                tl256.KernelReadbackLimitFlags == 0x2200U &&
+                e256.Certification.WorkerPeakJobCommitBytes <= (long)cap256;
+
+            Record("R3_01_Order8Control256MiBBoundBeforeResume", "R3", ok256,
+                $"status={e256.Certification.Status}, pub={e256.Certification.PublishedCount}, assignedBeforeResume={tl256?.AssignedBeforeResume}, kernelLimit={tl256?.KernelReadbackJobLimitBytes}B, peakJob={e256.Certification.WorkerPeakJobCommitBytes}B, peakWS={e256.Certification.WorkerPeakWorkingSetBytes}B",
+                new
+                {
+                    status = e256.Certification.Status.ToString(),
+                    e256.Certification.PublishedCount,
+                    workerPeakJobCommitBytes = e256.Certification.WorkerPeakJobCommitBytes,
+                    workerPeakWorkingSetBytes = e256.Certification.WorkerPeakWorkingSetBytes,
+                    launchTimeline = tl256,
+                    kernelJobReadback = job256
+                });
+
+            // Immediately run 32,768 B on the SAME client (previously holding 256 MiB worker) -> MUST tear down wider worker & refuse pre-launch!
+            var e32k = cert.Certify(a8, b8, 1, budget with { MaxWorkerTreePeakBytes = 32768 }, DataSourceKind.Synthetic, "R3_witness_32768B");
+            var tl32k = worker.LastLaunchTimeline;
+            var job32k = ReadKernelJobInfo(worker);
+            bool ok32k = e32k.Certification.Status == SpectrumCertificationStatus.RefusedResourceBudget &&
+                e32k.Certification.PublishedCount == 0 &&
+                e32k.Certification.WorkerPeakJobCommitBytes == 0 &&
+                e32k.Certification.WorkerPeakWorkingSetBytes == 0 &&
+                tl32k is not null && !tl32k.ProcessCreated && tl32k.RefusedPreLaunch &&
+                job32k is null;
+
+            Record("R3_02_Order8Impossible32768BRefusedPreLaunchNoInheritance", "R3", ok32k,
+                $"status={e32k.Certification.Status}, pub={e32k.Certification.PublishedCount}, processCreated={tl32k?.ProcessCreated}, peakJob={e32k.Certification.WorkerPeakJobCommitBytes}B<=32768B, cachedJobAfter={job32k is not null}, reason={e32k.Certification.ReasonCode}",
+                new
+                {
+                    status = e32k.Certification.Status.ToString(),
+                    e32k.Certification.PublishedCount,
+                    workerPeakJobCommitBytes = e32k.Certification.WorkerPeakJobCommitBytes,
+                    workerPeakWorkingSetBytes = e32k.Certification.WorkerPeakWorkingSetBytes,
+                    launchTimeline = tl32k,
+                    kernelJobReadback = job32k,
+                    e32k.Certification.ReasonCode
+                });
+
+            // Cold fresh client (no prior probe) with 32,768 B -> STILL refused pre-launch!
+            using var coldClient = new IsolatedNativeWorkerClient(nativeDir, budget);
+            var coldCert = new G3OnlineCertifier(coldClient, cap);
+            var eCold32k = coldCert.Certify(a8, b8, 1, budget with { MaxWorkerTreePeakBytes = 32768 }, DataSourceKind.Synthetic, "R3_cold_32768B");
+            var tlCold = coldClient.LastLaunchTimeline;
+            Record("R3_03_Order8Cold32768BRefusedPreLaunch", "R3",
+                eCold32k.Certification.Status == SpectrumCertificationStatus.RefusedResourceBudget &&
+                eCold32k.Certification.PublishedCount == 0 &&
+                eCold32k.Certification.WorkerPeakJobCommitBytes == 0 &&
+                tlCold is not null && !tlCold.ProcessCreated && tlCold.RefusedPreLaunch,
+                $"status={eCold32k.Certification.Status}, pub={eCold32k.Certification.PublishedCount}, processCreated={tlCold?.ProcessCreated}, estimate={tlCold?.PreLaunchEstimateBytes}B, peakJob={eCold32k.Certification.WorkerPeakJobCommitBytes}B",
+                new { launchTimeline = tlCold, eCold32k.Certification.WorkerPeakJobCommitBytes, eCold32k.Certification.ReasonCode });
+
+            // Verify the kernel limit readback and record working set and Job commit separately.
+            ulong cap16MiB = 16UL << 20;
+            var e16m = cert.Certify(a8, b8, 1, budget with { MaxWorkerTreePeakBytes = cap16MiB }, DataSourceKind.Synthetic, "R3_kernel_enforce_16MiB");
+            var tl16m = worker.LastLaunchTimeline;
+            bool ok16m = e16m.Certification.Status == SpectrumCertificationStatus.RefusedResourceBudget &&
+                e16m.Certification.PublishedCount == 0 &&
+                e16m.Certification.WorkerPeakJobCommitBytes <= (long)cap16MiB &&
+                tl16m is not null && tl16m.ProcessCreated && tl16m.AssignedBeforeResume &&
+                tl16m.KernelReadbackJobLimitBytes == cap16MiB;
+            Record("R3_04_Order8Intermediate16MiBKernelJobEnforced", "R3", ok16m,
+                $"status={e16m.Certification.Status}, pub={e16m.Certification.PublishedCount}, assignedBeforeResume={tl16m?.AssignedBeforeResume}, kernelLimit={tl16m?.KernelReadbackJobLimitBytes}B, peakJob={e16m.Certification.WorkerPeakJobCommitBytes}B<={cap16MiB}B, reason={e16m.Certification.ReasonCode}",
+                new
+                {
+                    status = e16m.Certification.Status.ToString(),
+                    e16m.Certification.PublishedCount,
+                    workerPeakJobCommitBytes = e16m.Certification.WorkerPeakJobCommitBytes,
+                    workerPeakWorkingSetBytes = e16m.Certification.WorkerPeakWorkingSetBytes,
+                    launchTimeline = tl16m,
+                    e16m.Certification.ReasonCode
+                });
+        }
+
+        // --- R4: 100 ms Single Native Call Timeout (Fault Mode 31 + 0/1 ms + Cancel + Healthy Recovery) ---
+        {
+            var faultBudget = budget with { SingleFp64TimeoutMs = 100, FullPairTimeoutMs = 18000 };
+            using var slowWorker = new IsolatedNativeWorkerClient(
+                faultDll, faultBudget, requireManifest: false, allowFaultFixture: true,
+                extraEnv: new() { ["AS_G3_FAULT_MODE"] = "31" });
+            var faultCap = AbiAndCounterexampleSuite.BuildCapabilityRecord(slowWorker.CapabilityProbe()!, slowWorker.MemoryLimitMechanism, faultBudget);
+            var slowCert = new G3OnlineCertifier(slowWorker, faultCap);
+
+            var swSlow = Stopwatch.StartNew();
+            var eSlow = slowCert.Certify(a8, b8, 1, faultBudget, DataSourceKind.Synthetic, "R4_fault31_100ms");
+            swSlow.Stop();
+            var slowTl = slowWorker.LastCallTimeline;
+            var slowJobAfter = ReadKernelJobInfo(slowWorker);
+
+            bool okR4Main = eSlow.Certification.Status == SpectrumCertificationStatus.RefusedTimeout &&
+                eSlow.Certification.PublishedCount == 0 &&
+                swSlow.Elapsed.TotalMilliseconds < 1500.0 &&
+                eSlow.Attempts.Count == 1 &&
+                eSlow.Attempts[0].MethodId == "DSYGVD" &&
+                eSlow.Attempts[0].Outcome == "Timeout" &&
+                slowTl is not null && slowTl.NativeInvocationCount == 1 && slowTl.SingleStageTimedOut &&
+                slowTl.WorkerTerminated && slowTl.WorkerReaped &&
+                slowJobAfter is null;
+
+            Record("R4_01_FaultMode31SingleTimeout100msNoEscalation", "R4", okR4Main,
+                $"status={eSlow.Certification.Status}, pub={eSlow.Certification.PublishedCount}, wallMs={swSlow.Elapsed.TotalMilliseconds:F1}ms, attempts={eSlow.Attempts.Count} ({eSlow.Attempts.FirstOrDefault()?.MethodId}:{eSlow.Attempts.FirstOrDefault()?.Outcome}), nativeCalls={slowTl?.NativeInvocationCount}, reaped={slowTl?.WorkerReaped}",
+                new
+                {
+                    status = eSlow.Certification.Status.ToString(),
+                    eSlow.Certification.PublishedCount,
+                    wallMs = swSlow.Elapsed.TotalMilliseconds,
+                    eSlow.Certification.ReasonCode,
+                    attempts = eSlow.Attempts,
+                    supervisionTimeline = slowTl,
+                    kernelJobAfterReap = slowJobAfter
+                });
+
+            {
+                var (mk, mg, mreq) = MatV5Reader.ReadBlindPencilFromMat(Path.Combine(g2Archive!, "in", "len_100.mat"));
+                var eZero = cert.Certify(mk, mg, mreq, budget with { SingleFp64TimeoutMs = 0 }, DataSourceKind.FrozenMatlab, "R4_len100_0ms");
+                Record("R4_02_SingleNativeTimeoutZeroMs", "R4",
+                    eZero.Certification.Status == SpectrumCertificationStatus.RefusedTimeout && eZero.Certification.PublishedCount == 0 &&
+                    eZero.Attempts.Count == 1 && eZero.Attempts[0].Outcome == "Timeout",
+                    $"status={eZero.Certification.Status}, pub={eZero.Certification.PublishedCount}, attempts={eZero.Attempts.Count}, calls={worker.LastCallTimeline?.NativeInvocationCount}",
+                    new { status = eZero.Certification.Status.ToString(), eZero.Certification.PublishedCount, eZero.Attempts, timeline = worker.LastCallTimeline });
+
+                var eOne = cert.Certify(mk, mg, mreq, budget with { SingleFp64TimeoutMs = 1 }, DataSourceKind.FrozenMatlab, "R4_len100_1ms");
+                Record("R4_03_SingleNativeTimeoutOneMs", "R4",
+                    eOne.Certification.Status == SpectrumCertificationStatus.RefusedTimeout && eOne.Certification.PublishedCount == 0 &&
+                    eOne.Attempts.Count >= 1 && eOne.Attempts[^1].Outcome == "Timeout" &&
+                    eOne.Attempts.All(a => a.Tier <= CertificationTier.Tier2HomogeneousQzOnline),
+                    $"status={eOne.Certification.Status}, pub={eOne.Certification.PublishedCount}, attempts={eOne.Attempts.Count} (last={eOne.Attempts.LastOrDefault()?.MethodId}:{eOne.Attempts.LastOrDefault()?.Outcome}), calls={worker.LastCallTimeline?.NativeInvocationCount}",
+                    new { status = eOne.Certification.Status.ToString(), eOne.Certification.PublishedCount, eOne.Attempts, timeline = worker.LastCallTimeline });
+            }
+
+            // Pre-cancel, expired batch, in-flight cancel, in-flight batch cutoff, and healthy recovery
+            var ePreCan = cert.Certify(a8, b8, 1, budget, DataSourceKind.Synthetic, "R4_pre_cancel", ct: new CancellationToken(true));
+            var eExpBatch = cert.Certify(a8, b8, 1, budget, DataSourceKind.Synthetic, "R4_expired_batch", "runtime", false, null, null, null, DateTime.UtcNow.AddSeconds(-1));
+            bool okCtrl = ePreCan.Certification.Status == SpectrumCertificationStatus.Cancelled && ePreCan.Certification.PublishedCount == 0 &&
+                eExpBatch.Certification.Status == SpectrumCertificationStatus.RefusedTimeout && eExpBatch.Certification.PublishedCount == 0;
+            Record("R4_04_PreCancelAndExpiredBatch", "R4", okCtrl,
+                $"preCancel={ePreCan.Certification.Status}(pub={ePreCan.Certification.PublishedCount}); expiredBatch={eExpBatch.Certification.Status}(pub={eExpBatch.Certification.PublishedCount})");
+
+            {
+                var (hk, hg, hreq) = MatV5Reader.ReadBlindPencilFromMat(Path.Combine(g2Archive!, "in", "raw_ssPureBending1kNmL3000mmM123.mat"));
+                using var ctsInFlight = new CancellationTokenSource(250);
+                var swCan = Stopwatch.StartNew();
+                var eCan = cert.Certify(hk, hg, hreq, budget, DataSourceKind.FrozenMatlab, "R4_inflight_cancel", ct: ctsInFlight.Token);
+                swCan.Stop();
+                var swCut = Stopwatch.StartNew();
+                var eCut = cert.Certify(hk, hg, hreq, budget, DataSourceKind.FrozenMatlab, "R4_inflight_batch_cutoff", "runtime", false, null, null, null, DateTime.UtcNow.AddMilliseconds(250));
+                swCut.Stop();
+                Record("R4_05_InFlightCancelAndBatchCutoff", "R4",
+                    eCan.Certification.Status == SpectrumCertificationStatus.Cancelled && eCan.Certification.PublishedCount == 0 && swCan.Elapsed.TotalMilliseconds < 1500.0 &&
+                    eCut.Certification.Status == SpectrumCertificationStatus.RefusedTimeout && eCut.Certification.PublishedCount == 0 && swCut.Elapsed.TotalMilliseconds < 1500.0,
+                    $"inFlightCancel={eCan.Certification.Status}({swCan.Elapsed.TotalMilliseconds:F1}ms,pub=0); inFlightBatch={eCut.Certification.Status}({swCut.Elapsed.TotalMilliseconds:F1}ms,pub=0)");
+            }
+
+            var eRec = cert.Certify(a8, b8, 1, budget, DataSourceKind.Synthetic, "R4_healthy_recovery");
+            Record("R4_06_HealthyRecoveryAfterTimeoutsAndRefusals", "R4",
+                eRec.Certification.Status == SpectrumCertificationStatus.CertifiedFullSpectrum && eRec.Certification.PublishedCount == 1,
+                $"status={eRec.Certification.Status}, pub={eRec.Certification.PublishedCount}, peakJob={eRec.Certification.WorkerPeakJobCommitBytes}B, peakWS={eRec.Certification.WorkerPeakWorkingSetBytes}B",
+                new
+                {
+                    status = eRec.Certification.Status.ToString(),
+                    eRec.Certification.PublishedCount,
+                    eRec.Certification.WorkerPeakJobCommitBytes,
+                    eRec.Certification.WorkerPeakWorkingSetBytes,
+                    launchTimeline = worker.LastLaunchTimeline
+                });
+        }
+
+        if (outstanding.Count != 0)
+        {
+            failed += outstanding.Count;
+            Console.Error.WriteLine($"NotRun: {string.Join(", ", outstanding)}");
+        }
+        Console.WriteLine($"RESOURCE GUARD SUITE SUMMARY: {results.Count - failed}/{results.Count} passed, {failed} failed.");
+        if (!string.IsNullOrWhiteSpace(outDir))
+        {
+            Directory.CreateDirectory(outDir);
+            File.WriteAllText(
+                Path.Combine(outDir, "resource_guard_suite.json"),
+                JsonSerializer.Serialize(new
+                {
+                    passed = results.Count - failed,
+                    failed,
+                    total = results.Count,
+                    nativeBinaryPath = probe.ResolvedFullPath,
+                    nativeBinarySha256 = probe.ActualSha256,
+                    nativeBinaryBytes = probe.ByteLength,
+                    rid = probe.Rid,
+                    cases = results
+                }, JsonOpts));
+        }
+        return failed == 0 ? 0 : 1;
     }
 
     private static string FormatG3RCsvRow(string name, InputProvenanceRecord p, SpectrumCertificationRecord c)

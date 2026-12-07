@@ -6,7 +6,11 @@
 - 输入需求及 A 的接口发现。依据[架构](../02-architecture.md)、[移植](../03-port.md)、[三维](../04-visualization.md)、[契约](../05-contracts.md)、[验收](../06-validation.md)与[风险](../08-risks.md)。
 - 交付三项目、公共类型和架构决策。
 - 只允许修改 根目录的 Animusphere.slnx、global.json、Directory.Build.props、Directory.Packages.props、NuGet.Config、.gitignore、.gitattributes、三项目的 .csproj 与包锁、src/Animusphere.Cufsm/Engineering、src/Animusphere.Cufsm/Contracts、src/Animusphere.Desktop/Bootstrap、.github/workflows、docs/adr、tests/Animusphere.Cufsm.Tests/B、docs/tasks/B。其他路径只读。
-- 验收要求为三平台运行契约断言，核心依赖检查通过，冻结单位与映射。缺少依赖或平台的部分必须报告受阻。
+- 架构任务保留三平台契约断言和 CI，核心依赖检查通过，冻结单位与映射。当前 Windows x64 生产签署以本页生产准入边界为准。
+
+## 当前生产准入边界
+
+Windows x64 是当前唯一主交付 RID。生产准入须取得 Windows x64 的完整 N2 数值、资源安全与拒绝证据，核准该 RID 的原生装载、ABI、供应链、许可、哈希与离线部署，按实际模型及工况签署。其他 RID 各自取证后另签。Windows 加载与资源监督通过平台接口隔离，保留原生后端、依赖和资源监督的替换能力。[平台策略](../adr/ADR-0010-p3.md)
 
 ## 新会话执行指令
 
