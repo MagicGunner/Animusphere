@@ -30,7 +30,8 @@ public enum SpectrumCertificationStatus
     RefusedMathematical = 4,
     RefusedResourceBudget = 5,
     RefusedTimeout = 6,
-    Cancelled = 7
+    Cancelled = 7,
+    RefusedNativeAllocation = 8
 }
 
 public enum InputSymmetryClassification
@@ -155,7 +156,15 @@ public sealed record SolverAttemptRecord(
     long WorkerPeakBytes,
     int? AbiReturnCode,
     int? LapackInfo,
-    string? NextStepBasis);
+    string? NextStepBasis)
+{
+    public NativeFailureDiagnostic? NativeFailure { get; init; }
+}
+
+public sealed record NativeFailureDiagnostic(
+    string Stage, NativeOp Operation, int Order, ulong StageBudgetBytes,
+    ulong WorkspaceBudgetBytes, ulong ProcessBudgetBytes, ulong QueriedWorkspaceBytes,
+    ulong? FailedAllocationGrantedBytes, ulong? FailedAllocationRequestedBytes);
 
 public sealed record LdlInertiaCheckRecord(
     int BlockId,

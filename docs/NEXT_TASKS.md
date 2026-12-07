@@ -1,6 +1,12 @@
 # 双线任务分配 · 2026-12-06
 
-## 当前签发 · G3-R Resource Guard 定点修复
+## 当前签发 · N2-R3 Windows x64 独立验收
+
+总控正式授权 **N2-R3** 在既有独立 `codex/n2` 工作树开展第三轮 Windows x64 验收。验收基线 `p3-b-n-r3` = `a88206665a3943b1437b34297bd566363a96cead`。受测开发提交 `230baa09e08ce9558aecd161b09be7abccb692ea`，直接父提交 `cd0f5b2d056e97c63ade258f709d9a055961ba7e`，均已核对。签发范围是独立复验，B 生产准入、K 及安全锁继续等待。
+
+[第三轮授权与验收清单](agents/N2.md#n2-r3-windows-x64-第三轮授权) · [Resource Guard 任务书](agents/G3-R-RESOURCE-GUARD.md) · [平台策略](adr/ADR-0010-p3.md)
+
+## G3-R Resource Guard 定点修复签发记录
 
 N2 第二轮审查提交 `7b12819afa4c88a3d68f79f6c8f660a61004e361` 判定 Failed。192 对独立数值复核和四类数学修复已通过，剩余四项资源见证。仅签发 [G3-R Resource Guard 定点修复](agents/G3-R-RESOURCE-GUARD.md)，由 Antigravity / Gemini Pro High 在原 `D:/00-Code/Animusphere-Worktrees/Animusphere-g3-r`、`codex/g3-r` 执行，基线 `g3-r-resource-guard-base` = `b4ecf61192b071c847106e5798c4dfd0948f48c8`。任务书规定逐项门槛、白名单和交付。修复后另签完整 SHA 交原 N2 会话复验。B、K 和生产解锁继续等待。
 
@@ -30,7 +36,7 @@ G3-R 定点修复提交 `b4ecf61192b071c847106e5798c4dfd0948f48c8` 已通过交�
 
 Windows x64 是当前唯一主交付平台。G3-R 与 N2 须完成该 RID 的原有强制实测和资源专项。B 仅在 Windows x64 证据齐备后签署该 RID 及获准工况。Linux x64、macOS ARM64 分别如实登记 Blocked / NotRun，后续独立安排实机与原生资源验收。其环境缺口只影响各自准入。[平台决策](adr/ADR-0010-p3.md)
 
-执行顺序保持 G3-R 定点修复 → N2 独立复核 → B 生产准入 → K 普通 FSM 集成 → Windows x64 Alpha 3.1 首个自主计算版本。当前仅签发 G3-R Resource Guard 定点修复。N2 未通过时，生产计算入口继续锁定。
+执行顺序保持 G3-R 定点修复 → N2 独立复核 → B 生产准入 → K 普通 FSM 集成 → Windows x64 Alpha 3.1 首个自主计算版本。当前仅授权 N2-R3 Windows x64 独立验收。N2 未通过时，生产计算入口继续锁定。
 
 待 K 经审查后另签产品 SHA，按 [Alpha 3 桌面交付任务书](agents/ALPHA3-DELIVERY.md) 验收。首包在已签署开口轴压域内完成自定义截面编辑、自主组装和求解、进度与错误显示、曲线与三维联动、工程往返及导出，含独立 CUFSM 对照。后续按[批次路线](07-roadmap.md)逐项扩域。每个通过独立验收的计算阶段交付 Windows x64 EXE、完整运行目录、启动说明、测试报告及 SHA-256。依赖签署、人工桌面实跑和产品证据齐备后方可交付。
 

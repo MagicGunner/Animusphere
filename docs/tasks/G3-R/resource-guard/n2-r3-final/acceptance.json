@@ -1,0 +1,127 @@
+{
+  "baseline": "230baa09e08ce9558aecd161b09be7abccb692ea",
+  "platform": "win-x64",
+  "sdk": "10.0.115",
+  "exitCodes": {
+    "baselineObserver": 0,
+    "baselineTimeoutObserver": 0,
+    "firstAbiRun": 1,
+    "finalWitness": 0,
+    "resourceGuard": 0,
+    "fullReproduction": 0,
+    "directedTests": 0,
+    "compareEndpoints": 0
+  },
+  "newWitnesses": 16,
+  "resourceGuard": 28,
+  "releaseTests": 292,
+  "directedTests": {
+    "total": "59",
+    "executed": "59",
+    "passed": "59",
+    "failed": "0",
+    "error": "0",
+    "timeout": "0",
+    "aborted": "0",
+    "inconclusive": "0",
+    "passedButRunAborted": "0",
+    "notRunnable": "0",
+    "notExecuted": "0",
+    "disconnected": "0",
+    "warning": "0",
+    "completed": "0",
+    "inProgress": "0",
+    "pending": "0"
+  },
+  "audit": {
+    "blindnessAudit": {
+      "passed": true,
+      "checkedFiles": [
+        "ExactMath.cs",
+        "ExactInvolution.cs",
+        "DenseVerificationMath.cs",
+        "HighPrecisionCertifier.cs",
+        "OnlineCertifier.cs"
+      ]
+    },
+    "g2_179": {
+      "totalPairs": 179,
+      "inputSha256Matches": 179,
+      "exactCertifiedMatches": 167,
+      "exactInsufficientMatches": 7,
+      "exactGuardRefusalMatches": 5,
+      "remainingRefusals": [],
+      "falsePositives": [],
+      "countMismatches": [],
+      "worstPublishedRelErrVsG2Ref": 3.3913714481137447e-07,
+      "worstIsolated1MinusMac": 1.1799450305716164e-12,
+      "worstClusterPrincipalAngleRad": 6.17960449211179e-11,
+      "worstPublishedRightResidual": 3.532e-15,
+      "worstPublishedLeftResidual": 3.532e-15,
+      "worstIndependentOriginalResidual": 3.532187451045201e-15,
+      "totalBatchElapsedSeconds": 103.103,
+      "maxWorkerPeakWorkingSetBytes": 124649472,
+      "maxWorkerPeakJobCommitBytes": 225808384
+    },
+    "taskJ_raw10_plus_sym1": {
+      "rawCertifiedCount": 10,
+      "rawTotal": 10,
+      "separateSymContrastCertified": true,
+      "worstRelDiffVsCertR": 5.048035583300923e-08,
+      "worstPublishedRightResidual": 5.22e-15,
+      "worstPublishedLeftResidual": 5.22e-15,
+      "rawJBoxCCFullSpectrumRank": 96,
+      "rawJBoxCCFullSpectrumRightRes": 8.80563324086172e-16,
+      "rawJBoxCCFullSpectrumLeftRes": 8.80563324086172e-16,
+      "rawJBoxCCRawVsSymMaxRelDiff": 3.4391604577164037e-13
+    },
+    "cr_candidates_2": {
+      "certifiedCount": 2,
+      "cases": [
+        {
+          "name": "CR_ssUniformCompressionA200mm",
+          "published": 7,
+          "maxRelDiffVsCR": 4.414e-14,
+          "maxClusterAngleRad": 6.897e-14,
+          "maxPubRightRes": 1.915e-17,
+          "maxPubLeftRes": 1.919e-17
+        },
+        {
+          "name": "CR_ccUniformCompressionL3000mmM123",
+          "published": 7,
+          "maxRelDiffVsCR": 6.178e-13,
+          "maxClusterAngleRad": 4.169e-13,
+          "maxPubRightRes": 3.357e-18,
+          "maxPubLeftRes": 3.456e-18
+        }
+      ]
+    },
+    "abiAndCounterexamples33": {
+      "passed": 33,
+      "failed": 0,
+      "total": 33
+    },
+    "g3rBoundaryAndPrimitives": {
+      "passed": 16,
+      "failed": 0,
+      "total": 16
+    },
+    "exactRationalEndpoints": {
+      "totalChecked": 44164,
+      "clippedCount": 0
+    }
+  },
+  "endpoints": {
+    "envelopes": 192,
+    "endpoints": 44164,
+    "longerThan80": 9120,
+    "canonicalStreamSha256": "71350004a2c85c470a5dda57a802bd30c8f3528ce03582373439b8b9c6ae0298",
+    "matched": true
+  },
+  "assemblySha256": "d737aef187a4f15b08a3f9bbfc5ae1cfd63c11b3822b8855326b380f99b79a5a",
+  "solveFaultFixtureSha256": "aa96c1ec8b94d444d488058f6269cef89c4f9ca30493154a37fa8cbb359e72e7",
+  "evidenceManifest": "D:/00-Code/Animusphere-Evidence/G3-R-n2-r3-final/final-evidence-sha256.csv",
+  "evidenceManifestSha256": "6214b3a40bc08abba17229d408a56a051e37f8ce233075102200184beaffd767",
+  "independentRound4": "Pending",
+  "otherPlatforms": "NotRun"
+}

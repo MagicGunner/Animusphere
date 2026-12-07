@@ -1,0 +1,698 @@
+[
+  {
+    "id": "allocation-first",
+    "pass": true,
+    "evidence": {
+      "result": {
+        "status": "RefusedNativeAllocation",
+        "ReasonCode": "Block0Failed(NativeAllocFailed(Solve,Dsygvd))",
+        "PublishedCount": 0,
+        "PublishedLambdas": null
+      },
+      "last": {
+        "SequenceIndex": 1,
+        "BlockId": 0,
+        "BlockOrder": 8,
+        "Tier": 1,
+        "MethodId": "DSYGVD",
+        "OptionsDescription": "Solve",
+        "SelectionRuleVersion": "ADR0007-CERTR-Tiered-v2",
+        "Outcome": "Refused",
+        "ReasonCode": "NativeAllocFailed(Solve,Dsygvd)",
+        "ElapsedMilliseconds": 8.371,
+        "WorkspaceBytes": 1856,
+        "WorkerPeakBytes": 34361344,
+        "AbiReturnCode": 4,
+        "LapackInfo": -2147483648,
+        "NextStepBasis": null,
+        "NativeFailure": {
+          "Stage": "Solve",
+          "Operation": 1,
+          "Order": 8,
+          "StageBudgetBytes": 33554432,
+          "WorkspaceBudgetBytes": 16777216,
+          "ProcessBudgetBytes": 536870912,
+          "QueriedWorkspaceBytes": 1856,
+          "FailedAllocationGrantedBytes": 0,
+          "FailedAllocationRequestedBytes": null
+        }
+      },
+      "calls": "1,8,4",
+      "fixtureHeapLimitBytes": 65536,
+      "fixtureRequestedBytes": 131072
+    }
+  },
+  {
+    "id": "allocation-second",
+    "pass": true,
+    "evidence": {
+      "result": {
+        "status": "RefusedNativeAllocation",
+        "ReasonCode": "Block0Failed(NativeAllocFailed(Solve,DggevxN))",
+        "PublishedCount": 0,
+        "PublishedLambdas": null
+      },
+      "last": {
+        "SequenceIndex": 2,
+        "BlockId": 0,
+        "BlockOrder": 8,
+        "Tier": 2,
+        "MethodId": "DGGEVX-N",
+        "OptionsDescription": "Solve",
+        "SelectionRuleVersion": "ADR0007-CERTR-Tiered-v2",
+        "Outcome": "Refused",
+        "ReasonCode": "NativeAllocFailed(Solve,DggevxN)",
+        "ElapsedMilliseconds": 5.2794,
+        "WorkspaceBytes": 1792,
+        "WorkerPeakBytes": 34410496,
+        "AbiReturnCode": 4,
+        "LapackInfo": -2147483648,
+        "NextStepBasis": null,
+        "NativeFailure": {
+          "Stage": "Solve",
+          "Operation": 2,
+          "Order": 8,
+          "StageBudgetBytes": 33554432,
+          "WorkspaceBudgetBytes": 16777216,
+          "ProcessBudgetBytes": 536870912,
+          "QueriedWorkspaceBytes": 1792,
+          "FailedAllocationGrantedBytes": 0,
+          "FailedAllocationRequestedBytes": null
+        }
+      },
+      "calls": "1,8,6;2,8,4",
+      "fixtureHeapLimitBytes": 65536,
+      "fixtureRequestedBytes": 131072
+    }
+  },
+  {
+    "id": "allocation-subblock",
+    "pass": true,
+    "evidence": {
+      "result": {
+        "status": "RefusedNativeAllocation",
+        "ReasonCode": "Block0Failed(NativeAllocFailed(Solve,Dsygvd))",
+        "PublishedCount": 0,
+        "PublishedLambdas": null
+      },
+      "last": {
+        "SequenceIndex": 3,
+        "BlockId": 0,
+        "BlockOrder": 4,
+        "Tier": 6,
+        "MethodId": "DSYGVD",
+        "OptionsDescription": "Solve",
+        "SelectionRuleVersion": "ADR0007-CERTR-Tiered-v2",
+        "Outcome": "Refused",
+        "ReasonCode": "NativeAllocFailed(Solve,Dsygvd)",
+        "ElapsedMilliseconds": 5.7838,
+        "WorkspaceBytes": 768,
+        "WorkerPeakBytes": 34926592,
+        "AbiReturnCode": 4,
+        "LapackInfo": -2147483648,
+        "NextStepBasis": null,
+        "NativeFailure": {
+          "Stage": "Solve",
+          "Operation": 1,
+          "Order": 4,
+          "StageBudgetBytes": 33554432,
+          "WorkspaceBudgetBytes": 16777216,
+          "ProcessBudgetBytes": 536870912,
+          "QueriedWorkspaceBytes": 768,
+          "FailedAllocationGrantedBytes": 0,
+          "FailedAllocationRequestedBytes": null
+        }
+      },
+      "calls": "1,8,6;2,8,6;1,4,4",
+      "fixtureHeapLimitBytes": 65536,
+      "fixtureRequestedBytes": 131072
+    }
+  },
+  {
+    "id": "no-partial-publication",
+    "pass": true,
+    "evidence": {
+      "result": {
+        "status": "RefusedNativeAllocation",
+        "ReasonCode": "Block1Failed(NativeAllocFailed(Solve,Dsygvd))",
+        "PublishedCount": 0,
+        "PublishedLambdas": null
+      },
+      "Attempts": [
+        {
+          "SequenceIndex": 1,
+          "BlockId": 0,
+          "BlockOrder": 1,
+          "Tier": 1,
+          "MethodId": "ExactScalar1x1",
+          "OptionsDescription": "ExactRationalRatio",
+          "SelectionRuleVersion": "ADR0007-CERTR-Tiered-v2",
+          "Outcome": "Certified",
+          "ReasonCode": "ExactScalar",
+          "ElapsedMilliseconds": 2.5005,
+          "WorkspaceBytes": 0,
+          "WorkerPeakBytes": 0,
+          "AbiReturnCode": null,
+          "LapackInfo": null,
+          "NextStepBasis": null,
+          "NativeFailure": null
+        },
+        {
+          "SequenceIndex": 2,
+          "BlockId": 1,
+          "BlockOrder": 8,
+          "Tier": 1,
+          "MethodId": "DSYGVD",
+          "OptionsDescription": "Solve",
+          "SelectionRuleVersion": "ADR0007-CERTR-Tiered-v2",
+          "Outcome": "Refused",
+          "ReasonCode": "NativeAllocFailed(Solve,Dsygvd)",
+          "ElapsedMilliseconds": 7.1489,
+          "WorkspaceBytes": 1856,
+          "WorkerPeakBytes": 34590720,
+          "AbiReturnCode": 4,
+          "LapackInfo": -2147483648,
+          "NextStepBasis": null,
+          "NativeFailure": {
+            "Stage": "Solve",
+            "Operation": 1,
+            "Order": 8,
+            "StageBudgetBytes": 33554432,
+            "WorkspaceBudgetBytes": 16777216,
+            "ProcessBudgetBytes": 536870912,
+            "QueriedWorkspaceBytes": 1856,
+            "FailedAllocationGrantedBytes": 0,
+            "FailedAllocationRequestedBytes": null
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "job-switch-unconfirmed-exit",
+    "pass": true,
+    "evidence": {
+      "Id": 29952,
+      "switchLimit": {
+        "status": "RefusedResourceBudget",
+        "ReasonCode": "WorkerStartFailed(InvalidOperationException)",
+        "PublishedCount": 0,
+        "PublishedLambdas": null
+      },
+      "retry": {
+        "status": "RefusedGuard",
+        "ReasonCode": "CertificationQuarantined",
+        "PublishedCount": 0,
+        "PublishedLambdas": null
+      },
+      "blocked": true,
+      "recovered": true
+    }
+  },
+  {
+    "id": "same-certifier-timeout-0",
+    "pass": true,
+    "evidence": {
+      "Id": 37432,
+      "exited": true,
+      "timeline": {
+        "NativeInvocationCount": 1,
+        "FirstOpCode": 1,
+        "FirstOrder": 8,
+        "StageTimeoutMs": 100,
+        "TimedOut": true,
+        "SingleStageTimedOut": true,
+        "Cancelled": false,
+        "WorkerTerminated": false,
+        "WorkerReaped": false,
+        "T0CallStartMs": 0,
+        "T1FirstNativeStageBeginMs": 70.674,
+        "T2DeadlineTriggeredMs": 177.1987,
+        "T3WorkerTerminatedMs": null,
+        "T4WorkerReapedMs": null,
+        "Detail": "SingleNativeStageTimeout(op=Dsygvd,n=8,timeoutMs=100,calls=1)"
+      },
+      "timeout": {
+        "status": "RefusedTimeout",
+        "ReasonCode": "SingleNativeStageTimeout(op=Dsygvd,n=8,timeoutMs=100,calls=1)",
+        "PublishedCount": 0,
+        "PublishedLambdas": null
+      },
+      "scalarRetry": {
+        "status": "RefusedGuard",
+        "ReasonCode": "CertificationQuarantined",
+        "PublishedCount": 0,
+        "PublishedLambdas": null
+      },
+      "matrixRetry": {
+        "status": "RefusedGuard",
+        "ReasonCode": "CertificationQuarantined",
+        "PublishedCount": 0,
+        "PublishedLambdas": null
+      },
+      "cannotRecover": true,
+      "accountingRejected": true,
+      "recovered": true,
+      "healthy": {
+        "status": "CertifiedFullSpectrum",
+        "ReasonCode": "Certified(ExactScalar1x1)",
+        "PublishedCount": 1,
+        "PublishedLambdas": [
+          1
+        ]
+      }
+    }
+  },
+  {
+    "id": "same-certifier-timeout-1",
+    "pass": true,
+    "evidence": {
+      "Id": 2564,
+      "exited": true,
+      "timeline": {
+        "NativeInvocationCount": 1,
+        "FirstOpCode": 1,
+        "FirstOrder": 8,
+        "StageTimeoutMs": 100,
+        "TimedOut": true,
+        "SingleStageTimedOut": true,
+        "Cancelled": false,
+        "WorkerTerminated": true,
+        "WorkerReaped": true,
+        "T0CallStartMs": 0,
+        "T1FirstNativeStageBeginMs": 70.0848,
+        "T2DeadlineTriggeredMs": 176.1681,
+        "T3WorkerTerminatedMs": 193.6169,
+        "T4WorkerReapedMs": 206.4971,
+        "Detail": "SingleNativeStageTimeout(op=Dsygvd,n=8,timeoutMs=100,calls=1)"
+      },
+      "timeout": {
+        "status": "RefusedTimeout",
+        "ReasonCode": "SingleNativeStageTimeout(op=Dsygvd,n=8,timeoutMs=100,calls=1)",
+        "PublishedCount": 0,
+        "PublishedLambdas": null
+      },
+      "scalarRetry": {
+        "status": "RefusedGuard",
+        "ReasonCode": "CertificationQuarantined",
+        "PublishedCount": 0,
+        "PublishedLambdas": null
+      },
+      "matrixRetry": {
+        "status": "RefusedGuard",
+        "ReasonCode": "CertificationQuarantined",
+        "PublishedCount": 0,
+        "PublishedLambdas": null
+      },
+      "cannotRecover": true,
+      "accountingRejected": true,
+      "recovered": true,
+      "healthy": {
+        "status": "CertifiedFullSpectrum",
+        "ReasonCode": "Certified(ExactScalar1x1)",
+        "PublishedCount": 1,
+        "PublishedLambdas": [
+          1
+        ]
+      }
+    }
+  },
+  {
+    "id": "same-certifier-timeout-2",
+    "pass": true,
+    "evidence": {
+      "Id": 43452,
+      "exited": true,
+      "timeline": {
+        "NativeInvocationCount": 1,
+        "FirstOpCode": 1,
+        "FirstOrder": 8,
+        "StageTimeoutMs": 100,
+        "TimedOut": true,
+        "SingleStageTimedOut": true,
+        "Cancelled": false,
+        "WorkerTerminated": false,
+        "WorkerReaped": false,
+        "T0CallStartMs": 0,
+        "T1FirstNativeStageBeginMs": 73.561,
+        "T2DeadlineTriggeredMs": 178.5548,
+        "T3WorkerTerminatedMs": null,
+        "T4WorkerReapedMs": null,
+        "Detail": "SingleNativeStageTimeout(op=Dsygvd,n=8,timeoutMs=100,calls=1)"
+      },
+      "timeout": {
+        "status": "RefusedTimeout",
+        "ReasonCode": "SingleNativeStageTimeout(op=Dsygvd,n=8,timeoutMs=100,calls=1)",
+        "PublishedCount": 0,
+        "PublishedLambdas": null
+      },
+      "scalarRetry": {
+        "status": "RefusedGuard",
+        "ReasonCode": "CertificationQuarantined",
+        "PublishedCount": 0,
+        "PublishedLambdas": null
+      },
+      "matrixRetry": {
+        "status": "RefusedGuard",
+        "ReasonCode": "CertificationQuarantined",
+        "PublishedCount": 0,
+        "PublishedLambdas": null
+      },
+      "cannotRecover": true,
+      "accountingRejected": true,
+      "recovered": true,
+      "healthy": {
+        "status": "CertifiedFullSpectrum",
+        "ReasonCode": "Certified(ExactScalar1x1)",
+        "PublishedCount": 1,
+        "PublishedLambdas": [
+          1
+        ]
+      }
+    }
+  },
+  {
+    "id": "same-certifier-timeout-3",
+    "pass": true,
+    "evidence": {
+      "Id": 48620,
+      "exited": true,
+      "timeline": {
+        "NativeInvocationCount": 1,
+        "FirstOpCode": 1,
+        "FirstOrder": 8,
+        "StageTimeoutMs": 100,
+        "TimedOut": true,
+        "SingleStageTimedOut": true,
+        "Cancelled": false,
+        "WorkerTerminated": true,
+        "WorkerReaped": true,
+        "T0CallStartMs": 0,
+        "T1FirstNativeStageBeginMs": 70.973,
+        "T2DeadlineTriggeredMs": 172.4054,
+        "T3WorkerTerminatedMs": 190.0146,
+        "T4WorkerReapedMs": 203.0759,
+        "Detail": "SingleNativeStageTimeout(op=Dsygvd,n=8,timeoutMs=100,calls=1)"
+      },
+      "timeout": {
+        "status": "RefusedTimeout",
+        "ReasonCode": "SingleNativeStageTimeout(op=Dsygvd,n=8,timeoutMs=100,calls=1)",
+        "PublishedCount": 0,
+        "PublishedLambdas": null
+      },
+      "scalarRetry": {
+        "status": "RefusedGuard",
+        "ReasonCode": "CertificationQuarantined",
+        "PublishedCount": 0,
+        "PublishedLambdas": null
+      },
+      "matrixRetry": {
+        "status": "RefusedGuard",
+        "ReasonCode": "CertificationQuarantined",
+        "PublishedCount": 0,
+        "PublishedLambdas": null
+      },
+      "cannotRecover": true,
+      "accountingRejected": true,
+      "recovered": true,
+      "healthy": {
+        "status": "CertifiedFullSpectrum",
+        "ReasonCode": "Certified(ExactScalar1x1)",
+        "PublishedCount": 1,
+        "PublishedLambdas": [
+          1
+        ]
+      }
+    }
+  },
+  {
+    "id": "same-certifier-timeout-4",
+    "pass": true,
+    "evidence": {
+      "Id": 31164,
+      "exited": true,
+      "timeline": {
+        "NativeInvocationCount": 1,
+        "FirstOpCode": 1,
+        "FirstOrder": 8,
+        "StageTimeoutMs": 100,
+        "TimedOut": true,
+        "SingleStageTimedOut": true,
+        "Cancelled": false,
+        "WorkerTerminated": false,
+        "WorkerReaped": false,
+        "T0CallStartMs": 0,
+        "T1FirstNativeStageBeginMs": 71.4241,
+        "T2DeadlineTriggeredMs": 177.2108,
+        "T3WorkerTerminatedMs": null,
+        "T4WorkerReapedMs": null,
+        "Detail": "SingleNativeStageTimeout(op=Dsygvd,n=8,timeoutMs=100,calls=1)"
+      },
+      "timeout": {
+        "status": "RefusedTimeout",
+        "ReasonCode": "SingleNativeStageTimeout(op=Dsygvd,n=8,timeoutMs=100,calls=1)",
+        "PublishedCount": 0,
+        "PublishedLambdas": null
+      },
+      "scalarRetry": {
+        "status": "RefusedGuard",
+        "ReasonCode": "CertificationQuarantined",
+        "PublishedCount": 0,
+        "PublishedLambdas": null
+      },
+      "matrixRetry": {
+        "status": "RefusedGuard",
+        "ReasonCode": "CertificationQuarantined",
+        "PublishedCount": 0,
+        "PublishedLambdas": null
+      },
+      "cannotRecover": true,
+      "accountingRejected": true,
+      "recovered": true,
+      "healthy": {
+        "status": "CertifiedFullSpectrum",
+        "ReasonCode": "Certified(ExactScalar1x1)",
+        "PublishedCount": 1,
+        "PublishedLambdas": [
+          1
+        ]
+      }
+    }
+  },
+  {
+    "id": "same-certifier-timeout-5",
+    "pass": true,
+    "evidence": {
+      "Id": 33844,
+      "exited": true,
+      "timeline": {
+        "NativeInvocationCount": 1,
+        "FirstOpCode": 1,
+        "FirstOrder": 8,
+        "StageTimeoutMs": 100,
+        "TimedOut": true,
+        "SingleStageTimedOut": true,
+        "Cancelled": false,
+        "WorkerTerminated": true,
+        "WorkerReaped": true,
+        "T0CallStartMs": 0,
+        "T1FirstNativeStageBeginMs": 77.77,
+        "T2DeadlineTriggeredMs": 189.6446,
+        "T3WorkerTerminatedMs": 204.3944,
+        "T4WorkerReapedMs": 204.914,
+        "Detail": "SingleNativeStageTimeout(op=Dsygvd,n=8,timeoutMs=100,calls=1)"
+      },
+      "timeout": {
+        "status": "RefusedTimeout",
+        "ReasonCode": "SingleNativeStageTimeout(op=Dsygvd,n=8,timeoutMs=100,calls=1)",
+        "PublishedCount": 0,
+        "PublishedLambdas": null
+      },
+      "scalarRetry": {
+        "status": "RefusedGuard",
+        "ReasonCode": "CertificationQuarantined",
+        "PublishedCount": 0,
+        "PublishedLambdas": null
+      },
+      "matrixRetry": {
+        "status": "RefusedGuard",
+        "ReasonCode": "CertificationQuarantined",
+        "PublishedCount": 0,
+        "PublishedLambdas": null
+      },
+      "cannotRecover": true,
+      "accountingRejected": true,
+      "recovered": true,
+      "healthy": {
+        "status": "CertifiedFullSpectrum",
+        "ReasonCode": "Certified(ExactScalar1x1)",
+        "PublishedCount": 1,
+        "PublishedLambdas": [
+          1
+        ]
+      }
+    }
+  },
+  {
+    "id": "same-certifier-timeout-6",
+    "pass": true,
+    "evidence": {
+      "Id": 48352,
+      "exited": true,
+      "timeline": {
+        "NativeInvocationCount": 1,
+        "FirstOpCode": 1,
+        "FirstOrder": 8,
+        "StageTimeoutMs": 100,
+        "TimedOut": true,
+        "SingleStageTimedOut": true,
+        "Cancelled": false,
+        "WorkerTerminated": false,
+        "WorkerReaped": false,
+        "T0CallStartMs": 0,
+        "T1FirstNativeStageBeginMs": 70.9399,
+        "T2DeadlineTriggeredMs": 175.7374,
+        "T3WorkerTerminatedMs": null,
+        "T4WorkerReapedMs": null,
+        "Detail": "SingleNativeStageTimeout(op=Dsygvd,n=8,timeoutMs=100,calls=1)"
+      },
+      "timeout": {
+        "status": "RefusedTimeout",
+        "ReasonCode": "SingleNativeStageTimeout(op=Dsygvd,n=8,timeoutMs=100,calls=1)",
+        "PublishedCount": 0,
+        "PublishedLambdas": null
+      },
+      "scalarRetry": {
+        "status": "RefusedGuard",
+        "ReasonCode": "CertificationQuarantined",
+        "PublishedCount": 0,
+        "PublishedLambdas": null
+      },
+      "matrixRetry": {
+        "status": "RefusedGuard",
+        "ReasonCode": "CertificationQuarantined",
+        "PublishedCount": 0,
+        "PublishedLambdas": null
+      },
+      "cannotRecover": true,
+      "accountingRejected": true,
+      "recovered": true,
+      "healthy": {
+        "status": "CertifiedFullSpectrum",
+        "ReasonCode": "Certified(ExactScalar1x1)",
+        "PublishedCount": 1,
+        "PublishedLambdas": [
+          1
+        ]
+      }
+    }
+  },
+  {
+    "id": "same-certifier-timeout-7",
+    "pass": true,
+    "evidence": {
+      "Id": 21012,
+      "exited": true,
+      "timeline": {
+        "NativeInvocationCount": 1,
+        "FirstOpCode": 1,
+        "FirstOrder": 8,
+        "StageTimeoutMs": 100,
+        "TimedOut": true,
+        "SingleStageTimedOut": true,
+        "Cancelled": false,
+        "WorkerTerminated": true,
+        "WorkerReaped": true,
+        "T0CallStartMs": 0,
+        "T1FirstNativeStageBeginMs": 71.4906,
+        "T2DeadlineTriggeredMs": 172.0605,
+        "T3WorkerTerminatedMs": 186.4825,
+        "T4WorkerReapedMs": 188.1383,
+        "Detail": "SingleNativeStageTimeout(op=Dsygvd,n=8,timeoutMs=100,calls=1)"
+      },
+      "timeout": {
+        "status": "RefusedTimeout",
+        "ReasonCode": "SingleNativeStageTimeout(op=Dsygvd,n=8,timeoutMs=100,calls=1)",
+        "PublishedCount": 0,
+        "PublishedLambdas": null
+      },
+      "scalarRetry": {
+        "status": "RefusedGuard",
+        "ReasonCode": "CertificationQuarantined",
+        "PublishedCount": 0,
+        "PublishedLambdas": null
+      },
+      "matrixRetry": {
+        "status": "RefusedGuard",
+        "ReasonCode": "CertificationQuarantined",
+        "PublishedCount": 0,
+        "PublishedLambdas": null
+      },
+      "cannotRecover": true,
+      "accountingRejected": true,
+      "recovered": true,
+      "healthy": {
+        "status": "CertifiedFullSpectrum",
+        "ReasonCode": "Certified(ExactScalar1x1)",
+        "PublishedCount": 1,
+        "PublishedLambdas": [
+          1
+        ]
+      }
+    }
+  },
+  {
+    "id": "unexpected-exit",
+    "pass": true,
+    "evidence": {
+      "Id": 37720,
+      "refused": {
+        "status": "RefusedGuard",
+        "ReasonCode": "CertificationQuarantined",
+        "PublishedCount": 0,
+        "PublishedLambdas": null
+      },
+      "recovered": true
+    }
+  },
+  {
+    "id": "native-client-crash",
+    "pass": true,
+    "evidence": {
+      "ReturnCode": 7,
+      "retry": {
+        "status": "RefusedGuard",
+        "ReasonCode": "CertificationQuarantined",
+        "PublishedCount": 0,
+        "PublishedLambdas": null
+      },
+      "recovered": true
+    }
+  },
+  {
+    "id": "concurrent-and-late-native-success",
+    "pass": true,
+    "evidence": {
+      "Success": true,
+      "busy": {
+        "status": "RefusedGuard",
+        "ReasonCode": "CertificationBusy",
+        "PublishedCount": 0,
+        "PublishedLambdas": null
+      },
+      "recoveryExcluded": true,
+      "stale": {
+        "status": "Cancelled",
+        "ReasonCode": "CancelledBeforeCommit",
+        "PublishedCount": 0,
+        "PublishedLambdas": null
+      },
+      "retry": {
+        "status": "RefusedGuard",
+        "ReasonCode": "CertificationQuarantined",
+        "PublishedCount": 0,
+        "PublishedLambdas": null
+      }
+    }
+  }
+]
