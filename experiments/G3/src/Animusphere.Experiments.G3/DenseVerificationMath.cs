@@ -36,6 +36,44 @@ public static class DenseVerificationMath
         return Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
     }
 
+    /// <summary>Zero-matrix-copy streaming SHA-256 of a 2D double matrix in column-major IEEE-754 little-endian order.</summary>
+    public static string Sha256ColMajorStreaming(double[,] m)
+    {
+        int r = m.GetLength(0), c = m.GetLength(1);
+        using var hasher = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        Span<byte> buf = stackalloc byte[sizeof(double)];
+        for (int j = 0; j < c; j++)
+        {
+            for (int i = 0; i < r; i++)
+            {
+                BinaryPrimitives.WriteDoubleLittleEndian(buf, m[i, j]);
+                hasher.AppendData(buf);
+            }
+        }
+        Span<byte> hash = stackalloc byte[32];
+        hasher.GetHashAndReset(hash);
+        return Convert.ToHexString(hash).ToLowerInvariant();
+    }
+
+    /// <summary>Zero-matrix-copy streaming SHA-256 of a 2D double matrix in row-major IEEE-754 little-endian order.</summary>
+    public static string Sha256RowMajorStreaming(double[,] m)
+    {
+        int r = m.GetLength(0), c = m.GetLength(1);
+        using var hasher = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        Span<byte> buf = stackalloc byte[sizeof(double)];
+        for (int i = 0; i < r; i++)
+        {
+            for (int j = 0; j < c; j++)
+            {
+                BinaryPrimitives.WriteDoubleLittleEndian(buf, m[i, j]);
+                hasher.AppendData(buf);
+            }
+        }
+        Span<byte> hash = stackalloc byte[32];
+        hasher.GetHashAndReset(hash);
+        return Convert.ToHexString(hash).ToLowerInvariant();
+    }
+
     public static double[] ToColMajor(double[,] m)
     {
         int r = m.GetLength(0), c = m.GetLength(1);
@@ -485,30 +523,13 @@ public static class DenseVerificationMath
         int ek = kMax > 0.0 ? Math.ILogB(kMax) + 1 : 0;
         int eg = gMax > 0.0 ? Math.ILogB(gMax) + 1 : 0;
 
-        if (kMax > 0.0 && gMax > 0.0 && Math.Abs(ek - eg) > 900)
-        {
-            var ksSep = new double[n, n];
-            var gsSep = new double[n, n];
-            for (int i = 0; i < n; i++)
-                for (int j = 0; j < n; j++)
-                {
-                    ksSep[i, j] = Math.ScaleB(k[i, j], -ek);
-                    gsSep[i, j] = Math.ScaleB(g[i, j], -eg);
-                }
-            var lamS = new double[m];
-            for (int j = 0; j < m; j++)
-                lamS[j] = double.IsInfinity(lambdas[j]) ? double.PositiveInfinity : Math.ScaleB(lambdas[j], eg - ek);
-            return HomogeneousResidualsScaled(ksSep, gsSep, lamS, vectors);
-        }
-
-        int eJoint = (kMax > 0.0 || gMax > 0.0) ? Math.Max(ek, eg) : 0;
         var ks = new double[n, n];
         var gs = new double[n, n];
         for (int i = 0; i < n; i++)
             for (int j = 0; j < n; j++)
             {
-                ks[i, j] = eJoint != 0 ? Math.ScaleB(k[i, j], -eJoint) : k[i, j];
-                gs[i, j] = eJoint != 0 ? Math.ScaleB(g[i, j], -eJoint) : g[i, j];
+                ks[i, j] = kMax > 0.0 ? Math.ScaleB(k[i, j], -ek) : k[i, j];
+                gs[i, j] = gMax > 0.0 ? Math.ScaleB(g[i, j], -eg) : g[i, j];
             }
         double kn = FrobeniusNorm(ks);
         double gn = FrobeniusNorm(gs);
@@ -519,18 +540,57 @@ public static class DenseVerificationMath
         for (int j = 0; j < m; j++)
         {
             double q = lambdas[j];
-            double b = double.IsInfinity(q) ? 0.0 : 1.0 / Math.Max(1.0, Math.Abs(q));
-            double a = double.IsInfinity(q) ? 1.0 : q * b;
+            double b, a;
+            if (double.IsInfinity(q))
+            {
+                b = 0.0;
+                a = 1.0;
+            }
+            else if (q == 0.0 || kMax == 0.0 || gMax == 0.0)
+            {
+                b = 1.0 / Math.Max(1.0, Math.Abs(q));
+                a = q * b;
+            }
+            else
+            {
+                // Exact separate-exponent normalization matching independent reference (zero overflow/underflow):
+                // a/b = q * 2^(eg - ek) with max(|a|, |b|) in [0.5, 1.0].
+                int eq = Math.ILogB(Math.Abs(q)) + 1;
+                double mant = Math.ScaleB(q, -eq);
+                int e = eq + eg - ek;
+                a = Math.ScaleB(mant, Math.Min(0, e));
+                b = Math.ScaleB(1.0, -Math.Max(0, e));
+            }
+
             double vNormSq = 0.0, numSq = 0.0;
+            bool allFin = true;
             for (int i = 0; i < n; i++)
             {
                 double vi = vectors[i, j];
+                if (!double.IsFinite(vi)) { allFin = false; break; }
                 vNormSq += vi * vi;
                 double diff = kv[i, j] * b - gv[i, j] * a;
                 numSq += diff * diff;
             }
+            if (!allFin || vNormSq <= 0.0 || !double.IsFinite(vNormSq))
+            {
+                res[j] = double.NaN;
+                continue;
+            }
             double den = (kn * Math.Abs(b) + Math.Abs(a) * gn) * Math.Sqrt(vNormSq);
-            res[j] = (den > 0.0 && double.IsFinite(numSq)) ? Math.Sqrt(numSq) / den : double.NaN;
+            if (den > 0.0 && double.IsFinite(numSq))
+            {
+                res[j] = Math.Sqrt(numSq) / den;
+            }
+            else if (gMax == 0.0 && double.IsInfinity(q) && numSq == 0.0)
+            {
+                // Exact zero geometric stiffness (unloaded): G*v = 0 kernel identity holds exactly; 0/0 normalized residual is undefined (0 error).
+                res[j] = 0.0;
+            }
+            else
+            {
+                res[j] = double.NaN;
+            }
         }
         return res;
     }

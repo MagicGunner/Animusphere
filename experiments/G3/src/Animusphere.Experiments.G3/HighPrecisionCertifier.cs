@@ -68,7 +68,8 @@ public static class HighPrecisionCertifier
         int expShift,
         int precBits,
         DateTime deadlineUtc,
-        CancellationToken ct)
+        CancellationToken ct,
+        Func<ulong, bool>? checkMemoryBudget = null)
     {
         int n = kBlk.GetLength(0);
         precBits = Math.Clamp(precBits, 160, 288);
@@ -77,6 +78,11 @@ public static class HighPrecisionCertifier
             return new(false, "Cancelled", "CancelledBeforeTier3", null, null, null, []);
         if (DateTime.UtcNow > deadlineUtc)
             return new(false, "Timeout", "TimeoutBeforeTier3", null, null, null, []);
+
+        // Pre-allocation memory check for 288-bit workspace (~12 dense BigFloat288[n,n] matrices, 48B each)
+        ulong estTier3Bytes = checked(12UL * 48UL * (ulong)n * (ulong)n);
+        if (checkMemoryBudget is not null && !checkMemoryBudget(estTier3Bytes))
+            return new(false, "MemoryBudgetExceeded", "ManagedMemoryBudgetExceededBeforeTier3", null, null, null, []);
 
         if (n == 2)
         {
@@ -101,7 +107,7 @@ public static class HighPrecisionCertifier
 
         return CertifyExactBlock288(
             kf, gf, kRat, gRat, inputsBitExact: true,
-            uSeed, vSeed, strictSym, provenNullity, expShift, precBits, deadlineUtc, ct);
+            uSeed, vSeed, strictSym, provenNullity, expShift, precBits, deadlineUtc, ct, checkMemoryBudget);
     }
 
     /// <summary>
@@ -121,7 +127,8 @@ public static class HighPrecisionCertifier
         int expShift,
         int precBits,
         DateTime deadlineUtc,
-        CancellationToken ct)
+        CancellationToken ct,
+        Func<ulong, bool>? checkMemoryBudget = null)
     {
         int n = kf.GetLength(0);
         precBits = Math.Clamp(precBits, 160, 288);
@@ -130,6 +137,10 @@ public static class HighPrecisionCertifier
             return new(false, "Cancelled", "CancelledBeforeTier3", null, null, null, []);
         if (DateTime.UtcNow > deadlineUtc)
             return new(false, "Timeout", "TimeoutBeforeTier3", null, null, null, []);
+
+        ulong estTier3Bytes = checked(12UL * 48UL * (ulong)n * (ulong)n);
+        if (checkMemoryBudget is not null && !checkMemoryBudget(estTier3Bytes))
+            return new(false, "MemoryBudgetExceeded", "ManagedMemoryBudgetExceededInTier3", null, null, null, []);
 
         if (n == 1 && kRat is not null && gRat is not null)
         {
@@ -147,9 +158,20 @@ public static class HighPrecisionCertifier
         var uf = Lift(uSeed);
         var vf = Lift(vSeed);
         var isExactNull = new bool[n];
+        BigFloat288[,]? vNullBf = null;
+        BigFloat288[,]? uNullBio = null;
+        BigFloat288[,]? kVNull = null;
+        BigFloat288[,]? ktUNull = null;
+        double[,]? vNullRefDbl = null;
+        double[,]? uNullRefDbl = null;
 
-        // If block has proven nullity and exact rational representation (n <= 32), inject exact 288-bit
-        // nullspace vectors so G*V_null == 0 and U_null^T*G == 0 to full 288-bit precision (~10^-86)!
+        // If block has proven nullity and exact rational representation (n <= 32):
+        // 1) Construct exact 288-bit orthonormal bases for ker(G) and ker(G^T)
+        // 2) Biorthonormalize ONLY within the nullspace: U_null_bio^T * K * V_null == I_m0
+        //    (keeps U_null_bio strictly inside ker(G^T) to 288 bits!)
+        // 3) Project all finite columns onto the exact K-orthogonal complement:
+        //    U_null_bio^T * K * V_fin == 0 and U_fin^T * K * V_null == 0
+        //    (completely removes ker(G)/ker(G^T) contamination from weak far finite modes!)
         if (provenNullity > 0 && kRat is not null && gRat is not null && n <= 32)
         {
             var (m0, noChain, vNullEx, uNullEx) = ExactRationalLinearAlgebra.AnalyzeNullspaceAndChainsExact(kRat, gRat, strictSym, ct);
@@ -158,31 +180,46 @@ public static class HighPrecisionCertifier
             provenNullity = m0;
             if (m0 > 0 && vNullEx is not null && uNullEx is not null)
             {
-                // Identify the m0 columns of (uf, vf) with smallest |u_j^T G v_j / u_j^T K v_j|
+                vNullBf = OrthonormalizeExactTo288(vNullEx);
+                var uNullRaw = strictSym ? vNullBf : OrthonormalizeExactTo288(uNullEx);
+                vNullRefDbl = ToDoubleMatrix(vNullBf);
+                uNullRefDbl = ToDoubleMatrix(uNullRaw);
+
+                kVNull = MatMulBf(kf, vNullBf, deadlineUtc, ct);
+                if (kVNull is null) return AbortOutcome(ct);
+                var aNN = MatMulTransABf(uNullRaw, kVNull, deadlineUtc, ct);
+                if (aNN is null) return AbortOutcome(ct);
+
+                // Solve aNN * W = uNullRaw^T -> uNullBio = W^T (strictly in span(uNullRaw) == ker(G^T)!)
+                var uNullRawT = TransposeBf(uNullRaw);
+                var wNull = SolveMatrixBf(aNN, uNullRawT, deadlineUtc, ct);
+                if (wNull is null)
+                    return new(false, "DefectiveInfiniteChain", "SingularNullspaceKBlockInTier3", null, null, null, []);
+                uNullBio = TransposeBf(wNull);
+
+                // Precompute ktUNull = K^T * uNullBio for exact right finite-subspace projection
+                var kfT = TransposeBf(kf);
+                ktUNull = MatMulBf(kfT, uNullBio, deadlineUtc, ct);
+                if (ktUNull is null) return AbortOutcome(ct);
+
+                // Select the m0 columns of vf with smallest ||G * v_j||_2 / ||v_j||_2 as nullspace slots
+                var gvInit = MatMulBf(gf, vf, deadlineUtc, ct);
+                if (gvInit is null) return AbortOutcome(ct);
                 var colRatios = new (int Col, double Mag)[n];
                 for (int j = 0; j < n; j++)
                 {
-                    BigFloat288 gDot = BigFloat288.Zero, kDot = BigFloat288.Zero;
+                    double gSq = 0.0, vSq = 0.0;
                     for (int i = 0; i < n; i++)
                     {
-                        BigFloat288 gi = BigFloat288.Zero, ki = BigFloat288.Zero;
-                        for (int p = 0; p < n; p++)
-                        {
-                            BigFloat288 vpj = vf[p, j];
-                            if (vpj.IsZero) continue;
-                            if (!gf[i, p].IsZero) gi = BigFloat288.Add(gi, BigFloat288.Mul(gf[i, p], vpj));
-                            if (!kf[i, p].IsZero) ki = BigFloat288.Add(ki, BigFloat288.Mul(kf[i, p], vpj));
-                        }
-                        gDot = BigFloat288.Add(gDot, BigFloat288.Mul(uf[i, j], gi));
-                        kDot = BigFloat288.Add(kDot, BigFloat288.Mul(uf[i, j], ki));
+                        double gi = gvInit[i, j].ToDouble();
+                        double vi = vf[i, j].ToDouble();
+                        gSq += gi * gi;
+                        vSq += vi * vi;
                     }
-                    double ratio = kDot.IsZero ? double.PositiveInfinity : Math.Abs(BigFloat288.Div(gDot, kDot).ToDouble());
+                    double ratio = vSq > 0.0 ? Math.Sqrt(gSq / vSq) : 0.0;
                     colRatios[j] = (j, ratio);
                 }
                 Array.Sort(colRatios, (a, b) => a.Mag.CompareTo(b.Mag));
-
-                var vNullBf = OrthonormalizeExactTo288(vNullEx);
-                var uNullBf = strictSym ? vNullBf : OrthonormalizeExactTo288(uNullEx);
 
                 for (int c = 0; c < m0; c++)
                 {
@@ -191,32 +228,51 @@ public static class HighPrecisionCertifier
                     for (int i = 0; i < n; i++)
                     {
                         vf[i, target] = vNullBf[i, c];
-                        uf[i, target] = uNullBf[i, c];
+                        uf[i, target] = uNullBio[i, c];
                     }
                 }
+
+                // Strip 100% of ker(G) from V_fin and ker(G^T) from U_fin (2 passes for full 288-bit orthogonality)
+                ProjectFiniteOutOfNullspace(vf, uf, isExactNull, vNullBf, uNullBio, kVNull, ktUNull, passes: 2);
+                RescaleColumnsPowerOfTwo(vf, skipMask: isExactNull);
+                RescaleColumnsPowerOfTwo(uf, skipMask: isExactNull);
             }
         }
 
-        // Initial K-biorthonormalization: A = U^T K V -> U <- U * A^-T so U^T K V == I to 288 bits!
+        // Initial block-diagonal K-biorthonormalization (never mixes U_fin into U_null!)
+        if (!BiorthonormalizeBlockDiagonalInPlace(ref uf, vf, kf, isExactNull, uNullBio, kVNull, deadlineUtc, ct))
+        {
+            if (provenNullity > 0 && vNullBf is not null && uNullBio is not null && kVNull is not null && ktUNull is not null)
+            {
+                // Seed finite columns collapsed after nullspace projection: repair finite basis in K-orthogonal complement!
+                if (!RepairFiniteBasisInComplement(vf, uf, isExactNull, vNullBf, uNullBio, kVNull, ktUNull, kf, gf, strictSym, deadlineUtc, ct) ||
+                    !BiorthonormalizeBlockDiagonalInPlace(ref uf, vf, kf, isExactNull, uNullBio, kVNull, deadlineUtc, ct))
+                {
+                    return new(false, "UncertifiedSpectrum", "InitialNonInvertibleAInTier3", null, null, null, []);
+                }
+            }
+            else
+            {
+                return new(false, "UncertifiedSpectrum", "InitialNonInvertibleAInTier3", null, null, null, []);
+            }
+        }
+
         var kv = MatMulBf(kf, vf, deadlineUtc, ct);
         if (kv is null) return AbortOutcome(ct);
-        var aMat = MatMulTransABf(uf, kv, deadlineUtc, ct);
-        if (aMat is null) return AbortOutcome(ct);
-        if (!BiorthonormalizeUInPlace(ref uf, aMat, deadlineUtc, ct))
-            return new(false, "UncertifiedSpectrum", "InitialNonInvertibleAInTier3", null, null, null, []);
-
         var gv = MatMulBf(gf, vf, deadlineUtc, ct);
         if (gv is null) return AbortOutcome(ct);
         var mMat = MatMulTransABf(uf, gv, deadlineUtc, ct);
         if (mMat is null) return AbortOutcome(ct);
 
-        const int maxSweeps = 8;
+        const int maxSweeps = 16;
         for (int iter = 0; iter < maxSweeps; iter++)
         {
             if (ct.IsCancellationRequested)
                 return new(false, "Cancelled", "CancelledDuringTier3", null, null, null, []);
             if (DateTime.UtcNow > deadlineUtc)
                 return new(false, "Timeout", "TimeoutDuringTier3", null, null, null, []);
+            if (checkMemoryBudget is not null && !checkMemoryBudget(0))
+                return new(false, "MemoryBudgetExceeded", "ManagedMemoryBudgetExceededDuringTier3", null, null, null, []);
 
             // Check convergence on current fresh M
             var diagD = new double[n];
@@ -272,7 +328,9 @@ public static class HighPrecisionCertifier
                 }
             }
 
-            double tinyFloor = maxDiagAbs > 0.0 ? maxDiagAbs * 1e-18 : 1e-300;
+            // Use 288-bit-appropriate tinyFloor (1e-65 instead of fp64 1e-18) so weak finite modes
+            // (e.g. mu ~ 1e-21) with well-separated values are cleanly decoupled by Newton-Sylvester!
+            double tinyFloor = maxDiagAbs > 0.0 ? maxDiagAbs * 1e-65 : 1e-300;
             for (int i = 0; i < n; i++)
             {
                 if (isExactNull[i]) continue;
@@ -301,7 +359,7 @@ public static class HighPrecisionCertifier
                 list.Add(i);
             }
 
-            // Step 2: Inter-Cluster Block Newton-Sylvester Step (ONLY for i, j in DIFFERENT clusters!)
+            // Step 2: Inter-Cluster Block Newton-Sylvester Step (ONLY for i, j in DIFFERENT finite clusters!)
             var sMat = new BigFloat288[n, n];
             bool anySylvester = false;
             for (int i = 0; i < n; i++)
@@ -330,16 +388,16 @@ public static class HighPrecisionCertifier
             {
                 vf = MatMulBf(vf, sMat, deadlineUtc, ct)!;
                 if (vf is null) return AbortOutcome(ct);
-                RescaleColumnsPowerOfTwo(vf);
+                if (vNullBf is not null && uNullBio is not null && kVNull is not null && ktUNull is not null)
+                    ProjectFiniteOutOfNullspace(vf, null, isExactNull, vNullBf, uNullBio, kVNull, ktUNull, passes: 1);
+                RescaleColumnsPowerOfTwo(vf, skipMask: isExactNull);
 
-                // Re-biorthonormalize U and recompute FRESH M BEFORE intra-cluster diagonalization!
-                kv = MatMulBf(kf, vf, deadlineUtc, ct);
-                if (kv is null) return AbortOutcome(ct);
-                aMat = MatMulTransABf(uf, kv, deadlineUtc, ct);
-                if (aMat is null) return AbortOutcome(ct);
-                if (!BiorthonormalizeUInPlace(ref uf, aMat, deadlineUtc, ct))
+                // Re-biorthonormalize U (block-diagonally!) and recompute FRESH M BEFORE intra-cluster diagonalization!
+                if (!BiorthonormalizeBlockDiagonalInPlace(ref uf, vf, kf, isExactNull, uNullBio, kVNull, deadlineUtc, ct))
                     return new(false, "UncertifiedSpectrum", "SingularABasisAfterSylvester", null, null, null, []);
 
+                kv = MatMulBf(kf, vf, deadlineUtc, ct);
+                if (kv is null) return AbortOutcome(ct);
                 gv = MatMulBf(gf, vf, deadlineUtc, ct);
                 if (gv is null) return AbortOutcome(ct);
                 mMat = MatMulTransABf(uf, gv, deadlineUtc, ct);
@@ -567,13 +625,14 @@ public static class HighPrecisionCertifier
 
             if (anyClusterRot)
             {
-                // Re-biorthonormalize U and recompute FRESH M after intra-cluster rotations
+                if (vNullBf is not null && uNullBio is not null && kVNull is not null && ktUNull is not null)
+                    ProjectFiniteOutOfNullspace(vf, uf, isExactNull, vNullBf, uNullBio, kVNull, ktUNull, passes: 1);
+                RescaleColumnsPowerOfTwo(vf, skipMask: isExactNull);
+                // Re-biorthonormalize U (block-diagonally!) and recompute FRESH M after intra-cluster rotations
+                if (!BiorthonormalizeBlockDiagonalInPlace(ref uf, vf, kf, isExactNull, uNullBio, kVNull, deadlineUtc, ct))
+                    return new(false, "UncertifiedSpectrum", "SingularABasisAfterClusterRot", null, null, null, []);
                 kv = MatMulBf(kf, vf, deadlineUtc, ct);
                 if (kv is null) return AbortOutcome(ct);
-                aMat = MatMulTransABf(uf, kv, deadlineUtc, ct);
-                if (aMat is null) return AbortOutcome(ct);
-                if (!BiorthonormalizeUInPlace(ref uf, aMat, deadlineUtc, ct))
-                    return new(false, "UncertifiedSpectrum", "SingularABasisAfterClusterRot", null, null, null, []);
                 gv = MatMulBf(gf, vf, deadlineUtc, ct);
                 if (gv is null) return AbortOutcome(ct);
                 mMat = MatMulTransABf(uf, gv, deadlineUtc, ct);
@@ -585,21 +644,50 @@ public static class HighPrecisionCertifier
             }
         }
 
-        // Final exact K-biorthonormalization so U^T K V == I to full 288 bits before Gershgorin check!
-        kv = MatMulBf(kf, vf, deadlineUtc, ct);
-        if (kv is null) return AbortOutcome(ct);
-        var aTmp = MatMulTransABf(uf, kv, deadlineUtc, ct);
-        if (aTmp is null) return AbortOutcome(ct);
-        if (!BiorthonormalizeUInPlace(ref uf, aTmp, deadlineUtc, ct))
+        // Balance finite (u_j, v_j) column norms by exact power of 2 so ||u_j|| ~ ||v_j|| (preserves U^T K V and U^T G V!)
+        for (int j = 0; j < n; j++)
+        {
+            if (isExactNull[j]) continue;
+            double maxU = 0.0, maxV = 0.0;
+            for (int i = 0; i < n; i++)
+            {
+                double au = Math.Abs(uf[i, j].ToDouble());
+                double av = Math.Abs(vf[i, j].ToDouble());
+                if (au > maxU) maxU = au;
+                if (av > maxV) maxV = av;
+            }
+            if (maxU > 0.0 && maxV > 0.0 && double.IsFinite(maxU) && double.IsFinite(maxV))
+            {
+                int sh = (Math.ILogB(maxV) - Math.ILogB(maxU)) / 2;
+                if (sh != 0)
+                {
+                    for (int i = 0; i < n; i++)
+                    {
+                        uf[i, j] = uf[i, j].Scale2(sh);
+                        vf[i, j] = vf[i, j].Scale2(-sh);
+                    }
+                }
+            }
+        }
+
+        if (vNullBf is not null && uNullBio is not null && kVNull is not null && ktUNull is not null)
+            ProjectFiniteOutOfNullspace(vf, uf, isExactNull, vNullBf, uNullBio, kVNull, ktUNull, passes: 2);
+
+        // Final exact block-diagonal K-biorthonormalization so U^T K V == I to full 288 bits without contaminating U_null!
+        if (!BiorthonormalizeBlockDiagonalInPlace(ref uf, vf, kf, isExactNull, uNullBio, kVNull, deadlineUtc, ct))
             return new(false, "UncertifiedSpectrum", "FinalNonInvertibleAInTier3", null, null, null, []);
 
+        kv = MatMulBf(kf, vf, deadlineUtc, ct);
+        if (kv is null) return AbortOutcome(ct);
         gv = MatMulBf(gf, vf, deadlineUtc, ct);
         if (gv is null) return AbortOutcome(ct);
-        aMat = MatMulTransABf(uf, kv, deadlineUtc, ct);
+        var aMatFinal = MatMulTransABf(uf, kv, deadlineUtc, ct);
         var bMat = MatMulTransABf(uf, gv, deadlineUtc, ct);
-        if (aMat is null || bMat is null) return AbortOutcome(ct);
+        if (aMatFinal is null || bMat is null) return AbortOutcome(ct);
 
-        return CertifyGershgorinFrom288(aMat, bMat, uf, vf, kf, gf, inputsBitExact, strictSym, provenNullity, expShift, precBits);
+        return CertifyGershgorinFrom288(
+            aMatFinal, bMat, uf, vf, kf, gf, inputsBitExact, strictSym, provenNullity, expShift, precBits,
+            vNullRefDbl, uNullRefDbl);
     }
 
     private static HighPrecisionBlockOutcome Certify1x1Exact(ExactRational k00, ExactRational g00, int expShift)
@@ -940,7 +1028,9 @@ public static class HighPrecisionCertifier
         bool strictSym,
         int provenNullity,
         int expShift,
-        int precBits)
+        int precBits,
+        double[,]? vNullRefDbl = null,
+        double[,]? uNullRefDbl = null)
     {
         int n = aMat.GetLength(0);
         // Rigorous roundoff factor for precBits (<=288) triple product + optional rational->288 conversion error:
@@ -1133,12 +1223,283 @@ public static class HighPrecisionCertifier
             {
                 double[,] vOut = ToDoubleMatrix(vf);
                 double[,] uOut = ToDoubleMatrix(uf);
+                if (!VerifyAllEigenvectorsAndKernels288(
+                        vOut, uOut, gf, diagBf, diagErr, offBounds, thetaA,
+                        comps, provenNullity, vNullRefDbl, uNullRefDbl))
+                {
+                    continue;
+                }
                 return new(true, "Certified", $"CertifiedTier3Ball{precBits}({modeNames[modeIdx]})",
                     lambdas, uOut, vOut, comps);
             }
         }
 
-        return new(false, "UncertifiedSpectrum", "Tier3GershgorinNotSeparated", null, null, null, []);
+        return new(false, "UncertifiedSpectrum", "Tier3GershgorinOrEigenvectorNotCertified", null, null, null, []);
+    }
+
+    /// <summary>
+    /// Rigorous a posteriori certification of ALL returned right/left eigenvectors, 1e-6 cluster subspaces,
+    /// and exact right/left kernels ker(G) / ker(G^T) from the verified 288-bit similarity matrix M = A^-1 B.
+    /// Prevents Gershgorin eigenvalue-only certification from releasing an unconverged far eigenvector or
+    /// rotated left/right nullspace!
+    /// </summary>
+    private static bool VerifyAllEigenvectorsAndKernels288(
+        double[,] vOut,
+        double[,] uOut,
+        BigFloat288[,] gf,
+        BigFloat288[] diagBf,
+        double[] diagErr,
+        double[,] offBounds,
+        double thetaA,
+        List<DenseVerificationMath.CertifiedComponentInternal> comps,
+        int provenNullity,
+        double[,]? vNullRefDbl,
+        double[,]? uNullRefDbl)
+    {
+        int n = vOut.GetLength(0);
+        var vNorm = new double[n];
+        var uNorm = new double[n];
+        double uNormSum = 0.0;
+        for (int j = 0; j < n; j++)
+        {
+            double vs = 0.0, us = 0.0;
+            for (int i = 0; i < n; i++)
+            {
+                double vi = vOut[i, j], ui = uOut[i, j];
+                if (!double.IsFinite(vi) || !double.IsFinite(ui)) return false;
+                vs += vi * vi;
+                us += ui * ui;
+            }
+            vNorm[j] = Math.Sqrt(vs);
+            uNorm[j] = Math.Sqrt(us);
+            if (vNorm[j] <= 0.0 || !double.IsFinite(vNorm[j]) || uNorm[j] <= 0.0 || !double.IsFinite(uNorm[j]))
+                return false;
+            uNormSum += uNorm[j];
+        }
+
+        // 1. Exact nullspace (ker(G) and ker(G^T)) residual, rank, and angle verification
+        if (provenNullity > 0)
+        {
+            var infComp = comps.FirstOrDefault(c => c.Kind == "inf");
+            if (infComp is null || infComp.BlockCols is null || infComp.BlockCols.Length != provenNullity)
+                return false;
+
+            int[] nullCols = infComp.BlockCols;
+            double[,] gDbl = ToDoubleMatrix(gf);
+            double gFro = DenseVerificationMath.FrobeniusNorm(gDbl);
+            var vNullMat = new double[n, provenNullity];
+            var uNullMat = new double[n, provenNullity];
+            for (int c = 0; c < provenNullity; c++)
+            {
+                int col = nullCols[c];
+                for (int i = 0; i < n; i++)
+                {
+                    vNullMat[i, c] = vOut[i, col] / vNorm[col];
+                    uNullMat[i, c] = uOut[i, col] / uNorm[col];
+                }
+            }
+
+            if (gFro > 0.0)
+            {
+                double[,] gvNull = DenseVerificationMath.MatMul(gDbl, vNullMat);
+                double[,] gtuNull = DenseVerificationMath.MatMul(DenseVerificationMath.Transpose(gDbl), uNullMat);
+                for (int c = 0; c < provenNullity; c++)
+                {
+                    double rn = 0.0, ln = 0.0;
+                    for (int i = 0; i < n; i++)
+                    {
+                        rn += gvNull[i, c] * gvNull[i, c];
+                        ln += gtuNull[i, c] * gtuNull[i, c];
+                    }
+                    if (Math.Sqrt(rn) / gFro > 1e-13 || Math.Sqrt(ln) / gFro > 1e-13)
+                        return false;
+                }
+            }
+
+            if (provenNullity > 1)
+            {
+                double[] svR = DenseVerificationMath.SingularValues(vNullMat);
+                double[] svL = DenseVerificationMath.SingularValues(uNullMat);
+                if (svR.Length < provenNullity || svR[0] <= 0.0 || svR[^1] / svR[0] <= DenseVerificationMath.RankRatioTolerance)
+                    return false;
+                if (svL.Length < provenNullity || svL[0] <= 0.0 || svL[^1] / svL[0] <= DenseVerificationMath.RankRatioTolerance)
+                    return false;
+            }
+
+            if (vNullRefDbl is not null && uNullRefDbl is not null)
+            {
+                double angR = DenseVerificationMath.MaxPrincipalAngleRadians(vNullRefDbl, vNullMat);
+                double angL = DenseVerificationMath.MaxPrincipalAngleRadians(uNullRefDbl, uNullMat);
+                if (!double.IsFinite(angR) || angR > 1e-10 || !double.IsFinite(angL) || angL > 1e-10)
+                    return false;
+            }
+        }
+
+        // 2. Group components by exact 1e-6 spectral cluster gap for subspace perturbation bounds
+        var evalGroups = new List<(List<int> Cols, double MuLo, double MuHi, bool IsInf)>();
+        var infC = comps.FirstOrDefault(c => c.Kind == "inf");
+        if (infC is not null && infC.BlockCols is not null)
+            evalGroups.Add((infC.BlockCols.ToList(), 0.0, 0.0, true));
+
+        foreach (bool isPosSide in new[] { true, false })
+        {
+            var side = comps
+                .Where(c => c.Kind != "inf" && (isPosSide ? c.ExactLambda.Lo > ExactRational.Zero : c.ExactLambda.Hi < ExactRational.Zero))
+                .OrderBy(c => c.ExactLambda.Lo)
+                .ToList();
+            if (side.Count == 0) continue;
+
+            var curCols = new List<int>(side[0].BlockCols!);
+            double curMuLo = side[0].MuLo, curMuHi = side[0].MuHi;
+            ExactInterval curLam = side[0].ExactLambda;
+            for (int s = 1; s < side.Count; s++)
+            {
+                var nxt = side[s];
+                bool separated;
+                if (isPosSide)
+                {
+                    separated = nxt.ExactLambda.Lo > curLam.Hi &&
+                        ExactInterval.IntervalWithinClusterGap(curLam.Lo, curLam.Hi, nxt.ExactLambda.Lo, nxt.ExactLambda.Hi, ExactRational.ClusterGapThreshold) == "separated";
+                }
+                else
+                {
+                    // Negative side: compare absolute values
+                    ExactRational aLo = -nxt.ExactLambda.Hi, aHi = -nxt.ExactLambda.Lo;
+                    ExactRational bLo = -curLam.Hi, bHi = -curLam.Lo;
+                    separated = bLo > aHi &&
+                        ExactInterval.IntervalWithinClusterGap(aLo, aHi, bLo, bHi, ExactRational.ClusterGapThreshold) == "separated";
+                }
+
+                if (separated)
+                {
+                    evalGroups.Add((curCols, curMuLo, curMuHi, false));
+                    curCols = new List<int>(nxt.BlockCols!);
+                    curMuLo = nxt.MuLo; curMuHi = nxt.MuHi;
+                    curLam = nxt.ExactLambda;
+                }
+                else
+                {
+                    curCols.AddRange(nxt.BlockCols!);
+                    if (nxt.MuLo < curMuLo) curMuLo = nxt.MuLo;
+                    if (nxt.MuHi > curMuHi) curMuHi = nxt.MuHi;
+                    curLam = curLam.Union(nxt.ExactLambda);
+                }
+            }
+            evalGroups.Add((curCols, curMuLo, curMuHi, false));
+        }
+
+        // 3. Rigorous Neumann/M-matrix sin(theta) bound for EVERY group (isolated modes AND clusters, right AND left!)
+        const double maxAllowedSinTheta = 1e-6;
+        var diagDouble = new double[n];
+        for (int i = 0; i < n; i++) diagDouble[i] = diagBf[i].ToDouble();
+
+        foreach (var (cols, muLo, muHi, isInf) in evalGroups)
+        {
+            int k = cols.Count;
+            var inGrp = new bool[n];
+            double minUNormInGrp = double.PositiveInfinity;
+            foreach (int c in cols)
+            {
+                inGrp[c] = true;
+                if (uNorm[c] < minUNormInGrp) minUNormInGrp = uNorm[c];
+            }
+
+            double sMinV = 1.0, sMinU = 1.0;
+            if (k > 1)
+            {
+                var subV = new double[n, k];
+                var subU = new double[n, k];
+                for (int c = 0; c < k; c++)
+                {
+                    int col = cols[c];
+                    for (int i = 0; i < n; i++)
+                    {
+                        subV[i, c] = vOut[i, col] / vNorm[col];
+                        subU[i, c] = uOut[i, col] / uNorm[col];
+                    }
+                }
+                double[] svV = DenseVerificationMath.SingularValues(subV);
+                double[] svU = DenseVerificationMath.SingularValues(subU);
+                if (svV.Length < k || svV[0] <= 0.0 || svV[^1] / svV[0] <= DenseVerificationMath.RankRatioTolerance) return false;
+                if (svU.Length < k || svU[0] <= 0.0 || svU[^1] / svU[0] <= DenseVerificationMath.RankRatioTolerance) return false;
+                sMinV = svV[^1];
+                sMinU = svU[^1];
+            }
+
+            if (k == n) continue;
+
+            // Right subspace bound on M_hat = diag(vNorm) * M * diag(1/vNorm)
+            double yMaxR = 0.0;
+            var rhsR = new double[n];
+            var rowOffR = new double[n];
+            var distArr = new double[n];
+
+            // Left subspace bound on M_left_hat = diag(uNorm) * M^T * diag(1/uNorm)
+            double yMaxL = 0.0;
+            var rhsL = new double[n];
+            var rowOffL = new double[n];
+
+            for (int i = 0; i < n; i++)
+            {
+                if (inGrp[i]) continue;
+                double d_i = diagDouble[i];
+                double dist;
+                if (d_i < muLo) dist = muLo - d_i;
+                else if (d_i > muHi) dist = d_i - muHi;
+                else dist = 0.0;
+                dist = (dist - diagErr[i]) * (1.0 - 4.0 * DenseVerificationMath.UnitRoundoff);
+                if (!(dist > 0.0) || !double.IsFinite(dist)) return false;
+                distArr[i] = dist;
+
+                double rR = 0.0, oR = 0.0, rL = 0.0, oL = 0.0;
+                for (int j = 0; j < n; j++)
+                {
+                    if (j == i) continue;
+                    double mHatR = offBounds[i, j] * (vNorm[i] / vNorm[j]);
+                    double mHatL = offBounds[j, i] * (uNorm[i] / uNorm[j]);
+                    if (inGrp[j])
+                    {
+                        rR += mHatR;
+                        rL += mHatL;
+                    }
+                    else
+                    {
+                        oR += mHatR;
+                        oL += mHatL;
+                    }
+                }
+                rhsR[i] = rR; rowOffR[i] = oR;
+                rhsL[i] = rL; rowOffL[i] = oL;
+
+                double marginR = dist - oR;
+                double marginL = dist - oL;
+                if (!(marginR > 0.0) || !(marginL > 0.0)) return false;
+
+                double yiR = rR / marginR;
+                double yiL = rL / marginL;
+                if (yiR > yMaxR) yMaxR = yiR;
+                if (yiL > yMaxL) yMaxL = yiL;
+            }
+
+            double sumR = 0.0, sumL = 0.0;
+            for (int i = 0; i < n; i++)
+            {
+                if (inGrp[i]) continue;
+                sumR += (rhsR[i] + rowOffR[i] * yMaxR) / distArr[i];
+                sumL += (rhsL[i] + rowOffL[i] * yMaxL) / distArr[i];
+            }
+
+            double sinThetaR = sumR / sMinV;
+            double aPerturbL = (thetaA / (1.0 - thetaA)) * (uNormSum / minUNormInGrp);
+            double sinThetaL = (sumL + aPerturbL) / sMinU;
+
+            if (!double.IsFinite(sinThetaR) || sinThetaR > maxAllowedSinTheta)
+                return false;
+            if (!double.IsFinite(sinThetaL) || sinThetaL > maxAllowedSinTheta)
+                return false;
+        }
+
+        return true;
     }
 
     private static HighPrecisionBlockOutcome AbortOutcome(CancellationToken ct) =>
@@ -1209,11 +1570,12 @@ public static class HighPrecisionCertifier
         return q;
     }
 
-    private static void RescaleColumnsPowerOfTwo(BigFloat288[,] v)
+    private static void RescaleColumnsPowerOfTwo(BigFloat288[,] v, bool[]? skipMask = null)
     {
         int n = v.GetLength(0), cols = v.GetLength(1);
         for (int j = 0; j < cols; j++)
         {
+            if (skipMask is not null && skipMask[j]) continue;
             double maxC = 0.0;
             for (int i = 0; i < n; i++)
             {
@@ -1229,6 +1591,334 @@ public static class HighPrecisionCertifier
                 }
             }
         }
+    }
+
+    private static BigFloat288[,] TransposeBf(BigFloat288[,] a)
+    {
+        int r = a.GetLength(0), c = a.GetLength(1);
+        var t = new BigFloat288[c, r];
+        for (int i = 0; i < r; i++)
+            for (int j = 0; j < c; j++)
+                t[j, i] = a[i, j];
+        return t;
+    }
+
+    /// <summary>
+    /// Projects finite columns of vf onto (U_null_bio^T * K)^perp and finite columns of uf onto (V_null^T * K^T)^perp
+    /// using the biorthonormalized exact nullspace bases (U_null_bio^T * K * V_null == I_m0).
+    /// Completely removes ker(G) / ker(G^T) contamination from weak far finite modes while keeping
+    /// nullspace columns untouched.
+    /// </summary>
+    private static void ProjectFiniteOutOfNullspace(
+        BigFloat288[,]? vf,
+        BigFloat288[,]? uf,
+        bool[] isExactNull,
+        BigFloat288[,] vNullBf,
+        BigFloat288[,] uNullBio,
+        BigFloat288[,] kVNull,
+        BigFloat288[,] ktUNull,
+        int passes)
+    {
+        int n = isExactNull.Length;
+        int m0 = vNullBf.GetLength(1);
+        for (int pass = 0; pass < passes; pass++)
+        {
+            for (int j = 0; j < n; j++)
+            {
+                if (isExactNull[j]) continue;
+
+                if (vf is not null)
+                {
+                    for (int c = 0; c < m0; c++)
+                    {
+                        BigFloat288 dot = BigFloat288.Zero;
+                        for (int i = 0; i < n; i++)
+                            if (!ktUNull[i, c].IsZero && !vf[i, j].IsZero)
+                                dot = BigFloat288.Add(dot, BigFloat288.Mul(ktUNull[i, c], vf[i, j]));
+                        if (!dot.IsZero)
+                        {
+                            for (int i = 0; i < n; i++)
+                                if (!vNullBf[i, c].IsZero)
+                                    vf[i, j] = BigFloat288.Sub(vf[i, j], BigFloat288.Mul(dot, vNullBf[i, c]));
+                        }
+                    }
+                }
+
+                if (uf is not null)
+                {
+                    for (int c = 0; c < m0; c++)
+                    {
+                        BigFloat288 dot = BigFloat288.Zero;
+                        for (int i = 0; i < n; i++)
+                            if (!kVNull[i, c].IsZero && !uf[i, j].IsZero)
+                                dot = BigFloat288.Add(dot, BigFloat288.Mul(kVNull[i, c], uf[i, j]));
+                        if (!dot.IsZero)
+                        {
+                            for (int i = 0; i < n; i++)
+                                if (!uNullBio[i, c].IsZero)
+                                    uf[i, j] = BigFloat288.Sub(uf[i, j], BigFloat288.Mul(dot, uNullBio[i, c]));
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// Block-diagonal K-biorthonormalization:
+    /// - When no nullspace columns are active, solves full U &lt;- U * (U^T K V)^-T.
+    /// - When exact nullspace columns are active, ONLY biorthonormalizes the finite block
+    ///   U_fin &lt;- U_fin * (U_fin^T K V_fin)^-T and re-projects U_fin onto (V_null^T K^T)^perp,
+    ///   strictly preserving U_null inside exact ker(G^T)!
+    /// </summary>
+    private static bool BiorthonormalizeBlockDiagonalInPlace(
+        ref BigFloat288[,] uf,
+        BigFloat288[,] vf,
+        BigFloat288[,] kf,
+        bool[] isExactNull,
+        BigFloat288[,]? uNullBio,
+        BigFloat288[,]? kVNull,
+        DateTime deadlineUtc,
+        CancellationToken ct)
+    {
+        int n = kf.GetLength(0);
+        int nullCount = 0;
+        for (int j = 0; j < n; j++) if (isExactNull[j]) nullCount++;
+
+        if (nullCount == 0 || uNullBio is null || kVNull is null)
+        {
+            var kvAll = MatMulBf(kf, vf, deadlineUtc, ct);
+            if (kvAll is null) return false;
+            var aAll = MatMulTransABf(uf, kvAll, deadlineUtc, ct);
+            if (aAll is null) return false;
+            return BiorthonormalizeUInPlace(ref uf, aAll, deadlineUtc, ct);
+        }
+
+        int nf = n - nullCount;
+        if (nf == 0) return true;
+
+        var finIdx = new int[nf];
+        int p = 0;
+        for (int j = 0; j < n; j++) if (!isExactNull[j]) finIdx[p++] = j;
+
+        var vFin = new BigFloat288[n, nf];
+        var uFin = new BigFloat288[n, nf];
+        for (int c = 0; c < nf; c++)
+        {
+            int col = finIdx[c];
+            for (int i = 0; i < n; i++)
+            {
+                vFin[i, c] = vf[i, col];
+                uFin[i, c] = uf[i, col];
+            }
+        }
+
+        var kvFin = MatMulBf(kf, vFin, deadlineUtc, ct);
+        if (kvFin is null) return false;
+        var aFF = MatMulTransABf(uFin, kvFin, deadlineUtc, ct);
+        if (aFF is null) return false;
+
+        var uFinT = TransposeBf(uFin);
+        var wFin = SolveMatrixBf(aFF, uFinT, deadlineUtc, ct);
+        if (wFin is null) return false;
+
+        for (int c = 0; c < nf; c++)
+        {
+            int col = finIdx[c];
+            for (int i = 0; i < n; i++)
+                uf[i, col] = wFin[c, i];
+        }
+
+        // Re-project U_fin against kVNull so U_fin^T * K * V_null == 0 to 288 bits (zero drift)
+        int m0 = uNullBio.GetLength(1);
+        for (int c = 0; c < nf; c++)
+        {
+            int col = finIdx[c];
+            for (int nc = 0; nc < m0; nc++)
+            {
+                BigFloat288 dot = BigFloat288.Zero;
+                for (int i = 0; i < n; i++)
+                    if (!kVNull[i, nc].IsZero && !uf[i, col].IsZero)
+                        dot = BigFloat288.Add(dot, BigFloat288.Mul(kVNull[i, nc], uf[i, col]));
+                if (!dot.IsZero)
+                {
+                    for (int i = 0; i < n; i++)
+                        if (!uNullBio[i, nc].IsZero)
+                            uf[i, col] = BigFloat288.Sub(uf[i, col], BigFloat288.Mul(dot, uNullBio[i, nc]));
+                }
+            }
+        }
+        return true;
+    }
+
+    /// <summary>
+    /// Repairs a rank-deficient finite seed basis after nullspace projection by completing an orthonormal basis
+    /// inside (U_null^T K)^perp (and (V_null^T K^T)^perp) in 288-bit arithmetic.
+    /// </summary>
+    private static bool RepairFiniteBasisInComplement(
+        BigFloat288[,] vf,
+        BigFloat288[,] uf,
+        bool[] isExactNull,
+        BigFloat288[,] vNullBf,
+        BigFloat288[,] uNullBio,
+        BigFloat288[,] kVNull,
+        BigFloat288[,] ktUNull,
+        BigFloat288[,] kf,
+        BigFloat288[,] gf,
+        bool strictSym,
+        DateTime deadlineUtc,
+        CancellationToken ct)
+    {
+        int n = isExactNull.Length;
+        var finIdx = Enumerable.Range(0, n).Where(j => !isExactNull[j]).ToArray();
+        int nf = finIdx.Length;
+        int m0 = vNullBf.GetLength(1);
+
+        var qV = new BigFloat288[n, nf];
+        var qU = new BigFloat288[n, nf];
+        int filled = 0;
+
+        // First keep well-conditioned projected seed columns, then complete from standard basis vectors e_0..e_{n-1}
+        for (int cand = 0; cand < nf + n && filled < nf; cand++)
+        {
+            var vecV = new BigFloat288[n];
+            var vecU = new BigFloat288[n];
+            if (cand < nf)
+            {
+                int col = finIdx[cand];
+                for (int i = 0; i < n; i++) { vecV[i] = vf[i, col]; vecU[i] = uf[i, col]; }
+            }
+            else
+            {
+                int eIdx = cand - nf;
+                vecV[eIdx] = BigFloat288.One;
+                vecU[eIdx] = BigFloat288.One;
+            }
+
+            // Project out nullspace (2 passes)
+            for (int pass = 0; pass < 2; pass++)
+            {
+                for (int c = 0; c < m0; c++)
+                {
+                    BigFloat288 dv = BigFloat288.Zero, du = BigFloat288.Zero;
+                    for (int i = 0; i < n; i++)
+                    {
+                        dv = BigFloat288.Add(dv, BigFloat288.Mul(ktUNull[i, c], vecV[i]));
+                        du = BigFloat288.Add(du, BigFloat288.Mul(kVNull[i, c], vecU[i]));
+                    }
+                    for (int i = 0; i < n; i++)
+                    {
+                        vecV[i] = BigFloat288.Sub(vecV[i], BigFloat288.Mul(dv, vNullBf[i, c]));
+                        vecU[i] = BigFloat288.Sub(vecU[i], BigFloat288.Mul(du, uNullBio[i, c]));
+                    }
+                }
+            }
+
+            // Orthogonalize against previously accepted qV columns (2 passes)
+            for (int pass = 0; pass < 2; pass++)
+            {
+                for (int prev = 0; prev < filled; prev++)
+                {
+                    BigFloat288 dotV = BigFloat288.Zero;
+                    for (int i = 0; i < n; i++) dotV = BigFloat288.Add(dotV, BigFloat288.Mul(qV[i, prev], vecV[i]));
+                    for (int i = 0; i < n; i++) vecV[i] = BigFloat288.Sub(vecV[i], BigFloat288.Mul(dotV, qV[i, prev]));
+                }
+            }
+
+            BigFloat288 n2V = BigFloat288.Zero;
+            for (int i = 0; i < n; i++) n2V = BigFloat288.Add(n2V, BigFloat288.Mul(vecV[i], vecV[i]));
+            if (Math.Sqrt(Math.Max(0.0, n2V.ToDouble())) > 1e-12)
+            {
+                BigFloat288 invV = BigFloat288.Div(BigFloat288.One, BigFloat288.Sqrt(n2V));
+                for (int i = 0; i < n; i++)
+                {
+                    qV[i, filled] = BigFloat288.Mul(vecV[i], invV);
+                    qU[i, filled] = qV[i, filled];
+                }
+                filled++;
+            }
+        }
+
+        if (filled < nf) return false;
+
+        // Project qU onto (V_null^T K^T)^perp
+        for (int c = 0; c < nf; c++)
+        {
+            for (int pass = 0; pass < 2; pass++)
+            {
+                for (int nc = 0; nc < m0; nc++)
+                {
+                    BigFloat288 du = BigFloat288.Zero;
+                    for (int i = 0; i < n; i++) du = BigFloat288.Add(du, BigFloat288.Mul(kVNull[i, nc], qU[i, c]));
+                    for (int i = 0; i < n; i++) qU[i, c] = BigFloat288.Sub(qU[i, c], BigFloat288.Mul(du, uNullBio[i, nc]));
+                }
+            }
+            int col = finIdx[c];
+            for (int i = 0; i < n; i++)
+            {
+                vf[i, col] = qV[i, c];
+                uf[i, col] = qU[i, c];
+            }
+        }
+
+        // If strictSym (or near-sym with PD K_ff), diagonalize (K_ff, G_ff) in 288-bit via Cholesky + Cyclic Jacobi!
+        if (nf <= 32)
+        {
+            var kvF = MatMulBf(kf, qV, deadlineUtc, ct);
+            var gvF = MatMulBf(gf, qV, deadlineUtc, ct);
+            if (kvF is not null && gvF is not null)
+            {
+                var kSub = MatMulTransABf(qV, kvF, deadlineUtc, ct);
+                var gSub = MatMulTransABf(qV, gvF, deadlineUtc, ct);
+                if (kSub is not null && gSub is not null)
+                {
+                    for (int a = 0; a < nf; a++)
+                        for (int b = a + 1; b < nf; b++)
+                        {
+                            var ak = BigFloat288.Add(kSub[a, b], kSub[b, a]).Scale2(-1);
+                            var ag = BigFloat288.Add(gSub[a, b], gSub[b, a]).Scale2(-1);
+                            kSub[a, b] = ak; kSub[b, a] = ak;
+                            gSub[a, b] = ag; gSub[b, a] = ag;
+                        }
+                    if (TryCholeskyLower288(kSub, out var lSub))
+                    {
+                        var lInv = InvertLowerTriangular288(lSub);
+                        var tmpG = MatMulBf(lInv, gSub, deadlineUtc, ct);
+                        if (tmpG is not null)
+                        {
+                            var cSym = new BigFloat288[nf, nf];
+                            for (int a = 0; a < nf; a++)
+                                for (int b = a; b < nf; b++)
+                                {
+                                    BigFloat288 s = BigFloat288.Zero;
+                                    for (int k = 0; k < nf; k++) s = BigFloat288.Add(s, BigFloat288.Mul(tmpG[a, k], lInv[b, k]));
+                                    cSym[a, b] = s; cSym[b, a] = s;
+                                }
+                            var qSub = CyclicJacobiSym288(cSym);
+                            var tMat = MatMulTransABf(lInv, qSub, deadlineUtc, ct);
+                            if (tMat is not null)
+                            {
+                                var vNew = MatMulBf(qV, tMat, deadlineUtc, ct);
+                                if (vNew is not null)
+                                {
+                                    for (int c = 0; c < nf; c++)
+                                    {
+                                        int col = finIdx[c];
+                                        for (int i = 0; i < n; i++)
+                                        {
+                                            vf[i, col] = vNew[i, c];
+                                            uf[i, col] = vNew[i, c];
+                                        }
+                                    }
+                                    ProjectFiniteOutOfNullspace(vf, uf, isExactNull, vNullBf, uNullBio, kVNull, ktUNull, passes: 2);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return true;
     }
 
     /// <summary>

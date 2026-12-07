@@ -273,6 +273,7 @@ internal static class Program
     {
         Directory.CreateDirectory(outDir);
         var budget = new G3BudgetV1();
+        DateTime batchDeadlineUtc = DateTime.UtcNow.AddMilliseconds(budget.BatchTimeoutMs);
         using var cli = new IsolatedNativeWorkerClient(nativeDir, budget);
         var probe = cli.CapabilityProbe()!;
         var cap = AbiAndCounterexampleSuite.BuildCapabilityRecord(probe, cli.MemoryLimitMechanism, budget);
@@ -287,7 +288,8 @@ internal static class Program
         foreach (var jc in jCases)
         {
             var env = cert.Certify(jc.K, jc.G, jc.Request, budget, DataSourceKind.Autonomous, jc.Name, "TaskJ-GlobalMatrixAssembler",
-                isDerivedSymmetrizedCopy: jc.IsDerivedSym, sourceKSha256: jc.SourceKSha, sourceKgSha256: jc.SourceKgSha);
+                isDerivedSymmetrizedCopy: jc.IsDerivedSym, sourceKSha256: jc.SourceKSha, sourceKgSha256: jc.SourceKgSha,
+                dofReductionDigest: null, batchDeadlineUtc: batchDeadlineUtc);
             var c = env.Certification;
             var p = env.Provenance;
             string lRes = double.IsFinite(c.MaxPublishedLeftResidual) ? c.MaxPublishedLeftResidual.ToString("E3", CultureInfo.InvariantCulture) : "";
@@ -313,7 +315,8 @@ internal static class Program
             double[,] K = DenseVerificationMath.FromColMajor(kRaw, n, n);
             double[,] G = DenseVerificationMath.FromColMajor(gRaw, n, n);
 
-            var env = cert.Certify(K, G, 6, budget, DataSourceKind.FrozenMatlab, $"CR_{caseName}", "benchmarks/supplements/CR-v1");
+            var env = cert.Certify(K, G, 6, budget, DataSourceKind.FrozenMatlab, $"CR_{caseName}", "benchmarks/supplements/CR-v1",
+                isDerivedSymmetrizedCopy: false, sourceKSha256: null, sourceKgSha256: null, dofReductionDigest: null, batchDeadlineUtc: batchDeadlineUtc);
             var c = env.Certification;
             var p = env.Provenance;
 
@@ -358,7 +361,8 @@ internal static class Program
                 idx++;
                 string name = Path.GetFileNameWithoutExtension(mp);
                 var (K, G, req) = MatV5Reader.ReadBlindPencilFromMat(mp);
-                var env = cert.Certify(K, G, req, budget, DataSourceKind.FrozenMatlab, name, "D:/00-Code/Animusphere-Evidence/G2/8ce38ef");
+                var env = cert.Certify(K, G, req, budget, DataSourceKind.FrozenMatlab, name, "D:/00-Code/Animusphere-Evidence/G2/8ce38ef",
+                    isDerivedSymmetrizedCopy: false, sourceKSha256: null, sourceKgSha256: null, dofReductionDigest: null, batchDeadlineUtc: batchDeadlineUtc);
                 var c = env.Certification;
                 string lRes = double.IsFinite(c.MaxPublishedLeftResidual) ? c.MaxPublishedLeftResidual.ToString("E3", CultureInfo.InvariantCulture) : "";
                 AppendCertCsvRow(g2Csv, name, env.Provenance, c, extraCols: $",{lRes}");
@@ -752,6 +756,151 @@ internal static class Program
             if (ej.Certification.Status != SpectrumCertificationStatus.RefusedMathematical || ej.Certification.PublishedCount != 0)
                 throw new Exception($"NearSym defective Jordan not refused: {ej.Certification.Status}:{ej.Certification.ReasonCode}");
             return $"TinyNorm->{ea.Certification.ReasonCode} (pub=0); DefectiveJordan->{ej.Certification.ReasonCode} (pub=0)";
+        });
+
+        Check("N2FIX_01_PrefixInternalBoundaryClusterSeparation", "N2TargetedFix", () =>
+        {
+            // N2 counterexample: d=999999999999, K=[[2d-1e6,-1e6],[-1e6,2d-1e6]], Kg=2d*I
+            // Exact roots: 1-1e6/d and 1, relative gap strictly > 1e-6 by 1/(999999999999*1e6)
+            var (ko, go) = Hadamard2(gOutD - 1e6, gOutD, gOutD, gOutD);
+            var c1 = cert.Certify(ko, go, 1, budget, DataSourceKind.Synthetic).Certification;
+            var c2 = cert.Certify(ko, go, 2, budget, DataSourceKind.Synthetic).Certification;
+            int[] d1 = c1.PublishedClusters?.Select(x => x.Multiplicity).ToArray() ?? [];
+            int[] d2 = c2.PublishedClusters?.Select(x => x.Multiplicity).ToArray() ?? [];
+            if (c1.Status != SpectrumCertificationStatus.CertifiedFullSpectrum || c1.PublishedCount != 1 || !d1.SequenceEqual([1]))
+                throw new Exception($"req=1 failed: {c1.Status} pub={c1.PublishedCount} dims=[{string.Join(",", d1)}]");
+            if (c2.Status != SpectrumCertificationStatus.CertifiedFullSpectrum || c2.PublishedCount != 2 || !d2.SequenceEqual([1, 1]))
+                throw new Exception($"req=2 failed: {c2.Status} pub={c2.PublishedCount} dims=[{string.Join(",", d2)}]");
+
+            // Exact equality and inside with req=2 must remain single 2D cluster [2]
+            var (ke, ge) = Hadamard2(gEqD - 1e6, gEqD, gEqD, gEqD);
+            var ce2 = cert.Certify(ke, ge, 2, budget, DataSourceKind.Synthetic).Certification;
+            int[] de2 = ce2.PublishedClusters?.Select(x => x.Multiplicity).ToArray() ?? [];
+            if (ce2.Status != SpectrumCertificationStatus.CertifiedFullSpectrum || ce2.PublishedCount != 2 || !de2.SequenceEqual([2]))
+                throw new Exception($"exact-eq req=2 failed: {ce2.Status} dims=[{string.Join(",", de2)}]");
+            return "outside req=1->[1], req=2->[1,1]; exact-eq req=2->[2]";
+        });
+
+        Check("N2FIX_02_PreAllocationBudgetShapeAndBatchDeadline", "N2TargetedFix", () =>
+        {
+            // 1. Tall invalid shape 2x1 vs 2x2 must return structured RefusedGuard(InvalidInput) with zero exception
+            var cShape = cert.Certify(new double[2, 1], new double[2, 2], 1, budget, DataSourceKind.Synthetic).Certification;
+            if (cShape.Status != SpectrumCertificationStatus.RefusedGuard || cShape.ReasonCode != "InvalidInput" || cShape.PublishedCount != 0)
+                throw new Exception($"Invalid shape expected RefusedGuard(InvalidInput), got {cShape.Status}:{cShape.ReasonCode}");
+
+            // 2. 128x128 with 64 B cap must refuse BEFORE copying matrices (< 64 KB allocated, not > 1 MB)
+            var k128 = new double[128, 128];
+            var g128 = new double[128, 128];
+            long a0 = GC.GetAllocatedBytesForCurrentThread();
+            var cBud = cert.Certify(k128, g128, 1, budget with { MaxExplicitFp64StageBytes = 64 }, DataSourceKind.Synthetic).Certification;
+            long alloc = GC.GetAllocatedBytesForCurrentThread() - a0;
+            if (cBud.Status != SpectrumCertificationStatus.RefusedResourceBudget || cBud.PublishedCount != 0)
+                throw new Exception($"64B cap expected RefusedResourceBudget, got {cBud.Status}:{cBud.ReasonCode}");
+            if (alloc > 65536)
+                throw new Exception($"Pre-allocation budget check allocated too much: {alloc} B > 65536 B");
+
+            // 3. 1x1 scalar with 120 B cap
+            var c1 = cert.Certify(new double[,] { { 1.0 } }, new double[,] { { 1.0 } }, 1,
+                budget with { MaxExplicitFp64StageBytes = 120 }, DataSourceKind.Synthetic).Certification;
+            if (c1.Status != SpectrumCertificationStatus.CertifiedFullSpectrum || c1.PublishedCount != 1)
+                throw new Exception($"1x1 120B cap failed: {c1.Status}:{c1.ReasonCode}");
+
+            // 4. Hard worker-tree memory cap enforcement on managed certification
+            var cTree = cert.Certify(new double[,] { { 2, 0 }, { 0, 3 } }, new double[,] { { 1, 0 }, { 0, 1 } }, 1,
+                budget with { MaxWorkerTreePeakBytes = 1024 }, DataSourceKind.Synthetic).Certification;
+            if (cTree.Status != SpectrumCertificationStatus.RefusedResourceBudget || cTree.PublishedCount != 0)
+                throw new Exception($"Tight worker-tree cap expected RefusedResourceBudget, got {cTree.Status}:{cTree.ReasonCode}");
+
+            // 5. Expired batch deadline enforcement
+            var cBatch = cert.Certify(new double[,] { { 2, 0 }, { 0, 3 } }, new double[,] { { 1, 0 }, { 0, 1 } }, 1,
+                budget, DataSourceKind.Synthetic, "batch-test", "runtime", false, null, null, null,
+                batchDeadlineUtc: DateTime.UtcNow.AddSeconds(-1)).Certification;
+            if (cBatch.Status != SpectrumCertificationStatus.RefusedTimeout || cBatch.ReasonCode != "BatchTimeout" || cBatch.PublishedCount != 0)
+                throw new Exception($"Expired batch deadline expected RefusedTimeout(BatchTimeout), got {cBatch.Status}:{cBatch.ReasonCode}");
+
+            return $"InvalidShape->RefusedGuard; 128x128@64B->RefusedResourceBudget(alloc={alloc}B); 1x1@120B->Certified; TreeCap->RefusedResourceBudget; BatchDeadline->RefusedTimeout";
+        });
+
+        Check("N2FIX_03_ExactRationalFullPersistenceRoundTrip", "N2TargetedFix", () =>
+        {
+            var r = new ExactRational(System.Numerics.BigInteger.Pow(10, 90) + 7, System.Numerics.BigInteger.Pow(10, 80) + 19);
+            string s = r.ToString();
+            if (s.Contains("...") || !ExactRational.TryParseExact(s, out var parsed) || parsed != r)
+                throw new Exception($"ExactRational roundtrip failed: len={s.Length}");
+            return $"ExactRational >170 chars roundtrips losslessly (len={s.Length}, zero ellipsis)";
+        });
+
+        Check("N2FIX_04_JOfficialLen100FullLeftAndRightResiduals", "N2TargetedFix", () =>
+        {
+            var jAll = AssembleAllTaskJCases(repoRoot);
+            var j100 = jAll.Single(x => x.Name == "J_Official_len_100");
+            var env = cert.Certify(j100.K, j100.G, j100.Request, budget, DataSourceKind.Autonomous, j100.Name, "TaskJ-GlobalMatrixAssembler");
+            var c = env.Certification;
+            if (c.Status != SpectrumCertificationStatus.CertifiedFullSpectrum || c.FullLambdas is null ||
+                c.FullRightVectorsColMajor is null || c.FullLeftVectorsColMajor is null)
+                throw new Exception($"J_Official_len_100 not certified: {c.Status}:{c.ReasonCode}");
+            int n = j100.K.GetLength(0);
+            var vr = DenseVerificationMath.FromColMajor(c.FullRightVectorsColMajor, n, n);
+            var vl = DenseVerificationMath.FromColMajor(c.FullLeftVectorsColMajor, n, n);
+            double maxR = DenseVerificationMath.HomogeneousResiduals(j100.K, j100.G, c.FullLambdas, vr).Max();
+            double maxL = DenseVerificationMath.HomogeneousResiduals(DenseVerificationMath.Transpose(j100.K), DenseVerificationMath.Transpose(j100.G), c.FullLambdas, vl).Max();
+            if (maxR > DenseVerificationMath.ResidualTolerance || maxL > DenseVerificationMath.ResidualTolerance)
+                throw new Exception($"Full residual exceeded: maxR={maxR:E3}, maxL={maxL:E3}");
+            if (Math.Abs(c.MaxOriginalLeftResidual - maxL) > 1e-12 * Math.Max(1.0, maxL))
+                throw new Exception($"Claimed MaxOriginalLeftResidual ({c.MaxOriginalLeftResidual:E3}) != actual ({maxL:E3})");
+            return $"Certified 76/76: actualMaxR={maxR:E3}, actualMaxL={maxL:E3}, claimedMaxL={c.MaxOriginalLeftResidual:E3}";
+        });
+
+        Check("N2FIX_05_ClosedPureBendingExactKernelAndFullSpectrum", "N2TargetedFix", () =>
+        {
+            var details = new List<string>();
+            foreach (string key in new[] { "raw", "average" })
+            {
+                string name = $"{key}_ssPureBending1kNmL3000mmM123";
+                var (K, G, req) = MatV5Reader.ReadBlindPencilFromMat(Path.Combine(g2Archive, "in", name + ".mat"));
+                int n = K.GetLength(0);
+                var env = cert.Certify(K, G, req, budget, DataSourceKind.FrozenMatlab, name, g2Archive);
+                var c = env.Certification;
+                if (c.Status != SpectrumCertificationStatus.CertifiedFullSpectrum ||
+                    c.PositiveCount != 48 || c.NegativeCount != 42 || c.InfiniteCount != 6 ||
+                    c.FullLambdas is null || c.FullRightVectorsColMajor is null || c.FullLeftVectorsColMajor is null)
+                    throw new Exception($"{name} failed: {c.Status} {c.PositiveCount}/{c.NegativeCount}/{c.InfiniteCount} ({c.ReasonCode})");
+
+                int clipped = c.Components.Count(x => x.ExactLambdaLoRational.Contains("...") || x.ExactLambdaHiRational.Contains("..."));
+                if (clipped != 0)
+                    throw new Exception($"{name} still has {clipped} truncated rational endpoints");
+
+                var vr = DenseVerificationMath.FromColMajor(c.FullRightVectorsColMajor, n, n);
+                var vl = DenseVerificationMath.FromColMajor(c.FullLeftVectorsColMajor, n, n);
+                int[] infCols = Enumerable.Range(0, n).Where(j => double.IsInfinity(c.FullLambdas[j])).ToArray();
+                if (infCols.Length != 6) throw new Exception($"{name} infCols={infCols.Length} != 6");
+
+                var vrNull = new double[n, 6];
+                var vlNull = new double[n, 6];
+                for (int k = 0; k < 6; k++)
+                    for (int i = 0; i < n; i++) { vrNull[i, k] = vr[i, infCols[k]]; vlNull[i, k] = vl[i, infCols[k]]; }
+
+                var blocks = DenseVerificationMath.ExactConnectedBlocks(K, G);
+                var refR = new double[n, 6];
+                var refL = new double[n, 6];
+                int off = 0;
+                foreach (var ix in blocks)
+                {
+                    var kb = DenseVerificationMath.ExtractSubmatrix(K, ix);
+                    var gb = DenseVerificationMath.ExtractSubmatrix(G, ix);
+                    var (m0, noCh, vn, un) = ExactRationalLinearAlgebra.AnalyzeNullspaceAndChains(kb, gb, key == "average");
+                    if (!noCh || vn is null || un is null) throw new Exception($"{name} exact nullspace failed");
+                    for (int k = 0; k < m0; k++)
+                        for (int i = 0; i < ix.Length; i++) { refR[ix[i], off + k] = vn[i, k]; refL[ix[i], off + k] = un[i, k]; }
+                    off += m0;
+                }
+                double angR = DenseVerificationMath.MaxPrincipalAngleRadians(refR, vrNull);
+                double angL = DenseVerificationMath.MaxPrincipalAngleRadians(refL, vlNull);
+                if (angR > 1e-6 || angL > 1e-6)
+                    throw new Exception($"{name} kernel angle exceeded: R={angR:E3}, L={angL:E3}");
+                details.Add($"{key}(angR={angR:E2},angL={angL:E2},resR={c.MaxOriginalRightResidual:E2},resL={c.MaxOriginalLeftResidual:E2})");
+            }
+            return string.Join("; ", details);
         });
 
         File.WriteAllText(Path.Combine(outDir, "g3r_boundary_suite.json"),

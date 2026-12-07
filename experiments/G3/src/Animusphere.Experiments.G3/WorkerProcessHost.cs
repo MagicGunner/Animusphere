@@ -2,6 +2,8 @@ using System.Buffers.Binary;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace Animusphere.Experiments.G3;
 
@@ -213,6 +215,12 @@ public sealed class IsolatedNativeWorkerClient : INativeAbiRunner
     private const int CmdQuery = 2;
     private const int CmdRun = 3;
     private const int CmdShutdown = 4;
+    private const int CmdCertify = 5;
+
+    private static readonly JsonSerializerOptions IpcJsonOpts = new()
+    {
+        NumberHandling = JsonNumberHandling.AllowNamedFloatingPointLiterals
+    };
 
     private readonly string _nativeDirOrFile;
     private readonly G3BudgetV1 _budget;
@@ -222,6 +230,7 @@ public sealed class IsolatedNativeWorkerClient : INativeAbiRunner
 
     private Process? _worker;
     private WindowsJobObject? _job;
+    private ulong _activeJobLimitBytes;
     private BinaryWriter? _writer;
     private BinaryReader? _reader;
     private LoadedNativeLibraryInfo? _cachedProbe;
@@ -246,9 +255,14 @@ public sealed class IsolatedNativeWorkerClient : INativeAbiRunner
             ? "Linux(cgroup-v2/VmHWM-not-verified-on-win-host)"
             : "macOS(rusage-RSS-not-verified-on-win-host)";
 
-    private void EnsureWorkerStarted()
+    private void EnsureWorkerStarted(ulong? overrideJobLimitBytes = null)
     {
-        if (_worker is not null && !_worker.HasExited)
+        ulong desiredLimit = overrideJobLimitBytes.HasValue
+            ? Math.Min(_budget.MaxWorkerTreePeakBytes, overrideJobLimitBytes.Value)
+            : _budget.MaxWorkerTreePeakBytes;
+        if (desiredLimit == 0) desiredLimit = 1;
+
+        if (_worker is not null && !_worker.HasExited && _activeJobLimitBytes == desiredLimit)
             return;
 
         TearDownWorker();
@@ -295,7 +309,7 @@ public sealed class IsolatedNativeWorkerClient : INativeAbiRunner
 
         if (OperatingSystem.IsWindows())
         {
-            _job = new WindowsJobObject(_budget.MaxWorkerTreePeakBytes);
+            _job = new WindowsJobObject(desiredLimit);
             try
             {
                 _job.AssignProcess(proc);
@@ -310,6 +324,7 @@ public sealed class IsolatedNativeWorkerClient : INativeAbiRunner
             }
         }
 
+        _activeJobLimitBytes = desiredLimit;
         _worker = proc;
         _writer = new BinaryWriter(proc.StandardInput.BaseStream);
         _reader = new BinaryReader(proc.StandardOutput.BaseStream);
@@ -562,6 +577,225 @@ public sealed class IsolatedNativeWorkerClient : INativeAbiRunner
         }
     }
 
+    /// <summary>
+    /// Executes full online certification (native LAPACK + managed 288-bit/exact/cluster certification)
+    /// inside the isolated worker process governed by the Win32 Job Object hard commit limit
+    /// (JOB_OBJECT_LIMIT_JOB_MEMORY = budget.MaxWorkerTreePeakBytes) and parent-side watchdog timeout/cancel.
+    /// </summary>
+    internal G3CertificationEnvelope? TryCertifyInWorker(
+        double[,] kOriginal,
+        double[,] kgOriginal,
+        int requestedModes,
+        G3BudgetV1 budget,
+        BackendCapabilityRecord capability,
+        DataSourceKind dataSource,
+        string caseLabel,
+        string sourceCommitOrArchive,
+        bool isDerivedSymmetrizedCopy,
+        string? sourceKSha256,
+        string? sourceKgSha256,
+        string? dofReductionDigest,
+        int remainingTimeoutMs,
+        CancellationToken ct,
+        out SpectrumCertificationStatus failureStatus,
+        out string failureReason,
+        out long outPeakWset,
+        out long outPeakJob)
+    {
+        failureStatus = SpectrumCertificationStatus.RefusedGuard;
+        failureReason = "UnknownWorkerFailure";
+        outPeakWset = 0;
+        outPeakJob = 0;
+
+        if (ct.IsCancellationRequested)
+        {
+            failureStatus = SpectrumCertificationStatus.Cancelled;
+            failureReason = "Cancelled";
+            return null;
+        }
+        if (remainingTimeoutMs <= 0)
+        {
+            failureStatus = SpectrumCertificationStatus.RefusedTimeout;
+            failureReason = "Timeout";
+            return null;
+        }
+
+        int n = kOriginal.GetLength(0);
+        try
+        {
+            EnsureWorkerStarted(budget.MaxWorkerTreePeakBytes);
+        }
+        catch (Exception ex)
+        {
+            failureStatus = SpectrumCertificationStatus.RefusedResourceBudget;
+            failureReason = $"WorkerStartFailed({ex.GetType().Name})";
+            return null;
+        }
+
+        double[] kCol = DenseVerificationMath.ToColMajor(kOriginal);
+        double[] kgCol = DenseVerificationMath.ToColMajor(kgOriginal);
+        byte[] kBytes = DoublesToLittleEndianBytes(kCol);
+        byte[] kgBytes = DoublesToLittleEndianBytes(kgCol);
+        byte[] kHash = SHA256.HashData(kBytes);
+        byte[] kgHash = SHA256.HashData(kgBytes);
+
+        using var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        linkedCts.CancelAfter(remainingTimeoutMs);
+
+        int timedOutOrCancelled = 0;
+        using var reg = linkedCts.Token.Register(() =>
+        {
+            Interlocked.Exchange(ref timedOutOrCancelled, ct.IsCancellationRequested ? 1 : 2);
+            ForceTerminateWorkerWithGrace(budget.CancelGraceMs);
+        });
+
+        try
+        {
+            WriteHeader(_writer!, CmdCertify);
+            _writer!.Write(n);
+            _writer.Write(requestedModes);
+            _writer.Write(remainingTimeoutMs);
+            _writer.Write((int)dataSource);
+            _writer.Write(caseLabel);
+            _writer.Write(sourceCommitOrArchive);
+            _writer.Write(isDerivedSymmetrizedCopy);
+            _writer.Write(sourceKSha256 ?? "");
+            _writer.Write(sourceKgSha256 ?? "");
+            _writer.Write(dofReductionDigest ?? "");
+            _writer.Write(JsonSerializer.Serialize(budget, IpcJsonOpts));
+            _writer.Write(JsonSerializer.Serialize(capability, IpcJsonOpts));
+            _writer.Write(kHash);
+            _writer.Write(kgHash);
+            _writer.Write(kBytes.Length);
+            _writer.Write(kBytes);
+            _writer.Write(kgBytes.Length);
+            _writer.Write(kgBytes);
+            _writer.Flush();
+
+            int status = _reader!.ReadInt32();
+            if (status != 0)
+            {
+                string err = _reader.ReadString();
+                var (hw, pj) = ReadWorkerMemoryPeaks();
+                outPeakWset = hw;
+                outPeakJob = pj;
+                TearDownWorker();
+                failureStatus = status == 2
+                    ? SpectrumCertificationStatus.RefusedResourceBudget
+                    : SpectrumCertificationStatus.RefusedMathematical;
+                failureReason = err;
+                return null;
+            }
+
+            long workerWset = _reader.ReadInt64();
+            string envJson = _reader.ReadString();
+            double[]? pubLeft = ReadOptionalDoubleArray(_reader);
+            double[]? fullRight = ReadOptionalDoubleArray(_reader);
+            double[]? fullLeft = ReadOptionalDoubleArray(_reader);
+
+            var (hostWset, peakJob) = ReadWorkerMemoryPeaks();
+            long peakWset = Math.Max(workerWset, hostWset);
+            outPeakWset = peakWset;
+            outPeakJob = peakJob;
+
+            if (ct.IsCancellationRequested || timedOutOrCancelled == 1)
+            {
+                TearDownWorker();
+                failureStatus = SpectrumCertificationStatus.Cancelled;
+                failureReason = "Cancelled";
+                return null;
+            }
+            if (timedOutOrCancelled == 2)
+            {
+                TearDownWorker();
+                failureStatus = SpectrumCertificationStatus.RefusedTimeout;
+                failureReason = "Timeout";
+                return null;
+            }
+
+            if (peakJob > (long)budget.MaxWorkerTreePeakBytes || peakWset > (long)budget.MaxWorkerTreePeakBytes)
+            {
+                TearDownWorker();
+                failureStatus = SpectrumCertificationStatus.RefusedResourceBudget;
+                failureReason = $"WorkerCertMemoryExceeded(peak={Math.Max(peakJob, peakWset)}>{budget.MaxWorkerTreePeakBytes})";
+                return null;
+            }
+
+            var env = JsonSerializer.Deserialize<G3CertificationEnvelope>(envJson, IpcJsonOpts);
+            if (env is null)
+            {
+                TearDownWorker();
+                failureStatus = SpectrumCertificationStatus.RefusedGuard;
+                failureReason = "WorkerInvalidEnvelope";
+                return null;
+            }
+
+            var updatedCert = env.Certification with
+            {
+                WorkerPeakWorkingSetBytes = Math.Max(env.Certification.WorkerPeakWorkingSetBytes, peakWset),
+                WorkerPeakJobCommitBytes = Math.Max(env.Certification.WorkerPeakJobCommitBytes, peakJob),
+                PublishedLeftVectorsColMajor = pubLeft,
+                FullRightVectorsColMajor = fullRight,
+                FullLeftVectorsColMajor = fullLeft
+            };
+            return env with { Certification = updatedCert };
+        }
+        catch (Exception ex)
+        {
+            var (hw, pj) = ReadWorkerMemoryPeaks();
+            outPeakWset = hw;
+            outPeakJob = pj;
+            TearDownWorker();
+
+            if (ct.IsCancellationRequested || timedOutOrCancelled == 1)
+            {
+                failureStatus = SpectrumCertificationStatus.Cancelled;
+                failureReason = "Cancelled";
+                return null;
+            }
+            if (timedOutOrCancelled == 2)
+            {
+                failureStatus = SpectrumCertificationStatus.RefusedTimeout;
+                failureReason = "Timeout";
+                return null;
+            }
+
+            bool likelyMemoryLimit =
+                pj >= (long)(budget.MaxWorkerTreePeakBytes * 85UL / 100UL) ||
+                hw >= (long)(budget.MaxWorkerTreePeakBytes * 85UL / 100UL) ||
+                ex is OutOfMemoryException;
+            failureStatus = likelyMemoryLimit
+                ? SpectrumCertificationStatus.RefusedResourceBudget
+                : SpectrumCertificationStatus.RefusedResourceBudget;
+            failureReason = likelyMemoryLimit
+                ? $"WorkerJobMemoryLimitExceeded(peakJob={pj},cap={budget.MaxWorkerTreePeakBytes})"
+                : $"WorkerCertProcessFailed({ex.GetType().Name})";
+            return null;
+        }
+    }
+
+    private static void WriteOptionalDoubleArray(BinaryWriter w, double[]? arr)
+    {
+        if (arr is null)
+        {
+            w.Write(-1);
+            return;
+        }
+        byte[] raw = DoublesToLittleEndianBytes(arr);
+        w.Write(raw.Length);
+        if (raw.Length > 0) w.Write(raw);
+    }
+
+    private static double[]? ReadOptionalDoubleArray(BinaryReader r)
+    {
+        int byteLen = r.ReadInt32();
+        if (byteLen < 0) return null;
+        if (byteLen == 0) return [];
+        byte[] raw = r.ReadBytes(byteLen);
+        if (raw.Length != byteLen) throw new EndOfStreamException("Truncated IPC double array.");
+        return LittleEndianBytesToDoubles(raw);
+    }
+
     private void ForceTerminateWorkerWithGrace(int graceMs)
     {
         var proc = _worker;
@@ -620,6 +854,7 @@ public sealed class IsolatedNativeWorkerClient : INativeAbiRunner
             try { _job.Dispose(); } catch { }
             _job = null;
         }
+        _activeJobLimitBytes = 0;
     }
 
     public void Dispose() => TearDownWorker();
@@ -823,7 +1058,195 @@ public sealed class IsolatedNativeWorkerClient : INativeAbiRunner
                     writer.Write(0);
                 }
                 writer.Flush();
+                continue;
+            }
+
+            if (cmd == CmdCertify)
+            {
+                int n = reader.ReadInt32();
+                int req = reader.ReadInt32();
+                int remMs = reader.ReadInt32();
+                var dataSource = (DataSourceKind)reader.ReadInt32();
+                string caseLabel = reader.ReadString();
+                string sourceCommit = reader.ReadString();
+                bool isDerivedSym = reader.ReadBoolean();
+                string srcKSha = reader.ReadString();
+                string srcKgSha = reader.ReadString();
+                string dofDigest = reader.ReadString();
+                string budgetJson = reader.ReadString();
+                string capJson = reader.ReadString();
+                byte[] expectedKHash = reader.ReadBytes(32);
+                byte[] expectedKgHash = reader.ReadBytes(32);
+                int kByteLen = reader.ReadInt32();
+                byte[] kRaw = reader.ReadBytes(kByteLen);
+                int kgByteLen = reader.ReadInt32();
+                byte[] kgRaw = reader.ReadBytes(kgByteLen);
+
+                if (!SHA256.HashData(kRaw).AsSpan().SequenceEqual(expectedKHash) ||
+                    !SHA256.HashData(kgRaw).AsSpan().SequenceEqual(expectedKgHash))
+                {
+                    return 5;
+                }
+
+                try
+                {
+                    var bud = JsonSerializer.Deserialize<G3BudgetV1>(budgetJson, IpcJsonOpts) ?? new G3BudgetV1();
+                    var capRec = JsonSerializer.Deserialize<BackendCapabilityRecord>(capJson, IpcJsonOpts)!;
+                    double[] kArr = LittleEndianBytesToDoubles(kRaw);
+                    double[] kgArr = LittleEndianBytesToDoubles(kgRaw);
+                    double[,] kOrig = DenseVerificationMath.FromColMajor(kArr, n, n);
+                    double[,] kgOrig = DenseVerificationMath.FromColMajor(kgArr, n, n);
+
+                    using var directRunner = new DirectInWorkerNativeAbiRunner(loaded, bud);
+                    var workerCert = new G3OnlineCertifier(directRunner, capRec);
+                    DateTime workerDeadline = DateTime.UtcNow.AddMilliseconds(Math.Max(1, remMs));
+                    var env = workerCert.CertifyInProcess(
+                        kOrig, kgOrig, req, bud, dataSource, caseLabel, sourceCommit,
+                        isDerivedSym,
+                        string.IsNullOrEmpty(srcKSha) ? null : srcKSha,
+                        string.IsNullOrEmpty(srcKgSha) ? null : srcKgSha,
+                        string.IsNullOrEmpty(dofDigest) ? null : dofDigest,
+                        workerDeadline,
+                        CancellationToken.None);
+
+                    using var curProc = Process.GetCurrentProcess();
+                    curProc.Refresh();
+                    long wset = curProc.PeakWorkingSet64;
+                    string envJson = JsonSerializer.Serialize(env, IpcJsonOpts);
+
+                    writer.Write(0);
+                    writer.Write(wset);
+                    writer.Write(envJson);
+                    WriteOptionalDoubleArray(writer, env.Certification.PublishedLeftVectorsColMajor);
+                    WriteOptionalDoubleArray(writer, env.Certification.FullRightVectorsColMajor);
+                    WriteOptionalDoubleArray(writer, env.Certification.FullLeftVectorsColMajor);
+                    writer.Flush();
+                }
+                catch (OutOfMemoryException)
+                {
+                    writer.Write(2);
+                    writer.Write("ManagedCertificationOutOfMemory");
+                    writer.Flush();
+                    return 6;
+                }
+                catch (Exception ex)
+                {
+                    writer.Write(1);
+                    writer.Write($"WorkerCertifyException({ex.GetType().Name})");
+                    writer.Flush();
+                }
+                continue;
             }
         }
+    }
+
+    /// <summary>
+    /// Direct in-worker INativeAbiRunner used when CmdCertify runs inside the isolated Job-bounded worker process.
+    /// Still enforces pre-call stage-bytes accounting, two-step query/run capping, and input immutability checks.
+    /// </summary>
+    private sealed class DirectInWorkerNativeAbiRunner : INativeAbiRunner
+    {
+        private readonly LoadedNativeLibraryInfo _loaded;
+        private readonly G3BudgetV1 _budget;
+
+        public DirectInWorkerNativeAbiRunner(LoadedNativeLibraryInfo loaded, G3BudgetV1 budget)
+        {
+            _loaded = loaded;
+            _budget = budget;
+        }
+
+        public LoadedNativeLibraryInfo? CapabilityProbe(CancellationToken ct = default) => _loaded;
+
+        public NativeQueryResponse Query(NativeOp op, int n, int ld, ulong workCapBytes, CancellationToken ct = default)
+        {
+            ct.ThrowIfCancellationRequested();
+            var sw = Stopwatch.StartNew();
+            ulong workBytes = 0;
+            int info = int.MinValue;
+            int rc;
+            unsafe
+            {
+                rc = NativeAbiV1Imports.QueryWorkspace((int)op, n, ld, workCapBytes, &workBytes, &info);
+            }
+            using var p = Process.GetCurrentProcess();
+            p.Refresh();
+            return new NativeQueryResponse(rc, info, workBytes, sw.Elapsed.TotalMilliseconds, p.PeakWorkingSet64, 0);
+        }
+
+        public NativeRunResponse Run(
+            NativeOp op, int n, int ld, ReadOnlySpan<double> kColMajor, ReadOnlySpan<double> kgColMajor,
+            ulong workCapBytes, int timeoutMs, CancellationToken ct = default)
+        {
+            if (ct.IsCancellationRequested)
+                throw new OperationCanceledException(ct);
+
+            var sw = Stopwatch.StartNew();
+            if (n >= 1 && n <= _budget.MaxOrder)
+            {
+                ulong nn = (ulong)n * (ulong)n;
+                ulong baseStage = 8UL * (6UL * nn + 7UL * (ulong)n + 2UL);
+                if (baseStage > _budget.MaxExplicitFp64StageBytes)
+                {
+                    return new NativeRunResponse(
+                        (int)NativeReturnCode.CapacityOrBudgetError, int.MinValue, 0, 0, 0, 0.0, 0, 0, true, null,
+                        $"Explicit stage bytes ({baseStage}) exceed budget ({_budget.MaxExplicitFp64StageBytes}).");
+                }
+                ulong remStageForWork = _budget.MaxExplicitFp64StageBytes - baseStage;
+                if (workCapBytes > remStageForWork)
+                    workCapBytes = remStageForWork;
+            }
+
+            double[] kArr = kColMajor.ToArray();
+            double[] kgArr = kgColMajor.ToArray();
+            byte[] kHash = SHA256.HashData(DoublesToLittleEndianBytes(kArr));
+            byte[] kgHash = SHA256.HashData(DoublesToLittleEndianBytes(kgArr));
+
+            ulong outCount = (n >= 1 && n <= 240)
+                ? checked(2UL * (ulong)n * (ulong)n + 7UL * (ulong)n + 2UL)
+                : 1UL;
+            double[] outArr = new double[outCount];
+
+            ulong workBytes = 0;
+            int qInfo = int.MinValue;
+            int ilo = 0, ihi = 0, info = int.MinValue;
+            int rc;
+            unsafe
+            {
+                int qrc = NativeAbiV1Imports.QueryWorkspace((int)op, n, ld, workCapBytes, &workBytes, &qInfo);
+                if (qrc != 0)
+                {
+                    return new NativeRunResponse(qrc, qInfo, 0, 0, workBytes, sw.Elapsed.TotalMilliseconds, 0, 0, true, null, "WorkspaceQueryFailed");
+                }
+                ulong effectiveCap = workBytes <= workCapBytes ? workBytes : workCapBytes;
+                fixed (double* pk = kArr)
+                fixed (double* pkg = kgArr)
+                fixed (double* pout = outArr)
+                {
+                    rc = NativeAbiV1Imports.RunSolver(
+                        (int)op, n, ld, pk, (ulong)kArr.Length, pkg, (ulong)kgArr.Length,
+                        effectiveCap, pout, outCount, &ilo, &ihi, &info);
+                }
+            }
+
+            bool inputsUnchanged =
+                SHA256.HashData(DoublesToLittleEndianBytes(kArr)).AsSpan().SequenceEqual(kHash) &&
+                SHA256.HashData(DoublesToLittleEndianBytes(kgArr)).AsSpan().SequenceEqual(kgHash);
+
+            using var proc = Process.GetCurrentProcess();
+            proc.Refresh();
+            long wset = proc.PeakWorkingSet64;
+            if (wset > (long)_budget.MaxWorkerTreePeakBytes)
+            {
+                return new NativeRunResponse(
+                    (int)NativeReturnCode.CapacityOrBudgetError, info, 0, 0, workBytes,
+                    sw.Elapsed.TotalMilliseconds, wset, 0, inputsUnchanged, null, "WorkerPeakMemoryExceeded");
+            }
+
+            return new NativeRunResponse(
+                rc, info, ilo, ihi, workBytes, sw.Elapsed.TotalMilliseconds,
+                wset, 0, inputsUnchanged, rc == 0 ? outArr : null, null);
+        }
+
+        public void Dispose() { }
     }
 }

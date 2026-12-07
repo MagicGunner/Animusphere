@@ -38,10 +38,210 @@ public sealed class G3OnlineCertifier
         string? sourceKSha256 = null,
         string? sourceKgSha256 = null,
         string? dofReductionDigest = null,
+        CancellationToken ct = default) =>
+        Certify(
+            kOriginal, kgOriginal, requestedModes, budget,
+            dataSource, caseLabel, sourceCommitOrArchive,
+            isDerivedSymmetrizedCopy, sourceKSha256, sourceKgSha256,
+            dofReductionDigest, batchDeadlineUtc: null, ct: ct);
+
+    public G3CertificationEnvelope Certify(
+        double[,] kOriginal,
+        double[,] kgOriginal,
+        int requestedModes,
+        G3BudgetV1 budget,
+        DataSourceKind dataSource,
+        string caseLabel,
+        string sourceCommitOrArchive,
+        bool isDerivedSymmetrizedCopy,
+        string? sourceKSha256,
+        string? sourceKgSha256,
+        string? dofReductionDigest,
+        DateTime? batchDeadlineUtc,
         CancellationToken ct = default)
     {
         var swTotal = Stopwatch.StartNew();
-        DateTime deadlineUtc = DateTime.UtcNow.AddMilliseconds(budget.FullPairTimeoutMs);
+        string runId = $"g3r-{Guid.NewGuid():N}"[..16];
+
+        G3CertificationEnvelope RefuseEarly(SpectrumCertificationStatus status, string reasonCode, int orderValue = 0, long peakWset = 0, long peakJob = 0)
+        {
+            var prov = new InputProvenanceRecord(
+                CaseLabel: caseLabel,
+                DataSource: dataSource,
+                SourceCommitOrArchive: sourceCommitOrArchive,
+                Order: orderValue,
+                StorageOrder: "ColumnMajor(ABI) / RowMajor(Digest)",
+                KSha256ColMajor: "",
+                KgSha256ColMajor: "",
+                KSha256RowMajor: "",
+                KgSha256RowMajor: "",
+                SymmetryClass: InputSymmetryClassification.Asymmetric,
+                KAsymmetryRelativeFrobenius: double.NaN,
+                KgAsymmetryRelativeFrobenius: double.NaN,
+                IsDerivedSymmetrizedCopy: isDerivedSymmetrizedCopy,
+                SourceKSha256: sourceKSha256,
+                SourceKgSha256: sourceKgSha256,
+                KBinaryScaleExponent: 0,
+                KgBinaryScaleExponent: 0,
+                DiagonalScaleDescription: "none",
+                DofReductionDigest: dofReductionDigest,
+                ReconstructionVersion: "G3-R-Prototype-v2");
+            var perms = new ReleasePermissionRecord(
+                BackendAdmissionStatus: "IsolatedPrototypeOnly-NotAdmittedForProduction",
+                ModelApplicabilityStatus: "ResearchPrototypeOnly",
+                ClassificationStatus: "Unclassified",
+                ConvergenceStatus: "NotRun",
+                EngineeringReleaseStatus: "Locked-PendingN2AndControlSignOff",
+                CanPublishEngineeringResults: false,
+                AdvisoryNote: "G3-R isolated prototype per ADR-0009; engineering release remains locked until N2 and B+Control production sign-off.");
+            var certRec = new SpectrumCertificationRecord(
+                Status: status,
+                ReasonCode: reasonCode,
+                HighestTier: CertificationTier.Tier0GuardOrExactZero,
+                RouteSummary: $"Refused:{reasonCode}",
+                CertifierVersion: CertifierVersion,
+                Order: orderValue,
+                RequestedCount: requestedModes,
+                PositiveCount: 0,
+                NegativeCount: 0,
+                InfiniteCount: 0,
+                FloorCount: 0,
+                ComplexCount: 0,
+                UndecidableCount: orderValue,
+                PublishedCount: 0,
+                MissingCount: Math.Max(0, requestedModes),
+                ExactBlockOrders: [],
+                IsKPositiveDefinite: false,
+                MaxOriginalRightResidual: double.NaN,
+                MaxOriginalLeftResidual: double.NaN,
+                MaxPublishedResidual: double.NaN,
+                WorstLambdaRelativeBound: double.NaN,
+                MinPublishedClusterSvdRatio: double.NaN,
+                MaxDavisKahanSinTheta: double.NaN,
+                TotalElapsedMilliseconds: swTotal.Elapsed.TotalMilliseconds,
+                WorkerPeakWorkingSetBytes: peakWset,
+                WorkerPeakJobCommitBytes: peakJob,
+                PublishedLambdas: null,
+                PublishedVectorsColMajor: null,
+                FullLambdas: null,
+                Components: [],
+                LdlInertiaChecks: [],
+                MaxPublishedLeftResidual: double.NaN,
+                PublishedClusters: []);
+            return new G3CertificationEnvelope(runId, _capability, prov, [], certRec, perms);
+        }
+
+        // Stage 0A: Pre-cancellation, budget validity, and pair/batch deadlines BEFORE any allocation or matrix access!
+        if (budget is null)
+            return RefuseEarly(SpectrumCertificationStatus.RefusedGuard, "InvalidBudget");
+        if (ct.IsCancellationRequested)
+            return RefuseEarly(SpectrumCertificationStatus.Cancelled, "Cancelled");
+        if (budget.FullPairTimeoutMs <= 0 || budget.BatchTimeoutMs <= 0)
+            return RefuseEarly(SpectrumCertificationStatus.RefusedTimeout, "Timeout");
+
+        DateTime nowUtc = DateTime.UtcNow;
+        DateTime pairDeadlineUtc = nowUtc.AddMilliseconds(budget.FullPairTimeoutMs);
+        DateTime effectiveDeadlineUtc = pairDeadlineUtc;
+        if (batchDeadlineUtc.HasValue)
+        {
+            if (nowUtc >= batchDeadlineUtc.Value)
+                return RefuseEarly(SpectrumCertificationStatus.RefusedTimeout, "BatchTimeout");
+            if (batchDeadlineUtc.Value < effectiveDeadlineUtc)
+                effectiveDeadlineUtc = batchDeadlineUtc.Value;
+        }
+
+        // Stage 0B: Strict shape, request, order & explicit pre-allocation memory budget guards!
+        if (kOriginal is null || kgOriginal is null)
+            return RefuseEarly(SpectrumCertificationStatus.RefusedGuard, "InvalidInput");
+        int kRows = kOriginal.GetLength(0);
+        int kCols = kOriginal.GetLength(1);
+        int gRows = kgOriginal.GetLength(0);
+        int gCols = kgOriginal.GetLength(1);
+        if (kRows < 1 || kCols != kRows || gRows != kRows || gCols != kRows || requestedModes < 1)
+            return RefuseEarly(SpectrumCertificationStatus.RefusedGuard, "InvalidInput", orderValue: Math.Max(0, kRows));
+
+        int n = kRows;
+        if (n > budget.MaxOrder)
+            return RefuseEarly(SpectrumCertificationStatus.RefusedResourceBudget, $"BudgetExceeded(Order:{n}>{budget.MaxOrder})", orderValue: n);
+
+        ulong stageEstBytes;
+        try
+        {
+            ulong un = (ulong)n;
+            ulong nn = checked(un * un);
+            stageEstBytes = checked(8UL * checked(checked(6UL * nn) + checked(7UL * un) + 2UL));
+        }
+        catch (OverflowException)
+        {
+            return RefuseEarly(SpectrumCertificationStatus.RefusedResourceBudget, "BudgetExceeded(StageBytesOverflow)", orderValue: n);
+        }
+
+        if (stageEstBytes > budget.MaxExplicitFp64StageBytes)
+            return RefuseEarly(SpectrumCertificationStatus.RefusedResourceBudget, $"BudgetExceeded(StageBytes:{stageEstBytes}>{budget.MaxExplicitFp64StageBytes})", orderValue: n);
+        if (stageEstBytes > budget.MaxWorkerTreePeakBytes)
+            return RefuseEarly(SpectrumCertificationStatus.RefusedResourceBudget, $"BudgetExceeded(WorkerTreeBytes:{stageEstBytes}>{budget.MaxWorkerTreePeakBytes})", orderValue: n);
+
+        // If backed by the out-of-process isolated worker (Windows Job Object hard commit cap = MaxWorkerTreePeakBytes),
+        // delegate n >= 2 certification into the Job-bounded worker so BOTH native LAPACK AND managed
+        // 288-bit/exact/biorthogonalization/cluster certification are strictly governed by the kernel memory cap!
+        // (n == 1 scalar exact path runs zero-worker in-process with <= 120 B fp64 stage footprint.)
+        if (n >= 2 && _native is IsolatedNativeWorkerClient workerClient)
+        {
+            ulong ipcStageBytes = checked(stageEstBytes + 16UL * (ulong)n * (ulong)n);
+            if (ipcStageBytes > budget.MaxExplicitFp64StageBytes)
+                return RefuseEarly(SpectrumCertificationStatus.RefusedResourceBudget, $"BudgetExceeded(StageWithIpcBytes:{ipcStageBytes}>{budget.MaxExplicitFp64StageBytes})", orderValue: n);
+
+            int remMs = (int)Math.Ceiling((effectiveDeadlineUtc - DateTime.UtcNow).TotalMilliseconds);
+            if (remMs <= 0)
+                return RefuseEarly(SpectrumCertificationStatus.RefusedTimeout, batchDeadlineUtc.HasValue && effectiveDeadlineUtc == batchDeadlineUtc.Value ? "BatchTimeout" : "Timeout", orderValue: n);
+
+            var workerEnv = workerClient.TryCertifyInWorker(
+                kOriginal, kgOriginal, requestedModes, budget, _capability,
+                dataSource, caseLabel, sourceCommitOrArchive,
+                isDerivedSymmetrizedCopy, sourceKSha256, sourceKgSha256, dofReductionDigest,
+                remMs, ct,
+                out var failStatus, out string failReason, out long peakWset, out long peakJob);
+
+            if (workerEnv is not null)
+            {
+                var updated = workerEnv.Certification with
+                {
+                    TotalElapsedMilliseconds = swTotal.Elapsed.TotalMilliseconds
+                };
+                return workerEnv with { Certification = updated };
+            }
+
+            if (failStatus == SpectrumCertificationStatus.RefusedTimeout &&
+                batchDeadlineUtc.HasValue && DateTime.UtcNow >= batchDeadlineUtc.Value)
+            {
+                failReason = "BatchTimeout";
+            }
+            return RefuseEarly(failStatus, failReason, orderValue: n, peakWset: peakWset, peakJob: peakJob);
+        }
+
+        return CertifyInProcess(
+            kOriginal, kgOriginal, requestedModes, budget,
+            dataSource, caseLabel, sourceCommitOrArchive,
+            isDerivedSymmetrizedCopy, sourceKSha256, sourceKgSha256, dofReductionDigest,
+            effectiveDeadlineUtc, ct);
+    }
+
+    internal G3CertificationEnvelope CertifyInProcess(
+        double[,] kOriginal,
+        double[,] kgOriginal,
+        int requestedModes,
+        G3BudgetV1 budget,
+        DataSourceKind dataSource,
+        string caseLabel,
+        string sourceCommitOrArchive,
+        bool isDerivedSymmetrizedCopy,
+        string? sourceKSha256,
+        string? sourceKgSha256,
+        string? dofReductionDigest,
+        DateTime deadlineUtc,
+        CancellationToken ct)
+    {
+        var swTotal = Stopwatch.StartNew();
         string runId = $"g3r-{Guid.NewGuid():N}"[..16];
         var attempts = new List<SolverAttemptRecord>();
         int seq = 0;
@@ -49,14 +249,12 @@ public sealed class G3OnlineCertifier
         long maxWorkerJob = 0;
 
         int n = kOriginal.GetLength(0);
-        double[] kCol = DenseVerificationMath.ToColMajor(kOriginal);
-        double[] kgCol = DenseVerificationMath.ToColMajor(kgOriginal);
-        double[] kRow = DenseVerificationMath.ToRowMajor(kOriginal);
-        double[] kgRow = DenseVerificationMath.ToRowMajor(kgOriginal);
-        string kShaCol = DenseVerificationMath.Sha256LittleEndian(kCol);
-        string kgShaCol = DenseVerificationMath.Sha256LittleEndian(kgCol);
-        string kShaRow = DenseVerificationMath.Sha256LittleEndian(kRow);
-        string kgShaRow = DenseVerificationMath.Sha256LittleEndian(kgRow);
+
+        // Zero-matrix-copy streaming SHA-256 digests (avoids 4x n^2 double[] + byte[] upfront allocations!)
+        string kShaCol = DenseVerificationMath.Sha256ColMajorStreaming(kOriginal);
+        string kgShaCol = DenseVerificationMath.Sha256ColMajorStreaming(kgOriginal);
+        string kShaRow = DenseVerificationMath.Sha256RowMajorStreaming(kOriginal);
+        string kgShaRow = DenseVerificationMath.Sha256RowMajorStreaming(kgOriginal);
 
         var (kStrict, _, kAsymRel, kAsymMaxNorm) = DenseVerificationMath.AuditSymmetryScaleInvariant(kOriginal);
         var (gStrict, _, gAsymRel, gAsymMaxNorm) = DenseVerificationMath.AuditSymmetryScaleInvariant(kgOriginal);
@@ -150,21 +348,35 @@ public sealed class G3OnlineCertifier
             return new G3CertificationEnvelope(runId, _capability, MakeProvenance(ek, eg), attempts, cert, MakePermissions());
         }
 
+        // Live managed/process memory guard enforcing budget.MaxWorkerTreePeakBytes inside certification process
+        bool CheckManagedMemoryBudget(ulong plannedBytes)
+        {
+            try
+            {
+                using var proc = Process.GetCurrentProcess();
+                proc.Refresh();
+                ulong curMem = (ulong)Math.Max(0L, Math.Max(proc.WorkingSet64, proc.PrivateMemorySize64));
+                ulong managedMem = (ulong)Math.Max(0L, GC.GetTotalMemory(false));
+                ulong observed = Math.Max(curMem, managedMem);
+                if (plannedBytes > budget.MaxWorkerTreePeakBytes) return false;
+                if (observed > budget.MaxWorkerTreePeakBytes - plannedBytes) return false;
+                return true;
+            }
+            catch
+            {
+                return plannedBytes <= budget.MaxWorkerTreePeakBytes;
+            }
+        }
+
         // Stage 0A: Pre-cancellation / timeout
         if (ct.IsCancellationRequested)
             return Refuse(SpectrumCertificationStatus.Cancelled, "Cancelled");
         if (DateTime.UtcNow > deadlineUtc)
             return Refuse(SpectrumCertificationStatus.RefusedTimeout, "Timeout");
 
-        // Stage 0B: Shape, request, order & explicit memory budget guards
-        if (n < 1 || kOriginal.GetLength(1) != n || kgOriginal.GetLength(0) != n || kgOriginal.GetLength(1) != n || requestedModes < 1)
-            return Refuse(SpectrumCertificationStatus.RefusedGuard, "InvalidInput");
-        if (n > budget.MaxOrder)
-            return Refuse(SpectrumCertificationStatus.RefusedResourceBudget, $"BudgetExceeded(Order:{n}>{budget.MaxOrder})");
-
-        ulong stageEstBytes = 8UL * (6UL * (ulong)n * (ulong)n + 7UL * (ulong)n + 2UL);
-        if (stageEstBytes > budget.MaxExplicitFp64StageBytes)
-            return Refuse(SpectrumCertificationStatus.RefusedResourceBudget, $"BudgetExceeded(StageBytes:{stageEstBytes}>{budget.MaxExplicitFp64StageBytes})");
+        // Stage 0B: Live managed memory check before allocating working copies
+        if (n >= 2 && !CheckManagedMemoryBudget(checked(16UL * (ulong)n * (ulong)n)))
+            return Refuse(SpectrumCertificationStatus.RefusedResourceBudget, $"BudgetExceeded(ManagedProcessMemory>{budget.MaxWorkerTreePeakBytes})");
 
         // Stage 0C: Finiteness guard
         if (!DenseVerificationMath.AllFinite(kOriginal) || !DenseVerificationMath.AllFinite(kgOriginal))
@@ -278,7 +490,7 @@ public sealed class G3OnlineCertifier
 
             var (bc, errStatus, errReason) = CertifySingleBlock(
                 bId, ix, kb, gb, expShift, bStrict, bNear, budget, deadlineUtc,
-                attempts, ref seq, ref maxWorkerWset, ref maxWorkerJob, forceTier3: false, ct);
+                attempts, ref seq, ref maxWorkerWset, ref maxWorkerJob, forceTier3: false, CheckManagedMemoryBudget, ct);
             if (bc is null)
             {
                 return Refuse(errStatus, $"Block{bId}Failed({errReason})",
@@ -321,7 +533,7 @@ public sealed class G3OnlineCertifier
 
                 var (bc, errStatus, errReason) = CertifySingleBlock(
                     bId, ix, kb, gb, expShift, bStrict, bNear, budget, deadlineUtc,
-                    attempts, ref seq, ref maxWorkerWset, ref maxWorkerJob, forceTier3: true, ct);
+                    attempts, ref seq, ref maxWorkerWset, ref maxWorkerJob, forceTier3: true, CheckManagedMemoryBudget, ct);
                 if (bc is null)
                 {
                     return Refuse(errStatus, $"BoundaryEscalationFailed(block={bId},{errReason})",
@@ -375,13 +587,38 @@ public sealed class G3OnlineCertifier
                 kPd: true, blkOrders: blockOrders, ek: eK, eg: eG);
 
         var ldlAll = blockResults.SelectMany(b => b.LdlChecks).ToList();
-        double maxRR = blockResults.Max(b => b.MaxRightRes);
-        double maxRL = blockResults.Max(b => b.MaxLeftRes);
         double maxDk = blockResults.Max(b => b.MaxDkSinTheta);
         double worstRel = allComps.Count > 0 ? allComps.Max(c => c.RelBound) : 0.0;
         CertificationTier highestTier = blockResults.Max(b => b.Tier);
         string routeSummary = string.Join("+", blockResults.Select(b => b.Method).Distinct().OrderBy(s => s));
 
+        // MANDATORY FINAL-COLUMN VERIFICATION ON ORIGINAL UNMODIFIED (K, Kg):
+        // Recompute original-coordinate normalized homogeneous residuals for EVERY returned right & left column
+        // AND verify full-block basis rank (both right & left) before committing ANY result!
+        double[,] kOrigT = DenseVerificationMath.Transpose(kOriginal);
+        double[,] gOrigT = DenseVerificationMath.Transpose(kgOriginal);
+        double[] fullRightRes = DenseVerificationMath.HomogeneousResiduals(kOriginal, kgOriginal, fullLambdas, fullRight);
+        double[] fullLeftRes = DenseVerificationMath.HomogeneousResiduals(kOrigT, gOrigT, fullLambdas, fullLeft);
+        double maxRR = fullRightRes.All(double.IsFinite) ? fullRightRes.Max() : double.PositiveInfinity;
+        double maxRL = fullLeftRes.All(double.IsFinite) ? fullLeftRes.Max() : double.PositiveInfinity;
+        if (maxRR > DenseVerificationMath.ResidualTolerance || maxRL > DenseVerificationMath.ResidualTolerance)
+        {
+            return Refuse(SpectrumCertificationStatus.RefusedMathematical,
+                $"FullSpectrumOriginalResidualExceeded(r={maxRR:E2},l={maxRL:E2})",
+                kPd: symCls != InputSymmetryClassification.Asymmetric, blkOrders: blockOrders, ek: eK, eg: eG);
+        }
+
+        foreach (var bc in blockResults)
+        {
+            if (!VerifyNormalizedBasisAndComponentRank(bc.Right, bc.Left, bc.Components))
+            {
+                return Refuse(SpectrumCertificationStatus.RefusedMathematical,
+                    $"FullSpectrumBasisRankDeficient(block={bc.BlockId})",
+                    kPd: symCls != InputSymmetryClassification.Asymmetric, blkOrders: blockOrders, ek: eK, eg: eG);
+            }
+        }
+
+        // Persist FULL untruncated exact rational endpoints (zero truncation!)
         List<CertifiedComponentRecord> compRecords = allComps.Select(c => new CertifiedComponentRecord(
             BlockId: c.BlockId,
             Multiplicity: c.Multiplicity,
@@ -392,8 +629,8 @@ public sealed class G3OnlineCertifier
             LambdaHi: c.Kind == "inf" ? double.PositiveInfinity : c.ExactLambda.HiDoubleUp(),
             LambdaMid: c.LambdaMid,
             RelativeBound: c.RelBound,
-            ExactLambdaLoRational: c.Kind == "inf" ? "inf" : c.ExactLambda.Lo.ToString(),
-            ExactLambdaHiRational: c.Kind == "inf" ? "inf" : c.ExactLambda.Hi.ToString())).ToList();
+            ExactLambdaLoRational: c.Kind == "inf" ? "inf" : c.ExactLambda.Lo.ToExactString(),
+            ExactLambdaHiRational: c.Kind == "inf" ? "inf" : c.ExactLambda.Hi.ToExactString())).ToList();
 
         if (bndStatus == "Insufficient")
         {
@@ -494,8 +731,6 @@ public sealed class G3OnlineCertifier
         }
 
         // Original-coordinate homogeneous residual check on published prefix (BOTH right AND left!)
-        double[,] kOrigT = DenseVerificationMath.Transpose(kOriginal);
-        double[,] gOrigT = DenseVerificationMath.Transpose(kgOriginal);
         double[] pubRightRes = DenseVerificationMath.HomogeneousResiduals(kOriginal, kgOriginal, pubLambdas, pubRight);
         double[] pubLeftRes = DenseVerificationMath.HomogeneousResiduals(kOrigT, gOrigT, pubLambdas, pubLeft);
         double maxPubRightRes = pubRightRes.All(double.IsFinite) ? pubRightRes.Max() : double.PositiveInfinity;
@@ -507,12 +742,12 @@ public sealed class G3OnlineCertifier
                 kPd: true, blkOrders: blockOrders, ek: eK, eg: eG);
         }
 
-        // Global exact-cluster SVD rank & subspace verification on published prefix
-        var (rankOk, minSvdRatio, clusterRecords) = AuditPublishedClustersExact(
-            pubLambdas, pubRight, pubRightRes, pubLeftRes, pubGroups, compToGlobalCols, colToPubPos);
+        // Global exact-cluster SVD rank & subspace verification on published prefix (BOTH right AND left!)
+        var (rankOk, clusterErr, minSvdRatio, clusterRecords) = AuditPublishedClustersExact(
+            pubLambdas, pubRight, pubLeft, pubRightRes, pubLeftRes, pubGroups, compToGlobalCols, colToPubPos);
         if (!rankOk)
         {
-            return Refuse(SpectrumCertificationStatus.RefusedMathematical, $"ClusterRankDeficient({minSvdRatio:E2})",
+            return Refuse(SpectrumCertificationStatus.RefusedMathematical, clusterErr,
                 kPd: true, blkOrders: blockOrders, ek: eK, eg: eG);
         }
 
@@ -654,6 +889,37 @@ public sealed class G3OnlineCertifier
             return (mult, loMin, loMax, hiMin, hiMax);
         }
 
+        static (string Status, int PrefixCount, HashSet<int> AmbiguousBlocks,
+            List<List<DenseVerificationMath.CertifiedComponentInternal>> PublishedGroups)
+            VerifyPrefixInternalRelations(List<List<DenseVerificationMath.CertifiedComponentInternal>> prefixGroups, int prefixCum)
+        {
+            // Verify EVERY multi-root group inside the published prefix is internally clustered within 10^-6
+            // AND EVERY adjacent pair inside the published prefix is proven either "same" or "separated" (NEVER "ambiguous"!)
+            for (int i = 0; i < prefixGroups.Count; i++)
+            {
+                var (multI, loMinI, _, _, hiMaxI) = GroupBounds(prefixGroups[i]);
+                if (multI > 1 && !ExactInterval.GroupInternallyClustered(loMinI, hiMaxI, ExactRational.ClusterGapThreshold))
+                {
+                    return ("AmbiguousBoundary", prefixCum, prefixGroups[i].Select(c => c.BlockId).ToHashSet(), []);
+                }
+            }
+            for (int i = 0; i + 1 < prefixGroups.Count; i++)
+            {
+                var (_, _, curLoMax, _, curHiMax) = GroupBounds(prefixGroups[i]);
+                var (_, nxtLoMin, _, nxtHiMin, _) = GroupBounds(prefixGroups[i + 1]);
+                string verdict = ExactInterval.IntervalWithinClusterGap(
+                    curLoMax, curHiMax, nxtLoMin, nxtHiMin, ExactRational.ClusterGapThreshold);
+                if (verdict == "ambiguous")
+                {
+                    var involved = new HashSet<int>();
+                    foreach (var m in prefixGroups[i]) involved.Add(m.BlockId);
+                    foreach (var m in prefixGroups[i + 1]) involved.Add(m.BlockId);
+                    return ("AmbiguousBoundary", prefixCum, involved, []);
+                }
+            }
+            return ("Certified", prefixCum, [], prefixGroups);
+        }
+
         int cum = 0;
         int gIdx = 0;
         while (gIdx < groups.Count)
@@ -682,7 +948,7 @@ public sealed class G3OnlineCertifier
                         curLoMax, curHiMax, nxtLoMin, nxtHiMin, ExactRational.ClusterGapThreshold);
 
                     if (verdict == "separated")
-                        return ("Certified", cum, [], groups.Take(gIdx + 1).ToList());
+                        return VerifyPrefixInternalRelations(groups.Take(gIdx + 1).ToList(), cum);
                     if (verdict == "same")
                     {
                         if (nxtMult > 1 && !ExactInterval.GroupInternallyClustered(nxtLoMin, nxtHiMax, ExactRational.ClusterGapThreshold))
@@ -698,18 +964,18 @@ public sealed class G3OnlineCertifier
                     return ("AmbiguousBoundary", cum, involved, []);
                 }
 
-                return ("Certified", cum, [], groups.Take(gIdx + 1).ToList());
+                return VerifyPrefixInternalRelations(groups.Take(gIdx + 1).ToList(), cum);
             }
             gIdx++;
         }
 
-        return ("Certified", cum, [], groups);
+        return VerifyPrefixInternalRelations(groups, cum);
     }
 
-    private static List<List<DenseVerificationMath.CertifiedComponentInternal>> PartitionPublishedClustersExact(
+    private static (bool Ok, List<List<DenseVerificationMath.CertifiedComponentInternal>> Clusters) PartitionPublishedClustersExact(
         List<List<DenseVerificationMath.CertifiedComponentInternal>> publishedGroups)
     {
-        if (publishedGroups.Count == 0) return [];
+        if (publishedGroups.Count == 0) return (true, []);
         var clusters = new List<List<DenseVerificationMath.CertifiedComponentInternal>> { new(publishedGroups[0]) };
         var prevGrp = publishedGroups[0];
         for (int i = 1; i < publishedGroups.Count; i++)
@@ -723,16 +989,19 @@ public sealed class G3OnlineCertifier
                 curLoMax, curHiMax, nxtLoMin, nxtHiMin, ExactRational.ClusterGapThreshold);
             if (verdict == "separated")
                 clusters.Add(new List<DenseVerificationMath.CertifiedComponentInternal>(grp));
-            else
+            else if (verdict == "same")
                 clusters[^1].AddRange(grp);
+            else
+                return (false, []);
             prevGrp = grp;
         }
-        return clusters;
+        return (true, clusters);
     }
 
-    private static (bool RankOk, double MinRatio, List<PublishedClusterRecord> Records) AuditPublishedClustersExact(
+    private static (bool RankOk, string ErrorReason, double MinRatio, List<PublishedClusterRecord> Records) AuditPublishedClustersExact(
         double[] pubLambdas,
         double[,] pubRight,
+        double[,] pubLeft,
         double[] pubRightRes,
         double[] pubLeftRes,
         List<List<DenseVerificationMath.CertifiedComponentInternal>> pubGroups,
@@ -740,7 +1009,10 @@ public sealed class G3OnlineCertifier
         Dictionary<int, int> colToPubPos)
     {
         int n = pubRight.GetLength(0);
-        var clusters = PartitionPublishedClustersExact(pubGroups);
+        var (partOk, clusters) = PartitionPublishedClustersExact(pubGroups);
+        if (!partOk)
+            return (false, "AmbiguousInternalCluster", 0.0, []);
+
         double minRatio = 1.0;
         var records = new List<PublishedClusterRecord>(clusters.Count);
 
@@ -754,22 +1026,32 @@ public sealed class G3OnlineCertifier
             posIdxs.Sort();
 
             int k = posIdxs.Count;
-            var sub = new double[n, k];
+            var subR = new double[n, k];
+            var subL = new double[n, k];
             for (int j = 0; j < k; j++)
             {
                 int p = posIdxs[j];
-                for (int i = 0; i < n; i++) sub[i, j] = pubRight[i, p];
+                for (int i = 0; i < n; i++)
+                {
+                    subR[i, j] = pubRight[i, p];
+                    subL[i, j] = pubLeft[i, p];
+                }
             }
 
-            double[] sv = DenseVerificationMath.SingularValues(sub);
-            if (sv.Length == 0 || sv[0] == 0.0 || !sv.All(double.IsFinite))
-                return (false, 0.0, records);
+            double[] svR = DenseVerificationMath.SingularValues(subR);
+            double[] svL = DenseVerificationMath.SingularValues(subL);
+            if (svR.Length == 0 || svR[0] == 0.0 || !svR.All(double.IsFinite))
+                return (false, "ClusterRightRankDeficient(0)", 0.0, records);
+            if (svL.Length == 0 || svL[0] == 0.0 || !svL.All(double.IsFinite))
+                return (false, "ClusterLeftRankDeficient(0)", 0.0, records);
 
-            double ratio = sv[^1] / sv[0];
-            int numRank = sv.Count(s => s > DenseVerificationMath.RankRatioTolerance * sv[0]);
+            double ratioR = svR[^1] / svR[0];
+            double ratioL = svL[^1] / svL[0];
+            double ratio = Math.Min(ratioR, ratioL);
+            int numRank = svR.Count(s => s > DenseVerificationMath.RankRatioTolerance * svR[0]);
             if (k > 1 && ratio < minRatio) minRatio = ratio;
 
-            string projSha = DenseVerificationMath.OrthonormalProjectorSha256(sub);
+            string projSha = DenseVerificationMath.OrthonormalProjectorSha256(subR);
             ExactRational loQ = clComps.Min(c => c.ExactLambda.Lo);
             ExactRational hiQ = clComps.Max(c => c.ExactLambda.Hi);
             var clIv = new ExactInterval(loQ, hiQ);
@@ -784,16 +1066,76 @@ public sealed class G3OnlineCertifier
                 ExactIntervalStr: clIv.ToCompactString(),
                 MaxRightResidual: posIdxs.Max(p => pubRightRes[p]),
                 MaxLeftResidual: posIdxs.Max(p => pubLeftRes[p]),
-                SvdSingularValues: sv,
+                SvdSingularValues: svR,
                 SvdRankRatio: ratio,
                 NumericRank: numRank,
                 SubspaceProjectorSha256: projSha));
 
             if (k > 1 && ratio <= DenseVerificationMath.RankRatioTolerance)
-                return (false, ratio, records);
+                return (false, $"ClusterRankDeficient({ratio:E2})", ratio, records);
         }
 
-        return (true, minRatio, records);
+        return (true, "OK", minRatio, records);
+    }
+
+    private static bool VerifyNormalizedBasisAndComponentRank(
+        double[,] rightMat,
+        double[,] leftMat,
+        List<DenseVerificationMath.CertifiedComponentInternal> comps)
+    {
+        int n = rightMat.GetLength(0);
+        var rNorm = new double[n, n];
+        var lNorm = new double[n, n];
+        for (int j = 0; j < n; j++)
+        {
+            double rs = 0.0, ls = 0.0;
+            for (int i = 0; i < n; i++)
+            {
+                double rv = rightMat[i, j], lv = leftMat[i, j];
+                if (!double.IsFinite(rv) || !double.IsFinite(lv)) return false;
+                rs += rv * rv;
+                ls += lv * lv;
+            }
+            double rn = Math.Sqrt(rs), ln = Math.Sqrt(ls);
+            if (rn <= 0.0 || !double.IsFinite(rn) || ln <= 0.0 || !double.IsFinite(ln)) return false;
+            for (int i = 0; i < n; i++)
+            {
+                rNorm[i, j] = rightMat[i, j] / rn;
+                lNorm[i, j] = leftMat[i, j] / ln;
+            }
+        }
+
+        if (n > 1)
+        {
+            double[] svR = DenseVerificationMath.SingularValues(rNorm);
+            double[] svL = DenseVerificationMath.SingularValues(lNorm);
+            if (svR.Length < n || svR[0] <= 0.0 || !svR.All(double.IsFinite) || svR[^1] / svR[0] <= DenseVerificationMath.RankRatioTolerance)
+                return false;
+            if (svL.Length < n || svL[0] <= 0.0 || !svL.All(double.IsFinite) || svL[^1] / svL[0] <= DenseVerificationMath.RankRatioTolerance)
+                return false;
+        }
+
+        foreach (var c in comps)
+        {
+            if (c.Multiplicity <= 1 || c.BlockCols is null) continue;
+            int k = c.BlockCols.Length;
+            var subR = new double[n, k];
+            var subL = new double[n, k];
+            for (int j = 0; j < k; j++)
+            {
+                int col = c.BlockCols[j];
+                for (int i = 0; i < n; i++)
+                {
+                    subR[i, j] = rNorm[i, col];
+                    subL[i, j] = lNorm[i, col];
+                }
+            }
+            double[] svR = DenseVerificationMath.SingularValues(subR);
+            double[] svL = DenseVerificationMath.SingularValues(subL);
+            if (svR.Length < k || svR[0] <= 0.0 || svR[^1] / svR[0] <= DenseVerificationMath.RankRatioTolerance) return false;
+            if (svL.Length < k || svL[0] <= 0.0 || svL[^1] / svL[0] <= DenseVerificationMath.RankRatioTolerance) return false;
+        }
+        return true;
     }
 
     private sealed record BlockCertInternal(
@@ -826,6 +1168,7 @@ public sealed class G3OnlineCertifier
         ref long maxWorkerWset,
         ref long maxWorkerJob,
         bool forceTier3,
+        Func<ulong, bool> checkManagedMemoryBudget,
         CancellationToken ct)
     {
         int nb = kBlk.GetLength(0);
@@ -1241,15 +1584,59 @@ public sealed class G3OnlineCertifier
 
                                     if (okG)
                                     {
+                                        // Recompute exact residuals on the ACTUAL returned candidate columns AFTER Biorthonormalize!
+                                        // Biorthonormalize (U <- U * M_all^-T) can mix left eigenvectors across distinct roots;
+                                        // never reuse pre-biorthogonalization residuals!
+                                        double[] rRightBio = DenseVerificationMath.HomogeneousResidualsScaled(kBlk, gBlk, lamScaled, vBio);
+                                        double[] rLeftBio = DenseVerificationMath.HomogeneousResidualsScaled(kBlkT, gBlkT, lamScaled, uBio);
+                                        double maxRRBio = rRightBio.All(double.IsFinite) ? rRightBio.Max() : double.PositiveInfinity;
+                                        double maxRLBio = rLeftBio.All(double.IsFinite) ? rLeftBio.Max() : double.PositiveInfinity;
+
                                         var tagged = gRes.Components.Select(c => c with { BlockId = blockId }).ToList();
-                                        string mTag = provenNullity > 0 ? "DGGEVX-N+ExactNullity+Gershgorin" : "DGGEVX-N+Gershgorin";
-                                        attempts.Add(new(++seq, blockId, nb, CertificationTier.Tier2HomogeneousQzOnline, mTag,
-                                            $"BALANC=N,SENSE=B,ilo={res2.Ilo},ihi={res2.Ihi},nullity={provenNullity}",
-                                            SelectionRuleVersion, "Certified", whyG, sw2.Elapsed.TotalMilliseconds,
-                                            res2.WorkBytes, res2.WorkerPeakWorkingSetBytes, res2.ReturnCode, res2.LapackInfo, null));
-                                        return (new BlockCertInternal(blockId, indices, CertificationTier.Tier2HomogeneousQzOnline, mTag,
-                                            lamCand, uBio, vBio, tagged, maxRR, maxRL, gRes.MaxDavisKahanSinTheta, [], IsMaxRefined: false),
-                                            SpectrumCertificationStatus.CertifiedFullSpectrum, "OK");
+                                        double[,]? chosenU = null;
+                                        double[,]? chosenV = null;
+                                        double finalRR = double.PositiveInfinity;
+                                        double finalRL = double.PositiveInfinity;
+
+                                        if (maxRRBio <= DenseVerificationMath.ResidualTolerance &&
+                                            maxRLBio <= DenseVerificationMath.ResidualTolerance &&
+                                            VerifyNormalizedBasisAndComponentRank(vBio, uBio, tagged))
+                                        {
+                                            chosenU = uBio;
+                                            chosenV = vBio;
+                                            finalRR = maxRRBio;
+                                            finalRL = maxRLBio;
+                                        }
+                                        else if (maxRR <= DenseVerificationMath.ResidualTolerance &&
+                                                 maxRL <= DenseVerificationMath.ResidualTolerance &&
+                                                 VerifyNormalizedBasisAndComponentRank(vr, vl, tagged))
+                                        {
+                                            // Original DGGEVX-N (vl, vr) already passed both right & left residuals and full basis/cluster rank
+                                            // without cross-root mixing!
+                                            chosenU = vl;
+                                            chosenV = vr;
+                                            finalRR = maxRR;
+                                            finalRL = maxRL;
+                                        }
+
+                                        if (chosenU is not null && chosenV is not null)
+                                        {
+                                            string mTag = provenNullity > 0 ? "DGGEVX-N+ExactNullity+Gershgorin" : "DGGEVX-N+Gershgorin";
+                                            attempts.Add(new(++seq, blockId, nb, CertificationTier.Tier2HomogeneousQzOnline, mTag,
+                                                $"BALANC=N,SENSE=B,ilo={res2.Ilo},ihi={res2.Ihi},nullity={provenNullity}",
+                                                SelectionRuleVersion, "Certified", whyG, sw2.Elapsed.TotalMilliseconds,
+                                                res2.WorkBytes, res2.WorkerPeakWorkingSetBytes, res2.ReturnCode, res2.LapackInfo, null));
+                                            return (new BlockCertInternal(blockId, indices, CertificationTier.Tier2HomogeneousQzOnline, mTag,
+                                                lamCand, chosenU, chosenV, tagged, finalRR, finalRL, gRes.MaxDavisKahanSinTheta, [], IsMaxRefined: false),
+                                                SpectrumCertificationStatus.CertifiedFullSpectrum, "OK");
+                                        }
+                                        else
+                                        {
+                                            attempts.Add(new(++seq, blockId, nb, CertificationTier.Tier2HomogeneousQzOnline, "DGGEVX-N+Gershgorin",
+                                                "BALANC=N,SENSE=B", SelectionRuleVersion, "Escalated",
+                                                $"PostBiorthResidualOrRankFailed(bioR={maxRRBio:E2},bioL={maxRLBio:E2})", sw2.Elapsed.TotalMilliseconds,
+                                                res2.WorkBytes, res2.WorkerPeakWorkingSetBytes, res2.ReturnCode, res2.LapackInfo, "EscalateToTier3HighPrecision"));
+                                        }
                                     }
                                     else
                                     {
@@ -1299,7 +1686,7 @@ public sealed class G3OnlineCertifier
             {
                 var (invCert, invStatus, invReason) = CertifyViaExactInvolution(
                     blockId, indices, kBlk, gBlk, kBlkT, gBlkT, decomp, strictSym, nearSym,
-                    expShift, budget, deadlineUtc, ref maxWorkerWset, ref maxWorkerJob, ct);
+                    expShift, budget, deadlineUtc, ref maxWorkerWset, ref maxWorkerJob, checkManagedMemoryBudget, ct);
 
                 if (invCert is not null)
                 {
@@ -1311,7 +1698,7 @@ public sealed class G3OnlineCertifier
                     return (invCert, SpectrumCertificationStatus.CertifiedFullSpectrum, "OK");
                 }
 
-                if (invStatus is SpectrumCertificationStatus.Cancelled or SpectrumCertificationStatus.RefusedTimeout)
+                if (invStatus is SpectrumCertificationStatus.Cancelled or SpectrumCertificationStatus.RefusedTimeout or SpectrumCertificationStatus.RefusedResourceBudget)
                 {
                     attempts.Add(new(++seq, blockId, nb, CertificationTier.Tier3IExactInvolution, "ExactInvolution",
                         $"Generators={decomp.NumGenerators}", SelectionRuleVersion, "Refused", invReason,
@@ -1337,7 +1724,7 @@ public sealed class G3OnlineCertifier
         var sw3 = Stopwatch.StartNew();
         var hp = HighPrecisionCertifier.CertifyBlockHighPrecision(
             kBlk, gBlk, seedU, seedV, strictSym, provenNullity, expShift,
-            budget.MaxCertPrecisionBits, deadlineUtc, ct);
+            budget.MaxCertPrecisionBits, deadlineUtc, ct, checkManagedMemoryBudget);
 
         if (hp.Certified && hp.Lambdas is not null && hp.LeftVectors is not null && hp.RightVectors is not null)
         {
@@ -1368,6 +1755,7 @@ public sealed class G3OnlineCertifier
         {
             "Cancelled" => SpectrumCertificationStatus.Cancelled,
             "Timeout" => SpectrumCertificationStatus.RefusedTimeout,
+            "MemoryBudgetExceeded" => SpectrumCertificationStatus.RefusedResourceBudget,
             _ => SpectrumCertificationStatus.RefusedMathematical
         };
         attempts.Add(new(++seq, blockId, nb, CertificationTier.Tier3BHighPrecisionBall, $"Ball{budget.MaxCertPrecisionBits}",
@@ -1391,6 +1779,7 @@ public sealed class G3OnlineCertifier
         DateTime deadlineUtc,
         ref long maxWorkerWset,
         ref long maxWorkerJob,
+        Func<ulong, bool> checkManagedMemoryBudget,
         CancellationToken ct)
     {
         int nb = kBlk.GetLength(0);
@@ -1540,7 +1929,7 @@ public sealed class G3OnlineCertifier
                 var subHp = HighPrecisionCertifier.CertifyExactBlock288(
                     kSubBf, gSubBf, kSubEx, gSubEx, allExact288,
                     subSeedU, subSeedV, strictSym, subNullity, expShift,
-                    budget.MaxCertPrecisionBits, deadlineUtc, ct);
+                    budget.MaxCertPrecisionBits, deadlineUtc, ct, checkManagedMemoryBudget);
 
                 if (!subHp.Certified || subHp.Lambdas is null || subHp.LeftVectors is null || subHp.RightVectors is null)
                 {
@@ -1548,6 +1937,7 @@ public sealed class G3OnlineCertifier
                     {
                         "Cancelled" => SpectrumCertificationStatus.Cancelled,
                         "Timeout" => SpectrumCertificationStatus.RefusedTimeout,
+                        "MemoryBudgetExceeded" => SpectrumCertificationStatus.RefusedResourceBudget,
                         _ => SpectrumCertificationStatus.RefusedMathematical
                     };
                     return (null, st, subHp.StatusCode);

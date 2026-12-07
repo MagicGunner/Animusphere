@@ -115,5 +115,6 @@
   - **可独立验收域（移交 N2）**：Windows x64 下符合 FSM 对称与正定守卫的稠密广义特征值对（含 `n <= 240`、近重根、精确符号置换对称重根、弱有限尾根、奇异 $G$ 零空间与跨边界整簇）；
   - **显式拒绝域（发布数为 0，不降门槛）**：无精确符号置换对称性的非对称精确重根/亏格 Jordan 块（`UncertifiedSpectrum`）、288-bit 球仍跨精确 $10^{-6}$ 阈值的无理根边界（`AmbiguousClusterBoundary`）、亏格无穷链（`DefectiveInfiniteChain`）、复谱（`ComplexSpectrum`）、超预算/超时/取消及非正定/小主元/奇异束守卫；
   - **仍锁定域**：生产求解器 K 接入、工程发布解锁、桌面 UI 接线、跨平台 Linux/macOS 实机复核及 Win32 二进制签名均保持锁定，待 N2 独立复核与 B/总控签发 `B-N`。
-- **外部大证据目录**：`D:/00-Code/Animusphere-Evidence/G3-R/`（含全量 179 份 `g2_envelopes/*.json`、11 份 `envelope_J_*.json`、2 份 `envelope_CR_*.json` 与 9 缺口逐例包络）。
+- **外部大证据目录**：`D:/00-Code/Animusphere-Evidence/G3-R/`（历史初版）与 `D:/00-Code/Animusphere-Evidence/G3-R-n2fix/`（N2 定点修复复现全量包络与 192 对交叉核验）。
+- **N2 失败项定点修复详报**：见 [n2-targeted-fix.md](n2-targeted-fix.md)（修复两例闭口纯弯远根右 MAC 与精确左核子空间、`J_Official_len_100` 第 70 根最终左列残差与全局全谱验证、2×2 前缀内部边界误合簇、分配前形状/预算/批次截止/Win32 Job 托管内存保护，以及 44,164 个精确有理端点零截断持久化；`292/292` Release、`33/33` ABI、`16/16` 边界与 N2 回归、`179/179` G2、`10+1` Task J、`2/2` C-R 及 `192/192` 全谱独立交叉核验零问题，等待 Codex N2 独立复核）。
 - **文件与 SHA-256 清单**：见 [files_sha256.json](files_sha256.json)。

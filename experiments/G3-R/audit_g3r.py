@@ -25,6 +25,7 @@ import csv
 import json
 import math
 import re
+from fractions import Fraction
 from pathlib import Path
 from typing import Any
 
@@ -229,6 +230,34 @@ def main() -> int:
     max_job = 0
     total_elapsed_ms = 0.0
     per_case_metrics: dict[str, dict[str, Any]] = {}
+    total_rational_endpoints_checked = 0
+    clipped_rational_endpoints = 0
+
+    def _audit_exact_endpoints(env_obj: dict[str, Any], label: str) -> None:
+        nonlocal total_rational_endpoints_checked, clipped_rational_endpoints
+        cert_obj = env_obj["Certification"]
+        for comp in cert_obj.get("Components", []):
+            if comp["Kind"] == "inf":
+                continue
+            lo_f = float(comp["LambdaLo"])
+            hi_f = float(comp["LambdaHi"])
+            assert lo_f <= hi_f, f"{label}: LambdaLo > LambdaHi"
+            for idx_ep, key_ep in enumerate(("ExactLambdaLoRational", "ExactLambdaHiRational")):
+                st_ep = comp[key_ep]
+                total_rational_endpoints_checked += 1
+                if "..." in st_ep:
+                    clipped_rational_endpoints += 1
+                    continue
+                q_ep = Fraction(st_ep)
+                f_val = hi_f if idx_ep == 1 else lo_f
+                if math.isfinite(f_val):
+                    q_f = Fraction.from_float(f_val)
+                    if idx_ep == 0:
+                        assert q_f <= q_ep, f"{label}: outward lower bound violated ({q_f} > {q_ep})"
+                    else:
+                        assert q_f >= q_ep, f"{label}: outward upper bound violated ({q_f} < {q_ep})"
+            if "..." not in comp["ExactLambdaLoRational"] and "..." not in comp["ExactLambdaHiRational"]:
+                assert Fraction(comp["ExactLambdaLoRational"]) <= Fraction(comp["ExactLambdaHiRational"]), f"{label}: Lo > Hi rational"
 
     for name, row in sorted(g3r_179.items()):
         inv = g2_inv[name]
@@ -257,7 +286,12 @@ def main() -> int:
                 continue
 
             env = json.loads((full_run / "g2_envelopes" / f"{name}.json").read_text(encoding="utf-8"))
+            _audit_exact_endpoints(env, name)
             cert = env["Certification"]
+            full_r_res = float(cert["MaxOriginalRightResidual"])
+            full_l_res = float(cert["MaxOriginalLeftResidual"])
+            assert math.isfinite(full_r_res) and full_r_res <= RES_TOL, f"{name}: full_r_res={full_r_res}"
+            assert math.isfinite(full_l_res) and full_l_res <= RES_TOL, f"{name}: full_l_res={full_l_res}"
             n = int(cert["Order"])
             pub_cnt = int(cert["PublishedCount"])
             y_cand = np.asarray(cert["PublishedLambdas"], dtype=np.float64)
@@ -291,6 +325,8 @@ def main() -> int:
             cert_matches += 1
         elif st == "InsufficientPositiveRoots":
             assert ref_st == "InsufficientRoots" and int(row["pos"]) == int(inv["pos"]) and int(row["published"]) == 0
+            env = json.loads((full_run / "g2_envelopes" / f"{name}.json").read_text(encoding="utf-8"))
+            _audit_exact_endpoints(env, name)
             insuff_matches += 1
         elif st == "RefusedGuard":
             assert ref_st not in ("Certified", "InsufficientRoots") and int(row["published"]) == 0
@@ -326,6 +362,10 @@ def main() -> int:
         assert r_res <= RES_TOL and l_res <= RES_TOL
         j_worst_r_res = max(j_worst_r_res, r_res)
         j_worst_l_res = max(j_worst_l_res, l_res)
+        j_env = json.loads((full_run / f"envelope_J_{name}.json").read_text(encoding="utf-8"))
+        _audit_exact_endpoints(j_env, f"J_{name}")
+        assert float(j_env["Certification"]["MaxOriginalRightResidual"]) <= RES_TOL, f"J full R res fail: {name}"
+        assert float(j_env["Certification"]["MaxOriginalLeftResidual"]) <= RES_TOL, f"J full L res fail: {name}"
         if jrow["is_derived_sym"].lower() != "true":
             raw_j_certified += 1
     assert raw_j_certified == 10, f"Expected 10 raw Task J certified, got {raw_j_certified}"
@@ -350,6 +390,11 @@ def main() -> int:
         assert float(row["max_rel_diff_vs_cr"]) <= REL_TOL
         assert float(row["max_cluster_angle_rad"]) <= ANGLE_TOL
         assert float(row["max_pub_res"]) <= RES_TOL and float(row["max_pub_left_res"]) <= RES_TOL
+        cr_env = json.loads((full_run / f"envelope_{row['name']}.json").read_text(encoding="utf-8"))
+        _audit_exact_endpoints(cr_env, row["name"])
+        assert float(cr_env["Certification"]["MaxOriginalRightResidual"]) <= RES_TOL
+        assert float(cr_env["Certification"]["MaxOriginalLeftResidual"]) <= RES_TOL
+    assert clipped_rational_endpoints == 0, f"Found {clipped_rational_endpoints} clipped exact rational endpoints!"
 
     # 6. Audit 33 ABI/fault regressions + 11 G3-R boundary/primitive checks
     abi = json.loads(Path(args.abi_json).read_text(encoding="utf-8"))
@@ -456,6 +501,10 @@ def main() -> int:
         },
         "abiAndCounterexamples33": {"passed": abi["passed"], "failed": abi["failed"], "total": abi["total"]},
         "g3rBoundaryAndPrimitives": {"passed": bnd["passed"], "failed": bnd["failed"], "total": bnd["total"]},
+        "exactRationalEndpoints": {
+            "totalChecked": total_rational_endpoints_checked,
+            "clippedCount": clipped_rational_endpoints,
+        },
     }
 
     out_json = Path(args.out_audit_json)

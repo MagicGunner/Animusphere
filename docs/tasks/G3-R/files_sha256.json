@@ -1,53 +1,59 @@
 {
   "baseCommit": "d8f8ef602e5e1f96e194240f9c55e3b7224788e0",
+  "previousG3RCommit": "0b531c45e33d4340edb3570821decb69a8460b7f",
   "branch": "codex/g3-r",
-  "externalEvidenceDir": "D:/00-Code/Animusphere-Evidence/G3-R",
-  "fileCount": 19,
+  "externalEvidenceDir": "D:/00-Code/Animusphere-Evidence/G3-R-n2fix",
+  "fileCount": 21,
   "files": [
     {
-      "path": "docs/tasks/G3-R/README.md",
-      "bytes": 15646,
-      "sha256": "7028e3c8d7015eb44749ad8b40f0b5a87852feb8b057c200d1831da0f845b2e5"
-    },
-    {
       "path": "docs/tasks/G3-R/abi_and_counterexamples.json",
-      "bytes": 9576,
-      "sha256": "1b2ecbef041b7aa2315f2b56cd45e139941e1118cfa2ea0b186d02f09384330d"
+      "bytes": 9590,
+      "sha256": "099a078d36385325bdce6b9fb8c2a734ef9111c45ff0f41b5adbb6228871efdd"
     },
     {
       "path": "docs/tasks/G3-R/g3r_9_gaps_old_vs_new.csv",
-      "bytes": 4519,
-      "sha256": "c81a274527ae02aa0c8d9fb70f00490d07188ae5b7e0c4d10542958fe95086d1"
+      "bytes": 4522,
+      "sha256": "9273111c1d326a14af728f269f52da0956f1de6e322aa3eb7c66025eaa5bd32f"
     },
     {
       "path": "docs/tasks/G3-R/g3r_boundary_suite.json",
-      "bytes": 2752,
-      "sha256": "52ac13214842dce49e18ea9afbae0770ed270a7a954025e5a90a5391f5a413c5"
+      "bytes": 4249,
+      "sha256": "0bc08bba90d9c7047688e9f299e970612cfcd057c99107a8b37b99f2397b9969"
     },
     {
       "path": "docs/tasks/G3-R/g3r_cr_summary.csv",
-      "bytes": 1068,
-      "sha256": "74bd7546cb9222a0f1d2eedc28defd265c36b0f21610952ddec3e529f139ae65"
+      "bytes": 1069,
+      "sha256": "180bb377b6c214114e5fecb0bb66b1751e44e2c3488bf9f0fbf3df68b0b3975b"
     },
     {
       "path": "docs/tasks/G3-R/g3r_g2_179_summary.csv",
-      "bytes": 66951,
-      "sha256": "a9aa72e342ab2ac35d53cd45480fb9103cbc1d003e412184e020065c808ad007"
+      "bytes": 67256,
+      "sha256": "04dd72a3f4197e8f3d12e22d6d64aabb8faf73f293191a701e191072b1eee0db"
     },
     {
       "path": "docs/tasks/G3-R/g3r_independent_audit.json",
-      "bytes": 2226,
-      "sha256": "56adc9713eea3d90b19bc5faffd207010aae83ba53dbc2c294582d1ddf865dd4"
+      "bytes": 2313,
+      "sha256": "9e957b027a8bc721a8748b6e006bb45a7898106a4404dcee1c8e54d9cc861108"
     },
     {
       "path": "docs/tasks/G3-R/g3r_j_summary.csv",
-      "bytes": 4731,
-      "sha256": "95162e97799233f9be53b16aaefb1f2e1dec60f51b18539b3a4349cb7089dd82"
+      "bytes": 4733,
+      "sha256": "34c7e37ee583ac24b26f317557cc3b2efb64d13cececbf3e8d77033f02c8738e"
     },
     {
       "path": "docs/tasks/G3-R/g3r_jbox_cc_raw_full_audit.json",
-      "bytes": 5773,
-      "sha256": "38960de2e5206062415790c18308a7cf671fe6f12153385b023245a0e68b72d8"
+      "bytes": 5770,
+      "sha256": "fd90fd78fad6500f4ded9b336d0535b0ef147c1e7ef06b14fa93996c2d19a0b0"
+    },
+    {
+      "path": "docs/tasks/G3-R/n2-targeted-fix.md",
+      "bytes": 9544,
+      "sha256": "c2bbed3479a4b24505b434864e3b65a8571e065e37e329eeef0cb7a74dd9c2e5"
+    },
+    {
+      "path": "docs/tasks/G3-R/README.md",
+      "bytes": 16219,
+      "sha256": "e9474f68faa8fca1db3b36c4ef736bc9ebd865a02c4900216b373ba9535919fe"
     },
     {
       "path": "docs/tasks/G3-R/reproduce.md",
@@ -56,8 +62,8 @@
     },
     {
       "path": "experiments/G3-R/audit_g3r.py",
-      "bytes": 22152,
-      "sha256": "d52acb3a819bd88065dd5e02ae13e611986194651c4fb6ccb172b5829f5f32f6"
+      "bytes": 25238,
+      "sha256": "326480a488126de0657ca4a7355438cdfa7f2b7275f7dfbf4001b8e93f66639e"
     },
     {
       "path": "experiments/G3-R/run_g3r_reproduce.ps1",
@@ -71,8 +77,8 @@
     },
     {
       "path": "experiments/G3/src/Animusphere.Experiments.G3/DenseVerificationMath.cs",
-      "bytes": 46697,
-      "sha256": "6bd5550728eaa6fbccecba14b4b8da616ed1975a099435052375c9e7f6a14297"
+      "bytes": 48798,
+      "sha256": "02c72bb7137ed8c7fd74841f2df968e0f856dfa0fb832702dc38a9c6c239ad18"
     },
     {
       "path": "experiments/G3/src/Animusphere.Experiments.G3/ExactInvolution.cs",
@@ -81,23 +87,28 @@
     },
     {
       "path": "experiments/G3/src/Animusphere.Experiments.G3/ExactMath.cs",
-      "bytes": 50844,
-      "sha256": "0076f72f7bd963d1ea83c6254504f195540d487b5a43dbd8cb81dbec6d8b17a6"
+      "bytes": 51888,
+      "sha256": "3de04713dcd304d500c746336e84b69ee3103cc0ea31344a2246afc09ac53603"
     },
     {
       "path": "experiments/G3/src/Animusphere.Experiments.G3/HighPrecisionCertifier.cs",
-      "bytes": 61180,
-      "sha256": "4f73e6e7fecb53120394f2096de233a488c8018696e4caddfeeb98c43b299bf6"
+      "bytes": 91279,
+      "sha256": "b566f58e7fe76f2e688db096416408001e8e0dd1dbc39cf9aa77c78d417caf08"
     },
     {
       "path": "experiments/G3/src/Animusphere.Experiments.G3/OnlineCertifier.cs",
-      "bytes": 95790,
-      "sha256": "3bb18b03cded8cd4d8520eb0ac99fdcacbbe33cc86ad1bb804d426ff8e10a90c"
+      "bytes": 117021,
+      "sha256": "523053249a67735d5897a96418fbdacff22285b0f0ef54cd9c5e58a54f229020"
     },
     {
       "path": "experiments/G3/src/Animusphere.Experiments.G3/Program.cs",
-      "bytes": 58995,
-      "sha256": "9855294d88dbb99422d6b0e59ff975e6ac652c6de1e52c0e0d4db277aa12acb1"
+      "bytes": 70430,
+      "sha256": "aec808a26dab6895b8a65d41eb3f5015cb438927e077ff7d8274039d6a9a34b8"
+    },
+    {
+      "path": "experiments/G3/src/Animusphere.Experiments.G3/WorkerProcessHost.cs",
+      "bytes": 47139,
+      "sha256": "2dc82caeafc952a350991701ab0c446d4c396180ad2eef57ec14f2dd1e1cae8d"
     }
   ]
 }
