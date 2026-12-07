@@ -1,0 +1,135 @@
+{
+  "generatedUtc": "2026-12-06T15:26:26.3944002+00:00",
+  "platform": "Microsoft Windows 10.0.26300",
+  "runtime": ".NET 10.0.15",
+  "architecture": "X64",
+  "baseSha": "c6516a971ad00937c5781f06a108c6ade80aaafa",
+  "totalChecks": 16,
+  "passedChecks": 16,
+  "failedChecks": 0,
+  "screenshotCount": 4,
+  "checks": [
+    {
+      "Id": "DI-01",
+      "Group": "DI",
+      "Passed": true,
+      "Detail": "AddDesktopReferenceData \u002B AddDesktopShell passes ValidateScopes/ValidateOnBuild, replaces UnavailableReferenceDataPort, and activates ReferenceInspectorView."
+    },
+    {
+      "Id": "I18N-01",
+      "Group": "Localization",
+      "Passed": true,
+      "Detail": "LocalizationAudit.IsClean=true; all 18 REF_* error codes and all ref.ui.* keys verified exact in zh-CN \u0026 en."
+    },
+    {
+      "Id": "TRAV-01",
+      "Group": "FrozenImport",
+      "Passed": true,
+      "Detail": "Imported bundled official_batchcufsm5 cleanly: 19 nodes / 18 strips, Ex=203395.34 MPa, G=78228.95 MPa, N_ref=467063.27 N, isolated from editable model."
+    },
+    {
+      "Id": "TRAV-02",
+      "Group": "FullTraversal100x10",
+      "Passed": true,
+      "Detail": "Independently traversed all 100x10=1000 eigenpairs and 76000 DOF column indices against raw curve.json \u0026 shapes.bin: maxLambdaDiff=0.0E\u002B000, maxLengthDiff=0.0E\u002B000, maxDofDiff=0.0E\u002B000."
+    },
+    {
+      "Id": "ENDPOINT-01",
+      "Group": "EndpointsAndMinima",
+      "Passed": true,
+      "Detail": "First (len_001: a=25.4 mm, lam1=5.47268548, lam10=8.14532451), Last (len_100: a=25400 mm, lam1=0.0208292589), Local min (len_029: lam1=0.35270871), Dist min (len_055: lam1=0.537283745) all exact."
+    },
+    {
+      "Id": "PROBE-01",
+      "Group": "ReconstructionAndResidual",
+      "Passed": true,
+      "Detail": "Task F ModeShapeSampler succeeded on all 7 representative stations (len_001/020/029/048/055/084/100); all 50 eigenpairs across 5 frozen probes satisfy K*phi=lam*Kg*phi with max residual 4.778E-016 \u003C= 1e-12."
+    },
+    {
+      "Id": "EXT-01",
+      "Group": "ExternalProvenance",
+      "Passed": true,
+      "Detail": "Verified external directory copy reports SourceKind=ExternalImport, UnderlyingFrozenSourceKind=FrozenMatlab, ImportChannel=ExternalFrozenDirectoryImport, and resolves identical eigenpairs."
+    },
+    {
+      "Id": "NEG-OOB-01",
+      "Group": "OutOfBoundsNoClamp",
+      "Passed": true,
+      "Detail": "Length indices (-1, 100, 999) and mode numbers (0, 11, 99) are strictly rejected without Math.Clamp and clear ActiveSelection."
+    },
+    {
+      "Id": "NEG-CLUSTER-01",
+      "Group": "ClusterLimitation",
+      "Passed": true,
+      "Detail": "Fabricated ClusterOrBasisId rejected with REF_CLUSTER_IDENTITY_UNAVAILABLE; frozen dataset enforces explicit null cluster ID."
+    },
+    {
+      "Id": "NEG-CROSS-01",
+      "Group": "CrossSourceAndUnitKind",
+      "Passed": true,
+      "Detail": "Cross-source (ExternalImport vs FrozenMatlab/Autonomous/Synthetic), wrong dataset/model/digest, PhysicalMemberLength, and spoofed descriptor all rejected."
+    },
+    {
+      "Id": "NEG-STALE-01",
+      "Group": "StaleSelectionAndReload",
+      "Passed": true,
+      "Detail": "Stale version key rejected after reload; failed reload on corrupted disk copy preserves active reference; CopyReferenceToEditableProject clears result eligibility."
+    },
+    {
+      "Id": "NEG-PRESERVE-01",
+      "Group": "OriginalProjectPreserved",
+      "Passed": true,
+      "Detail": "All 9 invalid import scenarios (missing dir, .mat, .m script, missing file, truncated shapes.bin, wrong unit on disk, 3 forged manifest variants) rejected with exact codes while preserving dirty editable project bit-for-bit."
+    },
+    {
+      "Id": "NEG-SEMANTIC-01",
+      "Group": "SemanticValidationLayer",
+      "Passed": true,
+      "Detail": "Direct byte-bundle semantic parser rejects wrong metadata/curve units, invalid material/nu, wrong dimensions/endianness/DOF order, NaN, all-zero eigenvector column, and invalid JSON without substituting values."
+    },
+    {
+      "Id": "NEG-STALE-02",
+      "Group": "StaleAsyncImport",
+      "Passed": true,
+      "Detail": "In-flight reference import invalidated by concurrent edit: returned Cancelled (WORKSPACE_ASYNC_RESULT_STALE_DISCARDED: Reference import completed after workspace state changed; stale completion discarded.), active editable project (t=4.8) preserved untouched."
+    },
+    {
+      "Id": "LOCK-01",
+      "Group": "SolverLockPreserved",
+      "Passed": true,
+      "Detail": "Verified official frozen reference import does NOT unlock IFsmAnalysisService or Editor solver entry points."
+    },
+    {
+      "Id": "UI-01",
+      "Group": "LiveUiScreenshots",
+      "Passed": true,
+      "Detail": "Captured 4 live Avalonia 12 screenshots (zh-CN Light \u0026 en Dark; ready, bundled len_029, external len_001, forged-manifest rejection) with lossless language/theme switching."
+    }
+  ],
+  "screenshots": [
+    {
+      "FileName": "01-ref-zh-light-ready.png",
+      "Width": 1440,
+      "Height": 960,
+      "Description": "ShellWorkspaceView (1440x960, zh-CN, Light): ReferenceInspector slot active before import, showing trusted manifest ID, upstream commit, format policy, and permanently locked solver strip."
+    },
+    {
+      "FileName": "02-ref-zh-light-loaded-len029.png",
+      "Width": 1280,
+      "Height": 1060,
+      "Description": "ReferenceInspectorView (1280x1200, zh-CN, Light): Bundled official_batchcufsm5 verified \u0026 loaded, len_029 Mode #1 resolved (a=179.192 mm, lambda=0.35270871), all 4 SHA-256 digests and SI conversions displayed."
+    },
+    {
+      "FileName": "03-ref-en-dark-external-len001.png",
+      "Width": 1280,
+      "Height": 1060,
+      "Description": "ReferenceInspectorView (1280x1200, en, Dark): Verified external copy (ExternalImport -\u003E FrozenMatlab), len_001 Mode #1 resolved (a=25.400 mm, lambda=5.47268548), language \u0026 dark theme switched without losing state."
+    },
+    {
+      "FileName": "04-ref-zh-light-rejected-forged.png",
+      "Width": 1280,
+      "Height": 1060,
+      "Description": "ReferenceInspectorView (1280x1200, zh-CN, Light): Forged manifest rejected with REF_FORGED_MANIFEST feedback banner and diagnostic line while previously loaded project remains intact."
+    }
+  ]
+}

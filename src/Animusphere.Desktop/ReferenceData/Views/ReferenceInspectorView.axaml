@@ -1,0 +1,219 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:refdata="using:Animusphere.Desktop.ReferenceData"
+             x:Class="Animusphere.Desktop.ReferenceData.Views.ReferenceInspectorView"
+             x:DataType="refdata:ReferenceInspectorViewModel">
+  <ScrollViewer Padding="14">
+    <StackPanel Spacing="10" MaxWidth="1160">
+
+      <!-- Header -->
+      <StackPanel Spacing="4">
+        <TextBlock Text="{Binding TitleText}"
+                   FontSize="20"
+                   FontWeight="Bold"
+                   TextWrapping="Wrap" />
+        <TextBlock Text="{Binding SubtitleText}"
+                   FontSize="12"
+                   Opacity="0.85"
+                   TextWrapping="Wrap" />
+      </StackPanel>
+
+      <!-- 1. Distribution Trusted Manifest & Import Bar -->
+      <Border BorderBrush="#3B82F6" BorderThickness="1" CornerRadius="6" Padding="14">
+        <StackPanel Spacing="8">
+          <TextBlock Text="{Binding TrustedManifestHeaderText}"
+                     FontSize="15"
+                     FontWeight="SemiBold" />
+          <TextBlock Text="{Binding TrustedDatasetLine}"
+                     FontFamily="Consolas, Menlo, monospace"
+                     FontSize="12"
+                     TextWrapping="Wrap" />
+          <TextBlock Text="{Binding TrustedUpstreamLine}"
+                     FontFamily="Consolas, Menlo, monospace"
+                     FontSize="12"
+                     TextWrapping="Wrap" />
+          <TextBlock Text="{Binding TrustedCompositeDigestLine}"
+                     FontFamily="Consolas, Menlo, monospace"
+                     FontSize="11"
+                     Opacity="0.85"
+                     TextWrapping="Wrap" />
+          <TextBlock Text="{Binding FormatNoticeText}"
+                     FontSize="12"
+                     TextWrapping="Wrap" />
+
+          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8" Margin="0,4,0,0">
+            <TextBlock Grid.Column="0"
+                       Text="{Binding DirectoryLabelText}"
+                       VerticalAlignment="Center"
+                       FontWeight="SemiBold" />
+            <TextBox Grid.Column="1"
+                     Text="{Binding DirectoryPathInput}"
+                     PlaceholderText="{Binding DirectoryPlaceholderText}" />
+          </Grid>
+
+          <WrapPanel Orientation="Horizontal" Margin="0,4,0,0">
+            <Button Content="{Binding ImportButtonText}"
+                    Command="{Binding ImportDirectoryCommand}"
+                    Margin="0,0,8,4" />
+            <Button Content="{Binding LoadBundledButtonText}"
+                    Command="{Binding LoadBundledOfficialCommand}"
+                    Margin="0,0,8,4" />
+            <Button Content="{Binding ReloadButtonText}"
+                    Command="{Binding ReloadReferenceCommand}"
+                    Margin="0,0,8,4" />
+            <Button Content="{Binding CopyEditableButtonText}"
+                    Command="{Binding CopyToEditableCommand}"
+                    Margin="0,0,0,4" />
+          </WrapPanel>
+        </StackPanel>
+      </Border>
+
+      <!-- Feedback Banner -->
+      <Border IsVisible="{Binding LastFeedbackText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+              Background="#1E293B"
+              BorderBrush="#F59E0B"
+              BorderThickness="1"
+              CornerRadius="6"
+              Padding="12,8">
+        <TextBlock Text="{Binding LastFeedbackText}"
+                   Foreground="#FEF3C7"
+                   FontWeight="SemiBold"
+                   TextWrapping="Wrap" />
+      </Border>
+
+      <!-- 2. Verified Provenance & Isolation Card -->
+      <Border BorderBrush="Gray" BorderThickness="1" CornerRadius="6" Padding="14">
+        <StackPanel Spacing="6">
+          <TextBlock Text="{Binding ProvenanceHeaderText}"
+                     FontSize="15"
+                     FontWeight="SemiBold" />
+
+          <TextBlock IsVisible="{Binding HasNoVerifiedDataset}"
+                     Text="{Binding NoReferenceLoadedText}"
+                     Opacity="0.85"
+                     TextWrapping="Wrap" />
+
+          <StackPanel IsVisible="{Binding HasVerifiedDataset}" Spacing="5">
+            <TextBlock Text="{Binding ProvenanceSourceLine}" FontWeight="SemiBold" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding ProvenanceChannelLine}" FontSize="12" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding ProvenanceClassificationLine}" FontWeight="SemiBold" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding ProvenanceIsolationNoticeText}" FontSize="12" Opacity="0.9" TextWrapping="Wrap" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <!-- 3. Reference Model, Material & Unit Conversion Card -->
+      <Border IsVisible="{Binding HasVerifiedDataset}" BorderBrush="Gray" BorderThickness="1" CornerRadius="6" Padding="14">
+        <StackPanel Spacing="6">
+          <TextBlock Text="{Binding ModelUnitsHeaderText}" FontSize="15" FontWeight="SemiBold" />
+          <TextBlock Text="{Binding ModelGeometryLine}" TextWrapping="Wrap" />
+          <TextBlock Text="{Binding ModelMaterialLine}" TextWrapping="Wrap" />
+          <TextBlock Text="{Binding ModelStressLine}" TextWrapping="Wrap" />
+          <TextBlock Text="{Binding ModelTensorLine}" FontSize="12" TextWrapping="Wrap" />
+          <TextBlock Text="{Binding ModelHalfWaveDisclaimerText}"
+                     FontSize="12"
+                     FontWeight="SemiBold"
+                     Foreground="#D97706"
+                     TextWrapping="Wrap" />
+        </StackPanel>
+      </Border>
+
+      <!-- 4. Same-Source Eigenpair Resolver Card (Shared by Curve & 3D) -->
+      <Border IsVisible="{Binding HasVerifiedDataset}" BorderBrush="#0EA5E9" BorderThickness="1" CornerRadius="6" Padding="14">
+        <StackPanel Spacing="8">
+          <TextBlock Text="{Binding EigenpairHeaderText}" FontSize="15" FontWeight="SemiBold" />
+
+          <WrapPanel Orientation="Horizontal">
+            <TextBlock Text="{Binding ModeLabelText}" VerticalAlignment="Center" Margin="0,0,8,0" FontWeight="SemiBold" />
+            <ComboBox ItemsSource="{Binding AvailableModeNumbers}"
+                      SelectedItem="{Binding SelectedModeNumber}"
+                      Width="90"
+                      Margin="0,0,12,0" />
+            <Button Content="{Binding SelectPairButtonText}"
+                    Command="{Binding SelectStationCommand}" />
+          </WrapPanel>
+
+          <TextBlock Text="{Binding QuickStationsLabelText}" FontSize="12" FontWeight="SemiBold" />
+          <ItemsControl ItemsSource="{Binding RepresentativeStations}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <WrapPanel Orientation="Horizontal" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="refdata:ReferenceStationShortcut">
+                <Button Command="{Binding $parent[UserControl].((refdata:ReferenceInspectorViewModel)DataContext).SelectStationCommand}"
+                        CommandParameter="{Binding OriginalLengthIndex}"
+                        Margin="0,0,6,4">
+                  <TextBlock Text="{Binding Label}" />
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+
+          <TextBlock IsVisible="{Binding HasNoResolvedEigenpair}"
+                     Text="{Binding NoSelectionText}"
+                     Opacity="0.85"
+                     TextWrapping="Wrap" />
+
+          <Border IsVisible="{Binding HasResolvedEigenpair}"
+                  Background="#0F172A"
+                  BorderBrush="#38BDF8"
+                  BorderThickness="1"
+                  CornerRadius="4"
+                  Padding="10">
+            <StackPanel Spacing="4">
+              <TextBlock Text="{Binding SelectedPairSummaryLine}"
+                         Foreground="#F8FAFC"
+                         FontWeight="SemiBold"
+                         TextWrapping="Wrap" />
+              <TextBlock Text="{Binding SelectedVectorStatsLine}"
+                         Foreground="#BAE6FD"
+                         FontFamily="Consolas, Menlo, monospace"
+                         FontSize="12"
+                         TextWrapping="Wrap" />
+              <TextBlock Text="{Binding ClusterLimitationNoteText}"
+                         Foreground="#FDE68A"
+                         FontSize="12"
+                         TextWrapping="Wrap" />
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </Border>
+
+      <!-- 5. Verified File SHA-256 Digests -->
+      <Border IsVisible="{Binding HasVerifiedDataset}" BorderBrush="Gray" BorderThickness="1" CornerRadius="6" Padding="14">
+        <StackPanel Spacing="6">
+          <TextBlock Text="{Binding DigestsHeaderText}" FontSize="15" FontWeight="SemiBold" />
+          <ItemsControl ItemsSource="{Binding VerifiedFileDigests}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="refdata:ReferenceDigestRow">
+                <Grid ColumnDefinitions="150,110,*" ColumnSpacing="10" Margin="0,2">
+                  <TextBlock Grid.Column="0" Text="{Binding FileName}" FontWeight="SemiBold" FontFamily="Consolas, Menlo, monospace" FontSize="12" />
+                  <TextBlock Grid.Column="1" Text="{Binding ByteLengthText}" FontFamily="Consolas, Menlo, monospace" FontSize="12" />
+                  <TextBlock Grid.Column="2" Text="{Binding Sha256Hex}" FontFamily="Consolas, Menlo, monospace" FontSize="11" TextWrapping="Wrap" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+
+      <!-- 6. Diagnostics -->
+      <Border BorderBrush="Gray" BorderThickness="1" CornerRadius="6" Padding="14">
+        <StackPanel Spacing="6">
+          <TextBlock Text="{Binding DiagnosticsHeaderText}" FontSize="15" FontWeight="SemiBold" />
+          <TextBlock IsVisible="{Binding HasNoDiagnostics}" Text="{Binding NoDiagnosticsText}" Opacity="0.8" />
+          <ItemsControl IsVisible="{Binding HasDiagnostics}" ItemsSource="{Binding DiagnosticLines}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="x:String">
+                <TextBlock Text="{Binding}" FontFamily="Consolas, Menlo, monospace" FontSize="12" TextWrapping="Wrap" Margin="0,2" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>
