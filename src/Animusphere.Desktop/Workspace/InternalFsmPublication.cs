@@ -16,7 +16,7 @@ public static class InternalFsmPublication
         {
             var snapshot = workspace.CurrentSnapshot;
             if (workspace.IsReadOnlyReference || !response.IsSuccess || response.SourceKind != ResultSourceKind.Autonomous ||
-                response.CapabilitySnapshot.CertificationStatus != VerificationStatus.Passed ||
+                !HasPublishableOutcomes(response) ||
                 response.Result is not { ExecutionStatus: ExecutionStatus.Completed } result ||
                 input.InputHash is null || input.Mesh.ContentHash is null || result.CaseId != input.CaseId ||
                 snapshot.CurrentInputHash != input.InputHash || snapshot.CurrentMeshHash != input.Mesh.ContentHash ||
@@ -30,7 +30,7 @@ public static class InternalFsmPublication
             var provenance = new ResultProvenanceDescriptor(ResultSourceKind.Autonomous, result.Manifest.EvidenceId!,
                 result.CaseId, digest, "N, mm, MPa", isReadOnlyReference: false, upstreamCommit: result.Manifest.PinnedUpstreamCommit);
             var descriptor = new WorkspaceResultDescriptor(result.Manifest.EvidenceId!, provenance, token.EditVersion,
-                ResultStalenessState.Current, ModeClassificationStatus.Unclassified, "K2-R1 ordinary FSM; classification not evaluated.",
+                ResultStalenessState.Current, ModeClassificationStatus.Unclassified, "K2 ordinary FSM; classification not evaluated.",
                 boundInputHash: input.InputHash, boundMeshHash: input.Mesh.ContentHash, resultSectionMesh: input.Mesh, analysisResult: result);
             outcome = workspace.AttachResultForCurrentProject(descriptor);
         }, out var stale);
@@ -49,8 +49,55 @@ public static class InternalFsmPublication
         stored.Provenance.ModelId == result.CaseId &&
         stored.Provenance.ResultDigestSha256 == ComputeResultDigest(result);
 
+    internal static bool HasPointwiseMetadata(AnalysisResult result) =>
+        result.FixedStress is not null || result.Points.Any(p => p.BucklingStatus is not null);
+
+    internal static bool HasPublishableOutcomes(AnalysisExecutionResponse response)
+    {
+        if (response.Result is not { Points.Count: > 0 } result)
+            return false;
+
+        if (!HasPointwiseMetadata(result))
+            return response.CapabilitySnapshot.CertificationStatus == VerificationStatus.Passed;
+
+        return (response.HasPointwiseOutcomes || response.CapabilitySnapshot.CertificationStatus == VerificationStatus.Passed)
+            && result.Points.All(p => p.BucklingStatus switch
+            {
+                FsmBucklingPointStatus.CertifiedModes => p.Modes.Count > 0,
+                FsmBucklingPointStatus.InitialCritical or FsmBucklingPointStatus.InitialUnstable
+                    or FsmBucklingPointStatus.InitialIndeterminate or FsmBucklingPointStatus.NoPositiveRoot
+                    or FsmBucklingPointStatus.Uncertified => p.Modes.Count == 0,
+                _ => false
+            });
+    }
+
     private static string ComputeResultDigest(AnalysisResult result)
     {
+        if (HasPointwiseMetadata(result))
+        {
+            var scopedIdentity = new
+            {
+                schema = "K2.Pointwise.1",
+                result.Manifest.InputHash,
+                result.Manifest.MeshHash,
+                result.Manifest.SolverBackendVersion,
+                result.Manifest.EvidenceId,
+                result.ReferenceStress,
+                result.FixedStress,
+                points = result.Points.Select(p => new
+                {
+                    p.LengthKind, p.LengthMm, p.EndCondition, p.LongitudinalTerms, p.BucklingStatus,
+                    p.ValidPositiveRootCount, p.RequestedModeCount, p.MissingRootCount, p.Diagnostics,
+                    modes = p.Modes.Select(m => new
+                    {
+                        m.ModeIndex, m.ClusterId, m.LoadFactorLambda, m.CriticalAxialForceN,
+                        m.CriticalMomentXMxNmm, m.CriticalMomentZMzNmm, m.NormalizedResidual, m.RawEigenvector
+                    })
+                })
+            };
+            return Convert.ToHexStringLower(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(scopedIdentity)));
+        }
+
         // The mesh hash fixes node order and geometry; the signature specification fixes the m=1 DOF layout.
         var identity = new { result.Manifest.InputHash, result.Manifest.MeshHash, result.Manifest.SolverBackendVersion,
             points = result.Points.Select(p => new { p.LengthKind, p.LengthMm,

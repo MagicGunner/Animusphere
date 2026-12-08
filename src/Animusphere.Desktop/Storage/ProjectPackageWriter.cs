@@ -19,7 +19,7 @@ internal static class ProjectPackageWriter
 
     public static string ComputeCanonicalHash(AnalysisInput i) => EditorInputFingerprint.Compute(
         i.CaseId, i.CaseOrigin, i.Material, i.Mesh, i.Loading, i.AnalysisType,
-        i.SignatureSweep, i.MemberAnalysis, i.Precision, i.Source);
+        i.SignatureSweep, i.MemberAnalysis, i.Precision, i.Source, i.FixedAxialForceN);
 
     public static BuiltPackage Build(SaveProjectRequest request, ProjectStorageOptions options, DateTimeOffset createdUtc)
     {
@@ -116,10 +116,14 @@ internal static class ProjectPackageWriter
         string inputSnapshot = canonicalHash ?? Sha256Hex(entries[ProjectPackageFormat.EditorDraftEntry]);
 
         AnalysisResult? analysis = request.AttachedResult?.AnalysisResult;
+        bool hasR3Metadata = request.EditorDraft.K2Loading is not null ||
+            request.FrozenAnalysisInput?.FixedAxialForceN is not null ||
+            (analysis is not null && InternalFsmPublication.HasPointwiseMetadata(analysis));
+        string version = hasR3Metadata ? ProjectPackageFormat.K2LoadingPackageSchemaVersion
+            : request.EditorDraft.CustomPlates is not null ? ProjectPackageFormat.PlateDraftPackageSchemaVersion
+            : ProjectPackageFormat.PackageSchemaVersion;
         var core = new ProjectPackageManifest(
-            request.EditorDraft.CustomPlates is null
-                ? ProjectPackageFormat.PackageSchemaVersion
-                : ProjectPackageFormat.PlateDraftPackageSchemaVersion,
+            version,
             ContractMetadata.ContractSchemaVersion,
             options.CreatedByVersion,
             ContractMetadata.PinnedUpstreamCommit,

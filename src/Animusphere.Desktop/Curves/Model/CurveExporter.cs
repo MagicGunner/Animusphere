@@ -16,9 +16,12 @@ public static class CurveLocalMinimumFinder
     /// Strict local minima among three consecutive Valid samples whose lengths ascend; endpoints, gaps and
     /// non-ascending series never qualify.
     /// </summary>
-    public static IReadOnlyList<CurveLocalMinimum> Find(CurveDataset dataset)
+    public static IReadOnlyList<CurveLocalMinimum> Find(
+        CurveDataset dataset,
+        CurveVerticalAxisKind? verticalAxis = null)
     {
         ArgumentNullException.ThrowIfNull(dataset);
+        CurveVerticalAxisKind axis = verticalAxis ?? dataset.DefaultVerticalAxis;
         var result = new List<CurveLocalMinimum>();
         foreach (CurveSeries series in dataset.Series)
         {
@@ -41,9 +44,13 @@ public static class CurveLocalMinimumFinder
                     continue;
                 }
 
-                double prev = s[i - 1].LoadFactor!.Value;
-                double cur = s[i].LoadFactor!.Value;
-                double next = s[i + 1].LoadFactor!.Value;
+                if (s[i - 1].GetPlottedY(axis) is not { } prev ||
+                    s[i].GetPlottedY(axis) is not { } cur ||
+                    s[i + 1].GetPlottedY(axis) is not { } next)
+                {
+                    continue;
+                }
+
                 if (cur < prev && cur < next)
                 {
                     result.Add(new CurveLocalMinimum(series.OriginalModeNumber, s[i].OriginalLengthIndex, s[i].LengthMm, cur));
@@ -59,7 +66,7 @@ public static class CurveLocalMinimumFinder
 public static class CurveExporter
 {
     public const string CsvHeader =
-        "result_id,dataset_id,model_id,source_kind,length_kind,original_length_index,original_mode_number,length_mm,load_factor,status,cluster_or_basis_id,note";
+        "result_id,dataset_id,model_id,source_kind,length_kind,original_length_index,original_mode_number,length_mm,load_factor,status,cluster_or_basis_id,note,point_buckling_status,critical_axial_force_n,critical_moment_mx_nmm,critical_moment_mz_nmm,critical_moment_mag_knm";
 
     public const string LocalMinimumMeaning = "local minimum of the plotted curve; not a buckling-mode classification";
 
@@ -111,7 +118,12 @@ public static class CurveExporter
                   .Append(p.LoadFactor is { } v ? CurveDataset.FormatNumber(v) : string.Empty).Append(',')
                   .Append(p.Status).Append(',')
                   .Append(Escape(p.ClusterOrBasisId ?? string.Empty)).Append(',')
-                  .Append(Escape(p.Note ?? string.Empty)).Append('\n');
+                  .Append(Escape(p.Note ?? string.Empty)).Append(',')
+                  .Append(p.PointBucklingStatus?.ToString() ?? string.Empty).Append(',')
+                  .Append(p.CriticalAxialForceN is { } ncr ? CurveDataset.FormatNumber(ncr) : string.Empty).Append(',')
+                  .Append(p.CriticalMomentXMxNmm is { } mx ? CurveDataset.FormatNumber(mx) : string.Empty).Append(',')
+                  .Append(p.CriticalMomentZMzNmm is { } mz ? CurveDataset.FormatNumber(mz) : string.Empty).Append(',')
+                  .Append(p.CriticalMomentMagnitudeKnm is { } mm ? CurveDataset.FormatNumber(mm) : string.Empty).Append('\n');
             }
         }
 
@@ -153,6 +165,11 @@ public static class CurveExporter
                     lengthMm = p.LengthMm,
                     loadFactor = p.LoadFactor,
                     status = p.Status.ToString(),
+                    pointBucklingStatus = p.PointBucklingStatus?.ToString(),
+                    criticalAxialForceN = p.CriticalAxialForceN,
+                    criticalMomentXMxNmm = p.CriticalMomentXMxNmm,
+                    criticalMomentZMzNmm = p.CriticalMomentZMzNmm,
+                    criticalMomentMagnitudeKnm = p.CriticalMomentMagnitudeKnm,
                     clusterOrBasisId = p.ClusterOrBasisId,
                     note = p.Note
                 })

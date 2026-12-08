@@ -40,7 +40,7 @@ internal static class ProjectPackageMapper
 
     // ---------- analysis input ----------
 
-    public static InputDto ToDto(AnalysisInput input) => new(
+    public static InputDto ToDto(AnalysisInput input) => new InputDto(
         input.SchemaVersion,
         ProjectPackageFormat.UnitsLabel,
         input.CaseId,
@@ -59,7 +59,10 @@ internal static class ProjectPackageMapper
             input.Precision.NormalizedResidualTolerance,
             input.Precision.SymmetryTolerance,
             input.Precision.PositiveEigenvalueFloor,
-            input.Precision.ToleranceVersion));
+            input.Precision.ToleranceVersion))
+    {
+        FixedAxialForceN = input.FixedAxialForceN
+    };
 
     public static AnalysisInput FromDto(InputDto dto)
     {
@@ -98,10 +101,10 @@ internal static class ProjectPackageMapper
 
                     return AnalysisInput.CreateSignatureSweep(
                         dto.CaseId, dto.CaseOrigin, material, mesh, loading,
-                        new SignatureSweepSpecification(dto.HalfWavelengthsMm), precision, dto.Source, dto.InputHash);
+                        new SignatureSweepSpecification(dto.HalfWavelengthsMm), precision, dto.Source, dto.InputHash, dto.FixedAxialForceN);
 
                 case AnalysisType.GeneralBoundaryMember:
-                    if (dto.MemberAnalysis is null || dto.HalfWavelengthsMm is not null)
+                    if (dto.MemberAnalysis is null || dto.HalfWavelengthsMm is not null || dto.FixedAxialForceN is not null)
                     {
                         throw Schema("Member input must carry a member specification and no half-wavelengths.");
                     }
@@ -291,18 +294,23 @@ internal static class ProjectPackageMapper
                 m.MethodVersion, m.ToleranceVersion, m.RuntimePlatform, m.ProcessArchitecture, m.SolverBackendName,
                 m.SolverBackendVersion, m.ThreadCount, m.EvidenceId, m.ApplicableScope,
                 m.DesignCodeStandardVersion, m.DesignCodeStandardApplicability),
-            r.ReferenceStress is { } rs
-                ? new ReferenceStressDto(
-                    rs.LoadingId, rs.MeshContentHash,
-                    rs.NodalStresses.Select(e => new NodalStressDto(e.NodeId, e.LongitudinalStressMpa)).ToArray(),
-                    rs.ReferenceAxialForceN, rs.ReferenceMomentXMxNmm, rs.ReferenceMomentZMzNmm,
-                    rs.BackCalculatedAxialForceN, rs.BackCalculatedMomentXMxNmm, rs.BackCalculatedMomentZMzNmm,
-                    rs.AxialForceIntegrationResidualN, rs.MomentXIntegrationResidualNmm, rs.MomentZIntegrationResidualNmm,
-                    ToDto(rs.Diagnostics))
-                : null,
+            ToDto(r.ReferenceStress),
             points,
-            ToDto(r.Diagnostics));
+            ToDto(r.Diagnostics))
+        {
+            FixedStress = ToDto(r.FixedStress)
+        };
     }
+
+    private static ReferenceStressDto? ToDto(ReferenceStressResult? stress) => stress is { } rs
+        ? new ReferenceStressDto(
+            rs.LoadingId, rs.MeshContentHash,
+            rs.NodalStresses.Select(e => new NodalStressDto(e.NodeId, e.LongitudinalStressMpa)).ToArray(),
+            rs.ReferenceAxialForceN, rs.ReferenceMomentXMxNmm, rs.ReferenceMomentZMzNmm,
+            rs.BackCalculatedAxialForceN, rs.BackCalculatedMomentXMxNmm, rs.BackCalculatedMomentZMzNmm,
+            rs.AxialForceIntegrationResidualN, rs.MomentXIntegrationResidualNmm, rs.MomentZIntegrationResidualNmm,
+            ToDto(rs.Diagnostics))
+        : null;
 
     private static PointDto ToDto(LengthAnalysisPointResult p, int index, IReadOnlyList<int>? meshNodeIds, List<EigenvectorBlob> blobs)
     {
@@ -371,7 +379,10 @@ internal static class ProjectPackageMapper
             p.Modes.Select(m => new ModeDto(
                 m.ModeIndex, m.LoadFactorLambda, m.CriticalAxialForceN, m.CriticalMomentXMxNmm, m.CriticalMomentZMzNmm,
                 m.NormalizationRule, m.PreNormalizationScale, m.NormalizedResidual, m.ClusterId,
-                ToDto(m.Classification))).ToArray());
+                ToDto(m.Classification))).ToArray())
+        {
+            BucklingStatus = p.BucklingStatus
+        };
     }
 
     private static ClassificationDto ToDto(ModeClassificationResult c) => new(
@@ -512,7 +523,10 @@ internal static class ProjectPackageMapper
                 m.DesignCodeStandardVersion, m.DesignCodeStandardApplicability),
             d.ReferenceStress is { } rs ? FromDto(rs) : null,
             Array.AsReadOnly(points.ToArray()),
-            FromDto(d.Diagnostics));
+            FromDto(d.Diagnostics))
+        {
+            FixedStress = d.FixedStress is { } fixedStress ? FromDto(fixedStress) : null
+        };
     }
 
     private static ReferenceStressResult FromDto(ReferenceStressDto rs)
@@ -664,7 +678,10 @@ internal static class ProjectPackageMapper
         return new LengthAnalysisPointResult(
             p.LengthKind, p.LengthMm, p.EndCondition, Array.AsReadOnly(p.LongitudinalTerms.ToArray()),
             Array.AsReadOnly(modes.ToArray()), p.RequestedModeCount, p.ValidPositiveRootCount, p.MissingRootCount,
-            FromDto(p.Diagnostics));
+            FromDto(p.Diagnostics))
+        {
+            BucklingStatus = p.BucklingStatus
+        };
     }
 
     private static void ValidatePointHeader(

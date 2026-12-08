@@ -78,6 +78,9 @@ public sealed record AnalysisExecutionResponse(
     AnalysisCapabilityReport CapabilitySnapshot,
     IReadOnlyList<Diagnostic> Diagnostics)
 {
+    /// <summary>True when the internal service completed the sweep and verified each point's reported outcome.</summary>
+    public bool HasPointwiseOutcomes { get; init; }
+
     public bool IsSuccess => ExecutionStatus == ExecutionStatus.Completed && Result is not null;
 }
 

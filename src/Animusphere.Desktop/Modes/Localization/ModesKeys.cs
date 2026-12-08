@@ -39,6 +39,13 @@ public static class ModesKeys
         public const string LengthPhysicalFormat = "modes.label.length_physical_format";
         public const string LoadFactorFormat = "modes.label.load_factor_format";
         public const string CriticalLoadFormat = "modes.label.critical_load_format";
+        public const string CriticalLoadsSignedFormat = "modes.label.critical_loads_signed_format";
+        public const string LoadPathFixedFormat = "modes.label.load_path_fixed_format";
+        public const string LoadPathProportionalFormat = "modes.label.load_path_proportional_format";
+        public const string StressFixedFormat = "modes.label.stress_fixed_format";
+        public const string StressFixedNone = "modes.label.stress_fixed_none";
+        public const string StressVariableFormat = "modes.label.stress_variable_format";
+        public const string StressTotalCriticalFormat = "modes.label.stress_total_critical_format";
         public const string RunBindingFormat = "modes.label.run_binding_format";
         public const string EndConditionFormat = "modes.label.end_condition_format";
         public const string TermsFormat = "modes.label.terms_format";

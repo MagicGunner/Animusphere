@@ -1,5 +1,6 @@
 using Animusphere.Cufsm.Contracts;
 using Animusphere.Cufsm.Engineering;
+using Animusphere.Desktop.Editor;
 using Animusphere.Desktop.Workspace;
 
 namespace Animusphere.Desktop.Curves.Model;
@@ -7,6 +8,8 @@ namespace Animusphere.Desktop.Curves.Model;
 /// <summary>
 /// Builds a plot dataset from the read-only workspace result descriptor. It only reads what the result states:
 /// no interpolation, no mode classification and no lookup by lambda. Every sample keeps its original indices.
+/// Non-certified K2-R3 point states (InitialCritical, InitialUnstable, InitialIndeterminate, NoPositiveRoot,
+/// Uncertified) are left blank on the curve and never filled with zero, negative-root magnitudes, or fallback curves.
 /// </summary>
 public static class CurveDatasetBuilder
 {
@@ -56,6 +59,7 @@ public static class CurveDatasetBuilder
 
         bool notConverged = result.ConvergenceStatus is ConvergenceStatus.NotConverged or ConvergenceStatus.BudgetExhausted;
         bool executionFailed = result.ExecutionStatus == ExecutionStatus.Failed;
+        K2ResultLoadContext loadContext = K2StressSummaryHelper.AnalyzeResultLoadContext(result);
 
         int modeCount = 0;
         foreach (LengthAnalysisPointResult point in result.Points)
@@ -67,6 +71,11 @@ public static class CurveDatasetBuilder
             }
         }
 
+        if (modeCount == 0)
+        {
+            modeCount = 1;
+        }
+
         var samplesByMode = new Dictionary<int, List<CurveSample>>();
         for (int m = 1; m <= modeCount; m++)
         {
@@ -74,6 +83,7 @@ public static class CurveDatasetBuilder
         }
 
         int skippedPoints = 0;
+        bool anyValidMomentMagnitude = false;
         for (int i = 0; i < result.Points.Count; i++)
         {
             LengthAnalysisPointResult point = result.Points[i];
@@ -87,7 +97,13 @@ public static class CurveDatasetBuilder
             for (int m = 1; m <= modeCount; m++)
             {
                 BucklingMode? mode = point.Modes.FirstOrDefault(x => x.ModeIndex == m);
-                samplesByMode[m].Add(CreateSample(i, m, point, mode, executionFailed, pointHasError, notConverged));
+                CurveSample sample = CreateSample(i, m, point, mode, executionFailed, pointHasError, notConverged);
+                if (sample.IsValid && sample.CriticalMomentMagnitudeKnm is { } mag && mag > 0.0)
+                {
+                    anyValidMomentMagnitude = true;
+                }
+
+                samplesByMode[m].Add(sample);
             }
         }
 
@@ -95,6 +111,13 @@ public static class CurveDatasetBuilder
             .Where(kv => kv.Value.Count > 0)
             .Select(kv => new CurveSeries(kv.Key, kv.Value))
             .ToArray();
+
+        CurveVerticalAxisKind defaultAxis =
+            descriptor.Provenance.SourceKind == ResultSourceKind.Autonomous &&
+            loadContext.HasBendingMoment &&
+            anyValidMomentMagnitude
+                ? CurveVerticalAxisKind.CriticalMomentMagnitudeKnm
+                : CurveVerticalAxisKind.LoadFactor;
 
         var identity = new CurveDatasetIdentity(
             descriptor.Provenance.SourceKind,
@@ -109,14 +132,20 @@ public static class CurveDatasetBuilder
             descriptor.BoundProjectVersion,
             descriptor.Provenance,
             descriptor.ClassificationNotice,
-            series);
+            series,
+            defaultVerticalAxis: defaultAxis,
+            isFixedAxialPath: loadContext.IsFixedAxialPath,
+            fixedAxialForceN: loadContext.FixedAxialForceN);
 
-        if (series.Length == 0 || dataset.ValidBounds() is null)
+        if (series.Length == 0 || dataset.ValidBounds(defaultAxis) is null)
         {
+            string? detail = skippedPoints > 0
+                ? $"{skippedPoints} point(s) skipped for an invalid length."
+                : BuildNoPlottableDetail(result);
             return new CurveBuildResult(
                 CurveAvailability.NoPlottableSamples,
                 dataset,
-                skippedPoints > 0 ? $"{skippedPoints} point(s) skipped for an invalid length." : null);
+                detail);
         }
 
         return new CurveBuildResult(
@@ -134,6 +163,31 @@ public static class CurveDatasetBuilder
         bool pointHasError,
         bool notConverged)
     {
+        FsmBucklingPointStatus? pointStatus = point.BucklingStatus;
+        string? pointDiagText = point.Diagnostics.Count > 0
+            ? string.Join("; ", point.Diagnostics.Select(d => $"{d.Code}: {d.Reason}"))
+            : null;
+
+        // K2-R3 explicit non-certified point statuses never produce selectable or plotted samples.
+        if (pointStatus is { } status && status != FsmBucklingPointStatus.CertifiedModes)
+        {
+            CurveSampleStatus mapped = status == FsmBucklingPointStatus.NoPositiveRoot
+                ? CurveSampleStatus.Missing
+                : CurveSampleStatus.Failed;
+            string note = string.IsNullOrWhiteSpace(pointDiagText)
+                ? $"point status: {status}"
+                : $"{status}: {pointDiagText}";
+            return new CurveSample(
+                lengthIndex,
+                modeNumber,
+                point.LengthMm,
+                loadFactor: null,
+                status: mapped,
+                clusterOrBasisId: null,
+                note: note,
+                pointBucklingStatus: status);
+        }
+
         if (mode is null)
         {
             return new CurveSample(
@@ -143,30 +197,90 @@ public static class CurveDatasetBuilder
                 null,
                 CurveSampleStatus.Missing,
                 null,
-                $"missing root: requested {point.RequestedModeCount}, valid positive {point.ValidPositiveRootCount}, missing {point.MissingRootCount}");
+                string.IsNullOrWhiteSpace(pointDiagText)
+                    ? $"missing root: requested {point.RequestedModeCount}, valid positive {point.ValidPositiveRootCount}, missing {point.MissingRootCount}"
+                    : pointDiagText,
+                pointBucklingStatus: pointStatus);
         }
 
         // ADR-0008: cluster/basis identity is explicitly null when unknown (e.g. frozen datasets with ClusterId == 0).
         string? cluster = mode.ClusterId > 0 ? mode.ClusterId.ToString(System.Globalization.CultureInfo.InvariantCulture) : null;
         double lambda = mode.LoadFactorLambda;
         bool lambdaUsable = double.IsFinite(lambda) && lambda > 0;
+        double momentMagKnm = K2StressSummaryHelper.ComputeCriticalMomentMagnitudeKnm(mode);
+        double? momentMagOpt = double.IsFinite(momentMagKnm) && momentMagKnm > 0.0 ? momentMagKnm : null;
+
         if (!lambdaUsable)
         {
-            return new CurveSample(lengthIndex, modeNumber, point.LengthMm, null, CurveSampleStatus.Failed, cluster, "load factor not finite and positive");
+            return new CurveSample(
+                lengthIndex,
+                modeNumber,
+                point.LengthMm,
+                null,
+                CurveSampleStatus.Failed,
+                cluster,
+                "load factor not finite and positive",
+                pointBucklingStatus: pointStatus);
         }
 
         if (executionFailed || pointHasError)
         {
             return new CurveSample(
-                lengthIndex, modeNumber, point.LengthMm, lambda, CurveSampleStatus.Failed, cluster,
-                executionFailed ? "result execution status Failed" : "point carries an Error diagnostic");
+                lengthIndex,
+                modeNumber,
+                point.LengthMm,
+                lambda,
+                CurveSampleStatus.Failed,
+                cluster,
+                executionFailed ? "result execution status Failed" : (pointDiagText ?? "point carries an Error diagnostic"),
+                pointBucklingStatus: pointStatus,
+                criticalAxialForceN: mode.CriticalAxialForceN,
+                criticalMomentXMxNmm: mode.CriticalMomentXMxNmm,
+                criticalMomentZMzNmm: mode.CriticalMomentZMzNmm,
+                criticalMomentMagnitudeKnm: momentMagOpt);
         }
 
         if (notConverged)
         {
-            return new CurveSample(lengthIndex, modeNumber, point.LengthMm, lambda, CurveSampleStatus.NotConverged, cluster, "result convergence not reached");
+            return new CurveSample(
+                lengthIndex,
+                modeNumber,
+                point.LengthMm,
+                lambda,
+                CurveSampleStatus.NotConverged,
+                cluster,
+                "result convergence not reached",
+                pointBucklingStatus: pointStatus,
+                criticalAxialForceN: mode.CriticalAxialForceN,
+                criticalMomentXMxNmm: mode.CriticalMomentXMxNmm,
+                criticalMomentZMzNmm: mode.CriticalMomentZMzNmm,
+                criticalMomentMagnitudeKnm: momentMagOpt);
         }
 
-        return new CurveSample(lengthIndex, modeNumber, point.LengthMm, lambda, CurveSampleStatus.Valid, cluster, null);
+        return new CurveSample(
+            lengthIndex,
+            modeNumber,
+            point.LengthMm,
+            lambda,
+            CurveSampleStatus.Valid,
+            cluster,
+            null,
+            pointBucklingStatus: pointStatus,
+            criticalAxialForceN: mode.CriticalAxialForceN,
+            criticalMomentXMxNmm: mode.CriticalMomentXMxNmm,
+            criticalMomentZMzNmm: mode.CriticalMomentZMzNmm,
+            criticalMomentMagnitudeKnm: momentMagOpt);
+    }
+
+    private static string? BuildNoPlottableDetail(AnalysisResult result)
+    {
+        var counts = result.Points
+            .Where(p => p.BucklingStatus is not null)
+            .GroupBy(p => p.BucklingStatus!.Value)
+            .Select(g => $"{g.Key} ({g.Count()})")
+            .ToArray();
+        return counts.Length > 0
+            ? $"Per-point outcomes: {string.Join(", ", counts)}."
+            : null;
     }
 }

@@ -50,6 +50,12 @@
               <TextBlock Text="{Binding LengthLineText}" FontSize="11" Foreground="#E2ECF8" TextWrapping="Wrap" />
               <TextBlock Text="{Binding LoadFactorLineText}" FontSize="11" Foreground="#7CE2B2" TextWrapping="Wrap" FontWeight="SemiBold" />
               <TextBlock Text="{Binding CriticalLoadLineText}" FontSize="11" Foreground="#A7F3D0" TextWrapping="Wrap" />
+              <StackPanel Spacing="2" IsVisible="{Binding HasStressCompositionLines}">
+                <TextBlock Text="{Binding LoadingPathLineText}" FontSize="10.5" Foreground="#93C5FD" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding FixedStressLineText}" FontSize="10.5" Foreground="#FCD34D" FontFamily="Consolas, Menlo, monospace" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding VariableStressLineText}" FontSize="10.5" Foreground="#7DD3FC" FontFamily="Consolas, Menlo, monospace" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding CriticalTotalStressLineText}" FontSize="10.5" Foreground="#86EFAC" FontWeight="SemiBold" FontFamily="Consolas, Menlo, monospace" TextWrapping="Wrap" />
+              </StackPanel>
               <TextBlock Text="{Binding RunBindingLineText}" FontSize="10.5" Foreground="#93C5FD" FontFamily="Consolas, Menlo, monospace" TextWrapping="Wrap" />
               <TextBlock Text="{Binding EndConditionLineText}" FontSize="11" Foreground="#B9C7DC" TextWrapping="Wrap" />
               <TextBlock Text="{Binding TermsLineText}" FontSize="11" Foreground="#B9C7DC" TextWrapping="Wrap" />

@@ -122,7 +122,11 @@ internal sealed record InputDto(
     LoadingDto Loading,
     IReadOnlyList<double>? HalfWavelengthsMm,
     MemberSpecDto? MemberAnalysis,
-    PrecisionDto Precision);
+    PrecisionDto Precision)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public double? FixedAxialForceN { get; init; }
+}
 
 internal sealed record ProvenanceDto(
     ResultSourceKind SourceKind,
@@ -176,7 +180,11 @@ internal sealed record PointDto(
     IReadOnlyList<DiagnosticDto> Diagnostics,
     DofMapDto? DofMap,
     string? EigenvectorEntry,
-    IReadOnlyList<ModeDto> Modes);
+    IReadOnlyList<ModeDto> Modes)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public FsmBucklingPointStatus? BucklingStatus { get; init; }
+}
 
 internal sealed record RunManifestDto(
     string SchemaVersion,
@@ -223,7 +231,11 @@ internal sealed record AnalysisResultDto(
     RunManifestDto Manifest,
     ReferenceStressDto? ReferenceStress,
     IReadOnlyList<PointDto> Points,
-    IReadOnlyList<DiagnosticDto> Diagnostics);
+    IReadOnlyList<DiagnosticDto> Diagnostics)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ReferenceStressDto? FixedStress { get; init; }
+}
 
 internal sealed record ResultDto(
     string ResultId,

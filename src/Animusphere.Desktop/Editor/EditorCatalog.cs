@@ -280,6 +280,63 @@ public static class EditorKeys
     public const string K2R2LiveParamsOtherSection = "editor.k2.r2_live_params_other_section";
     public const string K2R2UnitStressSyncNeededFormat = "editor.k2.r2_unit_stress_sync_needed_format";
     public const string K2ApplyLogSweepBtn = "editor.k2.apply_log_sweep_btn";
+
+    // K2-R3 Four Load Cases, Combined Loading Paths, Sign Prompts & Reference Stress Preview
+    public const string K2R3LoadModeStructured = "editor.k2.r3_load_mode_structured";
+    public const string K2R3LoadModeLegacy = "editor.k2.r3_load_mode_legacy";
+    public const string K2R3LoadCaseLabel = "editor.k2.r3_load_case_label";
+    public const string K2R3LoadCasePureCompression = "editor.k2.r3_case_pure_compression";
+    public const string K2R3LoadCasePureBending = "editor.k2.r3_case_pure_bending";
+    public const string K2R3LoadCaseCompressionBending = "editor.k2.r3_case_compression_bending";
+    public const string K2R3LoadCaseTensionBending = "editor.k2.r3_case_tension_bending";
+
+    public const string K2R3LoadingPathLabel = "editor.k2.r3_loading_path_label";
+    public const string K2R3PathFixedAxial = "editor.k2.r3_path_fixed_axial";
+    public const string K2R3PathProportional = "editor.k2.r3_path_proportional";
+    public const string K2R3PathFixedHint = "editor.k2.r3_path_fixed_hint";
+    public const string K2R3PathProportionalHint = "editor.k2.r3_path_proportional_hint";
+
+    public const string K2R3BendingAxisLabel = "editor.k2.r3_bending_axis_label";
+    public const string K2R3AxisHorizontalX = "editor.k2.r3_axis_horizontal_x";
+    public const string K2R3AxisVerticalZ = "editor.k2.r3_axis_vertical_z";
+    public const string K2R3BendingDirectionLabel = "editor.k2.r3_bending_direction_label";
+    public const string K2R3DirPositive = "editor.k2.r3_dir_positive";
+    public const string K2R3DirNegative = "editor.k2.r3_dir_negative";
+
+    public const string K2R3SignHintAxial = "editor.k2.r3_sign_hint_axial";
+    public const string K2R3SignHintMxPos = "editor.k2.r3_sign_hint_mx_pos";
+    public const string K2R3SignHintMxNeg = "editor.k2.r3_sign_hint_mx_neg";
+    public const string K2R3SignHintMzPos = "editor.k2.r3_sign_hint_mz_pos";
+    public const string K2R3SignHintMzNeg = "editor.k2.r3_sign_hint_mz_neg";
+    public const string K2R3PureCompressionAutoNote = "editor.k2.r3_pure_compression_auto_note";
+    public const string K2R3PureBendingAutoNote = "editor.k2.r3_pure_bending_auto_note";
+
+    public const string K2R3FixedAxialForceLabel = "editor.k2.r3_fixed_axial_force_label";
+    public const string K2R3RefAxialForceLabel = "editor.k2.r3_ref_axial_force_label";
+    public const string K2R3RefMomentMagLabel = "editor.k2.r3_ref_moment_mag_label";
+    public const string K2R3SignedRefMomentFormat = "editor.k2.r3_signed_ref_moment_format";
+    public const string K2R3AvgStressHelperLabel = "editor.k2.r3_avg_stress_helper_label";
+    public const string K2R3ApplyAvgStressBtn = "editor.k2.r3_apply_avg_stress_btn";
+    public const string K2R3AvgStressReadoutFormat = "editor.k2.r3_avg_stress_readout_format";
+    public const string K2R3AvgStressPreserveNote = "editor.k2.r3_avg_stress_preserve_note";
+
+    public const string K2R3PreviewHeading = "editor.k2.r3_preview_heading";
+    public const string K2R3PreviewUnavailable = "editor.k2.r3_preview_unavailable";
+    public const string K2R3PreviewServiceMissing = "editor.k2.r3_preview_service_missing";
+    public const string K2R3PreviewNormalizedLoadFormat = "editor.k2.r3_preview_normalized_load_format";
+    public const string K2R3PreviewFixedStressFormat = "editor.k2.r3_preview_fixed_stress_format";
+    public const string K2R3PreviewVariableStressFormat = "editor.k2.r3_preview_variable_stress_format";
+    public const string K2R3PreviewNodeTableHint = "editor.k2.r3_preview_node_table_hint";
+    public const string K2R3ShowStressPreview = "editor.k2.r3_show_stress_preview";
+
+    public const string K2R3PointStatusCertified = "editor.k2.r3_point_status_certified";
+    public const string K2R3PointStatusInitialCritical = "editor.k2.r3_point_status_initial_critical";
+    public const string K2R3PointStatusInitialUnstable = "editor.k2.r3_point_status_initial_unstable";
+    public const string K2R3PointStatusInitialIndeterminate = "editor.k2.r3_point_status_initial_indeterminate";
+    public const string K2R3PointStatusNoPositiveRoot = "editor.k2.r3_point_status_no_positive_root";
+    public const string K2R3PointStatusUncertified = "editor.k2.r3_point_status_uncertified";
+    public const string K2R3StatusCompletedNoModesFormat = "editor.k2.r3_status_completed_no_modes_format";
+    public const string K2R3ScopeLoadLine = "editor.k2.r3_scope_load_line";
 }
 
 /// <summary>zh-CN / English resources of the input editor. English notices reuse the engineering constants verbatim.</summary>
@@ -611,8 +668,8 @@ public static class EditorCatalog
 
         // K2-UI Scoped Internal FSM Verification
         (EditorKeys.K2BarLabel,
-            "K2-R2 内部试算",
-            "K2-R2 Internal"),
+            "K2 内部试算",
+            "K2 Internal"),
         (EditorKeys.K2TabRunStatus,
             "K2 计算",
             "K2 Run"),
@@ -638,11 +695,11 @@ public static class EditorCatalog
             "查看三维模态",
             "3D Mode"),
         (EditorKeys.K2ProductionLockNotice,
-            "公开生产入口与 IFsmAnalysisService 保持锁定；此处仅调用 IInternalFsmAnalysisService 进行 K2-R2 限定内部试算，绝不回退参考数据。",
-            "Public production entry and IFsmAnalysisService remain locked; this panel calls IInternalFsmAnalysisService for scoped K2-R2 internal verification without reference fallback."),
+            "公开生产入口与 IFsmAnalysisService 保持锁定；此处仅调用 IInternalFsmAnalysisService 进行 K2 限定内部试算（R1/R2/R3），绝不回退参考数据。",
+            "Public production entry and IFsmAnalysisService remain locked; this panel calls IInternalFsmAnalysisService for scoped K2 internal verification (R1/R2/R3) without reference fallback."),
         (EditorKeys.K2AdmissionHeading,
-            "1. K2-R2 域准入预览 [IInternalFsmAnalysisService.EvaluateAdmission]",
-            "1. K2-R2 Admission Preview [IInternalFsmAnalysisService.EvaluateAdmission]"),
+            "1. K2 域准入预览 [IInternalFsmAnalysisService.EvaluateAdmission]",
+            "1. K2 Admission Preview [IInternalFsmAnalysisService.EvaluateAdmission]"),
         (EditorKeys.K2RunProgressHeading,
             "2. 内部计算进度与同源身份",
             "2. Internal Run Progress & Provenance"),
@@ -695,8 +752,8 @@ public static class EditorCatalog
             "阶段：{0} · {1}% · {2}",
             "Stage: {0} · {1}% · {2}"),
         (EditorKeys.K2StatusIdleDefault,
-            "等待运行 K2-R2 内部试算。",
-            "Ready to run K2-R2 internal verification."),
+            "等待运行 K2 内部试算。",
+            "Ready to run K2 internal verification."),
         (EditorKeys.K2StatusCompletedDefault,
             "K2 内部验证计算完成（Autonomous）。",
             "K2 internal verification completed (Autonomous)."),
@@ -731,10 +788,10 @@ public static class EditorCatalog
             "后端：{0} | 输入：{1} | 网格：{2} | 摘要：{3} | 用时：{4} | 迟到丢弃：{5}/{6}",
             "Backend: {0} | Input: {1} | Mesh: {2} | Digest: {3} | Elapsed: {4} | Late dropped: {5}/{6}"),
 
-        // K2-R2 Parametric Scope & Sweep UX
+        // K2-R2/R3 Parametric Scope & Sweep UX
         (EditorKeys.K2R2ScopeHeading,
-            "0. K2-R2 内部试算支持范围与半波长说明",
-            "0. K2-R2 Supported Scope & Half-Wavelength Meaning"),
+            "0. K2-R2/R3 内部试算支持范围与半波长说明",
+            "0. K2-R2/R3 Supported Scope & Half-Wavelength Meaning"),
         (EditorKeys.K2R2ScopeSectionLine,
             "截面：尖角等翼缘等卷边 LippedChannel（R=0），H=100–180、B=50–100、D=12–25（翼缘外表面至卷边自由端）、t=0.80–2.00 mm，B/H=0.30–0.85、D/B=0.12–0.35（含端点）；中线 Hm=H−t、Bm=B−t、Dm=D−t/2。",
             "Section: sharp equal-flange/lip LippedChannel (R=0), H=100–180, B=50–100, D=12–25 (outer flange face to lip tip), t=0.80–2.00 mm, B/H=0.30–0.85, D/B=0.12–0.35 (inclusive); midline Hm=H−t, Bm=B−t, Dm=D−t/2."),
@@ -748,8 +805,8 @@ public static class EditorCatalog
             "扫描：半波长 a 为纵向一个半波（y ∈ [0, a]，mm，非构件实长 L），40–6000 mm 严格递增无重复、每次 2–16 点（对数生成含起止点，也保留合规显式序列）；默认请求 10 根并保留完整边界簇。",
             "Sweep: half-wavelength a = one longitudinal half-wave (y ∈ [0, a], mm, not member length L), strictly increasing unique in 40–6000 mm, 2–16 pts (log incl. endpoints or valid explicit list); default k=10 with full boundary clusters."),
         (EditorKeys.K2R2ScopeCompactHint,
-            "K2-R2 范围：尖角 LippedChannel（H 100–180 / B 50–100 / D 12–25 / t 0.80–2.00 mm，B/H 0.30–0.85，D/B 0.12–0.35，n=3–6，R=0）· S-S m=[1] · 半波长 a 40–6000 mm（2–16 点，非构件实长 L）",
-            "K2-R2 Scope: Sharp LippedChannel (H 100–180 / B 50–100 / D 12–25 / t 0.80–2.00 mm, B/H 0.30–0.85, D/B 0.12–0.35, n=3–6, R=0) · S-S m=[1] · Half-wave a 40–6000 mm (2–16 pts, not member L)"),
+            "K2-R2/R3 范围：尖角 LippedChannel（H 100–180 / B 50–100 / D 12–25 / t 0.80–2.00 mm，n=3–6，R=0）· 四工况（纯压/纯弯/压弯/拉弯，默认固定轴力 N0）· 半波长 a 40–6000 mm（2–16 点）",
+            "K2-R2/R3 Scope: Sharp LippedChannel (H 100–180 / B 50–100 / D 12–25 / t 0.80–2.00 mm, n=3–6, R=0) · 4 load cases (default fixed N0) · Half-wave a 40–6000 mm (2–16 pts)"),
         (EditorKeys.K2R2LiveParamsSectionFormat,
             "当前几何：H/B/D/t = {0}/{1}/{2}/{3} mm · B/H = {4} · D/B = {5} · 中线 Hm/Bm/Dm = {6}/{7}/{8} mm · 网格 n={9}（{10} 条带 / {11} 节点 / {12} DOF，R={13} mm）",
             "Current geometry: H/B/D/t = {0}/{1}/{2}/{3} mm · B/H = {4} · D/B = {5} · midline Hm/Bm/Dm = {6}/{7}/{8} mm · mesh n={9} ({10} strips / {11} nodes / {12} DOFs, R={13} mm)"),
@@ -761,7 +818,110 @@ public static class EditorCatalog
             "Load hint: current centroidal load differs from σref=1 MPa (Nref = A = {0} N, Mx=Mz=0); click 'Sync σref=1 MPa Load'."),
         (EditorKeys.K2ApplyLogSweepBtn,
             "生成对数扫描",
-            "Generate Sweep"));
+            "Generate Sweep"),
+
+        // K2-R3 Four Load Cases, Combined Loading Paths, Sign Prompts & Reference Stress Preview
+        (EditorKeys.K2R3LoadModeStructured,
+            "K2-R3 四工况加载（推荐）",
+            "K2-R3 Structured Load Cases"),
+        (EditorKeys.K2R3LoadModeLegacy,
+            "手工形心合力 / 节点应力（兼容 R1/R2）",
+            "Manual Resultants / Nodal Stress (Legacy)"),
+        (EditorKeys.K2R3LoadCaseLabel, "工况类型", "Load Case"),
+        (EditorKeys.K2R3LoadCasePureCompression, "纯压", "Pure Compression"),
+        (EditorKeys.K2R3LoadCasePureBending, "纯弯", "Pure Bending"),
+        (EditorKeys.K2R3LoadCaseCompressionBending, "压弯", "Compression + Bending"),
+        (EditorKeys.K2R3LoadCaseTensionBending, "拉弯", "Tension + Bending"),
+
+        (EditorKeys.K2R3LoadingPathLabel, "组合加载路径", "Combined Loading Path"),
+        (EditorKeys.K2R3PathFixedAxial, "固定轴力 N0（默认）", "Fixed Axial Force N0 (Default)"),
+        (EditorKeys.K2R3PathProportional, "同比例加载（Nref / Mref）", "Proportional Loading (Nref / Mref)"),
+        (EditorKeys.K2R3PathFixedHint,
+            "固定轴力路径：N0 在全部半波长中保持恒定，仅放大归一化弯矩 Mref（max|σvar|=1 MPa），主结果为带符号 Mcr = λcr·Mref，Ncr = N0。",
+            "Fixed axial path: N0 stays constant across all half-wavelengths while normalized Mref (max|σvar|=1 MPa) scales; primary result is signed Mcr = λcr·Mref with Ncr = N0."),
+        (EditorKeys.K2R3PathProportionalHint,
+            "同比例路径：参考 Nref 与 Mref 定义固定加载比例（弯矩符号由方向唯一确定），共同按 λcr 放大，输出 Ncr = λcr·Nref、Mcr = λcr·Mref。",
+            "Proportional path: reference Nref and Mref define the load ratio (moment sign set solely by direction) and scale together by λcr, giving Ncr = λcr·Nref and Mcr = λcr·Mref."),
+
+        (EditorKeys.K2R3BendingAxisLabel, "弯曲轴（形心几何轴）", "Bending Axis (Centroidal Geometric)"),
+        (EditorKeys.K2R3AxisHorizontalX, "水平轴 x（Mx）", "Horizontal x-axis (Mx)"),
+        (EditorKeys.K2R3AxisVerticalZ, "竖向轴 z（Mz）", "Vertical z-axis (Mz)"),
+        (EditorKeys.K2R3BendingDirectionLabel, "弯曲方向", "Bending Direction"),
+        (EditorKeys.K2R3DirPositive, "正向 (+1)", "Positive (+1)"),
+        (EditorKeys.K2R3DirNegative, "负向 (−1)", "Negative (−1)"),
+
+        (EditorKeys.K2R3SignHintAxial,
+            "轴力符号：正值（+）表示受压，负值（−）表示受拉；默认输入单位 kN，内部规范单位 N。",
+            "Axial sign: positive (+) = compression, negative (−) = tension; default input unit kN, canonical internal unit N."),
+        (EditorKeys.K2R3SignHintMxPos,
+            "弯曲提示（+Mx）：从 −y 向 +y 看（+x 向右，+z 向上），对称截面（Ixz=0）+z 侧受压、−z 侧受拉；非对称截面按完整惯性张量含 Ixz 耦合计算。",
+            "Bending hint (+Mx): viewing −y→+y (+x right, +z up), for symmetric sections (Ixz=0) +z is compressed and −z is tensioned; unsymmetric sections retain full Ixz coupling."),
+        (EditorKeys.K2R3SignHintMxNeg,
+            "弯曲提示（−Mx）：从 −y 向 +y 看（+x 向右，+z 向上），对称截面（Ixz=0）−z 侧受压、+z 侧受拉；非对称截面按完整惯性张量含 Ixz 耦合计算。",
+            "Bending hint (−Mx): viewing −y→+y (+x right, +z up), for symmetric sections (Ixz=0) −z is compressed and +z is tensioned; unsymmetric sections retain full Ixz coupling."),
+        (EditorKeys.K2R3SignHintMzPos,
+            "弯曲提示（+Mz）：从 −y 向 +y 看（+x 向右，+z 向上），对称截面（Ixz=0）+x 侧受拉、−x 侧受压；非对称截面按完整惯性张量含 Ixz 耦合计算。",
+            "Bending hint (+Mz): viewing −y→+y (+x right, +z up), for symmetric sections (Ixz=0) +x is tensioned and −x is compressed; unsymmetric sections retain full Ixz coupling."),
+        (EditorKeys.K2R3SignHintMzNeg,
+            "弯曲提示（−Mz）：从 −y 向 +y 看（+x 向右，+z 向上），对称截面（Ixz=0）+x 侧受压、−x 侧受拉；非对称截面按完整惯性张量含 Ixz 耦合计算。",
+            "Bending hint (−Mz): viewing −y→+y (+x right, +z up), for symmetric sections (Ixz=0) +x is compressed and −x is tensioned; unsymmetric sections retain full Ixz coupling."),
+        (EditorKeys.K2R3PureCompressionAutoNote,
+            "纯压由核心按当前中线面积自动生成 Nref = A × 1 MPa（M = 0，σref = +1 MPa 受压）。",
+            "Pure compression auto-generates Nref = A × 1 MPa (M = 0, σref = +1 MPa compression) from the active midline mesh."),
+        (EditorKeys.K2R3PureBendingAutoNote,
+            "纯弯由核心按当前网格与所选轴/方向自动归一化带符号 Mref，使最大弯曲参考应力幅值 max|σvar| = 1 MPa（N = 0）。",
+            "Pure bending auto-normalizes signed Mref on the active mesh and selected axis/direction so max|σvar| = 1 MPa (N = 0)."),
+
+        (EditorKeys.K2R3FixedAxialForceLabel, "固定轴力 N0（{0}，+压/−拉）", "Fixed Axial Force N0 ({0}, +comp/−tens)"),
+        (EditorKeys.K2R3RefAxialForceLabel, "参考轴力 Nref（{0}，+压/−拉）", "Ref Axial Force Nref ({0}, +comp/−tens)"),
+        (EditorKeys.K2R3RefMomentMagLabel, "参考弯矩幅值 |Mref|（{0}，>0）", "Ref Moment |Mref| ({0}, >0)"),
+        (EditorKeys.K2R3SignedRefMomentFormat,
+            "等效带符号参考弯矩：{0} = {1}（方向与符号唯一绑定）",
+            "Signed reference moment: {0} = {1} (direction sets sign uniquely)"),
+        (EditorKeys.K2R3AvgStressHelperLabel, "辅助按平均轴向应力换算（MPa，+压/−拉）", "Helper: average axial stress (MPa, +comp/−tens)"),
+        (EditorKeys.K2R3ApplyAvgStressBtn, "按当前 A 换算并保存 N0", "Convert via Current A → N0"),
+        (EditorKeys.K2R3AvgStressReadoutFormat,
+            "当前固定轴力等效平均应力：N0 / A = {0} MPa（A = {1} mm²）",
+            "Current fixed axial average stress: N0 / A = {0} MPa (A = {1} mm²)"),
+        (EditorKeys.K2R3AvgStressPreserveNote,
+            "换算后保存 N0；后续修改截面尺寸或壁厚时保持 N0 不变，并自动重新计算 N0 / A。",
+            "Saves N0 after one-time conversion; subsequent section edits keep N0 fixed and recompute N0 / A."),
+
+        (EditorKeys.K2R3PreviewHeading,
+            "实时参考应力预览 [IInternalFsmLoadingPreviewService]",
+            "Live Reference Stress Preview [IInternalFsmLoadingPreviewService]"),
+        (EditorKeys.K2R3PreviewUnavailable,
+            "参考应力预览暂不可用（请先修正截面或荷载输入）。",
+            "Reference stress preview unavailable (fix section or loading inputs first)."),
+        (EditorKeys.K2R3PreviewServiceMissing,
+            "K2.Blocked：当前构建未注入 IInternalFsmLoadingPreviewService，无法生成 K2-R3 归一化参考应力预览。",
+            "K2.Blocked: IInternalFsmLoadingPreviewService is not injected in this build; cannot prepare K2-R3 normalized stress preview."),
+        (EditorKeys.K2R3PreviewNormalizedLoadFormat,
+            "规范化载荷：{0}",
+            "Normalized load: {0}"),
+        (EditorKeys.K2R3PreviewFixedStressFormat,
+            "固定轴向应力 σ_fixed（N0 = {0}）：{1}",
+            "Fixed axial stress σ_fixed (N0 = {0}): {1}"),
+        (EditorKeys.K2R3PreviewVariableStressFormat,
+            "可变参考应力 σ_variable：{0}",
+            "Variable reference stress σ_variable: {0}"),
+        (EditorKeys.K2R3PreviewNodeTableHint,
+            "按当前网格真实节点 ID 对齐的参考应力（+受压，−受拉；不启动 Worker）：",
+            "Reference nodal stresses aligned to active mesh node IDs (+comp, −tens; no Worker launched):"),
+        (EditorKeys.K2R3ShowStressPreview, "应力预览", "Stress Preview"),
+
+        (EditorKeys.K2R3PointStatusCertified, "已认证有效模态", "Certified modes"),
+        (EditorKeys.K2R3PointStatusInitialCritical, "初始已临界", "Initial critical"),
+        (EditorKeys.K2R3PointStatusInitialUnstable, "初始已失稳", "Initial unstable"),
+        (EditorKeys.K2R3PointStatusInitialIndeterminate, "初态未确定", "Initial indeterminate"),
+        (EditorKeys.K2R3PointStatusNoPositiveRoot, "未找到有效正根", "No positive root"),
+        (EditorKeys.K2R3PointStatusUncertified, "未通过认证", "Uncertified"),
+        (EditorKeys.K2R3StatusCompletedNoModesFormat,
+            "已完成（Autonomous）：共 {0} 个半波长点，无可选有效正根，已展示分点状态与诊断（未绑定三维模态）。",
+            "Completed (Autonomous): {0} half-wavelength point(s), no valid positive roots; per-point status & diagnostics shown (no 3D mode bound)."),
+        (EditorKeys.K2R3ScopeLoadLine,
+            "K2-R3 加载：纯压、纯弯、压弯、拉弯；组合工况默认固定轴力 N0（可选同比例 Nref/Mref）；形心几何轴 Mx/Mz（主轴 M11/M22 保持 A-01 锁定）。",
+            "K2-R3 loading: Pure Compression, Pure Bending, Compression+Bending, Tension+Bending; combined cases default to Fixed N0 (optional Proportional Nref/Mref); centroidal Mx/Mz (M11/M22 remain A-01 locked)."));
 
     public static IEnumerable<string> AllKeys => typeof(EditorKeys)
         .GetFields(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static)

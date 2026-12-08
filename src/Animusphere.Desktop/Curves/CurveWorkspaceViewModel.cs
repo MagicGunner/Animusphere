@@ -10,6 +10,25 @@ namespace Animusphere.Desktop.Curves;
 
 public readonly record struct ProvenanceRow(string Label, string Value);
 
+public sealed record CurvePointStatusRow(
+    int OriginalLengthIndex,
+    int DisplayLengthOrdinal,
+    double LengthMm,
+    LengthParameterKind LengthKind,
+    FsmBucklingPointStatus? BucklingStatus,
+    string StatusLabel,
+    string? DiagnosticSummary,
+    bool IsSelectable)
+{
+    public string PrimaryLine => LengthKind == LengthParameterKind.HalfWavelength
+        ? string.Create(CultureInfo.InvariantCulture, $"#{DisplayLengthOrdinal} (idx {OriginalLengthIndex}) · a = {LengthMm:G6} mm · {StatusLabel}")
+        : string.Create(CultureInfo.InvariantCulture, $"#{DisplayLengthOrdinal} (idx {OriginalLengthIndex}) · L = {LengthMm:G6} mm · {StatusLabel}");
+
+    public string SecondaryLine => string.IsNullOrWhiteSpace(DiagnosticSummary)
+        ? StatusLabel
+        : DiagnosticSummary;
+}
+
 /// <summary>
 /// Selectable eigenpair row bound to one original length index and original mode number of the active run.
 /// Never looks up by load factor lambda.
@@ -25,7 +44,8 @@ public sealed record CurveEigenpairOption(
     double? CriticalStressMpa,
     double NormalizedResidual,
     string? ClusterOrBasisId,
-    bool IsSelected)
+    bool IsSelected,
+    string? CriticalLoadsDisplay = null)
 {
     public string PrimaryLine => LengthKind == LengthParameterKind.HalfWavelength
         ? string.Create(CultureInfo.InvariantCulture, $"#{DisplayLengthOrdinal} a={LengthMm:G6} mm · M{OriginalModeNumber} · λ={LoadFactorLambda:G6}")
@@ -35,10 +55,15 @@ public sealed record CurveEigenpairOption(
     {
         get
         {
+            string cluster = string.IsNullOrWhiteSpace(ClusterOrBasisId) ? "cluster —" : $"cluster {ClusterOrBasisId}";
+            if (!string.IsNullOrWhiteSpace(CriticalLoadsDisplay))
+            {
+                return string.Create(CultureInfo.InvariantCulture, $"{CriticalLoadsDisplay} · res={NormalizedResidual:E2} · {cluster}");
+            }
+
             string stress = CriticalStressMpa is { } s
                 ? string.Create(CultureInfo.InvariantCulture, $" · σcr={s:G6} MPa")
                 : string.Empty;
-            string cluster = string.IsNullOrWhiteSpace(ClusterOrBasisId) ? "cluster —" : $"cluster {ClusterOrBasisId}";
             return string.Create(CultureInfo.InvariantCulture, $"Ncr={CriticalAxialForceN:G6} N{stress} · res={NormalizedResidual:E2} · {cluster}");
         }
     }
@@ -62,6 +87,8 @@ public sealed class CurveWorkspaceViewModel : INotifyPropertyChanged, IDisposabl
     private IReadOnlyList<CurveLocalMinimum> _minima = [];
     private IReadOnlyList<CurveEigenpairOption> _selectedLengthModes = [];
     private IReadOnlyList<CurveEigenpairOption> _governingLengthPoints = [];
+    private IReadOnlyList<CurvePointStatusRow> _pointStatusItems = [];
+    private CurveVerticalAxisKind _activeVerticalAxis = CurveVerticalAxisKind.LoadFactor;
     private bool _logX = true;
     private bool _logY;
     private bool _showMarkers = true;
@@ -155,6 +182,36 @@ public sealed class CurveWorkspaceViewModel : INotifyPropertyChanged, IDisposabl
         }
     }
 
+    public CurveVerticalAxisKind ActiveVerticalAxis => _activeVerticalAxis;
+
+    public bool CanToggleVerticalAxis => _build.IsReady && _build.Dataset?.SupportsCriticalMomentAxis == true;
+
+    public bool PlotCriticalMomentAxis
+    {
+        get => _activeVerticalAxis == CurveVerticalAxisKind.CriticalMomentMagnitudeKnm;
+        set
+        {
+            CurveVerticalAxisKind target = value && (_build.Dataset?.SupportsCriticalMomentAxis == true)
+                ? CurveVerticalAxisKind.CriticalMomentMagnitudeKnm
+                : CurveVerticalAxisKind.LoadFactor;
+            if (_activeVerticalAxis != target)
+            {
+                _activeVerticalAxis = target;
+                if (_build.Dataset is { } ds)
+                {
+                    _minima = CurveLocalMinimumFinder.Find(ds, _activeVerticalAxis);
+                    FitToData();
+                }
+
+                NotifyAll();
+            }
+        }
+    }
+
+    public IReadOnlyList<CurvePointStatusRow> PointStatusItems => _pointStatusItems;
+
+    public bool HasPointStatusItems => _pointStatusItems.Count > 0;
+
     public string AvailabilityText => Labels.AvailabilityText(_build.Availability);
 
     public string? AvailabilityDetail => _build.Detail;
@@ -195,36 +252,107 @@ public sealed class CurveWorkspaceViewModel : INotifyPropertyChanged, IDisposabl
     {
         get
         {
-            if (_selected is not { } s || !_build.IsReady || _accessor.ActiveResult?.AnalysisResult is not { } ar ||
-                s.OriginalLengthIndex < 0 || s.OriginalLengthIndex >= ar.Points.Count)
+            if (!TryGetSelectedMode(out AnalysisResult? ar, out LengthAnalysisPointResult? pt, out BucklingMode? mode))
             {
                 return string.Empty;
             }
 
-            LengthAnalysisPointResult pt = ar.Points[s.OriginalLengthIndex];
-            BucklingMode? mode = pt.Modes.FirstOrDefault(m => m.ModeIndex == s.OriginalModeNumber);
-            if (mode is null)
+            K2ResultLoadContext ctx = K2StressSummaryHelper.AnalyzeResultLoadContext(ar!);
+            string lengthSym = pt!.LengthKind == LengthParameterKind.HalfWavelength ? "a" : "L";
+            string cluster = mode!.ClusterId > 0 ? mode.ClusterId.ToString(CultureInfo.InvariantCulture) : "—";
+            string loadsText = K2StressSummaryHelper.FormatSignedCriticalLoadsCompact(mode, ctx);
+
+            if (!ctx.HasBendingMoment && !ctx.IsFixedAxialPath)
+            {
+                double? uniformSigmaRef = ctx.UniformVariableReferenceStressMpa;
+                string stressSegment = uniformSigmaRef is { } sr
+                    ? string.Create(CultureInfo.InvariantCulture, $" · σcr = {(mode.LoadFactorLambda * sr):G6} MPa")
+                    : string.Empty;
+                return Labels.Format(
+                    CurveKeys.K2EigenpairDetailFormat,
+                    lengthSym,
+                    pt.LengthMm.ToString("G6", CultureInfo.InvariantCulture),
+                    mode.ModeIndex,
+                    mode.LoadFactorLambda.ToString("G6", CultureInfo.InvariantCulture),
+                    mode.CriticalAxialForceN.ToString("G6", CultureInfo.InvariantCulture),
+                    stressSegment,
+                    mode.NormalizedResidual.ToString("E2", CultureInfo.InvariantCulture),
+                    cluster);
+            }
+
+            return string.Create(
+                CultureInfo.InvariantCulture,
+                $"{lengthSym} = {pt.LengthMm:G6} mm · M{mode.ModeIndex} · λ = {mode.LoadFactorLambda:G6} · {loadsText} · res = {mode.NormalizedResidual:E2} · cluster = {cluster}");
+        }
+    }
+
+    public bool HasSelectedStressBreakdown => TryGetSelectedMode(out AnalysisResult? ar, out _, out _) && ar!.ReferenceStress is not null;
+
+    public string SelectedLoadPathText
+    {
+        get
+        {
+            if (!TryGetSelectedMode(out AnalysisResult? ar, out _, out _))
             {
                 return string.Empty;
             }
 
-            double? uniformSigmaRef = TryGetUniformReferenceStressMpa(ar);
-            string stressSegment = uniformSigmaRef is { } sr
-                ? string.Create(CultureInfo.InvariantCulture, $" · σcr = {(mode.LoadFactorLambda * sr):G6} MPa")
+            K2ResultLoadContext ctx = K2StressSummaryHelper.AnalyzeResultLoadContext(ar!);
+            string varSummary = FormatReferenceLoadSummary(ctx);
+            return ctx.IsFixedAxialPath && ctx.FixedAxialForceN is { } n0
+                ? Labels.Format(CurveKeys.K2LoadPathFixedFormat, K2StressSummaryHelper.FormatSignedForce(n0), varSummary)
+                : Labels.Format(CurveKeys.K2LoadPathProportionalFormat, varSummary);
+        }
+    }
+
+    public string SelectedFixedStressText
+    {
+        get
+        {
+            if (!TryGetSelectedMode(out AnalysisResult? ar, out _, out _))
+            {
+                return string.Empty;
+            }
+
+            K2StressFieldExtrema? fixedExt = K2StressSummaryHelper.SummarizeStressResult(ar!.FixedStress);
+            return fixedExt is { } f
+                ? Labels.Format(CurveKeys.K2StressFixedFormat, f.FormatRangeCompact())
+                : Labels.Text(CurveKeys.K2StressFixedNone);
+        }
+    }
+
+    public string SelectedVariableStressText
+    {
+        get
+        {
+            if (!TryGetSelectedMode(out AnalysisResult? ar, out _, out _))
+            {
+                return string.Empty;
+            }
+
+            K2StressFieldExtrema? varExt = K2StressSummaryHelper.SummarizeStressResult(ar!.ReferenceStress);
+            return varExt is { } v
+                ? Labels.Format(CurveKeys.K2StressVariableFormat, v.FormatRangeCompact())
                 : string.Empty;
-            string lengthSym = pt.LengthKind == LengthParameterKind.HalfWavelength ? "a" : "L";
-            string cluster = mode.ClusterId > 0 ? mode.ClusterId.ToString(CultureInfo.InvariantCulture) : "—";
+        }
+    }
 
-            return Labels.Format(
-                CurveKeys.K2EigenpairDetailFormat,
-                lengthSym,
-                pt.LengthMm.ToString("G6", CultureInfo.InvariantCulture),
-                mode.ModeIndex,
-                mode.LoadFactorLambda.ToString("G6", CultureInfo.InvariantCulture),
-                mode.CriticalAxialForceN.ToString("G6", CultureInfo.InvariantCulture),
-                stressSegment,
-                mode.NormalizedResidual.ToString("E2", CultureInfo.InvariantCulture),
-                cluster);
+    public string SelectedTotalCriticalStressText
+    {
+        get
+        {
+            if (!TryGetSelectedMode(out AnalysisResult? ar, out _, out BucklingMode? mode))
+            {
+                return string.Empty;
+            }
+
+            K2StressFieldExtrema? totalExt = K2StressSummaryHelper.ComputeCriticalTotalStress(
+                ar!.FixedStress,
+                ar.ReferenceStress,
+                mode!.LoadFactorLambda);
+            return totalExt is { } t
+                ? Labels.Format(CurveKeys.K2StressTotalCriticalFormat, t.FormatRangeCompact())
+                : string.Empty;
         }
     }
 
@@ -389,7 +517,7 @@ public sealed class CurveWorkspaceViewModel : INotifyPropertyChanged, IDisposabl
 
         if (!sample.IsValid)
         {
-            _lastRejection = Labels.Format(CurveKeys.SelectionNotSelectable, Labels.StatusName(sample.Status));
+            _lastRejection = Labels.Format(CurveKeys.SelectionNotSelectable, Labels.SampleStatusName(sample));
             NotifyAll();
             return false;
         }
@@ -461,7 +589,11 @@ public sealed class CurveWorkspaceViewModel : INotifyPropertyChanged, IDisposabl
         NotifyAll();
     }
 
-    private void OnLabelsChanged(object? sender, PropertyChangedEventArgs e) => NotifyAll();
+    private void OnLabelsChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        RebuildPointStatusItems();
+        NotifyAll();
+    }
 
     private void Rebuild()
     {
@@ -480,18 +612,22 @@ public sealed class CurveWorkspaceViewModel : INotifyPropertyChanged, IDisposabl
             _governingLengthPoints = [];
             _hiddenModes.Clear();
             _selected = null;
+            _activeVerticalAxis = CurveVerticalAxisKind.LoadFactor;
+            RebuildPointStatusItems();
             return;
         }
 
         if (!identity.Equals(_identity))
         {
-            // New result: only now do zoom/pan, hidden series and local selection restart.
+            // New result: only now do zoom/pan, vertical axis default, hidden series and local selection restart.
             _identity = identity;
+            _activeVerticalAxis = build.Dataset!.DefaultVerticalAxis;
             _hiddenModes.Clear();
             FitToData();
         }
 
-        _minima = CurveLocalMinimumFinder.Find(build.Dataset!);
+        _minima = CurveLocalMinimumFinder.Find(build.Dataset!, _activeVerticalAxis);
+        RebuildPointStatusItems();
         SyncSelectionFromAccessor();
     }
 
@@ -534,14 +670,20 @@ public sealed class CurveWorkspaceViewModel : INotifyPropertyChanged, IDisposabl
             return;
         }
 
-        double? uniformSigmaRef = TryGetUniformReferenceStressMpa(ar);
+        K2ResultLoadContext loadContext = K2StressSummaryHelper.AnalyzeResultLoadContext(ar);
+        double? uniformSigmaRef = loadContext.UniformVariableReferenceStressMpa;
         var governingList = new List<CurveEigenpairOption>(ar.Points.Count);
 
         for (int i = 0; i < ar.Points.Count; i++)
         {
             LengthAnalysisPointResult pt = ar.Points[i];
+            if (!K2StressSummaryHelper.IsPointCertified(pt))
+            {
+                continue;
+            }
+
             BucklingMode? governing = pt.Modes
-                .Where(m => double.IsFinite(m.LoadFactorLambda) && m.LoadFactorLambda > 0 && !m.RawEigenvector.IsEmpty)
+                .Where(m => K2StressSummaryHelper.IsModeSelectable(pt, m))
                 .OrderBy(m => m.ModeIndex == 1 ? 0 : 1)
                 .ThenBy(m => m.LoadFactorLambda)
                 .FirstOrDefault();
@@ -554,7 +696,7 @@ public sealed class CurveWorkspaceViewModel : INotifyPropertyChanged, IDisposabl
             bool isSelected = _selected is not null &&
                               _selected.OriginalLengthIndex == i &&
                               _selected.OriginalModeNumber == governing.ModeIndex;
-            governingList.Add(BuildEigenpairOption(i, pt, governing, uniformSigmaRef, isSelected));
+            governingList.Add(BuildEigenpairOption(i, pt, governing, loadContext, uniformSigmaRef, isSelected));
         }
 
         _governingLengthPoints = governingList;
@@ -562,10 +704,16 @@ public sealed class CurveWorkspaceViewModel : INotifyPropertyChanged, IDisposabl
         if (_selected is { } sel && sel.OriginalLengthIndex >= 0 && sel.OriginalLengthIndex < ar.Points.Count)
         {
             LengthAnalysisPointResult selPt = ar.Points[sel.OriginalLengthIndex];
+            if (!K2StressSummaryHelper.IsPointCertified(selPt))
+            {
+                _selectedLengthModes = [];
+                return;
+            }
+
             var modesList = new List<CurveEigenpairOption>(selPt.Modes.Count);
             foreach (BucklingMode mode in selPt.Modes.OrderBy(m => m.ModeIndex))
             {
-                if (!double.IsFinite(mode.LoadFactorLambda) || mode.LoadFactorLambda <= 0 || mode.RawEigenvector.IsEmpty)
+                if (!K2StressSummaryHelper.IsModeSelectable(selPt, mode))
                 {
                     continue;
                 }
@@ -574,6 +722,7 @@ public sealed class CurveWorkspaceViewModel : INotifyPropertyChanged, IDisposabl
                     sel.OriginalLengthIndex,
                     selPt,
                     mode,
+                    loadContext,
                     uniformSigmaRef,
                     mode.ModeIndex == sel.OriginalModeNumber));
             }
@@ -586,13 +735,111 @@ public sealed class CurveWorkspaceViewModel : INotifyPropertyChanged, IDisposabl
         }
     }
 
+    private void RebuildPointStatusItems()
+    {
+        if (_accessor.ActiveResult is not { AnalysisResult: { } ar } ||
+            _build.Availability is CurveAvailability.NoResult or CurveAvailability.Stale or CurveAvailability.SyntheticBlocked)
+        {
+            _pointStatusItems = [];
+            return;
+        }
+
+        bool includeAllPoints = _build.Availability == CurveAvailability.NoPlottableSamples;
+        var rows = new List<CurvePointStatusRow>();
+
+        for (int i = 0; i < ar.Points.Count; i++)
+        {
+            LengthAnalysisPointResult pt = ar.Points[i];
+            bool certified = K2StressSummaryHelper.IsPointCertified(pt);
+            bool hasSelectable = certified && pt.Modes.Any(m => K2StressSummaryHelper.IsModeSelectable(pt, m));
+            bool hasNonCertifiedOrDiag = !hasSelectable || pt.Diagnostics.Count > 0;
+
+            if (!includeAllPoints && !hasNonCertifiedOrDiag)
+            {
+                continue;
+            }
+
+            string statusLabel = pt.BucklingStatus is { } pbs
+                ? Labels.PointBucklingStatusName(pbs)
+                : (hasSelectable ? Labels.StatusName(CurveSampleStatus.Valid) : Labels.StatusName(CurveSampleStatus.Missing));
+            string? diagSummary = pt.Diagnostics.Count > 0
+                ? string.Join("; ", pt.Diagnostics.Select(d => $"{d.Code}: {d.Reason}"))
+                : null;
+
+            rows.Add(new CurvePointStatusRow(
+                OriginalLengthIndex: i,
+                DisplayLengthOrdinal: i + 1,
+                LengthMm: pt.LengthMm,
+                LengthKind: pt.LengthKind,
+                BucklingStatus: pt.BucklingStatus,
+                StatusLabel: statusLabel,
+                DiagnosticSummary: diagSummary,
+                IsSelectable: hasSelectable));
+        }
+
+        _pointStatusItems = rows;
+    }
+
+    private bool TryGetSelectedMode(
+        out AnalysisResult? analysisResult,
+        out LengthAnalysisPointResult? point,
+        out BucklingMode? mode)
+    {
+        analysisResult = null;
+        point = null;
+        mode = null;
+
+        if (_selected is not { } s || !_build.IsReady || _accessor.ActiveResult?.AnalysisResult is not { } ar ||
+            s.OriginalLengthIndex < 0 || s.OriginalLengthIndex >= ar.Points.Count)
+        {
+            return false;
+        }
+
+        LengthAnalysisPointResult pt = ar.Points[s.OriginalLengthIndex];
+        BucklingMode? m = pt.Modes.FirstOrDefault(x => x.ModeIndex == s.OriginalModeNumber);
+        if (!K2StressSummaryHelper.IsModeSelectable(pt, m))
+        {
+            return false;
+        }
+
+        analysisResult = ar;
+        point = pt;
+        mode = m;
+        return true;
+    }
+
+    private static string FormatReferenceLoadSummary(K2ResultLoadContext ctx)
+    {
+        var parts = new List<string>(3);
+        if (Math.Abs(ctx.ReferenceAxialForceN) > 1e-12 || !ctx.HasBendingMoment)
+        {
+            parts.Add($"Nref = {K2StressSummaryHelper.FormatSignedForce(ctx.ReferenceAxialForceN)}");
+        }
+
+        if (Math.Abs(ctx.ReferenceMomentXMxNmm) > 1e-12)
+        {
+            parts.Add($"Mx,ref = {K2StressSummaryHelper.FormatSignedMomentShort(ctx.ReferenceMomentXMxNmm)}");
+        }
+
+        if (Math.Abs(ctx.ReferenceMomentZMzNmm) > 1e-12)
+        {
+            parts.Add($"Mz,ref = {K2StressSummaryHelper.FormatSignedMomentShort(ctx.ReferenceMomentZMzNmm)}");
+        }
+
+        return parts.Count > 0 ? string.Join(", ", parts) : "—";
+    }
+
     private static CurveEigenpairOption BuildEigenpairOption(
         int originalLengthIndex,
         LengthAnalysisPointResult pt,
         BucklingMode mode,
+        K2ResultLoadContext loadContext,
         double? uniformSigmaRef,
         bool isSelected)
     {
+        string? loadsDisplay = loadContext.HasBendingMoment || loadContext.IsFixedAxialPath
+            ? K2StressSummaryHelper.FormatSignedCriticalLoadsCompact(mode, loadContext)
+            : null;
         return new CurveEigenpairOption(
             OriginalLengthIndex: originalLengthIndex,
             DisplayLengthOrdinal: originalLengthIndex + 1,
@@ -601,35 +848,13 @@ public sealed class CurveWorkspaceViewModel : INotifyPropertyChanged, IDisposabl
             LengthKind: pt.LengthKind,
             LoadFactorLambda: mode.LoadFactorLambda,
             CriticalAxialForceN: mode.CriticalAxialForceN,
-            CriticalStressMpa: uniformSigmaRef is { } sr ? mode.LoadFactorLambda * sr : null,
+            CriticalStressMpa: uniformSigmaRef is { } sr && !loadContext.HasBendingMoment && !loadContext.IsFixedAxialPath
+                ? mode.LoadFactorLambda * sr
+                : null,
             NormalizedResidual: mode.NormalizedResidual,
             ClusterOrBasisId: mode.ClusterId > 0 ? mode.ClusterId.ToString(CultureInfo.InvariantCulture) : null,
-            IsSelected: isSelected);
-    }
-
-    private static double? TryGetUniformReferenceStressMpa(AnalysisResult ar)
-    {
-        if (ar.ReferenceStress is not { NodalStresses.Count: > 0 } rs)
-        {
-            return null;
-        }
-
-        double first = rs.NodalStresses[0].LongitudinalStressMpa;
-        if (!double.IsFinite(first))
-        {
-            return null;
-        }
-
-        for (int i = 1; i < rs.NodalStresses.Count; i++)
-        {
-            double s = rs.NodalStresses[i].LongitudinalStressMpa;
-            if (!double.IsFinite(s) || Math.Abs(s - first) > 1e-6 * Math.Max(1.0, Math.Abs(first)))
-            {
-                return null;
-            }
-        }
-
-        return first;
+            IsSelected: isSelected,
+            CriticalLoadsDisplay: loadsDisplay);
     }
 
     private void SetScales(bool logX, bool logY)
@@ -641,7 +866,7 @@ public sealed class CurveWorkspaceViewModel : INotifyPropertyChanged, IDisposabl
 
         _logX = logX;
         _logY = logY;
-        if (_build.Dataset?.ValidBounds() is { } bounds)
+        if (_build.Dataset?.ValidBounds(_activeVerticalAxis) is { } bounds)
         {
             _view.Rescale(logX ? AxisScale.Log : AxisScale.Linear, logY ? AxisScale.Log : AxisScale.Linear, bounds);
         }
@@ -651,7 +876,7 @@ public sealed class CurveWorkspaceViewModel : INotifyPropertyChanged, IDisposabl
 
     private void FitToData()
     {
-        if (_build.Dataset?.ValidBounds() is { } b)
+        if (_build.Dataset?.ValidBounds(_activeVerticalAxis) is { } b)
         {
             _view.Fit(_logX ? AxisScale.Log : AxisScale.Linear, _logY ? AxisScale.Log : AxisScale.Linear, b.XMin, b.XMax, b.YMin, b.YMax);
         }

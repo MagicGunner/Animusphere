@@ -144,7 +144,10 @@ internal sealed class InternalFsmAnalysisService(WindowsG3Backend backend) : IIn
                 diagnostics.FirstOrDefault()?.Code ?? "", diagnostics.FirstOrDefault()?.Reason ?? "",
                 result?.Points.All(p => p.BucklingStatus == FsmBucklingPointStatus.CertifiedModes) == true ? VerificationStatus.Passed : VerificationStatus.NotRun, "Per-point frozen G3-R numerical certification",
                 [Scope], [nameof(IInternalFsmAnalysisService)], []);
-            return new(status, result is null ? ResultSourceKind.None : ResultSourceKind.Autonomous, result, capability, diagnostics);
+            return new(status, result is null ? ResultSourceKind.None : ResultSourceKind.Autonomous, result, capability, diagnostics)
+            {
+                HasPointwiseOutcomes = result is not null
+            };
         }
     }
 }

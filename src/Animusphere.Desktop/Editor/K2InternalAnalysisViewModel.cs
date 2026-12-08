@@ -44,20 +44,36 @@ public sealed record K2PointSummaryItem(
     int RequestedModeCount,
     int MissingRootCount,
     bool IsSelectable,
-    bool IsSelected)
+    bool IsSelected,
+    FsmBucklingPointStatus? BucklingStatus = null,
+    string? PointStatusLabel = null,
+    string? CriticalLoadsDisplay = null,
+    string? PointDiagnosticSummary = null)
 {
     public string LengthLabel => LengthKind == LengthParameterKind.HalfWavelength
         ? string.Create(CultureInfo.InvariantCulture, $"#{DisplayLengthOrdinal} · a = {LengthMm:G6} mm")
         : string.Create(CultureInfo.InvariantCulture, $"#{DisplayLengthOrdinal} · L = {LengthMm:G6} mm");
 
-    public string LambdaLabel => GoverningLoadFactor is { } lf
+    public string LambdaLabel => IsSelectable && GoverningLoadFactor is { } lf
         ? string.Create(CultureInfo.InvariantCulture, $"M{GoverningModeNumber} · λ = {lf:G6}")
-        : "—";
+        : (!string.IsNullOrWhiteSpace(PointStatusLabel) ? PointStatusLabel : "—");
 
     public string ForceStressLabel
     {
         get
         {
+            if (!IsSelectable)
+            {
+                return !string.IsNullOrWhiteSpace(PointDiagnosticSummary)
+                    ? PointDiagnosticSummary
+                    : (!string.IsNullOrWhiteSpace(PointStatusLabel) ? PointStatusLabel : "—");
+            }
+
+            if (!string.IsNullOrWhiteSpace(CriticalLoadsDisplay))
+            {
+                return CriticalLoadsDisplay;
+            }
+
             if (GoverningCriticalAxialForceN is not { } ncr)
             {
                 return "—";
@@ -73,6 +89,12 @@ public sealed record K2PointSummaryItem(
     {
         get
         {
+            if (!IsSelectable)
+            {
+                string statusTag = string.IsNullOrWhiteSpace(PointStatusLabel) ? "unselectable" : PointStatusLabel;
+                return string.Create(CultureInfo.InvariantCulture, $"[{statusTag}] · roots {ValidPositiveRootCount}/{RequestedModeCount} (miss {MissingRootCount})");
+            }
+
             string cluster = string.IsNullOrWhiteSpace(GoverningClusterId) ? "cluster —" : $"cluster {GoverningClusterId}";
             string res = GoverningResidual is { } r
                 ? string.Create(CultureInfo.InvariantCulture, $"res {r:E2}")
@@ -183,6 +205,12 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
             _editor.AttachInternalAnalysisCoordinator(this);
         }
 
+        if (internalAnalysisService is IInternalFsmLoadingPreviewService previewService &&
+            !_editor.Loading.HasLoadingPreviewService)
+        {
+            _editor.Loading.AttachLoadingPreviewService(previewService);
+        }
+
         RefreshAdmissionPreview();
         SyncSameRunSummaryFromWorkspace();
     }
@@ -246,7 +274,7 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
     {
         get
         {
-            if (IsReadOnlyReference || _editor.ActiveBuiltMesh is not { } mesh)
+            if (IsReadOnlyReference || _editor.Loading.IsK2LoadCaseMode || _editor.ActiveBuiltMesh is not { } mesh)
             {
                 return false;
             }
@@ -500,18 +528,33 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
         _editor.CaseId = string.Create(CultureInfo.InvariantCulture, $"K2-R1-C120x80x15-T{thicknessMm:F2}-SS");
         _editor.CaseOrigin = CaseOriginKind.Derived;
 
-        SyncUnitStressAxialLoadFromCurrentMesh();
+        if (_editor.Loading.HasLoadingPreviewService)
+        {
+            _editor.Loading.SelectK2LoadCase(FsmLoadCase.PureCompression);
+        }
+        else
+        {
+            SyncUnitStressAxialLoadFromCurrentMesh();
+        }
+
         _editor.RequestCanvasFit();
     }
 
     /// <summary>
     /// Computes Nref = AreaMm2 * 1.0 MPa strictly from the CURRENT built mesh (never reusing previous area)
     /// and configures uniform centroidal axial compression (Mx = 0, Mz = 0).
+    /// In K2-R3 structured mode with a registered preview service, selects Pure Compression directly.
     /// </summary>
     public void SyncUnitStressAxialLoadFromCurrentMesh()
     {
         if (IsRunning || IsReadOnlyReference || _editor.ActiveBuiltMesh is not { } mesh)
         {
+            return;
+        }
+
+        if (_editor.Loading.IsK2LoadCaseMode && _editor.Loading.HasLoadingPreviewService)
+        {
+            _editor.Loading.SelectK2LoadCase(FsmLoadCase.PureCompression);
             return;
         }
 
@@ -521,6 +564,7 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
             return;
         }
 
+        _editor.Loading.UseK2LoadCaseMode = false;
         _editor.Loading.SelectedLoadingKind = LoadingInputKind.CentroidalResultants;
         _editor.Loading.ForceUnit = ForceDisplayUnit.Newton;
         _editor.Loading.MomentUnit = MomentDisplayUnit.NewtonMillimeter;
@@ -776,13 +820,18 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
         }
 
         LengthAnalysisPointResult pt = ar.Points[originalLengthIndex];
-        BucklingMode? mode = pt.Modes.FirstOrDefault(m => m.ModeIndex == originalModeNumber);
-        if (mode is null || mode.RawEigenvector.IsEmpty)
+        if (!K2StressSummaryHelper.IsPointCertified(pt))
         {
             return false;
         }
 
-        string? clusterId = mode.ClusterId > 0
+        BucklingMode? mode = pt.Modes.FirstOrDefault(m => m.ModeIndex == originalModeNumber);
+        if (!K2StressSummaryHelper.IsModeSelectable(pt, mode))
+        {
+            return false;
+        }
+
+        string? clusterId = mode!.ClusterId > 0
             ? mode.ClusterId.ToString(CultureInfo.InvariantCulture)
             : null;
 
@@ -1009,15 +1058,31 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
             }
         }
 
+        for (int i = 0; i < result.Points.Count; i++)
+        {
+            LengthAnalysisPointResult pt = result.Points[i];
+            if (!K2StressSummaryHelper.IsPointCertified(pt) || pt.Diagnostics.Count > 0)
+            {
+                foreach (Diagnostic d in pt.Diagnostics)
+                {
+                    if (!runDiags.Contains(d))
+                    {
+                        runDiags.Add(d);
+                    }
+                }
+            }
+        }
+
         ReplaceRunDiagnostics(runDiags);
 
-        // Bind initial governing eigenpair (lowest positive finite lambda with eigenvector) from THIS exact run.
+        // Bind initial governing eigenpair (lowest positive finite lambda with eigenvector on a certified point) from THIS exact run.
+        bool boundAnyMode = false;
         if (_workspace is not null && TryFindGoverningModeKey(attachedDescriptor, out ModeSelectionKey? governingKey) && governingKey is not null)
         {
             _isCommittingActiveRun = true;
             try
             {
-                _ = _workspace.TrySelectMode(governingKey);
+                boundAnyMode = _workspace.TrySelectMode(governingKey).IsSuccess;
             }
             finally
             {
@@ -1026,10 +1091,11 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
         }
 
         SyncSameRunSummaryFromWorkspace();
-        _progressDetail = _labels.Format(
-            EditorKeys.K2StatusCompletedSummaryFormat,
-            result.Points.Count,
-            result.Points.Count(p => p.ValidPositiveRootCount > 0));
+        int certifiedPointCount = result.Points.Count(p => K2StressSummaryHelper.IsPointCertified(p) && p.Modes.Any(m => K2StressSummaryHelper.IsModeSelectable(p, m)));
+        _progressDetail = certifiedPointCount > 0
+            ? _labels.Format(EditorKeys.K2StatusCompletedSummaryFormat, result.Points.Count, certifiedPointCount)
+            : _labels.Format(EditorKeys.K2R3StatusCompletedNoModesFormat, result.Points.Count);
+        _ = boundAnyMode;
         RaiseAllProperties();
         return ExecutionStatus.Completed;
     }
@@ -1151,6 +1217,7 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
         OnPropertyChanged(nameof(ActiveHalfWavelengthSummary));
         OnPropertyChanged(nameof(R2LiveSectionParametersSummary));
         OnPropertyChanged(nameof(UnitStressSyncNotice));
+        SyncSameRunSummaryFromWorkspace();
         StateChanged?.Invoke(this, EventArgs.Empty);
     }
 
@@ -1283,27 +1350,39 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
         }
 
         ModeSelectionKey? selected = _workspace.ActiveSelection;
-        double? refStressMpa = TryComputeUniformReferenceStressMpa(ar);
+        K2ResultLoadContext loadContext = K2StressSummaryHelper.AnalyzeResultLoadContext(ar);
+        double? refStressMpa = loadContext.UniformVariableReferenceStressMpa;
 
         for (int i = 0; i < ar.Points.Count; i++)
         {
             LengthAnalysisPointResult pt = ar.Points[i];
-            BucklingMode? governing = pt.Modes
-                .Where(m => double.IsFinite(m.LoadFactorLambda) && m.LoadFactorLambda > 0 && !m.RawEigenvector.IsEmpty)
-                .OrderBy(m => m.ModeIndex == 1 ? 0 : 1)
-                .ThenBy(m => m.LoadFactorLambda)
-                .FirstOrDefault();
+            bool pointCertified = K2StressSummaryHelper.IsPointCertified(pt);
+            BucklingMode? governing = pointCertified
+                ? pt.Modes
+                    .Where(m => K2StressSummaryHelper.IsModeSelectable(pt, m))
+                    .OrderBy(m => m.ModeIndex == 1 ? 0 : 1)
+                    .ThenBy(m => m.LoadFactorLambda)
+                    .FirstOrDefault()
+                : null;
 
-            bool isSelectable = governing is not null;
+            bool isSelectable = pointCertified && governing is not null;
             bool isSelected = isSelectable &&
                               selected is not null &&
                               selected.OriginalLengthIndex == i &&
                               selected.OriginalModeNumber == governing!.ModeIndex &&
                               string.Equals(selected.ResultDigestSha256, active.Provenance.ResultDigestSha256, StringComparison.Ordinal);
 
-            double? criticalStressMpa = governing is not null && refStressMpa is { } sigmaRef
+            double? criticalStressMpa = governing is not null && refStressMpa is { } sigmaRef && !loadContext.HasBendingMoment && !loadContext.IsFixedAxialPath
                 ? governing.LoadFactorLambda * sigmaRef
                 : null;
+
+            string statusLabel = _labels.FormatBucklingPointStatus(pt.BucklingStatus);
+            string? criticalLoadsDisplay = governing is not null
+                ? K2StressSummaryHelper.FormatSignedCriticalLoadsCompact(governing, loadContext)
+                : null;
+            string? pointDiagSummary = pt.Diagnostics.Count > 0
+                ? string.Join("; ", pt.Diagnostics.Select(d => $"{d.Code}: {d.Reason}"))
+                : (!isSelectable ? statusLabel : null);
 
             SameRunPointItems.Add(new K2PointSummaryItem(
                 OriginalLengthIndex: i,
@@ -1320,7 +1399,11 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
                 RequestedModeCount: pt.RequestedModeCount,
                 MissingRootCount: pt.MissingRootCount,
                 IsSelectable: isSelectable,
-                IsSelected: isSelected));
+                IsSelected: isSelected,
+                BucklingStatus: pt.BucklingStatus,
+                PointStatusLabel: statusLabel,
+                CriticalLoadsDisplay: criticalLoadsDisplay,
+                PointDiagnosticSummary: pointDiagSummary));
         }
     }
 
@@ -1438,13 +1521,13 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
                 caseId: result.CaseId));
         }
 
-        if (response.CapabilitySnapshot.CertificationStatus != VerificationStatus.Passed)
+        if (!InternalFsmPublication.HasPublishableOutcomes(response))
         {
             errors.Add(Diagnostic.Create(
                 CertificationRejectedCode,
                 DiagnosticSeverity.Error,
                 AnalysisStage.EigenSolve,
-                "Solver certification did not pass; result cannot be published.",
+                "The solver did not provide publishable certification or consistent point outcomes.",
                 caseId: result.CaseId));
         }
 
@@ -1541,8 +1624,13 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
         for (int i = 0; i < ar.Points.Count; i++)
         {
             LengthAnalysisPointResult pt = ar.Points[i];
+            if (!K2StressSummaryHelper.IsPointCertified(pt))
+            {
+                continue;
+            }
+
             BucklingMode? candidate = pt.Modes
-                .Where(m => double.IsFinite(m.LoadFactorLambda) && m.LoadFactorLambda > 0 && !m.RawEigenvector.IsEmpty)
+                .Where(m => K2StressSummaryHelper.IsModeSelectable(pt, m))
                 .OrderBy(m => m.ModeIndex == 1 ? 0 : 1)
                 .ThenBy(m => m.LoadFactorLambda)
                 .FirstOrDefault();
@@ -1580,31 +1668,6 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
             clusterOrBasisId: clusterId,
             projectVersion: attached.BoundProjectVersion);
         return true;
-    }
-
-    private static double? TryComputeUniformReferenceStressMpa(AnalysisResult ar)
-    {
-        if (ar.ReferenceStress is not { NodalStresses.Count: > 0 } rs)
-        {
-            return null;
-        }
-
-        double first = rs.NodalStresses[0].LongitudinalStressMpa;
-        if (!double.IsFinite(first))
-        {
-            return null;
-        }
-
-        for (int i = 1; i < rs.NodalStresses.Count; i++)
-        {
-            double s = rs.NodalStresses[i].LongitudinalStressMpa;
-            if (!double.IsFinite(s) || Math.Abs(s - first) > 1e-6 * Math.Max(1.0, Math.Abs(first)))
-            {
-                return null;
-            }
-        }
-
-        return first;
     }
 
     private static double ComputeMidlineAreaMm2(SectionMesh mesh)

@@ -70,6 +70,9 @@ public sealed record EditorDraftSnapshot(
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public CustomPlateDraft? CustomPlates { get; init; }
 
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public K2LoadingDraftState? K2Loading { get; init; }
+
 
     public static EditorDraftSnapshot CreateCanonicalDefault()
     {
@@ -184,7 +187,8 @@ public sealed record EditorDraftSnapshot(
             SymmetryToleranceText: editor.AnalysisMode.SymmetryToleranceText,
             PositiveEigenvalueFloorText: editor.AnalysisMode.PositiveEigenvalueFloorText)
         {
-            CustomPlates = editor.CaptureCustomPlateDraft()
+            CustomPlates = editor.CaptureCustomPlateDraft(),
+            K2Loading = editor.CaptureK2LoadingDraft()
         };
     }
 
@@ -265,5 +269,6 @@ public sealed record EditorDraftSnapshot(
         editor.CaseId = CaseId;
         editor.CaseOrigin = CaseOrigin;
         editor.InputSource = InputSource;
+        editor.RestoreK2LoadingDraft(K2Loading);
     }
 }

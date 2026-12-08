@@ -1,0 +1,232 @@
+using System.Text.Json;
+using Animusphere.Cufsm.Contracts;
+using Animusphere.Cufsm.Engineering;
+using Animusphere.Cufsm.Elements;
+using Animusphere.Cufsm.Longitudinal;
+using Animusphere.Cufsm.MatrixAssembly;
+using Animusphere.Desktop.Curves;
+using Animusphere.Desktop.Editor;
+using Animusphere.Desktop.Storage;
+using Animusphere.Desktop.Workspace;
+using Animusphere.Experiments.G3;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Animusphere.Desktop.Bootstrap;
+
+internal static class K2R3IntegrationCheck
+{
+    public static int Run(string output)
+    {
+        Directory.CreateDirectory(output);
+        try
+        {
+            Verify(output);
+            return 0;
+        }
+        catch (Exception e)
+        {
+            File.WriteAllText(Path.Combine(output, "failure.txt"), e.ToString());
+            return 2;
+        }
+    }
+
+    private static void Verify(string output)
+    {
+        var collection = new ServiceCollection();
+        DesktopCompositionRoot.ConfigureServices(collection);
+        collection.AddSingleton(new ProjectStorageOptions { RecentFilesDirectory = Path.Combine(output, "recent") });
+        using var services = collection.BuildServiceProvider();
+        var workspace = services.GetRequiredService<IActiveProjectWorkspace>();
+        var editor = services.GetRequiredService<DesktopEditorViewModel>();
+        var load = editor.Loading;
+        var service = services.GetRequiredService<IInternalFsmAnalysisService>();
+        var production = services.GetRequiredService<IFsmAnalysisService>();
+        var curves = services.GetRequiredService<CurveWorkspaceViewModel>();
+        Require(service is InternalFsmAnalysisService and IInternalFsmLoadingPreviewService &&
+            production is LockedFsmAnalysisService, "Product registrations");
+        editor.SwitchToOpenPresetCommand.Execute(null);
+        editor.Section.SelectedPreset = PresetSectionKind.LippedChannel;
+        editor.Section.PrimaryHeightOrSideText = "100";
+        editor.Section.SecondaryWidthText = "60";
+        editor.Section.LipLengthText = "12";
+        editor.Section.ThicknessText = "0.8";
+        editor.Section.CornerRadiusText = "0";
+        editor.Section.StraightSubdivisionsText = "3";
+        editor.AnalysisMode.SelectedAnalysisType = AnalysisType.SignatureCurve;
+        editor.AnalysisMode.HalfWavelengthsText = "40, 375";
+        load.UseK2LoadCaseMode = true;
+        load.ForceUnit = ForceDisplayUnit.Newton;
+        load.MomentUnit = MomentDisplayUnit.NewtonMillimeter;
+        var x = CoordinateAxis.SectionHorizontalX;
+        var z = CoordinateAxis.SectionVerticalZ;
+        var fixedPath = FsmLoadingPath.FixedAxialForce;
+        var prop = FsmLoadingPath.Proportional;
+        var bending = FsmLoadCase.PureBending;
+        var compression = FsmLoadCase.CompressionBending;
+        var tension = FsmLoadCase.TensionBending;
+        (string Name, FsmLoadCase Case, FsmLoadingPath Path, CoordinateAxis Axis, int Direction,
+            string N, string M, FsmBucklingPointStatus First, FsmBucklingPointStatus Second)[] cases =
+        [
+            ("axial", FsmLoadCase.PureCompression, prop, x, 1, "0", "1", Certified, Certified),
+            ("mx", bending, prop, x, 1, "0", "1", Certified, Certified),
+            ("mxMinus", bending, prop, x, -1, "0", "1", Certified, Certified),
+            ("fixedCompression", compression, fixedPath, x, 1, "500", "1", Certified, Certified),
+            ("fixedTension", tension, fixedPath, z, -1, "-500", "1", Certified, Certified),
+            ("proportional", compression, prop, z, 1, "500", "20000", Certified, Certified),
+            ("proportionalTension", tension, prop, x, -1, "-500", "100000", Certified, Certified),
+            ("mixedLength", compression, fixedPath, x, 1, "25000", "1", FsmBucklingPointStatus.InitialUnstable, Certified),
+            ("nearCritical", compression, fixedPath, x, 1, "20842.9069893592", "1", FsmBucklingPointStatus.InitialIndeterminate, Certified),
+            ("allTension", tension, prop, z, 1, "-500", "1", FsmBucklingPointStatus.NoPositiveRoot, FsmBucklingPointStatus.NoPositiveRoot)
+        ];
+
+        foreach (var test in cases)
+        {
+            load.SelectedLoadCase = test.Case;
+            load.SelectedLoadingPath = test.Path;
+            load.SelectedBendingAxis = test.Axis;
+            load.BendingDirection = test.Direction;
+            load.K2AxialForceText = test.N;
+            load.K2ReferenceMomentMagnitudeText = test.M;
+            editor.CaseId = test.Name;
+            Require(!workspace.HasCurrentUsableResult, test.Name + " invalidated previous result");
+            AnalysisInput input = Freeze(editor);
+            if (test.Name == "axial")
+            {
+                var sample = workspace.SaveProjectAsync(Path.Combine(output, "K2-R3-Channel.animusphere"),
+                    overwriteExisting: false).GetAwaiter().GetResult();
+                Require(sample.IsSuccess, "Save blank-result sample input");
+            }
+
+            var operation = workspace.BeginAsyncOperation(test.Name);
+            var response = service.RunSingleAnalysisAsync(input).GetAwaiter().GetResult();
+            Require(response.Result is not null && response.IsSuccess, test.Name + ": " + string.Join(" | ", response.Diagnostics));
+            var result = response.Result!;
+            Require(result.Points.Select(p => p.BucklingStatus).SequenceEqual(new FsmBucklingPointStatus?[] { test.First, test.Second }),
+                test.Name + ": " + string.Join(", ", result.Points.Select(p => p.BucklingStatus)));
+            var publication = workspace.TryPublishInternalResult(operation, input, response);
+            Require(publication.IsSuccess && workspace.HasCurrentUsableResult, test.Name + " publication");
+            var reference = result.ReferenceStress!;
+            var fixedStress = result.FixedStress;
+            Require(reference.NodalStresses.Select(s => s.NodeId).SequenceEqual(input.Mesh.Nodes.Select(n => n.Id)) &&
+                fixedStress?.ReferenceAxialForceN == input.FixedAxialForceN, test.Name + " reference stress and preload");
+            foreach (var mode in result.Points.SelectMany(p => p.Modes))
+            {
+                Require(mode.CriticalAxialForceN == (input.FixedAxialForceN ?? mode.LoadFactorLambda * reference.ReferenceAxialForceN) &&
+                    mode.CriticalMomentXMxNmm == mode.LoadFactorLambda * reference.ReferenceMomentXMxNmm &&
+                    mode.CriticalMomentZMzNmm == mode.LoadFactorLambda * reference.ReferenceMomentZMzNmm &&
+                    mode.NormalizedResidual <= 1e-8, test.Name + " physical load and residual");
+            }
+
+            if (test.Second == Certified)
+            {
+                Require(curves.TrySelectByOriginalIndices(1, 2), test.Name + " select exact curve sample");
+                Require(workspace.TryResolveSelectedEigenpair().Value?.Mode == result.Points[1].Modes[1],
+                    test.Name + " resolved same-run eigenpair");
+            }
+            else
+            {
+                Require(workspace.ActiveSelection is null && !curves.TrySelectByOriginalIndices(1, 1),
+                    test.Name + " empty curve point and no mode");
+            }
+
+            if (test.Name is "fixedTension" or "proportional" or "allTension")
+                VerifyProject(output, test.Name, workspace, editor, input, publication.Value!, result);
+
+            if (test.Name == "fixedTension")
+            {
+                editor.Section.ThicknessText = "0.81";
+                Require(!workspace.HasCurrentUsableResult && Freeze(editor).FixedAxialForceN == -500,
+                    "Editing thickness invalidates result and retains N0");
+                Require(!workspace.TryPublishInternalResult(operation, input, response).IsSuccess,
+                    "Late result rejected after edit");
+                editor.Section.ThicknessText = "0.8";
+            }
+
+            File.WriteAllText(Path.Combine(output, test.Name + ".json"), JsonSerializer.Serialize(new
+            {
+                result.Manifest, result.ReferenceStress, result.FixedStress,
+                response.CapabilitySnapshot, response.HasPointwiseOutcomes,
+                points = result.Points.Select(p => new
+                {
+                    p.LengthMm, status = p.BucklingStatus?.ToString(), p.Diagnostics,
+                    modes = p.Modes.Select(m => new
+                    {
+                        m.ModeIndex, m.ClusterId, m.LoadFactorLambda, m.CriticalAxialForceN,
+                        m.CriticalMomentXMxNmm, m.CriticalMomentZMzNmm, m.NormalizedResidual
+                    })
+                })
+            }));
+        }
+
+        using var cancelled = new CancellationTokenSource();
+        cancelled.Cancel();
+        var cancellation = service.RunSingleAnalysisAsync(Freeze(editor), cancellationToken: cancelled.Token).GetAwaiter().GetResult();
+        Require(cancellation.ExecutionStatus == ExecutionStatus.Cancelled && cancellation.Result is null, "Cancellation");
+        VerifyExactlyCritical(Freeze(editor));
+        File.WriteAllText(Path.Combine(output, "summary.json"), JsonSerializer.Serialize(new
+        {
+            service = service.GetType().FullName, production = production.GetType().FullName,
+            caseCount = cases.Length, exactCritical = true, cancelled = true
+        }));
+    }
+
+    private const FsmBucklingPointStatus Certified = FsmBucklingPointStatus.CertifiedModes;
+
+    private static void VerifyProject(string output, string name, IActiveProjectWorkspace workspace,
+        DesktopEditorViewModel editor, AnalysisInput input, WorkspaceResultDescriptor published, AnalysisResult result)
+    {
+        string path = Path.Combine(output, name + ".animusphere");
+        var draft = editor.CaptureK2LoadingDraft();
+        var selection = workspace.ActiveSelection;
+        var saved = workspace.SaveProjectAsync(path, overwriteExisting: false).GetAwaiter().GetResult();
+        Require(saved.IsSuccess, name + " save: " + string.Join(" | ", saved.Diagnostics));
+        Require(workspace.CloseProjectAsync().GetAwaiter().GetResult().IsSuccess, name + " close");
+        var open = workspace.OpenProjectAsync(path).GetAwaiter().GetResult();
+        Require(open.IsSuccess && editor.CaptureK2LoadingDraft() == draft &&
+            Freeze(editor).InputHash == input.InputHash && workspace.HasCurrentUsableResult &&
+            workspace.ActiveResult is { IsRestoredFromProject: true } restored &&
+            restored.Provenance.ResultDigestSha256 == published.Provenance.ResultDigestSha256 &&
+            restored.AnalysisResult?.FixedStress?.ReferenceAxialForceN == result.FixedStress?.ReferenceAxialForceN,
+            name + " reopen: " + string.Join(" | ", open.Diagnostics));
+        Require(workspace.ActiveSelection?.OriginalLengthIndex == selection?.OriginalLengthIndex &&
+            workspace.ActiveSelection?.OriginalModeNumber == selection?.OriginalModeNumber,
+            name + " reopened selection");
+        if (selection is not null)
+            Require(workspace.TryResolveSelectedEigenpair().Value?.Mode.RawEigenvector.Span.SequenceEqual(
+                result.Points[1].Modes[1].RawEigenvector.Span) == true, name + " reopened exact vector");
+    }
+
+    private static void VerifyExactlyCritical(AnalysisInput input)
+    {
+        var system = GlobalMatrixAssembler.Assemble(input.Mesh, input.Material, input.Loading,
+            LongitudinalExpansionSpec.ForHalfWavelength(40)).Value!;
+        int order = system.ReducedSystem.ReducedElasticStiffness.RowCount;
+        var values = new double[order * order];
+        for (int i = 0; i < order; i++)
+            values[i * order + i] = i + 1;
+        var diagonal = DenseMatrixBuffer.Create(order, order, values);
+        var fixture = system with
+        {
+            ReducedSystem = system.ReducedSystem with
+            {
+                ReducedElasticStiffness = diagonal,
+                ReducedGeometricStiffness = diagonal
+            }
+        };
+        using var session = new WindowsG3Backend().Open();
+        var solver = new G3GeneralizedEigenSolverAdapter(session.Certifier, session.Budget);
+        var response = K2CertifiedPoint.Solve(fixture, 40, input.Precision, solver, default, fixture);
+        Require(response.Value is { BucklingStatus: FsmBucklingPointStatus.InitialCritical, Modes.Count: 0 },
+            "Analytical exact-critical preload guard");
+    }
+
+    private static AnalysisInput Freeze(DesktopEditorViewModel editor) =>
+        editor.ValidateAndFreeze().FrozenSnapshot?.AnalysisInput ?? throw new InvalidDataException(
+            "Could not freeze desktop editor input: " + string.Join(" | ", editor.ValidationSummary.Diagnostics));
+
+    private static void Require(bool condition, string message)
+    {
+        if (!condition)
+            throw new InvalidDataException(message);
+    }
+}

@@ -216,7 +216,9 @@ internal static class ProjectPackageReader
 
         bool hasPlateDraft = draft.CustomPlates is not null;
         bool plateSchema = manifest.PackageSchemaVersion == ProjectPackageFormat.PlateDraftPackageSchemaVersion;
-        if (hasPlateDraft != plateSchema ||
+        bool r3Schema = manifest.PackageSchemaVersion == ProjectPackageFormat.K2LoadingPackageSchemaVersion;
+        if ((!r3Schema && (hasPlateDraft != plateSchema || draft.K2Loading is not null ||
+                input?.FixedAxialForceN is not null)) ||
             (input is not null && (input.Mesh.SourceKind == SectionGeometrySourceKind.CustomPlateLayout) !=
                 (draft.CustomPlates?.IsSelected == true)))
         {
@@ -230,6 +232,12 @@ internal static class ProjectPackageReader
         {
             ResultDto dto = JsonSerializer.Deserialize<ResultDto>(resultBytes, json)
                 ?? throw new StoragePackageException(StorageDiagnosticCodes.PackageSchemaInvalid, "The result is empty.");
+            if (!r3Schema && dto.AnalysisResult is { } storedAnalysis &&
+                (storedAnalysis.FixedStress is not null || storedAnalysis.Points.Any(p => p.BucklingStatus is not null)))
+            {
+                throw new StoragePackageException(StorageDiagnosticCodes.PackageSchemaInvalid,
+                    "The stored result requires the K2 loading package version.");
+            }
 
             bool staleByHash = ProjectPackageStaleness.IsStale(
                 dto.ResultId,
@@ -379,11 +387,12 @@ internal static class ProjectPackageReader
         }
 
         string? value = version.GetString();
-        if (value is not (ProjectPackageFormat.PackageSchemaVersion or ProjectPackageFormat.PlateDraftPackageSchemaVersion))
+        if (value is not (ProjectPackageFormat.PackageSchemaVersion or ProjectPackageFormat.PlateDraftPackageSchemaVersion
+                or ProjectPackageFormat.K2LoadingPackageSchemaVersion))
         {
             throw new StoragePackageException(
                 StorageDiagnosticCodes.PackageUnknownVersion,
-                $"Package schema version '{value}' is not supported (this build reads '{ProjectPackageFormat.PackageSchemaVersion}' and '{ProjectPackageFormat.PlateDraftPackageSchemaVersion}').");
+                $"Package schema version '{value}' is not supported (this build reads '{ProjectPackageFormat.PackageSchemaVersion}' or '{ProjectPackageFormat.PlateDraftPackageSchemaVersion}' or '{ProjectPackageFormat.K2LoadingPackageSchemaVersion}').");
         }
 
         if (doc.RootElement.TryGetProperty(nameof(PackageManifestDto.ContractSchemaVersion), out JsonElement contract) &&

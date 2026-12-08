@@ -6,6 +6,7 @@ param(
     [string]$Revision = 'HEAD',
     [switch]$K2Integration,
     [switch]$K2R2,
+    [switch]$K2R3,
     [string]$FrozenWindowsPackage = 'D:/00-Code/Animusphere-Evidence/releases/B-Production-c10f2d1-win-x64'
 )
 $ErrorActionPreference = 'Stop'
@@ -89,7 +90,12 @@ try {
     Copy-Item -Recurse -LiteralPath 'benchmarks/fixtures/official_batchcufsm5' -Destination "$Output/benchmarks/fixtures"
     $sha | Set-Content -LiteralPath "$Output/SOURCE.txt"
     $assetManifestHash | Set-Content -LiteralPath "$Output/FROZEN-B-MANIFEST-SHA256.txt"
-    if ($K2R2) {
+    if ($K2R3) {
+        Copy-Item -LiteralPath 'docs/tasks/K/K2Core/R3/INTEGRATION-START.md' -Destination "$Output/START.md"
+        [void][IO.Directory]::CreateDirectory("$Output/examples")
+        ("K2-R3 internal verification " + $sha.Substring(0, 7)) | Set-Content -LiteralPath "$Output/VERSION.txt"
+    }
+    elseif ($K2R2) {
         Copy-Item -LiteralPath 'docs/tasks/K/K2Core/R2/INTEGRATION-START.md' -Destination "$Output/START.md"
         [void][IO.Directory]::CreateDirectory("$Output/examples")
         Copy-Item -LiteralPath 'docs/tasks/K/K2Core/R2/evidence/r2-points.csv' -Destination "$Output/examples/K2-R2-comparison.csv"
@@ -115,14 +121,18 @@ Push-Location -LiteralPath $Output
 try {
     $exe = Join-Path $Output 'Editor/Animusphere.Desktop.exe'
     $checks = @(@('--verify-k1-core', 'k1-core'), @('--verify-product', 'desktop-reference'))
-    if ($K2Integration -or $K2R2) {
+    if ($K2Integration -or $K2R2 -or $K2R3) {
         $checks += ,@('--verify-k2-core', 'k2-core')
         $checks += ,@('--verify-b-production', 'production-lock')
     }
-    if ($K2R2) { $checks += ,@('--verify-k2-r2-core', 'k2-r2-core') }
+    if ($K2R2 -or $K2R3) { $checks += ,@('--verify-k2-r2-core', 'k2-r2-core') }
+    if ($K2R3) { $checks += ,@('--verify-k2-r3-integration', 'k2-r3-integration') }
     foreach ($check in $checks) {
         $argv = @($check[0], ('"' + (Join-Path $Evidence $check[1]) + '"'))
         $process = Start-Process -FilePath $exe -WorkingDirectory $Output -ArgumentList $argv -Wait -PassThru -WindowStyle Hidden
+        if ($process.ExitCode -and (Test-Path -LiteralPath "$Evidence/$($check[1])/failure.txt")) {
+            Get-Content -LiteralPath "$Evidence/$($check[1])/failure.txt" | Write-Output
+        }
         Record-Step $check[1] $exe $argv $process.ExitCode
     }
 }
@@ -132,6 +142,9 @@ finally {
 
 foreach ($path in "$Evidence/k1-core/k1-core-check.json", "$Evidence/desktop-reference/verified.txt") {
     if (!(Test-Path -LiteralPath $path -PathType Leaf)) { throw "Missing verification evidence: $path" }
+}
+if ($K2R3) {
+    Copy-Item -LiteralPath "$Evidence/k2-r3-integration/K2-R3-Channel.animusphere" -Destination "$Output/examples"
 }
 Get-ChildItem -LiteralPath $Output -Recurse -File | Sort-Object FullName | ForEach-Object {
     (Get-FileHash -LiteralPath $_.FullName).Hash.ToLowerInvariant() + '  ' +
