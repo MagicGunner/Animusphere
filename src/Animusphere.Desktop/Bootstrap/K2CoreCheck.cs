@@ -13,13 +13,13 @@ using Microsoft.Extensions.DependencyInjection;
 namespace Animusphere.Desktop.Bootstrap;
 
 /// <summary>Windows host verification for the three signed K2 fixtures.</summary>
-internal static class K2CoreCheck
+internal static partial class K2CoreCheck
 {
     private static readonly int[] Lengths = [60, 100, 300, 600, 1200, 3000, 6000];
-    internal static int Run(string output)
+    internal static int Run(string output, bool parameterized = false)
     {
         Directory.CreateDirectory(output);
-        try { return Check(output); }
+        try { return parameterized ? CheckParameterized(output) : Check(output); }
         catch (Exception e)
         {
             File.WriteAllText(Path.Combine(output, "failure.txt"), e.ToString());
@@ -58,7 +58,7 @@ internal static class K2CoreCheck
             var system = Assemble(original, a);
             using var session = backend.Open();
             var point = K2CertifiedPoint.Solve(system, a, original.Precision, new(session.Certifier, session.Budget), default);
-            Record("upstream", original, a, system, point.Value, point.Diagnostics);
+            Record(output, "upstream", original, a, system, point.Value, point.Diagnostics);
             passed &= point.IsSuccess;
         }
 
@@ -131,30 +131,32 @@ internal static class K2CoreCheck
                 if (!response.IsSuccess)
                 {
                     // A rejected sweep publishes nothing. Collect independent single-point outcomes for the failure record.
-                    editor.AnalysisMode.HalfWavelengthsText = a.ToString(CultureInfo.InvariantCulture);
-                    var single = service.RunSingleAnalysisAsync(Freeze(editor)).GetAwaiter().GetResult();
-                    point = single.Result?.Points.Single();
+                    using var session = backend.Open();
+                    var single = K2CertifiedPoint.Solve(Assemble(input, a), a, input.Precision,
+                        new(session.Certifier, session.Budget), default);
+                    point = single.Value;
                     diagnostics = single.Diagnostics;
                 }
-                Record(name, input, a, Assemble(input,a), point, diagnostics);
+                Record(output, name, input, a, Assemble(input,a), point, diagnostics);
             }
         }
         return passed ? 0 : 1;
 
         void Write(string file, object data) => File.WriteAllText(Path.Combine(output, file + ".json"), JsonSerializer.Serialize(data));
+    }
 
-        void Record(string name, AnalysisInput input, int length, AssembledSystemMatrices system,
-            LengthAnalysisPointResult? point, IReadOnlyList<Diagnostic> diagnostics)
-        {
-            var k = system.ReducedSystem.ReducedElasticStiffness;
-            var g = system.ReducedSystem.ReducedGeometricStiffness;
-            Write(name + "-" + length, new { length, input.Mesh.Nodes, input.Mesh.Strips, input.Material,
-                input.Loading.CentroidalLoading, system.ReferenceStress, storage=k.StorageOrder.ToString(),
-                K=k.Values, Kg=g.Values, status=point is null ? "Failed" : "Passed",
-                diagnostics=point?.Diagnostics ?? diagnostics,
-                modes=point?.Modes.Select(m => new { m.ModeIndex, m.ClusterId, m.LoadFactorLambda, m.CriticalAxialForceN,
-                    m.NormalizedResidual, vector=m.RawEigenvector }) });
-        }
+    private static void Record(string output, string name, AnalysisInput input, int length, AssembledSystemMatrices system,
+        LengthAnalysisPointResult? point, IReadOnlyList<Diagnostic> diagnostics)
+    {
+        var k = system.ReducedSystem.ReducedElasticStiffness;
+        var g = system.ReducedSystem.ReducedGeometricStiffness;
+        var observation = new { length, input.Mesh.Nodes, input.Mesh.Strips, input.Material,
+            input.Loading.CentroidalLoading, system.ReferenceStress, storage=k.StorageOrder.ToString(),
+            K=k.Values, Kg=g.Values, status=point is null ? "Failed" : "Passed",
+            diagnostics=point?.Diagnostics ?? diagnostics,
+            modes=point?.Modes.Select(m => new { m.ModeIndex, m.ClusterId, m.LoadFactorLambda, m.CriticalAxialForceN,
+                m.NormalizedResidual, vector=m.RawEigenvector }) };
+        File.WriteAllText(Path.Combine(output, $"{name}-{length}.json"), JsonSerializer.Serialize(observation));
     }
 
     private static void CheckBoundaryCluster(AssembledSystemMatrices fixture, WindowsG3Backend backend, string output)

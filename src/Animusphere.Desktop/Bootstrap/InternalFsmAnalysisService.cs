@@ -5,6 +5,7 @@ using Animusphere.Cufsm.Engineering;
 using Animusphere.Cufsm.Analysis;
 using Animusphere.Cufsm.Longitudinal;
 using Animusphere.Cufsm.MatrixAssembly;
+using Animusphere.Cufsm.Section;
 using Animusphere.Desktop.Editor;
 using Animusphere.Desktop.Workspace;
 using Animusphere.Experiments.G3;
@@ -13,8 +14,7 @@ namespace Animusphere.Desktop.Bootstrap;
 
 internal sealed class InternalFsmAnalysisService(WindowsG3Backend backend) : IInternalFsmAnalysisService
 {
-    private static readonly double[] Lengths = [60, 100, 300, 600, 1200, 3000, 6000];
-    private const string Scope = "K2-R1 Windows x64 internal verification, sharp lipped C, S-S m=1 axial compression";
+    private const string Scope = "K2-R2 Windows x64 internal verification, sharp lipped C, S-S m=1 axial compression";
     private readonly SemaphoreSlim _workerSlot = new(1, 1);
 
     public AnalysisAdmissionDecision EvaluateAdmission(AnalysisInput input)
@@ -22,9 +22,10 @@ internal sealed class InternalFsmAnalysisService(WindowsG3Backend backend) : IIn
         ArgumentNullException.ThrowIfNull(input);
         var m = input.Material;
         string? reason = null;
-        if (input.SignatureSweep is not { } sweep || sweep.HalfWavelengthsMm.Any(a => !Lengths.Contains(a)))
-            reason = "Select approved half-wavelengths in a signature sweep.";
-        else if (m.Model != MaterialModel.IsotropicLinearElastic || m.ExMpa != 210000 || m.EyMpa != 210000 ||
+        if (input.SignatureSweep is not { } sweep || !K2VerificationDomain.MatchesSweep(sweep.HalfWavelengthsMm))
+            reason = "Select 2 to 16 strictly increasing half-wavelengths from 40 to 6000 mm.";
+        else if (m.UnitSystem != UnitSystemId.CanonicalMillimeterNewtonMpa ||
+            m.Model != MaterialModel.IsotropicLinearElastic || m.ExMpa != 210000 || m.EyMpa != 210000 ||
             m.NuX != 0.3 || m.NuY != 0.3 || Math.Abs(m.ShearModulusMpa - 210000 / 2.6) > 1e-10)
             reason = "The verified material requires E=210000 MPa, nu=0.30 and derived G.";
         else if (input.Loading.CentroidalLoading is not { AxialForceN: > 0, MomentXMxNmm: 0, MomentZMzNmm: 0,
@@ -33,7 +34,10 @@ internal sealed class InternalFsmAnalysisService(WindowsG3Backend backend) : IIn
         else if (!input.Precision.IncludeClusterCompletion)
             reason = "Complete boundary clusters are required.";
         else if (!K2VerificationDomain.MatchesEditorMesh(input.Mesh, m.Id))
-            reason = "Select the 121 x 81 x 15.5 mm sharp lipped channel, three strips per plate, t=1 or 1.25 mm.";
+            reason = "Mesh is outside the K2-R2 sharp lipped C geometry, subdivision or mesh identity limits.";
+        else if (SectionPropertiesCalculator.ComputeProperties(input.Mesh).Value is not { } properties ||
+            Math.Abs(input.Loading.CentroidalLoading.AxialForceN / properties.AreaMm2 - 1) > 1e-12)
+            reason = "Set reference axial force to the current midline area times 1 MPa.";
         else if (input.InputHash != EditorInputFingerprint.Compute(input.CaseId, input.CaseOrigin, m, input.Mesh,
             input.Loading, input.AnalysisType, sweep, null, input.Precision, input.Source))
             reason = "Frozen editor input identity mismatch.";

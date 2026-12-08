@@ -20,6 +20,8 @@ public static class Program
             return RunStartupSmokeTest();
         }
 
+        if (args is ["--verify-k2-r2-core", var r2Evidence])
+            return K2CoreCheck.Run(r2Evidence, parameterized: true);
         if (args is ["--verify-k2-core", var k2Evidence])
             return K2CoreCheck.Run(k2Evidence);
         if (args is ["--verify-k1-core", var k1Evidence])

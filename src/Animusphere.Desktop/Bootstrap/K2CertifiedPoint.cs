@@ -62,7 +62,7 @@ internal static class K2CertifiedPoint
         diagnostics.Add(Diagnostic.Create("K2.MatrixIdentity", DiagnosticSeverity.Info, AnalysisStage.EigenSolve,
             $"K={envelope.Provenance.KSha256ColMajor} Kg={envelope.Provenance.KgSha256ColMajor} run={envelope.RunId}"));
         var modes = new List<BucklingMode>(count);
-        var classification = ModeClassificationResult.CreateUnclassified("K2-R1 ordinary FSM, classification not evaluated.");
+        var classification = ModeClassificationResult.CreateUnclassified("K2 ordinary FSM, classification not evaluated.");
         double tolerance = Math.Min(precision.NormalizedResidualTolerance, DenseVerificationMath.ResidualTolerance);
         for (int i = 0; i < count; i++)
         {
