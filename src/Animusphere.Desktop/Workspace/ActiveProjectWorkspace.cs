@@ -402,6 +402,11 @@ public sealed class ActiveProjectWorkspace : IActiveProjectWorkspace
                     $"Original mode #{key.OriginalModeNumber} has no eigenvector at length index {key.OriginalLengthIndex}; interpolation or synthetic substitution is forbidden.");
             }
 
+            if (result.Provenance.SourceKind == ResultSourceKind.Autonomous &&
+                key.ClusterOrBasisId != exactMode.ClusterId.ToString(System.Globalization.CultureInfo.InvariantCulture))
+                return RejectResolution(WorkspaceDiagnosticCodes.SelectionCrossSourceMismatch,
+                    "Selection cluster does not match the certified eigenpair.");
+
             string? clusterNote = key.ClusterOrBasisId is null
                 ? "Cluster/basis identity not declared for this mode; adjacent indices do not imply the same physical branch."
                 : $"Cluster/basis '{key.ClusterOrBasisId}' — single eigenvector represents one basis vector of the subspace.";

@@ -46,6 +46,7 @@ public static class DesktopCompositionRoot
             RestoreReference = sp.GetRequiredService<OfficialFrozenReferenceDataPort>().RestoreVerifiedAsync
         });
         services.AddSingleton<WindowsG3Backend>();
+        services.AddSingleton<IInternalFsmAnalysisService, InternalFsmAnalysisService>();
         services.AddSingleton<IFsmAnalysisService>(sp =>
         {
             var deployment = new Lazy<string>(sp.GetRequiredService<WindowsG3Backend>().Describe);

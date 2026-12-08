@@ -1,0 +1,138 @@
+using System.Reflection;
+using System.Runtime.InteropServices;
+using Animusphere.Cufsm.Contracts;
+using Animusphere.Cufsm.Engineering;
+using Animusphere.Cufsm.Analysis;
+using Animusphere.Cufsm.Longitudinal;
+using Animusphere.Cufsm.MatrixAssembly;
+using Animusphere.Desktop.Editor;
+using Animusphere.Desktop.Workspace;
+using Animusphere.Experiments.G3;
+
+namespace Animusphere.Desktop.Bootstrap;
+
+internal sealed class InternalFsmAnalysisService(WindowsG3Backend backend) : IInternalFsmAnalysisService
+{
+    private static readonly double[] Lengths = [60, 100, 300, 600, 1200, 3000, 6000];
+    private const string Scope = "K2-R1 Windows x64 internal verification, sharp lipped C, S-S m=1 axial compression";
+    private readonly SemaphoreSlim _workerSlot = new(1, 1);
+
+    public AnalysisAdmissionDecision EvaluateAdmission(AnalysisInput input)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+        var m = input.Material;
+        string? reason = null;
+        if (input.SignatureSweep is not { } sweep || sweep.HalfWavelengthsMm.Any(a => !Lengths.Contains(a)))
+            reason = "Select approved half-wavelengths in a signature sweep.";
+        else if (m.Model != MaterialModel.IsotropicLinearElastic || m.ExMpa != 210000 || m.EyMpa != 210000 ||
+            m.NuX != 0.3 || m.NuY != 0.3 || Math.Abs(m.ShearModulusMpa - 210000 / 2.6) > 1e-10)
+            reason = "The verified material requires E=210000 MPa, nu=0.30 and derived G.";
+        else if (input.Loading.CentroidalLoading is not { AxialForceN: > 0, MomentXMxNmm: 0, MomentZMzNmm: 0,
+            AxisConvention: MomentAxisConvention.CentroidalGeometricAxes })
+            reason = "Positive centroidal axial compression with zero moments is required.";
+        else if (!input.Precision.IncludeClusterCompletion)
+            reason = "Complete boundary clusters are required.";
+        else if (!K2VerificationDomain.MatchesEditorMesh(input.Mesh, m.Id))
+            reason = "Select the 121 x 81 x 15.5 mm sharp lipped channel, three strips per plate, t=1 or 1.25 mm.";
+        else if (input.InputHash != EditorInputFingerprint.Compute(input.CaseId, input.CaseOrigin, m, input.Mesh,
+            input.Loading, input.AnalysisType, sweep, null, input.Precision, input.Source))
+            reason = "Frozen editor input identity mismatch.";
+
+        if (reason is not null) return Decision(input, "K2.NotSupported", reason);
+        var (code, detail) = backend.CheckDeployment();
+        return code is null
+            ? new(true, AnalysisInvocationOrigin.DirectServiceCall, "K2.Ready", Scope, [])
+            : Decision(input, "K2.Blocked", $"{code}: {detail}");
+    }
+
+    private static AnalysisAdmissionDecision Decision(AnalysisInput input, string code, string reason) =>
+        new(false, AnalysisInvocationOrigin.DirectServiceCall, code, reason,
+            [Diagnostic.Create(code, DiagnosticSeverity.Error, AnalysisStage.InputValidation, reason, input.CaseId)]);
+
+    public Task<AnalysisExecutionResponse> RunSingleAnalysisAsync(AnalysisInput input,
+        IProgress<AnalysisProgressReport>? progress = null, CancellationToken cancellationToken = default) =>
+        Task.Run(() => Run(input, progress, cancellationToken));
+
+    private AnalysisExecutionResponse Run(AnalysisInput input, IProgress<AnalysisProgressReport>? progress, CancellationToken caller)
+    {
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(caller);
+        var token = deadline.Token;
+        var limits = new G3BudgetV1();
+        deadline.CancelAfter(limits.BatchTimeoutMs);
+        bool acquired = false;
+        bool opened = false;
+        try
+        {
+            token.ThrowIfCancellationRequested();
+            var admission = EvaluateAdmission(input);
+            if (!admission.IsAllowed) return Response(ExecutionStatus.Failed, null, admission.Diagnostics);
+            _workerSlot.Wait(token);
+            acquired = true;
+            using var session = backend.Open();
+            opened = true;
+            var solver = new G3GeneralizedEigenSolverAdapter(session.Certifier, session.Budget);
+            var points = new List<LengthAnalysisPointResult>();
+            ReferenceStressResult? reference = null;
+            var lengths = input.SignatureSweep!.HalfWavelengthsMm;
+            for (int i = 0; i < lengths.Count; i++)
+            {
+                token.ThrowIfCancellationRequested();
+                double a = lengths[i];
+                progress?.Report(new(AnalysisStage.Assembly, (double)i / lengths.Count, "K2.Assembly", $"a={a} mm"));
+                var assembled = GlobalMatrixAssembler.Assemble(input.Mesh, input.Material, input.Loading,
+                    LongitudinalExpansionSpec.ForHalfWavelength(a), cancellationToken: token);
+                token.ThrowIfCancellationRequested();
+                if (assembled.Value is not { } system) return Response(assembled.Status, null, assembled.Diagnostics);
+                reference ??= system.ReferenceStress;
+                if (Math.Max(system.ReducedSystem.ReducedElasticSymmetry.RelativeFrobeniusAsymmetry,
+                    system.ReducedSystem.ReducedGeometricSymmetry.RelativeFrobeniusAsymmetry) > input.Precision.SymmetryTolerance)
+                    throw new InvalidDataException($"Original pencil exceeds requested symmetry tolerance at a={a} mm.");
+                progress?.Report(new(AnalysisStage.EigenSolve, (i + 0.5) / lengths.Count, "K2.EigenSolve", $"a={a} mm"));
+                var point = K2CertifiedPoint.Solve(system, a, input.Precision, solver, token);
+                token.ThrowIfCancellationRequested();
+                if (point.Value is null)
+                    return Response(point.Status, null, point.Diagnostics.Select(d => d with { Reason = $"a={a} mm: {d.Reason}" }).ToArray());
+                points.Add(point.Value);
+            }
+            string version = typeof(GlobalMatrixAssembler).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion;
+            var manifest = new RunManifest(input.SchemaVersion, input.InputHash!, input.Mesh.ContentHash!, version.Split('+')[0],
+                version.Split('+').Last(), ContractMetadata.PinnedUpstreamCommit, GlobalMatrixAssembler.MethodVersion,
+                input.Precision.ToleranceVersion, RuntimeInformation.OSDescription, RuntimeInformation.ProcessArchitecture.ToString(),
+                solver.BackendName, solver.BackendVersion, 1, solver.LastEnvelope!.RunId, Scope);
+            var result = new AnalysisResult(input.CaseId, input.CaseOrigin, input.AnalysisType, ExecutionStatus.Completed,
+                ConvergenceStatus.NotEvaluated, VerificationStatus.NotRun, VerificationStatus.NotRun, manifest, reference,
+                points.AsReadOnly(), []);
+            progress?.Report(new(AnalysisStage.EigenSolve, 1, "K2.Completed", $"{points.Count} certified points"));
+            token.ThrowIfCancellationRequested();
+            return Response(ExecutionStatus.Completed, result, []);
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested)
+        {
+            return Fail(caller.IsCancellationRequested ? "K2.Cancelled" : "K2.BatchTimeout",
+                caller.IsCancellationRequested ? "Cancelled by caller." : "Frozen batch deadline expired.",
+                caller.IsCancellationRequested ? ExecutionStatus.Cancelled : ExecutionStatus.Failed);
+        }
+        catch (Exception e) when (e is not OutOfMemoryException)
+        {
+            return Fail(!opened ? "K2.Blocked" : "K2.Failed", e is G3DeploymentException d ? $"{d.Code}: {d.Message}" : e.Message);
+        }
+        finally
+        {
+            if (acquired) _workerSlot.Release();
+        }
+
+        AnalysisExecutionResponse Fail(string code, string reason, ExecutionStatus status = ExecutionStatus.Failed) =>
+            Response(status, null, [Diagnostic.Create(code, DiagnosticSeverity.Error, AnalysisStage.EigenSolve, reason, input.CaseId)]);
+
+        AnalysisExecutionResponse Response(ExecutionStatus status, AnalysisResult? result, IReadOnlyList<Diagnostic> diagnostics)
+        {
+            var capability = new AnalysisCapabilityReport("K2.G3R", "Isolated G3-R", G3OnlineCertifier.CertifierVersion,
+                WindowsG3Backend.NativeSha256, RuntimeInformation.OSDescription, RuntimeInformation.RuntimeIdentifier,
+                RuntimeInformation.ProcessArchitecture.ToString(), opened, false, false, false, opened ? "Internal" : "Unavailable",
+                diagnostics.FirstOrDefault()?.Code ?? "", diagnostics.FirstOrDefault()?.Reason ?? "",
+                result is null ? VerificationStatus.NotRun : VerificationStatus.Passed, "Per-point frozen G3-R numerical certification",
+                [Scope], [nameof(IInternalFsmAnalysisService)], []);
+            return new(status, result is null ? ResultSourceKind.None : ResultSourceKind.Autonomous, result, capability, diagnostics);
+        }
+    }
+}
