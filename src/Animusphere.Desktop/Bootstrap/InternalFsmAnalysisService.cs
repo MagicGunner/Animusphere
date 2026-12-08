@@ -20,13 +20,15 @@ internal sealed class InternalFsmAnalysisService(WindowsG3Backend backend) : IIn
     public OperationResult<FsmLoadingPreview> PrepareLoading(SectionMesh mesh, FsmLoadingRequest request) =>
         K2LoadingPreparation.Prepare(mesh, request);
 
-    public AnalysisAdmissionDecision EvaluateAdmission(AnalysisInput input)
+    public AnalysisAdmissionDecision EvaluateAdmission(AnalysisInput input) => EvaluateAdmission(input, SignatureScanPlanner.MaximumHalfWavelengthMm);
+
+    private AnalysisAdmissionDecision EvaluateAdmission(AnalysisInput input, int maximumMm)
     {
         ArgumentNullException.ThrowIfNull(input);
         var m = input.Material;
         string? reason = null;
-        if (input.SignatureSweep is not { } sweep || !SignatureScanPlanner.CheckInitialLengths(sweep.HalfWavelengthsMm))
-            reason = "Select 2 to 60 strictly increasing half-wavelengths from 40 to 10000 mm.";
+        if (input.SignatureSweep is not { } sweep || !SignatureScanPlanner.CheckInitialLengths(sweep.HalfWavelengthsMm, maximumMm))
+            reason = $"Select 2 to 60 strictly increasing half-wavelengths from 40 to {maximumMm} mm.";
         else if (m.UnitSystem != UnitSystemId.CanonicalMillimeterNewtonMpa ||
             m.Model != MaterialModel.IsotropicLinearElastic || m.ExMpa != 210000 || m.EyMpa != 210000 ||
             m.NuX != 0.3 || m.NuY != 0.3 || Math.Abs(m.ShearModulusMpa - 210000 / 2.6) > 1e-10)
@@ -61,12 +63,13 @@ internal sealed class InternalFsmAnalysisService(WindowsG3Backend backend) : IIn
         Task.Run(() => Run(input, progress, cancellationToken, previous, selectedLengthMm));
 
     internal AnalysisExecutionResponse Run(AnalysisInput input, IProgress<AnalysisProgressReport>? progress,
-        CancellationToken caller, AnalysisResult? previous = null, double? focus = null, TimeSpan? desktopDeadline = null)
+        CancellationToken caller, AnalysisResult? previous = null, double? focus = null, TimeSpan? desktopDeadline = null,
+        K2R32Qualification? qualification = null)
     {
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(caller);
         var token = deadline.Token;
         var limits = new G3BudgetV1();
-        bool adaptive = input.SignatureSweep is { HalfWavelengthsMm.Count: > 0 } submitted &&
+        bool adaptive = qualification is not null || input.SignatureSweep is { HalfWavelengthsMm.Count: > 0 } submitted &&
             (focus.HasValue || SignatureScanPlanner.IsExtended(submitted.HalfWavelengthsMm));
         int timeLimitMs = limits.BatchTimeoutMs;
         if (adaptive)
@@ -81,7 +84,7 @@ internal sealed class InternalFsmAnalysisService(WindowsG3Backend backend) : IIn
         try
         {
             token.ThrowIfCancellationRequested();
-            var admission = EvaluateAdmission(input);
+            var admission = EvaluateAdmission(input, qualification is null ? SignatureScanPlanner.MaximumHalfWavelengthMm : 40000);
             if (!admission.IsAllowed) return Response(ExecutionStatus.Failed, null, admission.Diagnostics);
             var initial = input.SignatureSweep!.HalfWavelengthsMm;
             if (previous is not null && (previous.Manifest.InputHash != input.InputHash ||
@@ -120,7 +123,7 @@ internal sealed class InternalFsmAnalysisService(WindowsG3Backend backend) : IIn
                 passes.Add(new SignatureScanPass(candidates));
                 foreach (var region in regions.Where(r => r.CanContinue &&
                     candidates.Any(a => a > r.Left && a < r.Right)))
-                    region.Update(points);
+                    region.Update(points, strict: qualification is not null);
             }
 
             SignatureScanTrace? trace = null;
@@ -135,6 +138,8 @@ internal sealed class InternalFsmAnalysisService(WindowsG3Backend backend) : IIn
 
             string version = typeof(GlobalMatrixAssembler).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion;
             string runId = adaptive ? "g3r-sweep-" + Guid.NewGuid().ToString("N") : solver.LastEnvelope!.RunId;
+            if (trace is not null && qualification is not null)
+                trace = trace with { LongWavelength = K2R32Tracking.Analyze(input.Mesh, points.Values.ToArray(), trace, runId, token) };
             var manifest = new RunManifest(input.SchemaVersion, input.InputHash!, input.Mesh.ContentHash!, version.Split('+')[0],
                 version.Split('+').Last(), ContractMetadata.PinnedUpstreamCommit, GlobalMatrixAssembler.MethodVersion,
                 input.Precision.ToleranceVersion, RuntimeInformation.OSDescription, RuntimeInformation.ProcessArchitecture.ToString(),
@@ -180,6 +185,8 @@ internal sealed class InternalFsmAnalysisService(WindowsG3Backend backend) : IIn
                 }
                 var point = K2CertifiedPoint.Solve(system, a, input.Precision, solver, token, preload);
                 token.ThrowIfCancellationRequested();
+                qualification?.Record(a, point.Value, solver.LastEnvelope?.Certification.WorkerPeakWorkingSetBytes,
+                    solver.LastEnvelope?.Certification.WorkerPeakJobCommitBytes);
                 if (point.Value is null)
                     return Response(point.Status, null, point.Diagnostics.Select(d => d with { Reason = $"a={a} mm: {d.Reason}" }).ToArray());
                 points.Add(a, point.Value);

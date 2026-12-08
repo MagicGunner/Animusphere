@@ -18,14 +18,14 @@ internal static class SignatureScanPlanner
     internal static bool IsExtended(IReadOnlyList<double> lengths) =>
         lengths.Count > 16 || lengths[^1] > 6000;
 
-    internal static bool CheckInitialLengths(IReadOnlyList<double> lengths)
+    internal static bool CheckInitialLengths(IReadOnlyList<double> lengths, int maximumMm = MaximumHalfWavelengthMm)
     {
         if (lengths.Count is < 2 or > MaximumInitialPoints)
             return false;
         double previous = 0;
         foreach (double a in lengths)
         {
-            if (!double.IsFinite(a) || a is < 40 or > MaximumHalfWavelengthMm || a <= previous)
+            if (!double.IsFinite(a) || a < 40 || a > maximumMm || a <= previous)
                 return false;
             previous = a;
         }
@@ -101,7 +101,9 @@ internal static class SignatureScanPlanner
             yield return Math.Sqrt(Center * Right);
         }
 
-        internal void Update(SortedDictionary<double, LengthAnalysisPointResult> points)
+        private int _qualifyingRounds;
+
+        internal void Update(SortedDictionary<double, LengthAnalysisPointResult> points, bool strict = false)
         {
             double before = Center;
             double beforeValue = Lambda;
@@ -130,7 +132,13 @@ internal static class SignatureScanPlanner
             Center = bracket[best].Key;
             Right = bracket[best + 1].Key;
             Lambda = Root(bracket[best].Value)!.Value;
-            if (Math.Abs(Lambda / beforeValue - 1) <= 0.001 &&
+            if (strict)
+            {
+                bool stable = Math.Abs(Lambda / beforeValue - 1) <= .0002 && Math.Abs(Center / before - 1) <= .0025 && Right / Left - 1 <= .005;
+                _qualifyingRounds = stable ? _qualifyingRounds + 1 : 0;
+                if (_qualifyingRounds >= 2) State = SignatureRegionState.Converged;
+            }
+            else if (Math.Abs(Lambda / beforeValue - 1) <= 0.001 &&
                 Math.Abs(Center / before - 1) <= 0.01 && Right / Left - 1 <= 0.02)
                 State = SignatureRegionState.Converged;
         }
