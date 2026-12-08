@@ -20,6 +20,8 @@ K2-R3 自适应特征曲线已通过当前 Windows x64 主机的内部试用验�
 
 K2-R3.1 已通过当前 Windows x64 主机的限定内部试用验收。源码 `5139ca81df267c8c530366705888aa32e2ae2f06`，运行包 `D:/00-Code/Animusphere-Evidence/releases/K2-R3.1-5139ca8-win-x64.zip`，报告 `D:/00-Code/Animusphere-Evidence/K2-R3.1/5139ca8-win-x64/ACCEPTANCE.md`。四种工况共六条全曲线，固定与同比例加载分别求解，852 条最低有效正根通过冻结 CUFSM 独立对照。纯弯短、中波两谷完成半波长收敛，并以同几何的 3–6 等分做截面网格对照。10000 mm 长波端仍下降，仅登记搜索边界。普通生产入口继续锁定。
 
+P3 已正式接受 K2-R3.1 Windows x64 限定内部试用版。发布源码、最终集成基线、354 个交付文件和 304 份证据见[正式接受记录](reviews/k2-r3.1/ACCEPTANCE.md)。用户已开始人工试用，逐项结果待补录。
+
 ## B 最终交付验收记录 · 生产准入待离线实证
 
 Windows x64 B 候选源码 `c10f2d15862a145c0f694b69ea7c788f6c4ab6ff` 和交接 `eaac2ac0b20640b577f1b6b241d65942c9dfca5c` 已分别以 `p3-b-win64-review-source`、`p3-b-win64-review-handoff` 冻结。交付包的 339 个文件逐项通过 SHA-256 验证，清单摘要为 `61bd2c08d93a7449d4049689b00517983e609f91f7131c4158b4c5dcd117f0eb`。

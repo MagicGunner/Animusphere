@@ -17,9 +17,11 @@ K2-R3 Signature Curve 补充包已通过 Windows x64 基础特征曲线验收。
 
 K2-R3 自适应特征曲线已通过当前 Windows x64 主机的内部试用验收。受测源码 `1cf7fcff4afad162e80a102cbe6c5189305d76ed`，交付 ZIP `D:/00-Code/Animusphere-Evidence/releases/K2-R3-Adaptive-1cf7fcf-win-x64.zip`，报告 `D:/00-Code/Animusphere-Evidence/K2-R3-ADAPTIVE/1cf7fcf-win-x64/ACCEPTANCE.md`。纯弯 C 型 40–10000 mm 采用 48 个初始对数点，自动加密为 80 点，窗口追加短波加密为 82 点。已核验完整和局部视图、窗口 CSV、二维及三维同源联动、保存退出后重开。冻结 CUFSM 逐点对照通过。纯压与两类轴弯已完成显示量及换算回归。普通生产入口保持锁定。
 
-## 已交付 · K2-R3.1 数值可靠性与四工况验证
+## 已接受 · K2-R3.1 数值可靠性与四工况验证
 
 K2-R3.1 已通过当前 Windows x64 主机的限定内部试用验收。源码 `5139ca81df267c8c530366705888aa32e2ae2f06`，运行包 `D:/00-Code/Animusphere-Evidence/releases/K2-R3.1-5139ca8-win-x64.zip`，报告 `D:/00-Code/Animusphere-Evidence/K2-R3.1/5139ca8-win-x64/ACCEPTANCE.md`。四种工况共六条全曲线，固定与同比例加载分别求解，852 条最低有效正根通过冻结 CUFSM 独立对照。纯弯短、中波两谷完成半波长收敛，并以同几何的 3–6 等分做截面网格对照。10000 mm 长波端仍下降，仅登记搜索边界。普通生产入口继续锁定。
+
+[正式接受与冻结记录](reviews/k2-r3.1/ACCEPTANCE.md)。本地发布标签 `k2-r3.1-win-x64` 对应受测源码。用户反馈已进入人工试用，逐项结果待补录。
 
 ## 后续待签发 · 模态分类
 
