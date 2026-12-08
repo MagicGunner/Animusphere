@@ -1,12 +1,48 @@
 using System.ComponentModel;
+using System.Globalization;
 using Animusphere.Cufsm.Contracts;
 using Animusphere.Desktop.Curves.Model;
 using Animusphere.Desktop.Curves.Plot;
+using Animusphere.Desktop.Editor;
 using Animusphere.Desktop.Workspace;
 
 namespace Animusphere.Desktop.Curves;
 
 public readonly record struct ProvenanceRow(string Label, string Value);
+
+/// <summary>
+/// Selectable eigenpair row bound to one original length index and original mode number of the active run.
+/// Never looks up by load factor lambda.
+/// </summary>
+public sealed record CurveEigenpairOption(
+    int OriginalLengthIndex,
+    int DisplayLengthOrdinal,
+    int OriginalModeNumber,
+    double LengthMm,
+    LengthParameterKind LengthKind,
+    double LoadFactorLambda,
+    double CriticalAxialForceN,
+    double? CriticalStressMpa,
+    double NormalizedResidual,
+    string? ClusterOrBasisId,
+    bool IsSelected)
+{
+    public string PrimaryLine => LengthKind == LengthParameterKind.HalfWavelength
+        ? string.Create(CultureInfo.InvariantCulture, $"#{DisplayLengthOrdinal} a={LengthMm:G6} mm · M{OriginalModeNumber} · λ={LoadFactorLambda:G6}")
+        : string.Create(CultureInfo.InvariantCulture, $"#{DisplayLengthOrdinal} L={LengthMm:G6} mm · M{OriginalModeNumber} · λ={LoadFactorLambda:G6}");
+
+    public string SecondaryLine
+    {
+        get
+        {
+            string stress = CriticalStressMpa is { } s
+                ? string.Create(CultureInfo.InvariantCulture, $" · σcr={s:G6} MPa")
+                : string.Empty;
+            string cluster = string.IsNullOrWhiteSpace(ClusterOrBasisId) ? "cluster —" : $"cluster {ClusterOrBasisId}";
+            return string.Create(CultureInfo.InvariantCulture, $"Ncr={CriticalAxialForceN:G6} N{stress} · res={NormalizedResidual:E2} · {cluster}");
+        }
+    }
+}
 
 /// <summary>
 /// View model of the buckling-curve module. It reads the active result only through
@@ -18,11 +54,14 @@ public sealed class CurveWorkspaceViewModel : INotifyPropertyChanged, IDisposabl
 {
     private readonly IWorkspaceResultAccessor _accessor;
     private readonly IFsmAnalysisService? _analysis;
+    private readonly K2InternalAnalysisViewModel? _internalAnalysis;
     private readonly HashSet<int> _hiddenModes = [];
     private readonly PlotView _view = new();
     private CurveBuildResult _build = new(CurveAvailability.NoResult, null, null);
     private CurveDatasetIdentity? _identity;
     private IReadOnlyList<CurveLocalMinimum> _minima = [];
+    private IReadOnlyList<CurveEigenpairOption> _selectedLengthModes = [];
+    private IReadOnlyList<CurveEigenpairOption> _governingLengthPoints = [];
     private bool _logX = true;
     private bool _logY;
     private bool _showMarkers = true;
@@ -35,16 +74,23 @@ public sealed class CurveWorkspaceViewModel : INotifyPropertyChanged, IDisposabl
     public CurveWorkspaceViewModel(
         IWorkspaceResultAccessor accessor,
         CurveLabels labels,
-        IFsmAnalysisService? analysis = null)
+        IFsmAnalysisService? analysis = null,
+        K2InternalAnalysisViewModel? internalAnalysis = null)
     {
         ArgumentNullException.ThrowIfNull(accessor);
         ArgumentNullException.ThrowIfNull(labels);
         _accessor = accessor;
         Labels = labels;
         _analysis = analysis;
+        _internalAnalysis = internalAnalysis;
         _accessor.WorkspaceChanged += OnWorkspaceChanged;
         _accessor.SelectionChanged += OnSelectionChanged;
         Labels.PropertyChanged += OnLabelsChanged;
+        if (_internalAnalysis is not null)
+        {
+            _internalAnalysis.StateChanged += OnInternalAnalysisStateChanged;
+        }
+
         Rebuild();
     }
 
@@ -118,6 +164,81 @@ public sealed class CurveWorkspaceViewModel : INotifyPropertyChanged, IDisposabl
     public bool IsSyntheticBannerVisible => _build.Dataset?.IsSynthetic == true;
 
     public string SyntheticBanner => Labels.Text(CurveKeys.BannerSynthetic);
+
+    public bool IsAutonomousBannerVisible => _build.IsReady && _build.Dataset?.Provenance.SourceKind == ResultSourceKind.Autonomous;
+
+    public string AutonomousBanner => Labels.Text(CurveKeys.BannerAutonomous);
+
+    public bool IsInternalRunBannerVisible => _internalAnalysis is not null &&
+        (_internalAnalysis.IsRunning ||
+         _internalAnalysis.RunState is K2RunLifecycleState.Failed or K2RunLifecycleState.Cancelled or K2RunLifecycleState.Stale);
+
+    public bool IsInternalRunRunning => _internalAnalysis?.IsRunning == true;
+
+    public double InternalRunProgressPercent => _internalAnalysis?.ProgressPercent ?? 0.0;
+
+    public string InternalRunBannerText => _internalAnalysis is null
+        ? string.Empty
+        : $"{_internalAnalysis.RunStateBadgeText} · {_internalAnalysis.ProgressSummaryText}";
+
+    public IReadOnlyList<CurveEigenpairOption> SelectedLengthModes => _selectedLengthModes;
+
+    public bool HasSelectedLengthModes => _selectedLengthModes.Count > 0;
+
+    public IReadOnlyList<CurveEigenpairOption> GoverningLengthPoints => _governingLengthPoints;
+
+    public bool HasGoverningLengthPoints => _governingLengthPoints.Count > 0;
+
+    public bool HasSelectedEigenpairDetails => _selected is not null && !string.IsNullOrWhiteSpace(SelectedEigenpairDetailsText);
+
+    public string SelectedEigenpairDetailsText
+    {
+        get
+        {
+            if (_selected is not { } s || !_build.IsReady || _accessor.ActiveResult?.AnalysisResult is not { } ar ||
+                s.OriginalLengthIndex < 0 || s.OriginalLengthIndex >= ar.Points.Count)
+            {
+                return string.Empty;
+            }
+
+            LengthAnalysisPointResult pt = ar.Points[s.OriginalLengthIndex];
+            BucklingMode? mode = pt.Modes.FirstOrDefault(m => m.ModeIndex == s.OriginalModeNumber);
+            if (mode is null)
+            {
+                return string.Empty;
+            }
+
+            double? uniformSigmaRef = TryGetUniformReferenceStressMpa(ar);
+            string stressSegment = uniformSigmaRef is { } sr
+                ? string.Create(CultureInfo.InvariantCulture, $" · σcr = {(mode.LoadFactorLambda * sr):G6} MPa")
+                : string.Empty;
+            string lengthSym = pt.LengthKind == LengthParameterKind.HalfWavelength ? "a" : "L";
+            string cluster = mode.ClusterId > 0 ? mode.ClusterId.ToString(CultureInfo.InvariantCulture) : "—";
+
+            return Labels.Format(
+                CurveKeys.K2EigenpairDetailFormat,
+                lengthSym,
+                pt.LengthMm.ToString("G6", CultureInfo.InvariantCulture),
+                mode.ModeIndex,
+                mode.LoadFactorLambda.ToString("G6", CultureInfo.InvariantCulture),
+                mode.CriticalAxialForceN.ToString("G6", CultureInfo.InvariantCulture),
+                stressSegment,
+                mode.NormalizedResidual.ToString("E2", CultureInfo.InvariantCulture),
+                cluster);
+        }
+    }
+
+    public void CancelInternalRun() => _internalAnalysis?.CancelInternalAnalysis();
+
+    public bool TrySelectByOriginalIndices(int originalLengthIndex, int originalModeNumber)
+    {
+        if (_build.Dataset?.FindSample(originalLengthIndex, originalModeNumber) is not { } sample)
+        {
+            return false;
+        }
+
+        return TrySelect(sample);
+    }
 
     public bool IsUnclassifiedBannerVisible => _build.IsReady;
 
@@ -320,7 +441,13 @@ public sealed class CurveWorkspaceViewModel : INotifyPropertyChanged, IDisposabl
         _accessor.WorkspaceChanged -= OnWorkspaceChanged;
         _accessor.SelectionChanged -= OnSelectionChanged;
         Labels.PropertyChanged -= OnLabelsChanged;
+        if (_internalAnalysis is not null)
+        {
+            _internalAnalysis.StateChanged -= OnInternalAnalysisStateChanged;
+        }
     }
+
+    private void OnInternalAnalysisStateChanged(object? sender, EventArgs e) => NotifyAll();
 
     private void OnWorkspaceChanged(object? sender, WorkspaceChangedEventArgs e)
     {
@@ -349,6 +476,8 @@ public sealed class CurveWorkspaceViewModel : INotifyPropertyChanged, IDisposabl
         {
             _identity = null;
             _minima = [];
+            _selectedLengthModes = [];
+            _governingLengthPoints = [];
             _hiddenModes.Clear();
             _selected = null;
             return;
@@ -371,22 +500,136 @@ public sealed class CurveWorkspaceViewModel : INotifyPropertyChanged, IDisposabl
         _selected = null;
         CurveDataset? dataset = _build.Dataset;
         ModeSelectionKey? key = _accessor.ActiveSelection;
-        if (dataset is null || key is null || !_build.IsReady)
+        if (dataset is null || !_build.IsReady)
         {
+            _selectedLengthModes = [];
+            _governingLengthPoints = [];
             return;
         }
 
-        bool sameResult = key.SourceKind == dataset.Provenance.SourceKind
-            && key.DatasetId == dataset.Provenance.DatasetId
-            && key.ModelId == dataset.Provenance.ModelId
-            && key.ResultDigestSha256 == dataset.Provenance.ResultDigestSha256
-            && key.LengthKind == dataset.LengthKind
-            && key.ProjectVersion == dataset.BoundProjectVersion;
-        if (sameResult)
+        if (key is not null)
         {
-            // Original indices only; the lambda value plays no role.
-            _selected = dataset.FindSample(key.OriginalLengthIndex, key.OriginalModeNumber);
+            bool sameResult = key.SourceKind == dataset.Provenance.SourceKind
+                && key.DatasetId == dataset.Provenance.DatasetId
+                && key.ModelId == dataset.Provenance.ModelId
+                && key.ResultDigestSha256 == dataset.Provenance.ResultDigestSha256
+                && key.LengthKind == dataset.LengthKind
+                && key.ProjectVersion == dataset.BoundProjectVersion;
+            if (sameResult)
+            {
+                // Original indices only; the lambda value plays no role.
+                _selected = dataset.FindSample(key.OriginalLengthIndex, key.OriginalModeNumber);
+            }
         }
+
+        RebuildEigenpairOptions();
+    }
+
+    private void RebuildEigenpairOptions()
+    {
+        if (!_build.IsReady || _accessor.ActiveResult is not { AnalysisResult: { } ar })
+        {
+            _selectedLengthModes = [];
+            _governingLengthPoints = [];
+            return;
+        }
+
+        double? uniformSigmaRef = TryGetUniformReferenceStressMpa(ar);
+        var governingList = new List<CurveEigenpairOption>(ar.Points.Count);
+
+        for (int i = 0; i < ar.Points.Count; i++)
+        {
+            LengthAnalysisPointResult pt = ar.Points[i];
+            BucklingMode? governing = pt.Modes
+                .Where(m => double.IsFinite(m.LoadFactorLambda) && m.LoadFactorLambda > 0 && !m.RawEigenvector.IsEmpty)
+                .OrderBy(m => m.ModeIndex == 1 ? 0 : 1)
+                .ThenBy(m => m.LoadFactorLambda)
+                .FirstOrDefault();
+
+            if (governing is null)
+            {
+                continue;
+            }
+
+            bool isSelected = _selected is not null &&
+                              _selected.OriginalLengthIndex == i &&
+                              _selected.OriginalModeNumber == governing.ModeIndex;
+            governingList.Add(BuildEigenpairOption(i, pt, governing, uniformSigmaRef, isSelected));
+        }
+
+        _governingLengthPoints = governingList;
+
+        if (_selected is { } sel && sel.OriginalLengthIndex >= 0 && sel.OriginalLengthIndex < ar.Points.Count)
+        {
+            LengthAnalysisPointResult selPt = ar.Points[sel.OriginalLengthIndex];
+            var modesList = new List<CurveEigenpairOption>(selPt.Modes.Count);
+            foreach (BucklingMode mode in selPt.Modes.OrderBy(m => m.ModeIndex))
+            {
+                if (!double.IsFinite(mode.LoadFactorLambda) || mode.LoadFactorLambda <= 0 || mode.RawEigenvector.IsEmpty)
+                {
+                    continue;
+                }
+
+                modesList.Add(BuildEigenpairOption(
+                    sel.OriginalLengthIndex,
+                    selPt,
+                    mode,
+                    uniformSigmaRef,
+                    mode.ModeIndex == sel.OriginalModeNumber));
+            }
+
+            _selectedLengthModes = modesList;
+        }
+        else
+        {
+            _selectedLengthModes = [];
+        }
+    }
+
+    private static CurveEigenpairOption BuildEigenpairOption(
+        int originalLengthIndex,
+        LengthAnalysisPointResult pt,
+        BucklingMode mode,
+        double? uniformSigmaRef,
+        bool isSelected)
+    {
+        return new CurveEigenpairOption(
+            OriginalLengthIndex: originalLengthIndex,
+            DisplayLengthOrdinal: originalLengthIndex + 1,
+            OriginalModeNumber: mode.ModeIndex,
+            LengthMm: pt.LengthMm,
+            LengthKind: pt.LengthKind,
+            LoadFactorLambda: mode.LoadFactorLambda,
+            CriticalAxialForceN: mode.CriticalAxialForceN,
+            CriticalStressMpa: uniformSigmaRef is { } sr ? mode.LoadFactorLambda * sr : null,
+            NormalizedResidual: mode.NormalizedResidual,
+            ClusterOrBasisId: mode.ClusterId > 0 ? mode.ClusterId.ToString(CultureInfo.InvariantCulture) : null,
+            IsSelected: isSelected);
+    }
+
+    private static double? TryGetUniformReferenceStressMpa(AnalysisResult ar)
+    {
+        if (ar.ReferenceStress is not { NodalStresses.Count: > 0 } rs)
+        {
+            return null;
+        }
+
+        double first = rs.NodalStresses[0].LongitudinalStressMpa;
+        if (!double.IsFinite(first))
+        {
+            return null;
+        }
+
+        for (int i = 1; i < rs.NodalStresses.Count; i++)
+        {
+            double s = rs.NodalStresses[i].LongitudinalStressMpa;
+            if (!double.IsFinite(s) || Math.Abs(s - first) > 1e-6 * Math.Max(1.0, Math.Abs(first)))
+            {
+                return null;
+            }
+        }
+
+        return first;
     }
 
     private void SetScales(bool logX, bool logY)

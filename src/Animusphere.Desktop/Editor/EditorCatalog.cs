@@ -212,6 +212,53 @@ public static class EditorKeys
     public const string K1TopologyUnavailable = "editor.k1.topology_unavailable";
     public const string K1DiagnosticNone = "editor.k1.diagnostic_none";
     public const string K1CoreContractBanner = "editor.k1.core_contract_banner";
+
+    // K2-UI Scoped Internal FSM Verification
+    public const string K2BarLabel = "editor.k2.bar_label";
+    public const string K2TabRunStatus = "editor.k2.tab_run_status";
+    public const string K2RunInternalBtn = "editor.k2.run_internal_btn";
+    public const string K2CancelInternalBtn = "editor.k2.cancel_internal_btn";
+    public const string K2LoadBaseline100Btn = "editor.k2.load_baseline_100_btn";
+    public const string K2LoadBaseline125Btn = "editor.k2.load_baseline_125_btn";
+    public const string K2SyncUnitStressBtn = "editor.k2.sync_unit_stress_btn";
+    public const string K2OpenCurvesBtn = "editor.k2.open_curves_btn";
+    public const string K2OpenMode3DBtn = "editor.k2.open_mode3d_btn";
+    public const string K2ProductionLockNotice = "editor.k2.production_lock_notice";
+    public const string K2AdmissionHeading = "editor.k2.admission_heading";
+    public const string K2RunProgressHeading = "editor.k2.run_progress_heading";
+    public const string K2RunDiagnosticsHeading = "editor.k2.run_diagnostics_heading";
+    public const string K2SameRunPointsHeading = "editor.k2.same_run_points_heading";
+    public const string K2SameRunPointsHint = "editor.k2.same_run_points_hint";
+    public const string K2NoRunDiagnostics = "editor.k2.no_run_diagnostics";
+    public const string K2NoSameRunPoints = "editor.k2.no_same_run_points";
+
+    public const string K2StateIdle = "editor.k2.state_idle";
+    public const string K2StateRunning = "editor.k2.state_running";
+    public const string K2StateCancelling = "editor.k2.state_cancelling";
+    public const string K2StateCompleted = "editor.k2.state_completed";
+    public const string K2StateCancelled = "editor.k2.state_cancelled";
+    public const string K2StateFailed = "editor.k2.state_failed";
+    public const string K2StateStale = "editor.k2.state_stale";
+
+    public const string K2ServiceUnavailable = "editor.k2.service_unavailable";
+    public const string K2ReadOnlyBlocked = "editor.k2.read_only_blocked";
+    public const string K2InputInvalidNotice = "editor.k2.input_invalid_notice";
+    public const string K2AdmissionAllowedFormat = "editor.k2.admission_allowed_format";
+    public const string K2AdmissionRejectedFormat = "editor.k2.admission_rejected_format";
+    public const string K2ProgressStarting = "editor.k2.progress_starting";
+    public const string K2ProgressCancelling = "editor.k2.progress_cancelling";
+    public const string K2ProgressRunningFormat = "editor.k2.progress_running_format";
+    public const string K2StatusIdleDefault = "editor.k2.status_idle_default";
+    public const string K2StatusCompletedDefault = "editor.k2.status_completed_default";
+    public const string K2StatusCompletedSummaryFormat = "editor.k2.status_completed_summary_format";
+    public const string K2StatusCancelledDefault = "editor.k2.status_cancelled_default";
+    public const string K2StatusFailedDefault = "editor.k2.status_failed_default";
+    public const string K2StatusStaleDefault = "editor.k2.status_stale_default";
+    public const string K2StatusStaleReasonFormat = "editor.k2.status_stale_reason_format";
+    public const string K2InvalidatedDuringRunNotice = "editor.k2.invalidated_during_run_notice";
+    public const string K2LateResultDiscardedNotice = "editor.k2.late_result_discarded_notice";
+    public const string K2IdentityEmptyFormat = "editor.k2.identity_empty_format";
+    public const string K2IdentityActiveFormat = "editor.k2.identity_active_format";
 }
 
 /// <summary>zh-CN / English resources of the input editor. English notices reuse the engineering constants verbatim.</summary>
@@ -525,7 +572,126 @@ public static class EditorCatalog
             "No active geometry or input diagnostics."),
         (EditorKeys.K1CoreContractBanner,
             "K1 截面建模 · Core 网格、拓扑与截面属性 · FSM 求解入口锁定",
-            "K1 Section Modeling · Core mesh, topology and section properties · FSM solver locked"));
+            "K1 Section Modeling · Core mesh, topology and section properties · FSM solver locked"),
+
+        // K2-UI Scoped Internal FSM Verification
+        (EditorKeys.K2BarLabel,
+            "K2-R1 内部验证",
+            "K2-R1 Internal"),
+        (EditorKeys.K2TabRunStatus,
+            "K2 计算",
+            "K2 Run"),
+        (EditorKeys.K2RunInternalBtn,
+            "运行 K2 内部计算",
+            "Run K2 Internal"),
+        (EditorKeys.K2CancelInternalBtn,
+            "取消计算",
+            "Cancel Run"),
+        (EditorKeys.K2LoadBaseline100Btn,
+            "K2-R1 基准 t=1.00",
+            "K2-R1 Base t=1.00"),
+        (EditorKeys.K2LoadBaseline125Btn,
+            "K2-R1 变体 t=1.25",
+            "K2-R1 Var t=1.25"),
+        (EditorKeys.K2SyncUnitStressBtn,
+            "同步 σref=1 MPa 轴力",
+            "Sync σref=1 MPa Load"),
+        (EditorKeys.K2OpenCurvesBtn,
+            "查看曲线",
+            "Curves"),
+        (EditorKeys.K2OpenMode3DBtn,
+            "查看三维模态",
+            "3D Mode"),
+        (EditorKeys.K2ProductionLockNotice,
+            "公开生产入口与 IFsmAnalysisService 保持锁定；此处仅调用 IInternalFsmAnalysisService 进行 K2-R1 内部验证，绝不回退参考数据。",
+            "Public production entry and IFsmAnalysisService remain locked; this panel calls IInternalFsmAnalysisService for scoped K2-R1 verification without reference fallback."),
+        (EditorKeys.K2AdmissionHeading,
+            "1. K2-R1 域准入预览 [IInternalFsmAnalysisService.EvaluateAdmission]",
+            "1. K2-R1 Admission Preview [IInternalFsmAnalysisService.EvaluateAdmission]"),
+        (EditorKeys.K2RunProgressHeading,
+            "2. 内部计算进度与同源身份",
+            "2. Internal Run Progress & Provenance"),
+        (EditorKeys.K2RunDiagnosticsHeading,
+            "3. 结构化运行诊断（拒绝 / 失败 / 取消 / 迟到丢弃）",
+            "3. Structured Run Diagnostics (Reject / Fail / Cancel / Late Discard)"),
+        (EditorKeys.K2SameRunPointsHeading,
+            "4. 本次运行半波长结果（点击绑定曲线与三维模态）",
+            "4. Same-Run Half-Wavelength Points (Click to Bind Curve & 3D Mode)"),
+        (EditorKeys.K2SameRunPointsHint,
+            "仅显示当前有效 Autonomous 运行的原始半波长与最小正根；修改任意输入将立即失效并清空选点。",
+            "Shows original half-wavelengths and governing positive roots from the active Autonomous run only; any edit invalidates and clears selection."),
+        (EditorKeys.K2NoRunDiagnostics,
+            "当前无 K2 运行诊断。",
+            "No K2 run diagnostics."),
+        (EditorKeys.K2NoSameRunPoints,
+            "尚无当前有效的 K2 Autonomous 计算结果。",
+            "No current K2 Autonomous result attached."),
+
+        (EditorKeys.K2StateIdle, "空闲", "Idle"),
+        (EditorKeys.K2StateRunning, "计算中", "Running"),
+        (EditorKeys.K2StateCancelling, "取消中", "Cancelling"),
+        (EditorKeys.K2StateCompleted, "已完成", "Completed"),
+        (EditorKeys.K2StateCancelled, "已取消", "Cancelled"),
+        (EditorKeys.K2StateFailed, "失败/拒绝", "Failed"),
+        (EditorKeys.K2StateStale, "已过期", "Stale"),
+
+        (EditorKeys.K2ServiceUnavailable,
+            "K2.Blocked：当前构建未注册 IInternalFsmAnalysisService 内部服务（待总控集成 K2-Core）。",
+            "K2.Blocked: IInternalFsmAnalysisService is not registered in this build (awaiting K2-Core integration)."),
+        (EditorKeys.K2ReadOnlyBlocked,
+            "只读参考数据集禁止运行内部计算。",
+            "Read-only reference dataset cannot run internal analysis."),
+        (EditorKeys.K2InputInvalidNotice,
+            "当前编辑器输入无效，请先修正校验错误。",
+            "Current editor input is invalid; fix validation errors first."),
+        (EditorKeys.K2AdmissionAllowedFormat,
+            "准入通过（{0}）：{1}",
+            "Admitted ({0}): {1}"),
+        (EditorKeys.K2AdmissionRejectedFormat,
+            "准入拒绝（{0}）：{1}",
+            "Rejected ({0}): {1}"),
+        (EditorKeys.K2ProgressStarting,
+            "正在启动 K2 内部验证计算...",
+            "Starting K2 internal verification analysis..."),
+        (EditorKeys.K2ProgressCancelling,
+            "正在取消计算，任何迟到结果将被拒绝...",
+            "Cancelling analysis; any late result will be discarded..."),
+        (EditorKeys.K2ProgressRunningFormat,
+            "阶段：{0} · {1}% · {2}",
+            "Stage: {0} · {1}% · {2}"),
+        (EditorKeys.K2StatusIdleDefault,
+            "等待运行 K2-R1 内部验证。",
+            "Ready to run K2-R1 internal verification."),
+        (EditorKeys.K2StatusCompletedDefault,
+            "K2 内部验证计算完成（Autonomous）。",
+            "K2 internal verification completed (Autonomous)."),
+        (EditorKeys.K2StatusCompletedSummaryFormat,
+            "已完成（Autonomous）：共 {0} 个长度点，{1} 个含有效正根；已绑定同源曲线与三维模态。",
+            "Completed (Autonomous): {0} length point(s), {1} with valid positive roots; bound to Curve & 3D Mode."),
+        (EditorKeys.K2StatusCancelledDefault,
+            "计算已取消，未绑定任何结果，未回退参考数据。",
+            "Analysis cancelled; no result was bound and no reference fallback occurred."),
+        (EditorKeys.K2StatusFailedDefault,
+            "计算失败或被拒绝，未绑定任何结果。",
+            "Analysis failed or rejected; no result was bound."),
+        (EditorKeys.K2StatusStaleDefault,
+            "输入已修改，旧 K2 结果已失效，请重新计算。",
+            "Inputs changed; previous K2 result is stale and requires recalculation."),
+        (EditorKeys.K2StatusStaleReasonFormat,
+            "已过期（{0}）：旧曲线与三维模态已清空，请重新计算。",
+            "Stale ({0}): previous curve & 3D mode cleared; recalculate."),
+        (EditorKeys.K2InvalidatedDuringRunNotice,
+            "计算期间输入或工程状态变更，在途任务已取消并将丢弃迟到结果。",
+            "Inputs or project changed during calculation; in-flight run cancelled and late results will be discarded."),
+        (EditorKeys.K2LateResultDiscardedNotice,
+            "已拒绝并丢弃迟到计算结果（版本/哈希或取消状态不匹配）。",
+            "Rejected and discarded late calculation result (version/hash or cancellation mismatch)."),
+        (EditorKeys.K2IdentityEmptyFormat,
+            "未绑定 Autonomous 结果 | 丢弃迟到结果：{0}（工作区总丢弃：{1}）",
+            "No bound Autonomous result | Late results discarded: {0} (workspace total: {1})"),
+        (EditorKeys.K2IdentityActiveFormat,
+            "后端：{0} | 输入：{1} | 网格：{2} | 摘要：{3} | 用时：{4} | 迟到丢弃：{5}/{6}",
+            "Backend: {0} | Input: {1} | Mesh: {2} | Digest: {3} | Elapsed: {4} | Late dropped: {5}/{6}"));
 
     public static IEnumerable<string> AllKeys => typeof(EditorKeys)
         .GetFields(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static)

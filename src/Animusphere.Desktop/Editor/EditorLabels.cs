@@ -204,4 +204,23 @@ public sealed class EditorLabels : INotifyPropertyChanged, IDisposable
     public string K1CoreLivePreviewHeading => Text(EditorKeys.K1CoreLivePreviewHeading);
     public string K1DiagnosticNone => Text(EditorKeys.K1DiagnosticNone);
     public string K1CoreContractBanner => Text(EditorKeys.K1CoreContractBanner);
+
+    // K2-UI Scoped Internal FSM Verification
+    public string K2BarLabel => Text(EditorKeys.K2BarLabel);
+    public string K2TabRunStatus => Text(EditorKeys.K2TabRunStatus);
+    public string K2RunInternalBtn => Text(EditorKeys.K2RunInternalBtn);
+    public string K2CancelInternalBtn => Text(EditorKeys.K2CancelInternalBtn);
+    public string K2LoadBaseline100Btn => Text(EditorKeys.K2LoadBaseline100Btn);
+    public string K2LoadBaseline125Btn => Text(EditorKeys.K2LoadBaseline125Btn);
+    public string K2SyncUnitStressBtn => Text(EditorKeys.K2SyncUnitStressBtn);
+    public string K2OpenCurvesBtn => Text(EditorKeys.K2OpenCurvesBtn);
+    public string K2OpenMode3DBtn => Text(EditorKeys.K2OpenMode3DBtn);
+    public string K2ProductionLockNotice => Text(EditorKeys.K2ProductionLockNotice);
+    public string K2AdmissionHeading => Text(EditorKeys.K2AdmissionHeading);
+    public string K2RunProgressHeading => Text(EditorKeys.K2RunProgressHeading);
+    public string K2RunDiagnosticsHeading => Text(EditorKeys.K2RunDiagnosticsHeading);
+    public string K2SameRunPointsHeading => Text(EditorKeys.K2SameRunPointsHeading);
+    public string K2SameRunPointsHint => Text(EditorKeys.K2SameRunPointsHint);
+    public string K2NoRunDiagnostics => Text(EditorKeys.K2NoRunDiagnostics);
+    public string K2NoSameRunPoints => Text(EditorKeys.K2NoSameRunPoints);
 }

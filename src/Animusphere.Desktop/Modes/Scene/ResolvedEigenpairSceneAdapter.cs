@@ -162,6 +162,54 @@ public static class ResolvedEigenpairSceneAdapter
                 $"Resolved mode number #{resolved.Mode.ModeIndex} does not match requested original mode #{expectedKey.OriginalModeNumber}.");
         }
 
+        if (!string.IsNullOrWhiteSpace(activeResult.BoundMeshHash) &&
+            !string.Equals(resolved.Mesh.ContentHash, activeResult.BoundMeshHash, StringComparison.Ordinal))
+        {
+            return Diagnostic.Create(
+                ModesDiagnosticCodes.CrossSourceMismatch,
+                DiagnosticSeverity.Error,
+                AnalysisStage.ModeReconstruction,
+                "Resolved SectionMesh content hash does not match the active result's bound mesh hash.");
+        }
+
+        if (activeResult.AnalysisResult is { } activeAnalysis)
+        {
+            if (expectedKey.OriginalLengthIndex < 0 || expectedKey.OriginalLengthIndex >= activeAnalysis.Points.Count)
+            {
+                return Diagnostic.Create(
+                    ModesDiagnosticCodes.SelectionIndexOutOfRange,
+                    DiagnosticSeverity.Error,
+                    AnalysisStage.ModeReconstruction,
+                    $"Original length index {expectedKey.OriginalLengthIndex} is out of range for active run ({activeAnalysis.Points.Count} points).");
+            }
+
+            LengthAnalysisPointResult runPoint = activeAnalysis.Points[expectedKey.OriginalLengthIndex];
+            if (runPoint.LengthKind != resolved.LengthKind ||
+                Math.Abs(runPoint.LengthMm - resolved.LengthMm) > 1e-9 * Math.Max(1.0, Math.Abs(runPoint.LengthMm)) ||
+                runPoint.EndCondition != resolved.EndCondition ||
+                !runPoint.LongitudinalTerms.SequenceEqual(resolved.LongitudinalTerms))
+            {
+                return Diagnostic.Create(
+                    ModesDiagnosticCodes.CrossSourceMismatch,
+                    DiagnosticSeverity.Error,
+                    AnalysisStage.ModeReconstruction,
+                    "Resolved half-wavelength or boundary metadata does not match the exact point of the active run.");
+            }
+
+            BucklingMode? runMode = runPoint.Modes.FirstOrDefault(m => m.ModeIndex == expectedKey.OriginalModeNumber);
+            if (runMode is null ||
+                runMode.ClusterId != resolved.Mode.ClusterId ||
+                BitConverter.DoubleToInt64Bits(runMode.LoadFactorLambda) != BitConverter.DoubleToInt64Bits(resolved.Mode.LoadFactorLambda) ||
+                !runMode.RawEigenvector.Span.SequenceEqual(resolved.Mode.RawEigenvector.Span))
+            {
+                return Diagnostic.Create(
+                    ModesDiagnosticCodes.CrossSourceMismatch,
+                    DiagnosticSeverity.Error,
+                    AnalysisStage.ModeReconstruction,
+                    "Resolved eigenpair does not match the exact mode stored at this length index in the active run.");
+            }
+        }
+
         ReadOnlySpan<double> raw = resolved.Mode.RawEigenvector.Span;
         if (raw.IsEmpty)
         {

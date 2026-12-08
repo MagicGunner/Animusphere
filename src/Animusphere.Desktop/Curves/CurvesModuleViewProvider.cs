@@ -1,4 +1,5 @@
 using Animusphere.Desktop.Curves.Views;
+using Animusphere.Desktop.Editor;
 using Animusphere.Desktop.Localization;
 using Animusphere.Desktop.Shell.Hosting;
 using Animusphere.Desktop.Workspace;
@@ -40,7 +41,8 @@ public static class CurvesServiceCollectionExtensions
         services.TryAddSingleton(provider => new CurveWorkspaceViewModel(
             provider.GetRequiredService<IWorkspaceResultAccessor>(),
             provider.GetRequiredService<CurveLabels>(),
-            provider.GetService<IFsmAnalysisService>()));
+            provider.GetService<IFsmAnalysisService>(),
+            provider.GetService<K2InternalAnalysisViewModel>()));
         services.TryAddTransient<CurvesWorkspaceView>(provider =>
             new CurvesWorkspaceView(provider.GetRequiredService<CurveWorkspaceViewModel>()));
         services.AddSingleton<IShellModuleViewProvider, CurvesModuleViewProvider>();

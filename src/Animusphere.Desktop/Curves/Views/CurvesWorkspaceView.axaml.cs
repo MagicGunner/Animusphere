@@ -1,5 +1,9 @@
 using System.Text;
+using Animusphere.Desktop.Shell;
+using Animusphere.Desktop.Shell.Views;
 using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.LogicalTree;
 using Avalonia.Platform.Storage;
 
 namespace Animusphere.Desktop.Curves.Views;
@@ -11,6 +15,8 @@ public partial class CurvesWorkspaceView : UserControl
         InitializeComponent();
         ResetViewButton.Click += (_, _) => ViewModel?.ResetView();
         ClearSelectionButton.Click += (_, _) => ViewModel?.ClearSelection();
+        CancelInternalRunButton.Click += (_, _) => ViewModel?.CancelInternalRun();
+        OpenMode3DButton.Click += async (_, _) => await NavigateToMode3DAsync();
         ExportCsvButton.Click += async (_, _) => await ExportWithPickerAsync(ExportKind.Csv);
         ExportJsonButton.Click += async (_, _) => await ExportWithPickerAsync(ExportKind.Json);
         ExportPngButton.Click += async (_, _) => await ExportWithPickerAsync(ExportKind.Png);
@@ -136,5 +142,22 @@ public partial class CurvesWorkspaceView : UserControl
             ExportKind.Json => ExportJsonTo(path),
             _ => ExportPngTo(path)
         };
+    }
+
+    private void OnEigenpairOptionPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (sender is Control { DataContext: CurveEigenpairOption option })
+        {
+            _ = ViewModel?.TrySelectByOriginalIndices(option.OriginalLengthIndex, option.OriginalModeNumber);
+        }
+    }
+
+    private async Task NavigateToMode3DAsync()
+    {
+        ShellWorkspaceView? shellView = this.FindLogicalAncestorOfType<ShellWorkspaceView>();
+        if (shellView?.DataContext is ShellViewModel shellVm)
+        {
+            await shellVm.ShowMode3DCommand.ExecuteAsync();
+        }
     }
 }

@@ -1,5 +1,6 @@
 using Animusphere.Desktop.Editor.Views;
 using Animusphere.Desktop.Localization;
+using Animusphere.Desktop.Workspace;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
@@ -35,7 +36,19 @@ public static class EditorServiceCollectionExtensions
             sp.GetService<EditorLabels>(),
             sp.GetRequiredService<CustomSectionEditorViewModel>(),
             sp.GetRequiredService<IK1SectionModelingPort>()));
-        services.AddTransient<EditorWorkspaceView>();
+        services.TryAddSingleton(sp => new K2InternalAnalysisViewModel(
+            editor: sp.GetRequiredService<DesktopEditorViewModel>(),
+            workspace: sp.GetService<IActiveProjectWorkspace>(),
+            internalAnalysisService: sp.GetService<IInternalFsmAnalysisService>(),
+            labels: sp.GetService<EditorLabels>(),
+            attachToEditor: true));
+        services.AddTransient(sp =>
+        {
+            DesktopEditorViewModel editor = sp.GetRequiredService<DesktopEditorViewModel>();
+            K2InternalAnalysisViewModel k2 = sp.GetRequiredService<K2InternalAnalysisViewModel>();
+            editor.AttachInternalAnalysisCoordinator(k2);
+            return new EditorWorkspaceView(editor);
+        });
 
         return services;
     }

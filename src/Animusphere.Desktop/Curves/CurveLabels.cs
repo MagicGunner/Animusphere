@@ -70,6 +70,10 @@ public sealed class CurveLabels : INotifyPropertyChanged, IDisposable
     public string ProvenanceLengthKind => Text(CurveKeys.ProvenanceLengthKind);
     public string ProvenanceVersion => Text(CurveKeys.ProvenanceVersion);
     public string SelectionHint => Text(CurveKeys.SelectionHint);
+    public string K2OpenMode3D => Text(CurveKeys.K2OpenMode3D);
+    public string K2CancelRun => Text(CurveKeys.K2CancelRun);
+    public string K2SelectedModesHeading => Text(CurveKeys.K2SelectedModesHeading);
+    public string K2LengthPointsHeading => Text(CurveKeys.K2LengthPointsHeading);
 
     public string AxisTitle(LengthParameterKind kind) => Text(kind == LengthParameterKind.HalfWavelength
         ? CurveKeys.AxisHalfWavelength

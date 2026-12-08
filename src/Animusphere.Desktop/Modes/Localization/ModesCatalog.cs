@@ -35,6 +35,8 @@ public static class ModesCatalog
         (ModesKeys.Label.LengthHalfWaveFormat, "半波长 a = {0} mm（非构件实长）", "Half-wavelength a = {0} mm (not physical member length)"),
         (ModesKeys.Label.LengthPhysicalFormat, "构件实长 L = {0} mm", "Physical length L = {0} mm"),
         (ModesKeys.Label.LoadFactorFormat, "荷载因子 λ = {0}（无量纲）", "Load factor λ = {0} (dimensionless)"),
+        (ModesKeys.Label.CriticalLoadFormat, "临界轴力 Ncr = {0} N · 残差 = {1}", "Critical force Ncr = {0} N · Residual = {1}"),
+        (ModesKeys.Label.RunBindingFormat, "同次运行绑定：输入 {0} · 网格 {1}", "Same-run binding: Input {0} · Mesh {1}"),
         (ModesKeys.Label.EndConditionFormat, "端部边界：{0}", "End condition: {0}"),
         (ModesKeys.Label.TermsFormat, "纵向项集：[{0}]", "Longitudinal terms: [{0}]"),
         (ModesKeys.Label.UnitsFormat, "单位说明：{0}", "Units: {0}"),
