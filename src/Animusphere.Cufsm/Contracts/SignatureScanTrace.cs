@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace Animusphere.Cufsm.Contracts;
 
 /// <summary>Exact requested lengths for one pass of a certified half-wavelength scan.</summary>
@@ -17,4 +19,9 @@ public sealed record SignatureScanRegion(
 /// <summary>Pass zero is the editor's initial sweep. Later passes add exact real solve locations.</summary>
 public sealed record SignatureScanTrace(
     IReadOnlyList<SignatureScanPass> Passes,
-    IReadOnlyList<SignatureScanRegion> Regions);
+    IReadOnlyList<SignatureScanRegion> Regions)
+{
+    /// <summary>Optional long-wavelength observations. Legacy trace identity is preserved when absent.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public LongWavelengthSignatureTrace? LongWavelength { get; init; }
+}
