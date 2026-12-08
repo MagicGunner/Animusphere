@@ -13,9 +13,13 @@ P3 于 2026-12-08 正式签发 K2-R3，Core 和 UI 已完成独立开发。P3 �
 
 K2-R3 Signature Curve 补充包已通过 Windows x64 基础特征曲线验收。源码 `3f7084e186e9614775baffbe8014441d62e45689`，包 `D:/00-Code/Animusphere-Evidence/releases/K2-R3-Signature-3f7084e-win-x64.zip`，证据 `D:/00-Code/Animusphere-Evidence/K2-R3-SIGNATURE/3f7084e-win-x64/ACCEPTANCE.md`。对数扫描、最低有效正根、三种显示量、手动真实复扫与二维／三维联动已交付。固定 CUFSM 对照覆盖纯弯主扫描及四批局部复扫的 64 个实算点。
 
-## 后续待签发 · 自适应半波长扫描与模态分类
+## 已交付 · K2-R3 自适应屈曲特征曲线
 
-自适应扫描单独安排。保留既有预算与超时策略，从实算曲线的斜率变化、候选谷值和模态变化选取加密区间。预先固定两次复扫临界值差及半波长位置区间的验收门槛，保留每次实算的原索引、状态和运行身份。半波长加密与截面网格加密单独记录。先完成纯弯第二谷位置确认，再为纯压、压弯和拉弯补充同布局覆盖。自动 L/D/G 模态分类随 [L 任务](agents/L.md) 单独核验，评估已有 cFSM 基、开口截面支持及重根簇分解。当前基础特征曲线可独立交付。
+K2-R3 自适应特征曲线已通过当前 Windows x64 主机的内部试用验收。受测源码 `1cf7fcff4afad162e80a102cbe6c5189305d76ed`，交付 ZIP `D:/00-Code/Animusphere-Evidence/releases/K2-R3-Adaptive-1cf7fcf-win-x64.zip`，报告 `D:/00-Code/Animusphere-Evidence/K2-R3-ADAPTIVE/1cf7fcf-win-x64/ACCEPTANCE.md`。纯弯 C 型 40–10000 mm 采用 48 个初始对数点，自动加密为 80 点，窗口追加短波加密为 82 点。已核验完整和局部视图、窗口 CSV、二维及三维同源联动、保存退出后重开。冻结 CUFSM 逐点对照通过。纯压与两类轴弯已完成显示量及换算回归。普通生产入口保持锁定。
+
+## 后续待签发 · 扩展验证与模态分类
+
+补齐纯压、压弯及拉弯的长扫描独立曲线验证，并分别记录半波长搜索和截面网格收敛。自动 L/D/G 模态分类随 [L 任务](agents/L.md) 单独核验。工作项保持待签发。
 
 ## 已接受 · K2-R2 参数化 C 型截面轴压试算
 
