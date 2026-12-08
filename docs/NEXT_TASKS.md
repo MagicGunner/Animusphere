@@ -32,6 +32,8 @@ K2-R3.1 已通过当前 Windows x64 主机的限定内部试用验收。源码 `
 
 本轮只签发 K2-R3.2-Core 与 K2-R3.2-UI。共同提交 `d887c1cdaa2caba27f63f2b7e5311bdd489e15e4`，开发分支 `codex/k2-r32-core` 和 `codex/k2-r32-ui` 已固定。实际 D 盘检出待登记。见[签发契约及文件边界](agents/K2-R3.2-CONTRACT.md)。K2-R3.3 两线保持待签发，待 R3.2 独立验收和集成基线固定后启动。
 
+K2-R3.2-INTEGRATION 已形成 Windows x64 候选，受测源 `4a6cf2e296afe11a071c18e263d6305663526608`。最终 EXE 已真实复跑 24 段原长波验收与 1 个预算状态见证，发布 25 份工程并完成程序级存储及导出校核，Release 351/351。普通内部上限 10000 mm。候选 `D:/00-Code/Animusphere-Evidence/releases/K2-R3.2-4a6cf2e-win-x64.zip`，报告 `D:/00-Code/Animusphere-Evidence/K2-R3.2/INTEGRATION-4a6cf2e-win-x64/ACCEPTANCE.md`。现有桌面锁屏，窗口交互验收 NotRun；以该项通过作为最终阶段接受和 R3.3 签发的前置。
+
 ## 已接受 · K2-R2 参数化 C 型截面轴压试算
 
 Windows x64 候选包 `D:/00-Code/Animusphere-Evidence/releases/K2-R2-65ec263-win-x64.zip` 已正式接受，受测源码 `65ec263a581bede1c84802008fa114154b9e8a15`。用户人工检查反馈为“未发现影响使用的问题”。正式记录 `D:/00-Code/Animusphere-Evidence/K2-R2-INTEGRATION/65ec263-win-x64/R2-ACCEPTANCE.md`。原候选报告、历史失败工程、归档与命令记录保留。干净断网 Windows 客户机、Linux x64、macOS ARM64 为 NotRun。

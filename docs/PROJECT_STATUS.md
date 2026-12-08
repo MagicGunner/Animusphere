@@ -24,6 +24,8 @@ P3 已正式接受 K2-R3.1 Windows x64 限定内部试用版。发布源码、�
 
 P3 已签发 [K2-R3.2 长波专项](agents/K2-R3.2.md)。共用接口提交 `d887c1cdaa2caba27f63f2b7e5311bdd489e15e4` 通过 347/347 Release 回归并固定 Core/UI 本地分支。K2-R3.3 须待 R3.2 独立验收和集成基线固定后签发。
 
+K2-R3.2-INTEGRATION 已形成 Windows x64 候选，受测源 `4a6cf2e296afe11a071c18e263d6305663526608`。最终 EXE 已真实复跑 24 段原长波验收与 1 个预算状态见证，发布 25 份工程并完成程序级存储及导出校核，Release 351/351。普通内部上限 10000 mm。候选 `D:/00-Code/Animusphere-Evidence/releases/K2-R3.2-4a6cf2e-win-x64.zip`，报告 `D:/00-Code/Animusphere-Evidence/K2-R3.2/INTEGRATION-4a6cf2e-win-x64/ACCEPTANCE.md`。现有桌面锁屏，窗口交互验收 NotRun；以该项通过作为最终阶段接受和 R3.3 签发的前置。
+
 ## B 最终交付验收记录 · 生产准入待离线实证
 
 Windows x64 B 候选源码 `c10f2d15862a145c0f694b69ea7c788f6c4ab6ff` 和交接 `eaac2ac0b20640b577f1b6b241d65942c9dfca5c` 已分别以 `p3-b-win64-review-source`、`p3-b-win64-review-handoff` 冻结。交付包的 339 个文件逐项通过 SHA-256 验证，清单摘要为 `61bd2c08d93a7449d4049689b00517983e609f91f7131c4158b4c5dcd117f0eb`。
