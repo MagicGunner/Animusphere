@@ -12,6 +12,10 @@ K2-R2 Windows x64 内部试算已正式接受，受测集成提交为 `65ec263a5
 
 K2-R3 Windows x64 内部试算已交付。实机从交付 EXE 完成四工况、两种加载、曲线／三维联动，以及工程保存、完全退出和重开。受测源码为 `2753f1832a75ed20064093316366fa2e9a5c17ad`，包为 `D:/00-Code/Animusphere-Evidence/releases/K2-R3-2753f18-win-x64.zip`，证据为 `D:/00-Code/Animusphere-Evidence/K2-R3-INTEGRATION/2753f18-win-x64/ACCEPTANCE.md`。共同开工提交 `1a881a9472803f22c3de1ab5f12223af18b968e7` 的直接父提交是上述已接受 R2 源码。Core/UI 分驻独立 D 盘工作树。四工况为纯压、纯弯、压弯与拉弯，组合工况默认固定轴力，另提供同比例加载。345/345 测试与 180 根独立对照通过。干净断网 Windows 客户机、Linux x64、macOS ARM64 保持 NotRun。普通 FSM 与主轴按既定准入处理。[任务分配](NEXT_TASKS.md) · [K 任务书](agents/K.md)
 
+## K2-R3 屈曲特征曲线补充交付
+
+K2-R3 Signature Curve 补充包已通过 Windows x64 基础特征曲线验收。源码 `3f7084e186e9614775baffbe8014441d62e45689`，包 `D:/00-Code/Animusphere-Evidence/releases/K2-R3-Signature-3f7084e-win-x64.zip`，证据 `D:/00-Code/Animusphere-Evidence/K2-R3-SIGNATURE/3f7084e-win-x64/ACCEPTANCE.md`。对数扫描、最低有效正根、三种显示量、手动真实复扫与二维／三维联动已交付。固定 CUFSM 对照覆盖纯弯主扫描及四批局部复扫的 64 个实算点。
+
 ## B 最终交付验收记录 · 生产准入待离线实证
 
 Windows x64 B 候选源码 `c10f2d15862a145c0f694b69ea7c788f6c4ab6ff` 和交接 `eaac2ac0b20640b577f1b6b241d65942c9dfca5c` 已分别以 `p3-b-win64-review-source`、`p3-b-win64-review-handoff` 冻结。交付包的 339 个文件逐项通过 SHA-256 验证，清单摘要为 `61bd2c08d93a7449d4049689b00517983e609f91f7131c4158b4c5dcd117f0eb`。

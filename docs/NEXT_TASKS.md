@@ -11,6 +11,12 @@ P3 于 2026-12-08 正式签发 K2-R3，Core 和 UI 已完成独立开发。P3 �
 
 两树的 Git 共用目录均为 `D:/00-Code/Animusphere/.git`，交接时工作区均干净、HEAD 一致。[共享契约、写入白名单及验收](agents/K.md#k2-r3--纯压纯弯压弯和拉弯)。Core 负责实应力及两加载路径，UI 负责四工况交互、应力和真实结果显示。P3 统一处理共享契约、持久化、集成及 Windows x64 可运行交付。普通生产入口与主轴按既定准入处理。
 
+K2-R3 Signature Curve 补充包已通过 Windows x64 基础特征曲线验收。源码 `3f7084e186e9614775baffbe8014441d62e45689`，包 `D:/00-Code/Animusphere-Evidence/releases/K2-R3-Signature-3f7084e-win-x64.zip`，证据 `D:/00-Code/Animusphere-Evidence/K2-R3-SIGNATURE/3f7084e-win-x64/ACCEPTANCE.md`。对数扫描、最低有效正根、三种显示量、手动真实复扫与二维／三维联动已交付。固定 CUFSM 对照覆盖纯弯主扫描及四批局部复扫的 64 个实算点。
+
+## 后续待签发 · 自适应半波长扫描与模态分类
+
+自适应扫描单独安排。保留既有预算与超时策略，从实算曲线的斜率变化、候选谷值和模态变化选取加密区间。预先固定两次复扫临界值差及半波长位置区间的验收门槛，保留每次实算的原索引、状态和运行身份。半波长加密与截面网格加密单独记录。先完成纯弯第二谷位置确认，再为纯压、压弯和拉弯补充同布局覆盖。自动 L/D/G 模态分类随 [L 任务](agents/L.md) 单独核验，评估已有 cFSM 基、开口截面支持及重根簇分解。当前基础特征曲线可独立交付。
+
 ## 已接受 · K2-R2 参数化 C 型截面轴压试算
 
 Windows x64 候选包 `D:/00-Code/Animusphere-Evidence/releases/K2-R2-65ec263-win-x64.zip` 已正式接受，受测源码 `65ec263a581bede1c84802008fa114154b9e8a15`。用户人工检查反馈为“未发现影响使用的问题”。正式记录 `D:/00-Code/Animusphere-Evidence/K2-R2-INTEGRATION/65ec263-win-x64/R2-ACCEPTANCE.md`。原候选报告、历史失败工程、归档与命令记录保留。干净断网 Windows 客户机、Linux x64、macOS ARM64 为 NotRun。
