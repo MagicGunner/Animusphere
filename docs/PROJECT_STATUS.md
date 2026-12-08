@@ -8,7 +8,9 @@ K1 Windows x64 集成试用版已交付，源码 `273dc711be79668d5885cab5e45880
 
 K2-R1 Windows x64 内部验证已交付，受测集成提交为 `6f818a3c51f987cdc9f21ef0b60ac3ad63fec04a`。运行包为 `D:/00-Code/Animusphere-Evidence/releases/K2-Integration-6f818a3-win-x64.zip`，原验收证据为 `D:/00-Code/Animusphere-Evidence/K2-INTEGRATION/6f818a3-win-x64`。2026-12-08 用户反馈记录为「Windows 本机已试用，流程与交付说明一致」。既有窗口取消待补验、干净断网 Windows 客户机、Linux x64 和 macOS ARM64 NotRun 均沿用原记录。
 
-K2-R2 已从上述 R1 代码签发到共同基线 `df426b4fab5aa92f8695998e708ca51272ba62ee`。目标为 Windows x64 尖角卷边 C 型参数化轴压试算、半波长扫描及同源三维模态。R2 数值、实机及工程往返验收为 NotRun。公开普通 FSM 及主轴锁仍按既定准入处理。[任务分配](NEXT_TASKS.md) · [K 任务书](agents/K.md)
+K2-R2 Core 的 Windows x64 模块证据含 R1 的 21 个对照点、R2 的 18 个同网格对照点及 124 自由度/16 点实际扫描。UI 交接包含工程草稿与测试替身验证，并登记了含自主计算结果的工程重开缺口。最终 Windows 交付 EXE 的真实窗口与工程重开验收仍为 NotRun，待集成后签发受测 SHA 和运行包。Core 受测实现为 `4c4b9afaa247ff9a08aadbd4e7ef2d2e1ef4cd30`，证据 HEAD `8e57f2dae95d3de42184f087a2831cc05c252e97`；UI 已交付 `5f6658915fe77bf87f5a25e480e55e9ce4ac66e0`。
+
+K2-R3 纳入纯压、纯弯、压弯与拉弯，组合工况支持固定轴力（默认）和同比例加载。待 R2 正式接受及公共契约锁定后签发开发。公开普通 FSM 与主轴按既定准入处理。[任务分配](NEXT_TASKS.md) · [K 任务书](agents/K.md)
 
 ## B 最终交付验收记录 · 生产准入待离线实证
 
