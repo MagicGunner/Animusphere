@@ -1,0 +1,521 @@
+{
+  "runs": [
+    {
+      "run": "axial-20k",
+      "initial": 17,
+      "points": 17,
+      "certified": 17,
+      "firstNoncertifiedMm": null,
+      "outcomes": {
+        "CertifiedModes": 17
+      },
+      "ms": 7624,
+      "peakWorkerBytes": 74072064,
+      "peakJobBytes": 178442240,
+      "minima": [
+        {
+          "Mode": {
+            "OriginalLengthIndex": 16,
+            "OriginalModeNumber": 1
+          },
+          "Location": 2,
+          "Bracket": null
+        }
+      ]
+    },
+    {
+      "run": "axial-40k",
+      "initial": 17,
+      "points": 17,
+      "certified": 9,
+      "firstNoncertifiedMm": 29536.522918789986,
+      "outcomes": {
+        "CertifiedModes": 9,
+        "Uncertified": 8
+      },
+      "ms": 14023,
+      "peakWorkerBytes": 69939200,
+      "peakJobBytes": 171683840,
+      "minima": []
+    },
+    {
+      "run": "axial-before",
+      "initial": 3,
+      "points": 3,
+      "certified": 3,
+      "firstNoncertifiedMm": null,
+      "outcomes": {
+        "CertifiedModes": 3
+      },
+      "ms": 567,
+      "peakWorkerBytes": 65748992,
+      "peakJobBytes": 169750528,
+      "minima": [
+        {
+          "Mode": {
+            "OriginalLengthIndex": 2,
+            "OriginalModeNumber": 1
+          },
+          "Location": 2,
+          "Bracket": null
+        }
+      ]
+    },
+    {
+      "run": "axial-crossing",
+      "initial": 33,
+      "points": 33,
+      "certified": 33,
+      "firstNoncertifiedMm": null,
+      "outcomes": {
+        "CertifiedModes": 33
+      },
+      "ms": 10801,
+      "peakWorkerBytes": 74579968,
+      "peakJobBytes": 178765824,
+      "minima": [
+        {
+          "Mode": {
+            "OriginalLengthIndex": 32,
+            "OriginalModeNumber": 1
+          },
+          "Location": 2,
+          "Bracket": null
+        }
+      ]
+    },
+    {
+      "run": "axial-tail",
+      "initial": 9,
+      "points": 9,
+      "certified": 9,
+      "firstNoncertifiedMm": null,
+      "outcomes": {
+        "CertifiedModes": 9
+      },
+      "ms": 13584,
+      "peakWorkerBytes": 71303168,
+      "peakJobBytes": 172408832,
+      "minima": [
+        {
+          "Mode": {
+            "OriginalLengthIndex": 8,
+            "OriginalModeNumber": 1
+          },
+          "Location": 2,
+          "Bracket": null
+        }
+      ]
+    },
+    {
+      "run": "axial-torsion",
+      "initial": 33,
+      "points": 33,
+      "certified": 33,
+      "firstNoncertifiedMm": null,
+      "outcomes": {
+        "CertifiedModes": 33
+      },
+      "ms": 2409,
+      "peakWorkerBytes": 71012352,
+      "peakJobBytes": 175206400,
+      "minima": [
+        {
+          "Mode": {
+            "OriginalLengthIndex": 32,
+            "OriginalModeNumber": 1
+          },
+          "Location": 2,
+          "Bracket": null
+        }
+      ]
+    },
+    {
+      "run": "bending-20k",
+      "initial": 17,
+      "points": 17,
+      "certified": 17,
+      "firstNoncertifiedMm": null,
+      "outcomes": {
+        "CertifiedModes": 17
+      },
+      "ms": 7259,
+      "peakWorkerBytes": 74317824,
+      "peakJobBytes": 178638848,
+      "minima": [
+        {
+          "Mode": {
+            "OriginalLengthIndex": 16,
+            "OriginalModeNumber": 1
+          },
+          "Location": 2,
+          "Bracket": null
+        }
+      ]
+    },
+    {
+      "run": "bending-40k",
+      "initial": 17,
+      "points": 17,
+      "certified": 9,
+      "firstNoncertifiedMm": 29536.522918789986,
+      "outcomes": {
+        "CertifiedModes": 9,
+        "Uncertified": 8
+      },
+      "ms": 11005,
+      "peakWorkerBytes": 71016448,
+      "peakJobBytes": 173174784,
+      "minima": []
+    },
+    {
+      "run": "bending-baseline",
+      "initial": 25,
+      "points": 25,
+      "certified": 25,
+      "firstNoncertifiedMm": null,
+      "outcomes": {
+        "CertifiedModes": 25
+      },
+      "ms": 1834,
+      "peakWorkerBytes": 72118272,
+      "peakJobBytes": 176226304,
+      "minima": [
+        {
+          "Mode": {
+            "OriginalLengthIndex": 24,
+            "OriginalModeNumber": 1
+          },
+          "Location": 2,
+          "Bracket": null
+        }
+      ]
+    },
+    {
+      "run": "bending-before",
+      "initial": 3,
+      "points": 3,
+      "certified": 3,
+      "firstNoncertifiedMm": null,
+      "outcomes": {
+        "CertifiedModes": 3
+      },
+      "ms": 623,
+      "peakWorkerBytes": 65867776,
+      "peakJobBytes": 170004480,
+      "minima": [
+        {
+          "Mode": {
+            "OriginalLengthIndex": 2,
+            "OriginalModeNumber": 1
+          },
+          "Location": 2,
+          "Bracket": null
+        }
+      ]
+    },
+    {
+      "run": "bending-tail",
+      "initial": 9,
+      "points": 9,
+      "certified": 9,
+      "firstNoncertifiedMm": null,
+      "outcomes": {
+        "CertifiedModes": 9
+      },
+      "ms": 10467,
+      "peakWorkerBytes": 70922240,
+      "peakJobBytes": 173273088,
+      "minima": [
+        {
+          "Mode": {
+            "OriginalLengthIndex": 8,
+            "OriginalModeNumber": 1
+          },
+          "Location": 2,
+          "Bracket": null
+        }
+      ]
+    },
+    {
+      "run": "bending-valley",
+      "initial": 25,
+      "points": 29,
+      "certified": 29,
+      "firstNoncertifiedMm": null,
+      "outcomes": {
+        "CertifiedModes": 29
+      },
+      "ms": 1999,
+      "peakWorkerBytes": 71413760,
+      "peakJobBytes": 175583232,
+      "minima": [
+        {
+          "Mode": {
+            "OriginalLengthIndex": 14,
+            "OriginalModeNumber": 1
+          },
+          "Location": 0,
+          "Bracket": {
+            "LowerLengthIndex": 13,
+            "UpperLengthIndex": 15,
+            "State": 0
+          }
+        }
+      ]
+    },
+    {
+      "run": "fixed-compression-20k",
+      "initial": 17,
+      "points": 17,
+      "certified": 14,
+      "firstNoncertifiedMm": 18340.080864093423,
+      "outcomes": {
+        "CertifiedModes": 14,
+        "Uncertified": 3
+      },
+      "ms": 14227,
+      "peakWorkerBytes": 75489280,
+      "peakJobBytes": 179052544,
+      "minima": []
+    },
+    {
+      "run": "fixed-compression-40k",
+      "initial": 17,
+      "points": 17,
+      "certified": 0,
+      "firstNoncertifiedMm": 20000,
+      "outcomes": {
+        "Uncertified": 1,
+        "InitialUnstable": 8,
+        "InitialIndeterminate": 8
+      },
+      "ms": 13982,
+      "peakWorkerBytes": 70410240,
+      "peakJobBytes": 171163648,
+      "minima": []
+    },
+    {
+      "run": "fixed-compression-before",
+      "initial": 3,
+      "points": 3,
+      "certified": 3,
+      "firstNoncertifiedMm": null,
+      "outcomes": {
+        "CertifiedModes": 3
+      },
+      "ms": 722,
+      "peakWorkerBytes": 66629632,
+      "peakJobBytes": 170647552,
+      "minima": [
+        {
+          "Mode": {
+            "OriginalLengthIndex": 2,
+            "OriginalModeNumber": 1
+          },
+          "Location": 2,
+          "Bracket": null
+        }
+      ]
+    },
+    {
+      "run": "fixed-tension-20k",
+      "initial": 17,
+      "points": 17,
+      "certified": 17,
+      "firstNoncertifiedMm": null,
+      "outcomes": {
+        "CertifiedModes": 17
+      },
+      "ms": 9815,
+      "peakWorkerBytes": 77533184,
+      "peakJobBytes": 180895744,
+      "minima": [
+        {
+          "Mode": {
+            "OriginalLengthIndex": 16,
+            "OriginalModeNumber": 1
+          },
+          "Location": 2,
+          "Bracket": null
+        }
+      ]
+    },
+    {
+      "run": "fixed-tension-40k",
+      "initial": 17,
+      "points": 17,
+      "certified": 9,
+      "firstNoncertifiedMm": 29536.522918789986,
+      "outcomes": {
+        "CertifiedModes": 9,
+        "InitialIndeterminate": 8
+      },
+      "ms": 24168,
+      "peakWorkerBytes": 73527296,
+      "peakJobBytes": 174653440,
+      "minima": []
+    },
+    {
+      "run": "fixed-tension-before",
+      "initial": 3,
+      "points": 3,
+      "certified": 3,
+      "firstNoncertifiedMm": null,
+      "outcomes": {
+        "CertifiedModes": 3
+      },
+      "ms": 706,
+      "peakWorkerBytes": 67010560,
+      "peakJobBytes": 171163648,
+      "minima": [
+        {
+          "Mode": {
+            "OriginalLengthIndex": 2,
+            "OriginalModeNumber": 1
+          },
+          "Location": 2,
+          "Bracket": null
+        }
+      ]
+    },
+    {
+      "run": "prop-compression-20k",
+      "initial": 17,
+      "points": 17,
+      "certified": 17,
+      "firstNoncertifiedMm": null,
+      "outcomes": {
+        "CertifiedModes": 17
+      },
+      "ms": 8370,
+      "peakWorkerBytes": 74326016,
+      "peakJobBytes": 178679808,
+      "minima": [
+        {
+          "Mode": {
+            "OriginalLengthIndex": 16,
+            "OriginalModeNumber": 1
+          },
+          "Location": 2,
+          "Bracket": null
+        }
+      ]
+    },
+    {
+      "run": "prop-compression-40k",
+      "initial": 17,
+      "points": 17,
+      "certified": 9,
+      "firstNoncertifiedMm": 29536.522918789986,
+      "outcomes": {
+        "CertifiedModes": 9,
+        "Uncertified": 8
+      },
+      "ms": 10052,
+      "peakWorkerBytes": 71331840,
+      "peakJobBytes": 172777472,
+      "minima": []
+    },
+    {
+      "run": "prop-compression-before",
+      "initial": 3,
+      "points": 3,
+      "certified": 3,
+      "firstNoncertifiedMm": null,
+      "outcomes": {
+        "CertifiedModes": 3
+      },
+      "ms": 535,
+      "peakWorkerBytes": 65871872,
+      "peakJobBytes": 169906176,
+      "minima": [
+        {
+          "Mode": {
+            "OriginalLengthIndex": 2,
+            "OriginalModeNumber": 1
+          },
+          "Location": 2,
+          "Bracket": null
+        }
+      ]
+    },
+    {
+      "run": "prop-tension-20k",
+      "initial": 17,
+      "points": 17,
+      "certified": 17,
+      "firstNoncertifiedMm": null,
+      "outcomes": {
+        "CertifiedModes": 17
+      },
+      "ms": 6464,
+      "peakWorkerBytes": 74432512,
+      "peakJobBytes": 178708480,
+      "minima": [
+        {
+          "Mode": {
+            "OriginalLengthIndex": 16,
+            "OriginalModeNumber": 1
+          },
+          "Location": 2,
+          "Bracket": null
+        }
+      ]
+    },
+    {
+      "run": "prop-tension-40k",
+      "initial": 17,
+      "points": 17,
+      "certified": 9,
+      "firstNoncertifiedMm": 29536.522918789986,
+      "outcomes": {
+        "CertifiedModes": 9,
+        "Uncertified": 8
+      },
+      "ms": 10911,
+      "peakWorkerBytes": 72400896,
+      "peakJobBytes": 175411200,
+      "minima": []
+    },
+    {
+      "run": "prop-tension-before",
+      "initial": 3,
+      "points": 3,
+      "certified": 3,
+      "firstNoncertifiedMm": null,
+      "outcomes": {
+        "CertifiedModes": 3
+      },
+      "ms": 558,
+      "peakWorkerBytes": 66043904,
+      "peakJobBytes": 170106880,
+      "minima": [
+        {
+          "Mode": {
+            "OriginalLengthIndex": 2,
+            "OriginalModeNumber": 1
+          },
+          "Location": 2,
+          "Bracket": null
+        }
+      ]
+    }
+  ],
+  "statuses": {
+    "CertifiedModes": 300,
+    "Uncertified": 36,
+    "InitialUnstable": 8,
+    "InitialIndeterminate": 16
+  },
+  "comparedModes": 3000,
+  "maxPhysicalRelativeError": 3.39193153352757e-05,
+  "minIsolatedMac": 0.999937980526001,
+  "maxClusterAngle": 2.41698076344134e-07,
+  "maxResidual": 9.21319419177785e-12,
+  "crossingMac": [
+    0.9999979882908546,
+    0.9999988184171438
+  ],
+  "maxIndependentRootSpread": 3.29320907775667e-05
+}
