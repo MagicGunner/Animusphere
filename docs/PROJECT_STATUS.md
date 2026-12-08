@@ -4,7 +4,9 @@
 
 B Windows x64 现有主机独立交付验收通过。干净、断网 Windows x64 客户机验证本阶段排期 Deferred，执行仍为 NotRun。系统 VCRUNTIME140.dll 在干净环境上的可用性待验，B 完整生产准入尚未签署。现有 EXE、B 候选源码与交接标签、SHA-256、独立报告和证据保持冻结。G3-R 继续通过既定公共契约使用。
 
-K1 核心与 UI 已使用独立工作树签发在 `p3-k1-development-base`（`eaac2ac0b20640b577f1b6b241d65942c9dfca5c`）。先交付可运行 Windows x64 截面建模、材料及板件网格版本。K2 等 K1 实跑验收后另签，随后在隔离环境接入普通 FSM 求解、模态与工程结果。Windows x64 是当前主平台，Linux x64 和 macOS ARM64 当前 NotRun，仅影响各自验收。公开普通 FSM 和主轴锁继续等待生产签署。[任务分配](NEXT_TASKS.md) · [K 任务书](agents/K.md)
+K1 Windows x64 集成试用版已交付，源码 `273dc711be79668d5885cab5e45880b36ec0bd1d`，包及证据位于 `D:/00-Code/Animusphere-Evidence/releases/K1-Integration-273dc71-win-x64` 与 `D:/00-Code/Animusphere-Evidence/K1-INTEGRATION/273dc71-win-x64`。2026-12-08 用户反馈为“Windows 本机编辑流程试用无明显阻碍”，范围为编辑、预览和保存恢复。
+
+K2-R1 开发已签发到 `35b7a74fd2c9310b53936b38508b0263488be4f5`，目标是 Windows x64 开口尖角卷边 C 型、S–S、单半波、均匀轴压的真实组装、求解、曲线及三维模态内部验证。K2 数值和桌面验收当前为 NotRun。Linux x64 和 macOS ARM64 保持 NotRun。公开普通 FSM 和主轴锁继续等待生产签署。[任务分配](NEXT_TASKS.md) · [K 任务书](agents/K.md)
 
 ## B 最终交付验收记录 · 生产准入待离线实证
 
