@@ -5,6 +5,7 @@ param(
     [Parameter(Mandatory)][string]$Evidence,
     [string]$Revision = 'HEAD',
     [switch]$K2Integration,
+    [switch]$K2R2,
     [string]$FrozenWindowsPackage = 'D:/00-Code/Animusphere-Evidence/releases/B-Production-c10f2d1-win-x64'
 )
 $ErrorActionPreference = 'Stop'
@@ -88,7 +89,13 @@ try {
     Copy-Item -Recurse -LiteralPath 'benchmarks/fixtures/official_batchcufsm5' -Destination "$Output/benchmarks/fixtures"
     $sha | Set-Content -LiteralPath "$Output/SOURCE.txt"
     $assetManifestHash | Set-Content -LiteralPath "$Output/FROZEN-B-MANIFEST-SHA256.txt"
-    if ($K2Integration) {
+    if ($K2R2) {
+        Copy-Item -LiteralPath 'docs/tasks/K/K2Core/R2/INTEGRATION-START.md' -Destination "$Output/START.md"
+        [void][IO.Directory]::CreateDirectory("$Output/examples")
+        Copy-Item -LiteralPath 'docs/tasks/K/K2Core/R2/evidence/r2-points.csv' -Destination "$Output/examples/K2-R2-comparison.csv"
+        ("K2-R2 internal verification " + $sha.Substring(0, 7)) | Set-Content -LiteralPath "$Output/VERSION.txt"
+    }
+    elseif ($K2Integration) {
         Copy-Item -LiteralPath 'docs/tasks/K/K2Core/INTEGRATION-START.md' -Destination "$Output/START.md"
         [void][IO.Directory]::CreateDirectory("$Output/examples")
         Copy-Item -LiteralPath 'docs/tasks/K/K2Core/evidence/points.csv' -Destination "$Output/examples/K2-R1-comparison.csv"
@@ -108,10 +115,11 @@ Push-Location -LiteralPath $Output
 try {
     $exe = Join-Path $Output 'Editor/Animusphere.Desktop.exe'
     $checks = @(@('--verify-k1-core', 'k1-core'), @('--verify-product', 'desktop-reference'))
-    if ($K2Integration) {
+    if ($K2Integration -or $K2R2) {
         $checks += ,@('--verify-k2-core', 'k2-core')
         $checks += ,@('--verify-b-production', 'production-lock')
     }
+    if ($K2R2) { $checks += ,@('--verify-k2-r2-core', 'k2-r2-core') }
     foreach ($check in $checks) {
         $argv = @($check[0], ('"' + (Join-Path $Evidence $check[1]) + '"'))
         $process = Start-Process -FilePath $exe -WorkingDirectory $Output -ArgumentList $argv -Wait -PassThru -WindowStyle Hidden

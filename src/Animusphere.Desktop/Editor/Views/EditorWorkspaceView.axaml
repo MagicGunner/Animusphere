@@ -109,7 +109,7 @@
           </Border>
         </Grid>
 
-        <!-- K2-R1 Scoped Internal FSM Verification Strip (Production Lock Preserved) -->
+        <!-- K2-R2 Scoped Internal FSM Verification Strip (Production Lock Preserved) -->
         <Border Background="#111C2D" BorderBrush="#264063" BorderThickness="1" CornerRadius="4" Padding="8,5">
           <StackPanel Spacing="4">
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
@@ -200,6 +200,40 @@
                          MaxWidth="440"
                          TextTrimming="CharacterEllipsis" />
             </Grid>
+
+            <TextBlock AutomationProperties.AutomationId="K2R2ScopeCompactHintText"
+                       Text="{Binding Labels.K2R2ScopeCompactHint}"
+                       FontSize="10.5"
+                       Foreground="#94A3B8"
+                       TextWrapping="Wrap" />
+
+            <Border AutomationProperties.AutomationId="K2BarUnappliedSweepBanner"
+                    IsVisible="{Binding InternalAnalysis.HasUnappliedLogSweepSettings}"
+                    Background="#451A03"
+                    BorderBrush="#F59E0B"
+                    BorderThickness="1"
+                    CornerRadius="3"
+                    Padding="7,4">
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <TextBlock Grid.Column="0"
+                           Text="{Binding InternalAnalysis.UnappliedLogSweepNotice}"
+                           FontSize="11"
+                           Foreground="#FEF3C7"
+                           VerticalAlignment="Center"
+                           TextWrapping="Wrap" />
+                <Button Grid.Column="1"
+                        AutomationProperties.AutomationId="K2BarApplyLogSweepBtn"
+                        Content="{Binding Labels.K2ApplyLogSweepBtn}"
+                        Command="{Binding InternalAnalysis.ApplyLogSweepCommand}"
+                        Background="#92400E"
+                        Foreground="#FFFBEB"
+                        BorderBrush="#F59E0B"
+                        BorderThickness="1"
+                        FontSize="11"
+                        FontWeight="SemiBold"
+                        Padding="8,3" />
+              </Grid>
+            </Border>
 
             <ProgressBar AutomationProperties.AutomationId="K2ProgressBar"
                          IsVisible="{Binding InternalAnalysis.ShowProgressBar}"
@@ -331,6 +365,21 @@
 
                   <Border BorderBrush="Gray" BorderThickness="1" CornerRadius="4" Padding="8">
                     <TextBlock Text="{Binding Section.MeshPreviewSummary}" FontSize="11" FontWeight="Medium" TextWrapping="Wrap" />
+                  </Border>
+
+                  <!-- K2-R2 Sharp LippedChannel Supported Scope & Live Geometry Ratios -->
+                  <Border BorderBrush="#38BDF8" BorderThickness="1" CornerRadius="4" Padding="8"
+                          IsVisible="{Binding InternalAnalysis.IsLippedChannelPresetActive}">
+                    <StackPanel Spacing="4">
+                      <TextBlock Text="{Binding InternalAnalysis.R2LiveSectionParametersSummary}" FontSize="10.5" FontWeight="SemiBold" TextWrapping="Wrap" />
+                      <TextBlock Text="{Binding Labels.K2R2ScopeSectionLine}" FontSize="10.5" Opacity="0.85" TextWrapping="Wrap" />
+                      <TextBlock Text="{Binding Labels.K2R2ScopeMeshLine}" FontSize="10.5" Opacity="0.85" TextWrapping="Wrap" />
+                      <TextBlock Text="{Binding InternalAnalysis.UnitStressSyncNotice}"
+                                 IsVisible="{Binding InternalAnalysis.NeedsUnitStressSync}"
+                                 FontSize="10.5"
+                                 Foreground="#F59E0B"
+                                 TextWrapping="Wrap" />
+                    </StackPanel>
                   </Border>
                 </StackPanel>
 
@@ -625,9 +674,15 @@
                       <StackPanel Spacing="6">
                         <TextBlock Text="{Binding Labels.AnalysisSignatureHeading}" FontSize="12" FontWeight="SemiBold" />
                         <TextBlock Text="{Binding AnalysisMode.HalfWavelengthSeparationNotice}" FontSize="11" TextWrapping="Wrap" />
+                        <TextBlock AutomationProperties.AutomationId="K2HalfWavelengthMeaningText"
+                                   Text="{Binding AnalysisMode.HalfWavelengthMeaningNotice}"
+                                   FontSize="10.5"
+                                   Opacity="0.88"
+                                   TextWrapping="Wrap" />
                         <Grid ColumnDefinitions="108,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="6" RowSpacing="5">
                           <TextBlock Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Text="{Binding Labels.AnalysisHalfWavelengthUnit}" />
                           <ComboBox Grid.Row="0" Grid.Column="1"
+                                    AutomationProperties.AutomationId="K2HalfWavelengthUnitCombo"
                                     ItemsSource="{Binding AnalysisMode.AvailableLengthUnits}"
                                     SelectedItem="{Binding AnalysisMode.HalfWavelengthUnit}"
                                     HorizontalAlignment="Stretch" />
@@ -646,14 +701,65 @@
                               </MultiBinding>
                             </TextBlock.Text>
                           </TextBlock>
-                          <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding AnalysisMode.HalfWavelengthsText}" />
+                          <TextBox Grid.Row="3" Grid.Column="1"
+                                   AutomationProperties.AutomationId="K2HalfWavelengthsBox"
+                                   Text="{Binding AnalysisMode.HalfWavelengthsText}" />
                         </Grid>
-                        <WrapPanel Orientation="Horizontal">
-                          <TextBox Width="68" Text="{Binding AnalysisMode.LogSweepMinText}" Margin="0,0,4,4" />
-                          <TextBox Width="68" Text="{Binding AnalysisMode.LogSweepMaxText}" Margin="0,0,4,4" />
-                          <TextBox Width="48" Text="{Binding AnalysisMode.LogSweepPointCountText}" Margin="0,0,4,4" />
-                          <Button Content="{Binding Labels.AnalysisGenerateLogSweep}" Command="{Binding AnalysisMode.GenerateLogHalfWavelengthsCommand}" Padding="7,4" Margin="0,0,0,4" />
-                        </WrapPanel>
+
+                        <!-- Log Sweep Generator (Reuses Existing EditorDraftSnapshot Start / End / Count / Unit) -->
+                        <TextBlock Text="{Binding Labels.AnalysisLogSweep}" FontSize="11" FontWeight="SemiBold" Margin="0,2,0,0" />
+                        <Grid ColumnDefinitions="*,*,58" RowDefinitions="Auto,Auto" ColumnSpacing="5" RowSpacing="3">
+                          <TextBlock Grid.Row="0" Grid.Column="0" FontSize="10.5" Opacity="0.85" TextWrapping="Wrap">
+                            <TextBlock.Text>
+                              <MultiBinding Converter="{x:Static views:EditorFormatConverter.Instance}">
+                                <Binding Path="Labels.AnalysisLogSweepStart" />
+                                <Binding Path="AnalysisMode.HalfWavelengthUnitSymbol" />
+                              </MultiBinding>
+                            </TextBlock.Text>
+                          </TextBlock>
+                          <TextBlock Grid.Row="0" Grid.Column="1" FontSize="10.5" Opacity="0.85" TextWrapping="Wrap">
+                            <TextBlock.Text>
+                              <MultiBinding Converter="{x:Static views:EditorFormatConverter.Instance}">
+                                <Binding Path="Labels.AnalysisLogSweepEnd" />
+                                <Binding Path="AnalysisMode.HalfWavelengthUnitSymbol" />
+                              </MultiBinding>
+                            </TextBlock.Text>
+                          </TextBlock>
+                          <TextBlock Grid.Row="0" Grid.Column="2" FontSize="10.5" Opacity="0.85" Text="{Binding Labels.AnalysisLogSweepPoints}" />
+
+                          <TextBox Grid.Row="1" Grid.Column="0"
+                                   AutomationProperties.AutomationId="K2LogSweepMinBox"
+                                   Text="{Binding AnalysisMode.LogSweepMinText}" />
+                          <TextBox Grid.Row="1" Grid.Column="1"
+                                   AutomationProperties.AutomationId="K2LogSweepMaxBox"
+                                   Text="{Binding AnalysisMode.LogSweepMaxText}" />
+                          <TextBox Grid.Row="1" Grid.Column="2"
+                                   AutomationProperties.AutomationId="K2LogSweepCountBox"
+                                   Text="{Binding AnalysisMode.LogSweepPointCountText}" />
+                        </Grid>
+                        <Button AutomationProperties.AutomationId="K2GenerateLogSweepBtn"
+                                Content="{Binding Labels.AnalysisGenerateLogSweep}"
+                                Command="{Binding AnalysisMode.GenerateLogHalfWavelengthsCommand}"
+                                HorizontalAlignment="Stretch"
+                                Padding="7,4" />
+                        <TextBlock Text="{Binding AnalysisMode.ActiveHalfWavelengthSummary}" FontSize="10.5" Opacity="0.88" TextWrapping="Wrap" />
+                        <Border AutomationProperties.AutomationId="K2UnappliedSweepBanner"
+                                IsVisible="{Binding AnalysisMode.HasUnappliedLogSweepSettings}"
+                                Background="#451A03"
+                                BorderBrush="#F59E0B"
+                                BorderThickness="1"
+                                CornerRadius="4"
+                                Padding="6,4">
+                          <TextBlock Text="{Binding AnalysisMode.UnappliedLogSweepNotice}" FontSize="10.5" Foreground="#FEF3C7" TextWrapping="Wrap" />
+                        </Border>
+                        <Border IsVisible="{Binding AnalysisMode.HasLogSweepError}"
+                                Background="#450A0A"
+                                BorderBrush="#EF4444"
+                                BorderThickness="1"
+                                CornerRadius="4"
+                                Padding="6,4">
+                          <TextBlock Text="{Binding AnalysisMode.LogSweepErrorNotice}" FontSize="10.5" Foreground="#FECACA" TextWrapping="Wrap" />
+                        </Border>
                       </StackPanel>
                     </Border>
 
@@ -1047,12 +1153,48 @@
             </ScrollViewer>
           </TabItem>
 
-          <!-- Right Tab 4: K2-R1 Internal Verification Run, Diagnostics & Same-Run Points -->
+          <!-- Right Tab 4: K2-R2 Internal Verification Scope, Run, Diagnostics & Same-Run Points -->
           <TabItem Header="{Binding Labels.K2TabRunStatus}" AutomationProperties.AutomationId="K2TabRunStatus">
             <ScrollViewer Padding="8,8,10,12">
               <StackPanel Spacing="9">
                 <Border BorderBrush="DarkGoldenrod" BorderThickness="1" CornerRadius="6" Padding="8">
                   <TextBlock Text="{Binding Labels.K2ProductionLockNotice}" FontSize="11" TextWrapping="Wrap" />
+                </Border>
+
+                <Border AutomationProperties.AutomationId="K2R2ScopeCard" BorderBrush="#0EA5E9" BorderThickness="1" CornerRadius="6" Padding="8">
+                  <StackPanel Spacing="4">
+                    <TextBlock Text="{Binding Labels.K2R2ScopeHeading}" FontSize="11.5" FontWeight="Bold" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding Labels.K2R2ScopeSectionLine}" FontSize="10.5" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding Labels.K2R2ScopeMeshLine}" FontSize="10.5" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding Labels.K2R2ScopeCaseLine}" FontSize="10.5" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding Labels.K2R2ScopeSweepLine}" FontSize="10.5" TextWrapping="Wrap" />
+                    <Border BorderBrush="Gray" BorderThickness="0,1,0,0" Padding="0,4,0,0" Margin="0,2,0,0">
+                      <StackPanel Spacing="3">
+                        <TextBlock Text="{Binding InternalAnalysis.R2LiveSectionParametersSummary}" FontSize="10.5" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding InternalAnalysis.ActiveHalfWavelengthSummary}" FontSize="10.5" Opacity="0.88" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding InternalAnalysis.UnitStressSyncNotice}"
+                                   IsVisible="{Binding InternalAnalysis.NeedsUnitStressSync}"
+                                   FontSize="10.5"
+                                   Foreground="#F59E0B"
+                                   TextWrapping="Wrap" />
+                      </StackPanel>
+                    </Border>
+                    <Border IsVisible="{Binding InternalAnalysis.HasUnappliedLogSweepSettings}"
+                            Background="#451A03"
+                            BorderBrush="#F59E0B"
+                            BorderThickness="1"
+                            CornerRadius="4"
+                            Padding="6,4">
+                      <StackPanel Spacing="4">
+                        <TextBlock Text="{Binding InternalAnalysis.UnappliedLogSweepNotice}" FontSize="10.5" Foreground="#FEF3C7" TextWrapping="Wrap" />
+                        <Button Content="{Binding Labels.K2ApplyLogSweepBtn}"
+                                Command="{Binding InternalAnalysis.ApplyLogSweepCommand}"
+                                HorizontalAlignment="Left"
+                                FontSize="10.5"
+                                Padding="7,3" />
+                      </StackPanel>
+                    </Border>
+                  </StackPanel>
                 </Border>
 
                 <Border BorderBrush="#38BDF8" BorderThickness="1" CornerRadius="6" Padding="8">

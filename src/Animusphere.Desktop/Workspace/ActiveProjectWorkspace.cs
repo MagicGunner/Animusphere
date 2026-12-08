@@ -551,12 +551,8 @@ public sealed class ActiveProjectWorkspace : IActiveProjectWorkspace
                     AnalysisStage.Storage, "The saved custom section draft is invalid or uses an unsupported editor format.")]);
         }
         string? restoredDirectory = null;
-        if (RestoreReference is { } restore && loaded.LoadedResult is { } stored)
+        if (RestoreReference is { } restore && loaded.LoadedResult is { IsReadOnlyReference: true } stored)
         {
-            if (!stored.IsReadOnlyReference)
-                return new ProjectTransitionResult(ExecutionStatus.Failed, false, BuildSnapshot(),
-                    [Diagnostic.Create(WorkspaceDiagnosticCodes.TransitionFailedPreserved, DiagnosticSeverity.Error,
-                        AnalysisStage.Storage, "Stored result source is outside the supported reference scope.")]);
             var fresh = await restore(stored.Provenance, cancellationToken);
             if (!CanApplyAsyncResult(asyncToken) || !fresh.IsSuccess || fresh.Value is null)
                 return new ProjectTransitionResult(ExecutionStatus.Failed, false, BuildSnapshot(), fresh.Diagnostics);
@@ -616,10 +612,27 @@ public sealed class ActiveProjectWorkspace : IActiveProjectWorkspace
             : ProjectAccessMode.Editable;
         _invalidationReasons.Clear();
 
-        if (loaded.LoadedResult is not null)
+        bool savedResultNeedsRecompute = false;
+        if (loaded.LoadedResult is { } restoredResult)
         {
-            _activeResult = RebindDescriptorToCurrentVersion(loaded.LoadedResult, loaded.Manifest.StalenessState);
-            _resultStaleness = loaded.Manifest.StalenessState;
+            bool savedAutonomous = restoredResult.Provenance.SourceKind == ResultSourceKind.Autonomous;
+            ResultStalenessState freshness = loaded.Manifest.StalenessState;
+            if (savedAutonomous && (freshness != ResultStalenessState.Current ||
+                !InternalFsmPublication.MatchesSavedIdentity(restoredResult,
+                    _editor.ValidationSummary.FrozenSnapshot?.CanonicalInputHash, _editor.ActiveBuiltMesh?.ContentHash)))
+            {
+                savedResultNeedsRecompute = true;
+                freshness = ResultStalenessState.StaleRequiresRecompute;
+                diagnostics.Add(Diagnostic.Create(WorkspaceDiagnosticCodes.StoredAutonomousResultRequiresRecompute,
+                    DiagnosticSeverity.Warning, AnalysisStage.Storage,
+                    "The saved calculation no longer matches the restored input or result digest. Recalculate to display a current result."));
+            }
+
+            _activeResult = RebindDescriptorToCurrentVersion(restoredResult, freshness) with
+            {
+                IsRestoredFromProject = savedAutonomous
+            };
+            _resultStaleness = freshness;
             if (_activeResult.AnalysisResult is not null && !string.IsNullOrWhiteSpace(_activeResult.BoundInputHash))
             {
                 _editor.AttachResult(_activeResult.AnalysisResult, _activeResult.BoundInputHash);
@@ -629,6 +642,7 @@ public sealed class ActiveProjectWorkspace : IActiveProjectWorkspace
         {
             _activeResult = null;
             _resultStaleness = ResultStalenessState.Current;
+            _editor.ClearAttachedResult();
         }
 
         _savedBaselineInputHash = _editor.ValidationSummary.FrozenSnapshot?.CanonicalInputHash;
@@ -650,7 +664,9 @@ public sealed class ActiveProjectWorkspace : IActiveProjectWorkspace
             _ = TrySelectMode(reboundKey);
         }
 
-        NotifyWorkspaceChanged($"Opened project '{_projectName}'.");
+        NotifyWorkspaceChanged(savedResultNeedsRecompute
+            ? $"Opened project '{_projectName}'. The saved result requires recalculation."
+            : $"Opened project '{_projectName}'.");
         return new ProjectTransitionResult(ExecutionStatus.Completed, false, BuildSnapshot(), Array.AsReadOnly(diagnostics.ToArray()));
     }
 
@@ -1320,7 +1336,10 @@ public sealed class ActiveProjectWorkspace : IActiveProjectWorkspace
             resultSectionMesh: descriptor.ResultSectionMesh,
             analysisResult: descriptor.AnalysisResult,
             lengthCount: descriptor.LengthCount,
-            modeCountPerLength: descriptor.ModeCountPerLength);
+            modeCountPerLength: descriptor.ModeCountPerLength)
+        {
+            IsRestoredFromProject = descriptor.IsRestoredFromProject
+        };
     }
 
     private WorkspaceSnapshot BuildSnapshot()

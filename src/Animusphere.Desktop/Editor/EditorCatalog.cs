@@ -81,7 +81,15 @@ public static class EditorKeys
     public const string AnalysisLongitudinalTerms = "editor.analysis.longitudinal_terms";
     public const string AnalysisHalfWavelengths = "editor.analysis.half_wavelengths";
     public const string AnalysisLogSweep = "editor.analysis.log_sweep";
+    public const string AnalysisLogSweepStart = "editor.analysis.log_sweep_start";
+    public const string AnalysisLogSweepEnd = "editor.analysis.log_sweep_end";
+    public const string AnalysisLogSweepPoints = "editor.analysis.log_sweep_points";
     public const string AnalysisGenerateLogSweep = "editor.analysis.generate_log_sweep";
+    public const string AnalysisHalfWavelengthMeaning = "editor.analysis.half_wavelength_meaning";
+    public const string AnalysisUnappliedLogSweepFormat = "editor.analysis.unapplied_log_sweep_format";
+    public const string AnalysisActiveSweepListFormat = "editor.analysis.active_sweep_list_format";
+    public const string AnalysisActiveSweepKindLog = "editor.analysis.active_sweep_kind_log";
+    public const string AnalysisActiveSweepKindExplicit = "editor.analysis.active_sweep_kind_explicit";
     public const string AnalysisMemberLengthUnit = "editor.analysis.member_length_unit";
     public const string AnalysisMemberLength = "editor.analysis.member_length";
     public const string AnalysisLongitudinalTermsM = "editor.analysis.longitudinal_terms_m";
@@ -250,6 +258,7 @@ public static class EditorKeys
     public const string K2ProgressRunningFormat = "editor.k2.progress_running_format";
     public const string K2StatusIdleDefault = "editor.k2.status_idle_default";
     public const string K2StatusCompletedDefault = "editor.k2.status_completed_default";
+    public const string K2StatusRestoredSummaryFormat = "editor.k2.status_restored_summary_format";
     public const string K2StatusCompletedSummaryFormat = "editor.k2.status_completed_summary_format";
     public const string K2StatusCancelledDefault = "editor.k2.status_cancelled_default";
     public const string K2StatusFailedDefault = "editor.k2.status_failed_default";
@@ -259,6 +268,18 @@ public static class EditorKeys
     public const string K2LateResultDiscardedNotice = "editor.k2.late_result_discarded_notice";
     public const string K2IdentityEmptyFormat = "editor.k2.identity_empty_format";
     public const string K2IdentityActiveFormat = "editor.k2.identity_active_format";
+
+    // K2-R2 Parametric Scope & Sweep UX
+    public const string K2R2ScopeHeading = "editor.k2.r2_scope_heading";
+    public const string K2R2ScopeSectionLine = "editor.k2.r2_scope_section_line";
+    public const string K2R2ScopeMeshLine = "editor.k2.r2_scope_mesh_line";
+    public const string K2R2ScopeCaseLine = "editor.k2.r2_scope_case_line";
+    public const string K2R2ScopeSweepLine = "editor.k2.r2_scope_sweep_line";
+    public const string K2R2ScopeCompactHint = "editor.k2.r2_scope_compact_hint";
+    public const string K2R2LiveParamsSectionFormat = "editor.k2.r2_live_params_section_format";
+    public const string K2R2LiveParamsOtherSection = "editor.k2.r2_live_params_other_section";
+    public const string K2R2UnitStressSyncNeededFormat = "editor.k2.r2_unit_stress_sync_needed_format";
+    public const string K2ApplyLogSweepBtn = "editor.k2.apply_log_sweep_btn";
 }
 
 /// <summary>zh-CN / English resources of the input editor. English notices reuse the engineering constants verbatim.</summary>
@@ -362,7 +383,21 @@ public static class EditorCatalog
         (EditorKeys.AnalysisLongitudinalTerms, "纵向项", "Longitudinal Terms"),
         (EditorKeys.AnalysisHalfWavelengths, "半波长 a（{0}）", "Half-Wavelengths a ({0})"),
         (EditorKeys.AnalysisLogSweep, "对数扫描（a_min / a_max / N）", "Log Sweep (a_min / a_max / N)"),
+        (EditorKeys.AnalysisLogSweepStart, "起点 a_min（{0}）", "Start a_min ({0})"),
+        (EditorKeys.AnalysisLogSweepEnd, "终点 a_max（{0}）", "End a_max ({0})"),
+        (EditorKeys.AnalysisLogSweepPoints, "点数 N", "Points N"),
         (EditorKeys.AnalysisGenerateLogSweep, "生成对数扫描", "Generate Log Sweep"),
+        (EditorKeys.AnalysisHalfWavelengthMeaning,
+            "半波长 a 为纵向单个半波长度（y ∈ [0, a]，S-S，m=[1]），不是实际构件长度 L。K2-R2 内部试算支持 40–6000 mm 严格递增无重复、每次 2–16 点（对数生成含起止点，也保留合规显式序列）。",
+            "Half-wavelength a is one longitudinal half-wave (y ∈ [0, a], S-S, m=[1]), NOT physical member length L. K2-R2 internal verification supports strictly increasing unique values in 40–6000 mm, 2–16 points (log-spaced incl. endpoints or valid explicit list)."),
+        (EditorKeys.AnalysisUnappliedLogSweepFormat,
+            "扫描参数未应用（起点 {0}、终点 {1} {2}、点数 {3}）：当前列表仍为 {4} 点，请点击“生成对数扫描”更新，避免沿用旧列表。",
+            "Unapplied sweep settings (start {0}, end {1} {2}, {3} pts): active list still has {4} pt(s). Click 'Generate Log Sweep' to update and avoid running the old list."),
+        (EditorKeys.AnalysisActiveSweepListFormat,
+            "当前运行列表：{0} 点，[{1}, {2}] mm（{3}）",
+            "Active run list: {0} pt(s), [{1}, {2}] mm ({3})"),
+        (EditorKeys.AnalysisActiveSweepKindLog, "已匹配对数设置", "matches log generator"),
+        (EditorKeys.AnalysisActiveSweepKindExplicit, "显式序列", "explicit sequence"),
         (EditorKeys.AnalysisMemberLengthUnit, "构件长度单位", "Member Length Unit"),
         (EditorKeys.AnalysisMemberLength, "实际构件长度 L（{0}）", "Physical Member Length L ({0})"),
         (EditorKeys.AnalysisLongitudinalTermsM, "纵向项（m >= 1）", "Longitudinal Terms (m >= 1)"),
@@ -576,8 +611,8 @@ public static class EditorCatalog
 
         // K2-UI Scoped Internal FSM Verification
         (EditorKeys.K2BarLabel,
-            "K2-R1 内部验证",
-            "K2-R1 Internal"),
+            "K2-R2 内部试算",
+            "K2-R2 Internal"),
         (EditorKeys.K2TabRunStatus,
             "K2 计算",
             "K2 Run"),
@@ -588,11 +623,11 @@ public static class EditorCatalog
             "取消计算",
             "Cancel Run"),
         (EditorKeys.K2LoadBaseline100Btn,
-            "K2-R1 基准 t=1.00",
-            "K2-R1 Base t=1.00"),
+            "R1 示例 t=1.00",
+            "R1 Ex t=1.00"),
         (EditorKeys.K2LoadBaseline125Btn,
-            "K2-R1 变体 t=1.25",
-            "K2-R1 Var t=1.25"),
+            "R1 示例 t=1.25",
+            "R1 Ex t=1.25"),
         (EditorKeys.K2SyncUnitStressBtn,
             "同步 σref=1 MPa 轴力",
             "Sync σref=1 MPa Load"),
@@ -603,11 +638,11 @@ public static class EditorCatalog
             "查看三维模态",
             "3D Mode"),
         (EditorKeys.K2ProductionLockNotice,
-            "公开生产入口与 IFsmAnalysisService 保持锁定；此处仅调用 IInternalFsmAnalysisService 进行 K2-R1 内部验证，绝不回退参考数据。",
-            "Public production entry and IFsmAnalysisService remain locked; this panel calls IInternalFsmAnalysisService for scoped K2-R1 verification without reference fallback."),
+            "公开生产入口与 IFsmAnalysisService 保持锁定；此处仅调用 IInternalFsmAnalysisService 进行 K2-R2 限定内部试算，绝不回退参考数据。",
+            "Public production entry and IFsmAnalysisService remain locked; this panel calls IInternalFsmAnalysisService for scoped K2-R2 internal verification without reference fallback."),
         (EditorKeys.K2AdmissionHeading,
-            "1. K2-R1 域准入预览 [IInternalFsmAnalysisService.EvaluateAdmission]",
-            "1. K2-R1 Admission Preview [IInternalFsmAnalysisService.EvaluateAdmission]"),
+            "1. K2-R2 域准入预览 [IInternalFsmAnalysisService.EvaluateAdmission]",
+            "1. K2-R2 Admission Preview [IInternalFsmAnalysisService.EvaluateAdmission]"),
         (EditorKeys.K2RunProgressHeading,
             "2. 内部计算进度与同源身份",
             "2. Internal Run Progress & Provenance"),
@@ -660,11 +695,14 @@ public static class EditorCatalog
             "阶段：{0} · {1}% · {2}",
             "Stage: {0} · {1}% · {2}"),
         (EditorKeys.K2StatusIdleDefault,
-            "等待运行 K2-R1 内部验证。",
-            "Ready to run K2-R1 internal verification."),
+            "等待运行 K2-R2 内部试算。",
+            "Ready to run K2-R2 internal verification."),
         (EditorKeys.K2StatusCompletedDefault,
             "K2 内部验证计算完成（Autonomous）。",
             "K2 internal verification completed (Autonomous)."),
+        (EditorKeys.K2StatusRestoredSummaryFormat,
+            "已恢复保存的计算结果：{0} 个半波长点，{1} 个含有效正根。重开未触发计算。",
+            "Restored saved results: {0} half-wavelength points, {1} with valid roots. Reopening did not run the solver."),
         (EditorKeys.K2StatusCompletedSummaryFormat,
             "已完成（Autonomous）：共 {0} 个长度点，{1} 个含有效正根；已绑定同源曲线与三维模态。",
             "Completed (Autonomous): {0} length point(s), {1} with valid positive roots; bound to Curve & 3D Mode."),
@@ -691,7 +729,39 @@ public static class EditorCatalog
             "No bound Autonomous result | Late results discarded: {0} (workspace total: {1})"),
         (EditorKeys.K2IdentityActiveFormat,
             "后端：{0} | 输入：{1} | 网格：{2} | 摘要：{3} | 用时：{4} | 迟到丢弃：{5}/{6}",
-            "Backend: {0} | Input: {1} | Mesh: {2} | Digest: {3} | Elapsed: {4} | Late dropped: {5}/{6}"));
+            "Backend: {0} | Input: {1} | Mesh: {2} | Digest: {3} | Elapsed: {4} | Late dropped: {5}/{6}"),
+
+        // K2-R2 Parametric Scope & Sweep UX
+        (EditorKeys.K2R2ScopeHeading,
+            "0. K2-R2 内部试算支持范围与半波长说明",
+            "0. K2-R2 Supported Scope & Half-Wavelength Meaning"),
+        (EditorKeys.K2R2ScopeSectionLine,
+            "截面：尖角等翼缘等卷边 LippedChannel（R=0），H=100–180、B=50–100、D=12–25（翼缘外表面至卷边自由端）、t=0.80–2.00 mm，B/H=0.30–0.85、D/B=0.12–0.35（含端点）；中线 Hm=H−t、Bm=B−t、Dm=D−t/2。",
+            "Section: sharp equal-flange/lip LippedChannel (R=0), H=100–180, B=50–100, D=12–25 (outer flange face to lip tip), t=0.80–2.00 mm, B/H=0.30–0.85, D/B=0.12–0.35 (inclusive); midline Hm=H−t, Bm=B−t, Dm=D−t/2."),
+        (EditorKeys.K2R2ScopeMeshLine,
+            "网格：每块直板等分 n=3–6（5 块板，共 5n 条带、5n+1 节点，全节点 U/V/W/R 自由，单纵向项 ≤124 自由度，圆角细分 0）。",
+            "Mesh: straight subdivisions n=3–6 per plate (5 plates, 5n strips, 5n+1 nodes, all U/V/W/R free, ≤124 DOFs for m=[1], corner subdivisions = 0)."),
+        (EditorKeys.K2R2ScopeCaseLine,
+            "工况：S-S、m=[1]；钢材 E=210000 MPa、ν=0.30、推导 G；形心均匀轴压 σref=1 MPa（Nref=A×1 MPa，Mx=Mz=0）；λ 无量纲，Ncr=λ·Nref。",
+            "Case: S-S, m=[1]; steel E=210000 MPa, ν=0.30, derived G; uniform centroidal axial compression σref=1 MPa (Nref=A×1 MPa, Mx=Mz=0); λ dimensionless, Ncr=λ·Nref."),
+        (EditorKeys.K2R2ScopeSweepLine,
+            "扫描：半波长 a 为纵向一个半波（y ∈ [0, a]，mm，非构件实长 L），40–6000 mm 严格递增无重复、每次 2–16 点（对数生成含起止点，也保留合规显式序列）；默认请求 10 根并保留完整边界簇。",
+            "Sweep: half-wavelength a = one longitudinal half-wave (y ∈ [0, a], mm, not member length L), strictly increasing unique in 40–6000 mm, 2–16 pts (log incl. endpoints or valid explicit list); default k=10 with full boundary clusters."),
+        (EditorKeys.K2R2ScopeCompactHint,
+            "K2-R2 范围：尖角 LippedChannel（H 100–180 / B 50–100 / D 12–25 / t 0.80–2.00 mm，B/H 0.30–0.85，D/B 0.12–0.35，n=3–6，R=0）· S-S m=[1] · 半波长 a 40–6000 mm（2–16 点，非构件实长 L）",
+            "K2-R2 Scope: Sharp LippedChannel (H 100–180 / B 50–100 / D 12–25 / t 0.80–2.00 mm, B/H 0.30–0.85, D/B 0.12–0.35, n=3–6, R=0) · S-S m=[1] · Half-wave a 40–6000 mm (2–16 pts, not member L)"),
+        (EditorKeys.K2R2LiveParamsSectionFormat,
+            "当前几何：H/B/D/t = {0}/{1}/{2}/{3} mm · B/H = {4} · D/B = {5} · 中线 Hm/Bm/Dm = {6}/{7}/{8} mm · 网格 n={9}（{10} 条带 / {11} 节点 / {12} DOF，R={13} mm）",
+            "Current geometry: H/B/D/t = {0}/{1}/{2}/{3} mm · B/H = {4} · D/B = {5} · midline Hm/Bm/Dm = {6}/{7}/{8} mm · mesh n={9} ({10} strips / {11} nodes / {12} DOFs, R={13} mm)"),
+        (EditorKeys.K2R2LiveParamsOtherSection,
+            "当前截面不是 LippedChannel 预设（其余工况保留 K1 编辑能力，K2-R2 准入将提示 K2.NotSupported）。",
+            "Current section is not a LippedChannel preset (K1 editing remains available; K2-R2 admission will report K2.NotSupported)."),
+        (EditorKeys.K2R2UnitStressSyncNeededFormat,
+            "荷载提示：当前形心荷载与 σref=1 MPa（Nref = A = {0} N，Mx=Mz=0）不一致，可点击“同步 σref=1 MPa 轴力”。",
+            "Load hint: current centroidal load differs from σref=1 MPa (Nref = A = {0} N, Mx=Mz=0); click 'Sync σref=1 MPa Load'."),
+        (EditorKeys.K2ApplyLogSweepBtn,
+            "生成对数扫描",
+            "Generate Sweep"));
 
     public static IEnumerable<string> AllKeys => typeof(EditorKeys)
         .GetFields(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static)

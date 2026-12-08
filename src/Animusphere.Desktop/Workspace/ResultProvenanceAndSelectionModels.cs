@@ -277,6 +277,7 @@ public sealed record WorkspaceResultDescriptor
     public int? LengthCount { get; }
     public int? ModeCountPerLength { get; }
 
+    public bool IsRestoredFromProject { get; init; }
     public bool IsReadOnlyReference => Provenance.IsReadOnlyReference;
 }
 

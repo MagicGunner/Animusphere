@@ -129,7 +129,11 @@ public sealed class EditorLabels : INotifyPropertyChanged, IDisposable
     public string AnalysisLongitudinalTerms => Text(EditorKeys.AnalysisLongitudinalTerms);
     public string AnalysisHalfWavelengths => Text(EditorKeys.AnalysisHalfWavelengths);
     public string AnalysisLogSweep => Text(EditorKeys.AnalysisLogSweep);
+    public string AnalysisLogSweepStart => Text(EditorKeys.AnalysisLogSweepStart);
+    public string AnalysisLogSweepEnd => Text(EditorKeys.AnalysisLogSweepEnd);
+    public string AnalysisLogSweepPoints => Text(EditorKeys.AnalysisLogSweepPoints);
     public string AnalysisGenerateLogSweep => Text(EditorKeys.AnalysisGenerateLogSweep);
+    public string AnalysisHalfWavelengthMeaning => Text(EditorKeys.AnalysisHalfWavelengthMeaning);
     public string AnalysisMemberLengthUnit => Text(EditorKeys.AnalysisMemberLengthUnit);
     public string AnalysisMemberLength => Text(EditorKeys.AnalysisMemberLength);
     public string AnalysisLongitudinalTermsM => Text(EditorKeys.AnalysisLongitudinalTermsM);
@@ -223,4 +227,11 @@ public sealed class EditorLabels : INotifyPropertyChanged, IDisposable
     public string K2SameRunPointsHint => Text(EditorKeys.K2SameRunPointsHint);
     public string K2NoRunDiagnostics => Text(EditorKeys.K2NoRunDiagnostics);
     public string K2NoSameRunPoints => Text(EditorKeys.K2NoSameRunPoints);
+    public string K2R2ScopeHeading => Text(EditorKeys.K2R2ScopeHeading);
+    public string K2R2ScopeSectionLine => Text(EditorKeys.K2R2ScopeSectionLine);
+    public string K2R2ScopeMeshLine => Text(EditorKeys.K2R2ScopeMeshLine);
+    public string K2R2ScopeCaseLine => Text(EditorKeys.K2R2ScopeCaseLine);
+    public string K2R2ScopeSweepLine => Text(EditorKeys.K2R2ScopeSweepLine);
+    public string K2R2ScopeCompactHint => Text(EditorKeys.K2R2ScopeCompactHint);
+    public string K2ApplyLogSweepBtn => Text(EditorKeys.K2ApplyLogSweepBtn);
 }

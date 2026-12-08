@@ -184,7 +184,7 @@ public static class CurveCatalog
         (CurveKeys.LengthKindMemberLength, "构件实长", "Physical member length"),
 
         (CurveKeys.BannerSynthetic, "合成数据 — 仅用于开发演示，不是工程结果", "SYNTHETIC — development demonstration data, not an engineering result"),
-        (CurveKeys.BannerAutonomous, "K2-R1 自主求解结果（内部验证 · 未分类 · 生产主入口保持锁定）", "K2-R1 Autonomous Result (Internal Verification · Unclassified · Public Production Entry Locked)"),
+        (CurveKeys.BannerAutonomous, "K2 自主求解结果（内部试算 · 未分类 · 生产主入口保持锁定）", "K2 Autonomous Result (Internal Verification · Unclassified · Public Production Entry Locked)"),
         (CurveKeys.BannerUnclassified, "未分类：本视图不对任何点作局部/畸变/整体归类，也不为极小点贴模态标签。", "Unclassified: this view assigns no local / distortional / global class to any point and puts no mode label on minima."),
         (CurveKeys.BannerSolverLocked, "求解器已锁定：Alpha-2 不运行分析，仅显示已附加且可追溯的结果。", "Solver locked: Alpha-2 runs no analysis and only shows an attached, traceable result."),
         (CurveKeys.BannerSolverLockedCode, "锁定码：{0}", "Lock code: {0}"),

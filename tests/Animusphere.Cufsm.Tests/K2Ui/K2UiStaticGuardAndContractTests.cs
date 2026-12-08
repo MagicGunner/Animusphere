@@ -245,6 +245,192 @@ public sealed class K2UiStaticGuardAndContractTests
         Assert.True(mode.RawEigenvector.Span.SequenceEqual(rawCopy));
     }
 
+    [Fact]
+    public void K2R2UiSources_ReuseExistingDraftFieldsShowScopeAndGuardUnappliedSweepSettings()
+    {
+        string repoRoot = LocateRepositoryRoot();
+        string desktopRoot = Path.Combine(repoRoot, "src", "Animusphere.Desktop");
+        string editorRoot = Path.Combine(desktopRoot, "Editor");
+
+        // 1. Existing EditorDraftSnapshot fields cover start, end, point count, list, and unit
+        string draftSource = File.ReadAllText(Path.Combine(desktopRoot, "Workspace", "EditorDraftSnapshot.cs"));
+        Assert.Contains("LengthDisplayUnit HalfWavelengthUnit", draftSource, StringComparison.Ordinal);
+        Assert.Contains("string HalfWavelengthsText", draftSource, StringComparison.Ordinal);
+        Assert.Contains("string LogSweepMinText", draftSource, StringComparison.Ordinal);
+        Assert.Contains("string LogSweepMaxText", draftSource, StringComparison.Ordinal);
+        Assert.Contains("string LogSweepPointCountText", draftSource, StringComparison.Ordinal);
+
+        // 2. AnalysisModeEditorViewModel guards unapplied sweep generator edits and explains half-wavelength meaning
+        string analysisModeSource = File.ReadAllText(Path.Combine(editorRoot, "AnalysisModeEditorViewModel.cs"));
+        Assert.Contains("HasUnappliedLogSweepSettings", analysisModeSource, StringComparison.Ordinal);
+        Assert.Contains("DoesLogSweepMatchActiveList", analysisModeSource, StringComparison.Ordinal);
+        Assert.Contains("UnappliedLogSweepNotice", analysisModeSource, StringComparison.Ordinal);
+        Assert.Contains("ApplyExplicitHalfWavelengthListMm", analysisModeSource, StringComparison.Ordinal);
+        Assert.Contains("HalfWavelengthMeaningNotice", analysisModeSource, StringComparison.Ordinal);
+
+        // 3. K2 coordinator exposes R2 scope telemetry, preserves R1 examples, and validates length-index alignment
+        string k2VmSource = File.ReadAllText(Path.Combine(editorRoot, "K2InternalAnalysisViewModel.cs"));
+        Assert.Contains("ApplyK2R1BaselinePreset", k2VmSource, StringComparison.Ordinal);
+        Assert.Contains("HasUnappliedLogSweepSettings", k2VmSource, StringComparison.Ordinal);
+        Assert.Contains("R2LiveSectionParametersSummary", k2VmSource, StringComparison.Ordinal);
+        Assert.Contains("NeedsUnitStressSync", k2VmSource, StringComparison.Ordinal);
+        Assert.Contains("ApplyLogSweepCommand", k2VmSource, StringComparison.Ordinal);
+        Assert.Contains("submittedInput.SignatureSweep", k2VmSource, StringComparison.Ordinal);
+
+        // 4. XAML binds R2 scope card, half-wavelength meaning, labeled sweep fields, and unapplied warning banners
+        string editorXaml = File.ReadAllText(Path.Combine(editorRoot, "Views", "EditorWorkspaceView.axaml"));
+        string[] requiredR2Tokens =
+        [
+            "K2R2ScopeCompactHintText",
+            "K2R2ScopeCard",
+            "K2HalfWavelengthMeaningText",
+            "K2HalfWavelengthUnitCombo",
+            "K2HalfWavelengthsBox",
+            "K2LogSweepMinBox",
+            "K2LogSweepMaxBox",
+            "K2LogSweepCountBox",
+            "K2GenerateLogSweepBtn",
+            "K2UnappliedSweepBanner",
+            "K2BarUnappliedSweepBanner",
+            "K2BarApplyLogSweepBtn"
+        ];
+        foreach (string token in requiredR2Tokens)
+        {
+            Assert.Contains(token, editorXaml, StringComparison.Ordinal);
+        }
+    }
+
+    [Fact]
+    public void K2R2ParametricLippedChannel_BoundsMidlineSubdivisionsAndSixteenPointSweepContracts()
+    {
+        MaterialDefinition steel = MaterialDefinition.CreateDefaultSteel("steel-k2-r2");
+
+        // R2 lower and upper reference envelope geometries with n = 3, 4, 6
+        (double H, double B, double D, double T, int N)[] cases =
+        [
+            (100.0, 60.0, 12.0, 0.80, 3),
+            (100.0, 60.0, 12.0, 0.80, 4),
+            (180.0, 95.0, 25.0, 2.00, 6)
+        ];
+
+        var hashes = new HashSet<string>(StringComparer.Ordinal);
+        SectionMesh? maxMesh = null;
+        SectionPropertiesResult? maxProps = null;
+
+        foreach ((double h, double b, double d, double t, int n) in cases)
+        {
+            SectionDefinition def = SectionDefinition.FromPreset(
+                $"k2-r2-{h:F0}x{b:F0}x{d:F0}-t{t:F2}-n{n}",
+                $"K2-R2 {h:F0}x{b:F0}x{d:F0} t={t:F2} n={n}",
+                new LippedChannelSectionParameters(
+                    outerDepthMm: h,
+                    outerFlangeWidthMm: b,
+                    outerLipLengthMm: d,
+                    thicknessMm: t,
+                    materialId: steel.Id,
+                    outerCornerRadiusMm: 0.0,
+                    straightSubdivisions: n,
+                    cornerSubdivisions: 0));
+
+            OperationResult<SectionMesh> meshRes = SectionMeshBuilder.BuildMesh(def);
+            Assert.True(meshRes.IsSuccess && meshRes.Value is not null);
+            SectionMesh mesh = meshRes.Value!;
+
+            Assert.Equal(SectionTopologyKind.Open, mesh.TopologyKind);
+            Assert.Equal(5 * n, mesh.Strips.Count);
+            Assert.Equal((5 * n) + 1, mesh.Nodes.Count);
+            Assert.True(mesh.Nodes.Count * 4 <= 124);
+            Assert.All(mesh.Nodes, node => Assert.Equal(NodeDofFlags.AllFree, node.DofFlags));
+            Assert.True(hashes.Add(mesh.ContentHash!));
+
+            // Verify K1/K2-R2 midline rule: Hm = H - t, Bm = B - t, Dm = D - t/2
+            double actualHm = mesh.Nodes.Max(nd => nd.ZMm) - mesh.Nodes.Min(nd => nd.ZMm);
+            double actualBm = mesh.Nodes.Max(nd => nd.XMm) - mesh.Nodes.Min(nd => nd.XMm);
+            Assert.InRange(Math.Abs(actualHm - (h - t)), 0.0, 1e-9);
+            Assert.InRange(Math.Abs(actualBm - (b - t)), 0.0, 1e-9);
+
+            OperationResult<SectionPropertiesResult> propsRes = SectionPropertiesCalculator.ComputeProperties(mesh);
+            Assert.True(propsRes.IsSuccess && propsRes.Value is not null);
+
+            LoadingDefinition load = LoadingDefinition.FromCentroidalResultants(
+                $"k2-r2-load-{n}",
+                CentroidalLoadingInput.FromGeometricAxes(propsRes.Value!.AreaMm2, 0.0, 0.0),
+                "K2-R2 uniform 1 MPa test");
+            OperationResult<ReferenceStressResult> stressRes = ReferenceStressBuilder.BuildReferenceStress(mesh, load, propsRes.Value);
+            Assert.True(stressRes.IsSuccess && stressRes.Value is not null);
+            foreach (NodalStressEntry entry in stressRes.Value!.NodalStresses)
+            {
+                Assert.InRange(Math.Abs(entry.LongitudinalStressMpa - 1.0), 0.0, 1e-9);
+            }
+
+            if (n == 6)
+            {
+                maxMesh = mesh;
+                maxProps = propsRes.Value;
+            }
+        }
+
+        // Verify 16-point log sweep [40, 6000] mm with max R2 mesh (31 nodes, 124 DOFs) and ModeShapeSampler immutability
+        Assert.NotNull(maxMesh);
+        Assert.NotNull(maxProps);
+
+        double[] sweep16 = new double[16];
+        double logMin = Math.Log10(40.0);
+        double logMax = Math.Log10(6000.0);
+        for (int i = 0; i < 16; i++)
+        {
+            sweep16[i] = i == 0 ? 40.0 : i == 15 ? 6000.0 : Math.Pow(10.0, logMin + ((logMax - logMin) * i / 15.0));
+            if (i > 0)
+            {
+                Assert.True(sweep16[i] > sweep16[i - 1]);
+            }
+        }
+
+        LoadingDefinition maxLoad = LoadingDefinition.FromCentroidalResultants(
+            "k2-r2-max-load",
+            CentroidalLoadingInput.FromGeometricAxes(maxProps!.AreaMm2, 0.0, 0.0),
+            "K2-R2 max mesh test");
+        AnalysisInput maxInput = AnalysisInput.CreateSignatureSweep(
+            "K2-R2-180x95x25-T200-N6",
+            CaseOriginKind.Derived,
+            steel,
+            maxMesh!,
+            maxLoad,
+            new SignatureSweepSpecification(sweep16));
+        Assert.Equal(16, maxInput.SignatureSweep!.HalfWavelengthsMm.Count);
+
+        DofMap dofMap = DofMap.Create(maxMesh!.Nodes.Select(nd => nd.Id).ToArray(), [1]);
+        Assert.Equal(124, dofMap.TotalDofCount);
+        double[] rawVec = Enumerable.Range(0, dofMap.TotalDofCount).Select(i => Math.Cos((i + 1) * 0.23)).ToArray();
+        double[] rawCopy = rawVec.ToArray();
+
+        var mode = new BucklingMode(
+            modeIndex: 1,
+            loadFactorLambda: 218.5,
+            criticalAxialForceN: 218.5 * maxProps.AreaMm2,
+            criticalMomentXMxNmm: 0.0,
+            criticalMomentZMzNmm: 0.0,
+            rawEigenvector: rawVec,
+            dofMap: dofMap,
+            normalizationRule: ModeNormalizationRule.MaxAbsoluteComponentUnit,
+            preNormalizationScale: 1.0,
+            normalizedResidual: 3.4e-11,
+            clusterId: 1,
+            classification: ModeClassificationResult.CreateUnclassified("K2-R2 internal verification"));
+
+        SampledModeMesh sampled = ModeShapeSampler.SampleMode(new ModeSamplingRequest(
+            caseId: maxInput.CaseId,
+            mesh: maxMesh,
+            mode: mode,
+            lengthKind: LengthParameterKind.HalfWavelength,
+            lengthMm: 950.0,
+            endCondition: EndConditionKind.SimplySupported));
+        Assert.True(sampled.IsValid);
+        Assert.Equal(950.0, sampled.LengthMm);
+        Assert.Equal(LengthParameterKind.HalfWavelength, sampled.LengthKind);
+        Assert.True(mode.RawEigenvector.Span.SequenceEqual(rawCopy));
+    }
+
     private static SectionMesh BuildK2R1LippedChannelMesh(double thicknessMm, string materialId)
     {
         SectionDefinition def = SectionDefinition.FromPreset(
