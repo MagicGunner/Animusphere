@@ -44,15 +44,15 @@ internal static class K2R3IntegrationCheck
         var curves = services.GetRequiredService<CurveWorkspaceViewModel>();
         Require(service is InternalFsmAnalysisService and IInternalFsmLoadingPreviewService &&
             production is LockedFsmAnalysisService, "Product registrations");
-        editor.SwitchToOpenPresetCommand.Execute(null);
-        editor.Section.SelectedPreset = PresetSectionKind.LippedChannel;
-        editor.Section.PrimaryHeightOrSideText = "100";
-        editor.Section.SecondaryWidthText = "60";
-        editor.Section.LipLengthText = "12";
-        editor.Section.ThicknessText = "0.8";
-        editor.Section.CornerRadiusText = "0";
-        editor.Section.StraightSubdivisionsText = "3";
-        editor.AnalysisMode.SelectedAnalysisType = AnalysisType.SignatureCurve;
+        K2R3SignatureCheck.ConfigurePreset(editor);
+        editor.AnalysisMode.LogSweepMinText = "40";
+        editor.AnalysisMode.LogSweepMaxText = "6000";
+        editor.AnalysisMode.LogSweepPointCountText = "16";
+        editor.AnalysisMode.GenerateLogHalfWavelengths();
+        editor.CaseId = "K2-R3-Signature";
+        var signatureSample = workspace.SaveProjectAsync(Path.Combine(output, "K2-R3-Signature.animusphere"),
+            overwriteExisting: false).GetAwaiter().GetResult();
+        Require(signatureSample.IsSuccess, "Save signature-curve sample");
         editor.AnalysisMode.HalfWavelengthsText = "40, 375";
         load.UseK2LoadCaseMode = true;
         load.ForceUnit = ForceDisplayUnit.Newton;

@@ -33,12 +33,13 @@ public static class PlotHitTester
         ISet<int> hiddenModes,
         Point screen,
         double radiusPx = 10,
-        CurveVerticalAxisKind verticalAxis = CurveVerticalAxisKind.LoadFactor)
+        CurveVerticalAxisKind verticalAxis = CurveVerticalAxisKind.LoadFactor,
+        bool signatureOnly = false)
     {
         PlotHit? best = null;
-        foreach (CurveSeries series in dataset.Series)
+        foreach (CurveSeries series in dataset.PlotSeries(signatureOnly))
         {
-            if (hiddenModes.Contains(series.OriginalModeNumber))
+            if (!series.IsSignature && hiddenModes.Contains(series.OriginalModeNumber))
             {
                 continue;
             }
@@ -64,7 +65,7 @@ public static class PlotHitTester
                 }
                 else
                 {
-                    if (!PlotView.IsPlottable(layout.View.XScale, sample.LengthMm))
+                    if (sample.IsValid || !PlotView.IsPlottable(layout.View.XScale, sample.LengthMm))
                     {
                         continue;
                     }

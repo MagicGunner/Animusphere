@@ -135,7 +135,7 @@ public sealed class CurvePlotControl : Control
     {
         _hoverPoint = position;
         _hover = ViewModel?.Dataset is { } ds
-            ? PlotHitTester.Find(ComputeLayout(Bounds.Size), ds, ViewModel.HiddenModes, position, verticalAxis: ViewModel.ActiveVerticalAxis)
+            ? PlotHitTester.Find(ComputeLayout(Bounds.Size), ds, ViewModel.HiddenModes, position, verticalAxis: ViewModel.ActiveVerticalAxis, signatureOnly: ViewModel.SignatureOnly)
             : null;
         InvalidateVisual();
     }
@@ -169,7 +169,7 @@ public sealed class CurvePlotControl : Control
         var rows = new Dictionary<int, int>();
         if (ViewModel?.Dataset is { } ds)
         {
-            foreach (CurveSeries s in ds.Series)
+            foreach (CurveSeries s in ds.PlotSeries(ViewModel?.SignatureOnly == true))
             {
                 if (s.Samples.Any(p => !p.IsValid))
                 {
@@ -283,7 +283,7 @@ public sealed class CurvePlotControl : Control
         }
 
         _hoverPoint = pos;
-        PlotHit? hit = vm.Dataset is { } ds ? PlotHitTester.Find(layout, ds, vm.HiddenModes, pos, verticalAxis: vm.ActiveVerticalAxis) : null;
+        PlotHit? hit = vm.Dataset is { } ds ? PlotHitTester.Find(layout, ds, vm.HiddenModes, pos, verticalAxis: vm.ActiveVerticalAxis, signatureOnly: vm.SignatureOnly) : null;
         if (!Equals(hit, _hover))
         {
             _hover = hit;
@@ -307,7 +307,7 @@ public sealed class CurvePlotControl : Control
             return;
         }
 
-        PlotHit? hit = PlotHitTester.Find(ComputeLayout(Bounds.Size), ds, vm.HiddenModes, e.GetPosition(this), verticalAxis: vm.ActiveVerticalAxis);
+        PlotHit? hit = PlotHitTester.Find(ComputeLayout(Bounds.Size), ds, vm.HiddenModes, e.GetPosition(this), verticalAxis: vm.ActiveVerticalAxis, signatureOnly: vm.SignatureOnly);
         if (hit is not null)
         {
             vm.TrySelect(hit.Sample);
@@ -456,9 +456,9 @@ public sealed class CurvePlotControl : Control
     private static void DrawSeries(DrawingContext ctx, PlotLayout layout, CurveWorkspaceViewModel vm, CurveDataset ds)
     {
         int? selectedMode = vm.SelectedSample?.OriginalModeNumber;
-        foreach (CurveSeries s in ds.Series)
+        foreach (CurveSeries s in ds.PlotSeries(vm.SignatureOnly))
         {
-            if (vm.HiddenModes.Contains(s.OriginalModeNumber))
+            if (!s.IsSignature && vm.HiddenModes.Contains(s.OriginalModeNumber))
             {
                 continue;
             }
@@ -517,7 +517,7 @@ public sealed class CurvePlotControl : Control
         var pen = new Pen(Brushes.DarkOrange, 2);
         foreach (CurveLocalMinimum m in vm.LocalMinima)
         {
-            if (vm.HiddenModes.Contains(m.OriginalModeNumber)
+            if ((!vm.SignatureOnly && vm.HiddenModes.Contains(m.OriginalModeNumber))
                 || !PlotView.IsPlottable(layout.View.XScale, m.LengthMm)
                 || !PlotView.IsPlottable(layout.View.YScale, m.LoadFactor))
             {
@@ -530,7 +530,8 @@ public sealed class CurvePlotControl : Control
 
     private static void DrawSelection(DrawingContext ctx, PlotLayout layout, CurveWorkspaceViewModel vm)
     {
-        if (vm.SelectedSample is not { } sel || !TryScreen(layout, sel, vm.ActiveVerticalAxis, out Point at))
+        if (vm.SelectedSample is not { } sel || (vm.SignatureOnly && vm.Dataset!.SignatureSeries.Count > 0 &&
+            !vm.Dataset.SignatureSeries[0].Samples.Contains(sel)) || !TryScreen(layout, sel, vm.ActiveVerticalAxis, out Point at))
         {
             return;
         }
@@ -553,7 +554,7 @@ public sealed class CurvePlotControl : Control
         ctx.DrawRectangle(new SolidColorBrush(Color.Parse("#F4F4F4")), new Pen(Brushes.Gray, 1), strip);
         using (ctx.PushClip(strip))
         {
-            foreach (CurveSeries s in ds.Series)
+            foreach (CurveSeries s in ds.PlotSeries(vm.SignatureOnly))
             {
                 if (!layout.StripRowByMode.ContainsKey(s.OriginalModeNumber))
                 {
@@ -561,9 +562,9 @@ public sealed class CurvePlotControl : Control
                 }
 
                 double y = layout.StripY(s.OriginalModeNumber);
-                FormattedText tag = MakeText("M" + s.OriginalModeNumber, 9, new SolidColorBrush(ColorForMode(s.OriginalModeNumber)), bold: true);
+                FormattedText tag = MakeText(s.IsSignature ? "λ1" : "M" + s.OriginalModeNumber, 9, new SolidColorBrush(ColorForMode(s.OriginalModeNumber)), bold: true);
                 ctx.DrawText(tag, new Point(strip.X + 2, y - tag.Height / 2));
-                if (vm.HiddenModes.Contains(s.OriginalModeNumber))
+                if (!s.IsSignature && vm.HiddenModes.Contains(s.OriginalModeNumber))
                 {
                     continue;
                 }
@@ -616,15 +617,16 @@ public sealed class CurvePlotControl : Control
         double y = layout.PlotRect.Top;
         DrawText(ctx, labels.Text(CurveKeys.LegendHeading), 10, Brushes.DimGray, new Point(x, y - 2));
         y += 16;
-        foreach (CurveSeries s in ds.Series)
+        foreach (CurveSeries s in ds.PlotSeries(vm.SignatureOnly))
         {
-            bool hidden = vm.HiddenModes.Contains(s.OriginalModeNumber);
+            bool hidden = !s.IsSignature && vm.HiddenModes.Contains(s.OriginalModeNumber);
             Color c = ColorForMode(s.OriginalModeNumber);
             var brush = new SolidColorBrush(hidden ? Color.Parse("#BBBBBB") : c);
             ctx.DrawLine(new Pen(brush, 2.5), new Point(x, y + 8), new Point(x + 24, y + 8));
             ctx.DrawEllipse(brush, null, new Point(x + 12, y + 8), 3, 3);
-            DrawText(ctx, labels.Format(CurveKeys.LegendMode, s.OriginalModeNumber), 12, hidden ? Brushes.LightGray : Brushes.Black, new Point(x + 30, y), strike: hidden);
-            _legendHits.Add((new Rect(x - 2, y - 1, 120, 18), s.OriginalModeNumber));
+            DrawText(ctx, s.IsSignature ? labels.SignatureOnly : labels.Format(CurveKeys.LegendMode, s.OriginalModeNumber), 12, hidden ? Brushes.LightGray : Brushes.Black, new Point(x + 30, y), strike: hidden);
+            if (!s.IsSignature)
+                _legendHits.Add((new Rect(x - 2, y - 1, 120, 18), s.OriginalModeNumber));
             y += 20;
         }
 
@@ -678,6 +680,9 @@ public sealed class CurvePlotControl : Control
                     : string.Empty;
             text += "\n" + labels.Format(CurveKeys.TooltipCriticalMoment, mcrMag.ToString("G6", CultureInfo.InvariantCulture), signedM);
         }
+
+        if (p.CriticalCompressiveStressMpa is { } stress)
+            text += "\n" + labels.PlotStress + " = " + stress.ToString("G6", CultureInfo.InvariantCulture);
 
         text += "\n" + labels.Format(CurveKeys.TooltipStatus, labels.SampleStatusName(p))
             + "\n" + cluster;

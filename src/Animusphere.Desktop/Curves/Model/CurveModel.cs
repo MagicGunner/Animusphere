@@ -15,12 +15,13 @@ public enum CurveSampleStatus
 /// <summary>
 /// Plotted vertical-axis quantity for buckling curves.
 /// Bending and combined bending K2-R3 runs default to <see cref="CriticalMomentMagnitudeKnm"/> (<c>|Mcr|</c>),
-/// while pure compression and legacy reference datasets default to <see cref="LoadFactor"/> (<c>λ</c>).
+/// while pure compression defaults to <see cref="CriticalCompressiveStressMpa"/> and legacy reference datasets to <see cref="LoadFactor"/> (<c>λ</c>).
 /// </summary>
 public enum CurveVerticalAxisKind
 {
     LoadFactor = 0,
-    CriticalMomentMagnitudeKnm = 1
+    CriticalMomentMagnitudeKnm = 1,
+    CriticalCompressiveStressMpa = 2
 }
 
 /// <summary>
@@ -41,7 +42,8 @@ public sealed record CurveSample
         double? criticalAxialForceN = null,
         double? criticalMomentXMxNmm = null,
         double? criticalMomentZMzNmm = null,
-        double? criticalMomentMagnitudeKnm = null)
+        double? criticalMomentMagnitudeKnm = null,
+        double? criticalCompressiveStressMpa = null)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(originalLengthIndex);
         ArgumentOutOfRangeException.ThrowIfLessThan(originalModeNumber, 1);
@@ -66,6 +68,8 @@ public sealed record CurveSample
         CriticalAxialForceN = criticalAxialForceN is { } n && double.IsFinite(n) ? n : null;
         CriticalMomentXMxNmm = criticalMomentXMxNmm is { } mx && double.IsFinite(mx) ? mx : null;
         CriticalMomentZMzNmm = criticalMomentZMzNmm is { } mz && double.IsFinite(mz) ? mz : null;
+        CriticalCompressiveStressMpa = criticalCompressiveStressMpa is > 0 &&
+            double.IsFinite(criticalCompressiveStressMpa.Value) ? criticalCompressiveStressMpa : null;
         CriticalMomentMagnitudeKnm = criticalMomentMagnitudeKnm is { } mm && double.IsFinite(mm) && mm > 0.0 ? mm : null;
     }
 
@@ -81,11 +85,13 @@ public sealed record CurveSample
     public double? CriticalMomentXMxNmm { get; }
     public double? CriticalMomentZMzNmm { get; }
     public double? CriticalMomentMagnitudeKnm { get; }
+    public double? CriticalCompressiveStressMpa { get; }
     public bool IsValid => Status == CurveSampleStatus.Valid;
 
     public double? GetPlottedY(CurveVerticalAxisKind axisKind) => axisKind switch
     {
         CurveVerticalAxisKind.CriticalMomentMagnitudeKnm => CriticalMomentMagnitudeKnm,
+        CurveVerticalAxisKind.CriticalCompressiveStressMpa => CriticalCompressiveStressMpa,
         _ => LoadFactor
     };
 }
@@ -94,20 +100,25 @@ public sealed record CurveSample
 public sealed class CurveSeries
 {
     public CurveSeries(int originalModeNumber, IReadOnlyList<CurveSample> samples)
+        : this(originalModeNumber, samples, isSignature: false) { }
+
+    internal CurveSeries(int originalModeNumber, IReadOnlyList<CurveSample> samples, bool isSignature)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(originalModeNumber, 1);
         ArgumentNullException.ThrowIfNull(samples);
-        if (samples.Any(s => s.OriginalModeNumber != originalModeNumber))
+        if (!isSignature && samples.Any(s => s.OriginalModeNumber != originalModeNumber))
         {
             throw new ArgumentException("All samples of a series must share its original mode number.", nameof(samples));
         }
 
         OriginalModeNumber = originalModeNumber;
+        IsSignature = isSignature;
         Samples = Array.AsReadOnly(samples.OrderBy(s => s.OriginalLengthIndex).ToArray());
     }
 
     public int OriginalModeNumber { get; }
     public IReadOnlyList<CurveSample> Samples { get; }
+    internal bool IsSignature { get; }
 }
 
 /// <summary>
@@ -151,6 +162,14 @@ public sealed class CurveDataset
         Provenance = provenance;
         ClassificationNotice = classificationNotice;
         Series = Array.AsReadOnly(series.OrderBy(s => s.OriginalModeNumber).ToArray());
+        SignatureSeries = identity.SourceKind == ResultSourceKind.Autonomous &&
+            identity.LengthKind == LengthParameterKind.HalfWavelength && Series.Count > 0
+            ? [new CurveSeries(1, Series.SelectMany(s => s.Samples)
+                .GroupBy(s => s.OriginalLengthIndex)
+                .Select(points => points.Where(p => p.IsValid)
+                    .OrderBy(p => p.LoadFactor).ThenBy(p => p.OriginalModeNumber).FirstOrDefault()
+                    ?? points.First()).ToArray(), isSignature: true)]
+            : [];
         DefaultVerticalAxis = defaultVerticalAxis;
         IsFixedAxialPath = isFixedAxialPath;
         FixedAxialForceN = fixedAxialForceN;
@@ -165,6 +184,9 @@ public sealed class CurveDataset
     public IReadOnlyList<CurveSeries> Series { get; }
     public CurveVerticalAxisKind DefaultVerticalAxis { get; }
     public bool SupportsCriticalMomentAxis { get; }
+    public IReadOnlyList<CurveSeries> SignatureSeries { get; }
+    public IReadOnlyList<CurveSeries> PlotSeries(bool signatureOnly) =>
+        signatureOnly && SignatureSeries.Count > 0 ? SignatureSeries : Series;
     public bool IsFixedAxialPath { get; }
     public double? FixedAxialForceN { get; }
 
@@ -181,11 +203,11 @@ public sealed class CurveDataset
     public (double XMin, double XMax, double YMin, double YMax)? ValidBounds() => ValidBounds(DefaultVerticalAxis);
 
     /// <summary>Bounds of valid samples only on the requested vertical axis; null when none exists.</summary>
-    public (double XMin, double XMax, double YMin, double YMax)? ValidBounds(CurveVerticalAxisKind axisKind)
+    public (double XMin, double XMax, double YMin, double YMax)? ValidBounds(CurveVerticalAxisKind axisKind, bool signatureOnly = false)
     {
         double xMin = double.MaxValue, xMax = double.MinValue, yMin = double.MaxValue, yMax = double.MinValue;
         bool any = false;
-        foreach (CurveSample sample in Series.SelectMany(s => s.Samples).Where(s => s.IsValid))
+        foreach (CurveSample sample in PlotSeries(signatureOnly).SelectMany(s => s.Samples).Where(s => s.IsValid))
         {
             if (sample.GetPlottedY(axisKind) is not { } y || !double.IsFinite(y) || y <= 0.0)
             {
@@ -197,6 +219,13 @@ public sealed class CurveDataset
             xMax = Math.Max(xMax, sample.LengthMm);
             yMin = Math.Min(yMin, y);
             yMax = Math.Max(yMax, y);
+        }
+
+        if (any && signatureOnly && SignatureSeries.Count > 0)
+        {
+            var lengths = SignatureSeries[0].Samples;
+            xMin = lengths.Min(s => s.LengthMm);
+            xMax = lengths.Max(s => s.LengthMm);
         }
 
         return any ? (xMin, xMax, yMin, yMax) : null;

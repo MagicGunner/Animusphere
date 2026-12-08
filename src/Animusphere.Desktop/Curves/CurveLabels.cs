@@ -58,6 +58,9 @@ public sealed class CurveLabels : INotifyPropertyChanged, IDisposable
     public string LogY => Text(CurveKeys.ToolbarLogY);
     public string ShowMarkers => Text(CurveKeys.ToolbarShowMarkers);
     public string ShowMinima => Text(CurveKeys.ToolbarShowMinima);
+    public string SignatureOnly => Text(CurveKeys.SignatureOnly);
+    public string PlotStress => Text(CurveKeys.AxisCriticalStress);
+    public string PlotLoadFactor => "λ";
     public string PlotMoment => Text(CurveKeys.ToolbarPlotMoment);
     public string ExportCsv => Text(CurveKeys.ToolbarExportCsv);
     public string ExportJson => Text(CurveKeys.ToolbarExportJson);
@@ -77,9 +80,12 @@ public sealed class CurveLabels : INotifyPropertyChanged, IDisposable
     public string K2LengthPointsHeading => Text(CurveKeys.K2LengthPointsHeading);
     public string K2PointDiagnosticsHeading => Text(CurveKeys.K2PointDiagnosticsHeading);
 
-    public string VerticalAxisTitle(CurveVerticalAxisKind axisKind) => Text(axisKind == CurveVerticalAxisKind.CriticalMomentMagnitudeKnm
-        ? CurveKeys.AxisCriticalMomentMag
-        : CurveKeys.AxisLoadFactor);
+    public string VerticalAxisTitle(CurveVerticalAxisKind axisKind) => Text(axisKind switch
+    {
+        CurveVerticalAxisKind.CriticalMomentMagnitudeKnm => CurveKeys.AxisCriticalMomentMag,
+        CurveVerticalAxisKind.CriticalCompressiveStressMpa => CurveKeys.AxisCriticalStress,
+        _ => CurveKeys.AxisLoadFactor
+    });
 
     public string AxisTitle(LengthParameterKind kind) => Text(kind == LengthParameterKind.HalfWavelength
         ? CurveKeys.AxisHalfWavelength

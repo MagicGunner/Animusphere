@@ -83,7 +83,7 @@ public static class CurveDatasetBuilder
         }
 
         int skippedPoints = 0;
-        bool anyValidMomentMagnitude = false;
+
         for (int i = 0; i < result.Points.Count; i++)
         {
             LengthAnalysisPointResult point = result.Points[i];
@@ -97,11 +97,7 @@ public static class CurveDatasetBuilder
             for (int m = 1; m <= modeCount; m++)
             {
                 BucklingMode? mode = point.Modes.FirstOrDefault(x => x.ModeIndex == m);
-                CurveSample sample = CreateSample(i, m, point, mode, executionFailed, pointHasError, notConverged);
-                if (sample.IsValid && sample.CriticalMomentMagnitudeKnm is { } mag && mag > 0.0)
-                {
-                    anyValidMomentMagnitude = true;
-                }
+                CurveSample sample = CreateSample(i, m, point, mode, executionFailed, pointHasError, notConverged, result);
 
                 samplesByMode[m].Add(sample);
             }
@@ -112,12 +108,14 @@ public static class CurveDatasetBuilder
             .Select(kv => new CurveSeries(kv.Key, kv.Value))
             .ToArray();
 
-        CurveVerticalAxisKind defaultAxis =
-            descriptor.Provenance.SourceKind == ResultSourceKind.Autonomous &&
-            loadContext.HasBendingMoment &&
-            anyValidMomentMagnitude
-                ? CurveVerticalAxisKind.CriticalMomentMagnitudeKnm
-                : CurveVerticalAxisKind.LoadFactor;
+        CurveVerticalAxisKind defaultAxis = CurveVerticalAxisKind.LoadFactor;
+        if (descriptor.Provenance.SourceKind == ResultSourceKind.Autonomous)
+        {
+            if (loadContext.HasBendingMoment && series.Any(s => s.Samples.Any(p => p.CriticalMomentMagnitudeKnm is not null)))
+                defaultAxis = CurveVerticalAxisKind.CriticalMomentMagnitudeKnm;
+            else if (loadContext.IsPureCompression && series.Any(s => s.Samples.Any(p => p.CriticalCompressiveStressMpa is not null)))
+                defaultAxis = CurveVerticalAxisKind.CriticalCompressiveStressMpa;
+        }
 
         var identity = new CurveDatasetIdentity(
             descriptor.Provenance.SourceKind,
@@ -161,7 +159,8 @@ public static class CurveDatasetBuilder
         BucklingMode? mode,
         bool executionFailed,
         bool pointHasError,
-        bool notConverged)
+        bool notConverged,
+        AnalysisResult result)
     {
         FsmBucklingPointStatus? pointStatus = point.BucklingStatus;
         string? pointDiagText = point.Diagnostics.Count > 0
@@ -269,7 +268,9 @@ public static class CurveDatasetBuilder
             criticalAxialForceN: mode.CriticalAxialForceN,
             criticalMomentXMxNmm: mode.CriticalMomentXMxNmm,
             criticalMomentZMzNmm: mode.CriticalMomentZMzNmm,
-            criticalMomentMagnitudeKnm: momentMagOpt);
+            criticalMomentMagnitudeKnm: momentMagOpt,
+            criticalCompressiveStressMpa: K2StressSummaryHelper.ComputeCriticalTotalStress(
+                result.FixedStress, result.ReferenceStress, lambda)?.MaxStressMpa);
     }
 
     private static string? BuildNoPlottableDetail(AnalysisResult result)

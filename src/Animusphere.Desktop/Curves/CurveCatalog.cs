@@ -49,6 +49,9 @@ public static class CurveKeys
     public const string ToolbarLogY = "curves.toolbar.log_y";
     public const string ToolbarShowMarkers = "curves.toolbar.show_markers";
     public const string ToolbarShowMinima = "curves.toolbar.show_minima";
+    public const string SignatureOnly = "curves.toolbar.signature_only";
+    public const string SignatureSweepSummary = "curves.signature.sweep_summary";
+    public const string AxisCriticalStress = "curves.axis.critical_compressive_stress";
     public const string ToolbarPlotMoment = "curves.toolbar.plot_moment";
     public const string ToolbarExportCsv = "curves.toolbar.export_csv";
     public const string ToolbarExportJson = "curves.toolbar.export_json";
@@ -133,7 +136,7 @@ public static class CurveCatalog
         (CurveKeys.ViewHint, "滚轮缩放（Shift 仅 Y，Ctrl 仅 X）· 拖动平移 · 双击重置 · 点击有效点选择", "Wheel zoom (Shift = Y only, Ctrl = X only) · drag to pan · double-click to reset · click a valid point to select"),
         (CurveKeys.PlotNoDataset, "没有可绘制的曲线", "Nothing to plot"),
 
-        (CurveKeys.AxisHalfWavelength, "半波长 a (mm)", "Half-wavelength a (mm)"),
+        (CurveKeys.AxisHalfWavelength, "屈曲半波长 a (mm)", "Buckling Half-wavelength (mm)"),
         (CurveKeys.AxisMemberLength, "构件长度 L (mm)", "Member length L (mm)"),
         (CurveKeys.AxisLoadFactor, "荷载因子 λ（无量纲）", "Load factor λ (dimensionless)"),
         (CurveKeys.AxisCriticalMomentMag, "临界弯矩幅值 |Mcr| (kN·m)", "Critical moment |Mcr| (kN·m)"),
@@ -173,6 +176,9 @@ public static class CurveCatalog
         (CurveKeys.ToolbarLogY, "Y 轴对数", "Log Y"),
         (CurveKeys.ToolbarShowMarkers, "显示数据点", "Show markers"),
         (CurveKeys.ToolbarShowMinima, "显示局部极小点", "Show local minima"),
+        (CurveKeys.SignatureOnly, "最低有效正根", "Lowest valid root"),
+        (CurveKeys.SignatureSweepSummary, "半波长 {0}–{1} mm · {2} 个实算长度点 · {3}", "Half-wavelength {0}–{1} mm · {2} solved lengths · {3}"),
+        (CurveKeys.AxisCriticalStress, "临界压应力 (MPa)", "Buckling Stress (MPa)"),
         (CurveKeys.ToolbarPlotMoment, "纵轴 |Mcr| (kN·m)", "Y-Axis |Mcr| (kN·m)"),
         (CurveKeys.ToolbarExportCsv, "导出 CSV", "Export CSV"),
         (CurveKeys.ToolbarExportJson, "导出 JSON", "Export JSON"),

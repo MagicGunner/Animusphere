@@ -262,7 +262,12 @@ public sealed partial class Mode3DWorkspaceView : UserControl
     }
 
     private void OnPresetIsometric(object? sender, RoutedEventArgs e) => Viewport3D.ApplyCameraPreset(ModeCameraPreset.Isometric);
-    private void OnPresetFront(object? sender, RoutedEventArgs e) => Viewport3D.ApplyCameraPreset(ModeCameraPreset.FrontSection);
+    private void OnPresetFront(object? sender, RoutedEventArgs e)
+    {
+        if (_viewModel is not null)
+            _viewModel.SelectedProjectionOption = _viewModel.ProjectionOptions.Single(o => o.Value == ModeProjectionKind.Orthographic);
+        Viewport3D.ApplyCameraPreset(ModeCameraPreset.FrontSection);
+    }
     private void OnPresetSide(object? sender, RoutedEventArgs e) => Viewport3D.ApplyCameraPreset(ModeCameraPreset.SideElevation);
     private void OnPresetTop(object? sender, RoutedEventArgs e) => Viewport3D.ApplyCameraPreset(ModeCameraPreset.TopPlan);
     private void OnPresetCloseEnd(object? sender, RoutedEventArgs e) => Viewport3D.ApplyCameraPreset(ModeCameraPreset.CloseEndView);

@@ -89,6 +89,7 @@ public sealed class CurveWorkspaceViewModel : INotifyPropertyChanged, IDisposabl
     private IReadOnlyList<CurveEigenpairOption> _governingLengthPoints = [];
     private IReadOnlyList<CurvePointStatusRow> _pointStatusItems = [];
     private CurveVerticalAxisKind _activeVerticalAxis = CurveVerticalAxisKind.LoadFactor;
+    private bool _signatureOnly;
     private bool _logX = true;
     private bool _logY;
     private bool _showMarkers = true;
@@ -184,28 +185,76 @@ public sealed class CurveWorkspaceViewModel : INotifyPropertyChanged, IDisposabl
 
     public CurveVerticalAxisKind ActiveVerticalAxis => _activeVerticalAxis;
 
-    public bool CanToggleVerticalAxis => _build.IsReady && _build.Dataset?.SupportsCriticalMomentAxis == true;
+    public bool CanShowSignature => _build.Dataset?.SignatureSeries.Count > 0;
+
+    public string SignatureSweepSummary
+    {
+        get
+        {
+            if (!CanShowSignature || _build.Dataset!.SignatureSeries[0].Samples is not { Count: > 0 } lengths)
+                return string.Empty;
+            string rangeScale = Labels.Text(LogX ? CurveKeys.AxisLog : CurveKeys.AxisLinear);
+            return Labels.Format(CurveKeys.SignatureSweepSummary,
+                lengths.Min(s => s.LengthMm).ToString("G6", CultureInfo.InvariantCulture),
+                lengths.Max(s => s.LengthMm).ToString("G6", CultureInfo.InvariantCulture), lengths.Count, rangeScale);
+        }
+    }
+
+    public bool SignatureOnly
+    {
+        get => _signatureOnly;
+        set
+        {
+            if (_signatureOnly == value)
+                return;
+            _signatureOnly = value;
+            RefreshCurveAxes();
+            NotifyAll();
+        }
+    }
+
+    private bool SupportsAxis(CurveVerticalAxisKind axis) =>
+        _build.Dataset?.ValidBounds(axis, SignatureOnly) is not null;
+
+    public bool CanPlotCriticalStress => SupportsAxis(CurveVerticalAxisKind.CriticalCompressiveStressMpa);
+
+    public bool PlotCriticalStressAxis
+    {
+        get => ActiveVerticalAxis == CurveVerticalAxisKind.CriticalCompressiveStressMpa;
+        set { if (value) SetVerticalAxis(CurveVerticalAxisKind.CriticalCompressiveStressMpa); }
+    }
+
+    public bool PlotLoadFactorAxis
+    {
+        get => ActiveVerticalAxis == CurveVerticalAxisKind.LoadFactor;
+        set { if (value) SetVerticalAxis(CurveVerticalAxisKind.LoadFactor); }
+    }
+
+    public bool CanToggleVerticalAxis => SupportsAxis(CurveVerticalAxisKind.CriticalMomentMagnitudeKnm);
 
     public bool PlotCriticalMomentAxis
     {
         get => _activeVerticalAxis == CurveVerticalAxisKind.CriticalMomentMagnitudeKnm;
-        set
-        {
-            CurveVerticalAxisKind target = value && (_build.Dataset?.SupportsCriticalMomentAxis == true)
-                ? CurveVerticalAxisKind.CriticalMomentMagnitudeKnm
-                : CurveVerticalAxisKind.LoadFactor;
-            if (_activeVerticalAxis != target)
-            {
-                _activeVerticalAxis = target;
-                if (_build.Dataset is { } ds)
-                {
-                    _minima = CurveLocalMinimumFinder.Find(ds, _activeVerticalAxis);
-                    FitToData();
-                }
+        set { if (value) SetVerticalAxis(CurveVerticalAxisKind.CriticalMomentMagnitudeKnm); }
+    }
 
-                NotifyAll();
-            }
-        }
+    private void SetVerticalAxis(CurveVerticalAxisKind axis)
+    {
+        if (_activeVerticalAxis == axis || !SupportsAxis(axis))
+            return;
+        _activeVerticalAxis = axis;
+        RefreshCurveAxes();
+        NotifyAll();
+    }
+
+    private void RefreshCurveAxes()
+    {
+        if (_build.Dataset is not { } dataset)
+            return;
+        if (!SupportsAxis(_activeVerticalAxis))
+            _activeVerticalAxis = CurveVerticalAxisKind.LoadFactor;
+        _minima = CurveLocalMinimumFinder.Find(dataset, _activeVerticalAxis, SignatureOnly);
+        FitToData();
     }
 
     public IReadOnlyList<CurvePointStatusRow> PointStatusItems => _pointStatusItems;
@@ -621,12 +670,15 @@ public sealed class CurveWorkspaceViewModel : INotifyPropertyChanged, IDisposabl
         {
             // New result: only now do zoom/pan, vertical axis default, hidden series and local selection restart.
             _identity = identity;
+            _signatureOnly = CanShowSignature;
             _activeVerticalAxis = build.Dataset!.DefaultVerticalAxis;
+            if (!SupportsAxis(_activeVerticalAxis))
+                _activeVerticalAxis = CurveVerticalAxisKind.LoadFactor;
             _hiddenModes.Clear();
             FitToData();
         }
 
-        _minima = CurveLocalMinimumFinder.Find(build.Dataset!, _activeVerticalAxis);
+        _minima = CurveLocalMinimumFinder.Find(build.Dataset!, _activeVerticalAxis, SignatureOnly);
         RebuildPointStatusItems();
         SyncSelectionFromAccessor();
     }
@@ -684,8 +736,8 @@ public sealed class CurveWorkspaceViewModel : INotifyPropertyChanged, IDisposabl
 
             BucklingMode? governing = pt.Modes
                 .Where(m => K2StressSummaryHelper.IsModeSelectable(pt, m))
-                .OrderBy(m => m.ModeIndex == 1 ? 0 : 1)
-                .ThenBy(m => m.LoadFactorLambda)
+                .OrderBy(m => m.LoadFactorLambda)
+                .ThenBy(m => m.ModeIndex)
                 .FirstOrDefault();
 
             if (governing is null)
@@ -866,7 +918,7 @@ public sealed class CurveWorkspaceViewModel : INotifyPropertyChanged, IDisposabl
 
         _logX = logX;
         _logY = logY;
-        if (_build.Dataset?.ValidBounds(_activeVerticalAxis) is { } bounds)
+        if (_build.Dataset?.ValidBounds(_activeVerticalAxis, SignatureOnly) is { } bounds)
         {
             _view.Rescale(logX ? AxisScale.Log : AxisScale.Linear, logY ? AxisScale.Log : AxisScale.Linear, bounds);
         }
@@ -876,7 +928,7 @@ public sealed class CurveWorkspaceViewModel : INotifyPropertyChanged, IDisposabl
 
     private void FitToData()
     {
-        if (_build.Dataset?.ValidBounds(_activeVerticalAxis) is { } b)
+        if (_build.Dataset?.ValidBounds(_activeVerticalAxis, SignatureOnly) is { } b)
         {
             _view.Fit(_logX ? AxisScale.Log : AxisScale.Linear, _logY ? AxisScale.Log : AxisScale.Linear, b.XMin, b.XMax, b.YMin, b.YMax);
         }

@@ -10,6 +10,7 @@
       <StackPanel Grid.Row="0" Spacing="1">
         <TextBlock Text="{Binding Labels.Title}" FontSize="18" FontWeight="SemiBold" />
         <TextBlock Text="{Binding Labels.Hint}" FontSize="12" Opacity="0.75" TextWrapping="Wrap" />
+        <TextBlock Text="{Binding SignatureSweepSummary}" IsVisible="{Binding CanShowSignature}" FontSize="12" TextWrapping="Wrap" />
       </StackPanel>
 
       <StackPanel Grid.Row="1" Spacing="4">
@@ -49,7 +50,10 @@
         <CheckBox Content="{Binding Labels.LogY}" IsChecked="{Binding LogY}" IsEnabled="{Binding CanSelect}" Margin="0,0,8,4" />
         <CheckBox Content="{Binding Labels.ShowMarkers}" IsChecked="{Binding ShowMarkers}" IsEnabled="{Binding CanSelect}" Margin="0,0,8,4" />
         <CheckBox Content="{Binding Labels.ShowMinima}" IsChecked="{Binding ShowMinima}" IsEnabled="{Binding CanSelect}" Margin="0,0,8,4" />
-        <CheckBox AutomationProperties.AutomationId="CurvesPlotMomentCheck" Content="{Binding Labels.PlotMoment}" IsChecked="{Binding PlotCriticalMomentAxis}" IsVisible="{Binding CanToggleVerticalAxis}" Margin="0,0,12,4" />
+        <CheckBox Content="{Binding Labels.SignatureOnly}" IsChecked="{Binding SignatureOnly}" IsVisible="{Binding CanShowSignature}" Margin="0,0,8,4" />
+        <RadioButton GroupName="CurveVerticalAxis" Content="{Binding Labels.PlotLoadFactor}" IsChecked="{Binding PlotLoadFactorAxis}" IsEnabled="{Binding CanSelect}" Margin="0,0,8,4" />
+        <RadioButton GroupName="CurveVerticalAxis" Content="{Binding Labels.PlotStress}" IsChecked="{Binding PlotCriticalStressAxis}" IsVisible="{Binding CanPlotCriticalStress}" Margin="0,0,8,4" />
+        <RadioButton GroupName="CurveVerticalAxis" AutomationProperties.AutomationId="CurvesPlotMomentCheck" Content="{Binding Labels.PlotMoment}" IsChecked="{Binding PlotCriticalMomentAxis}" IsVisible="{Binding CanToggleVerticalAxis}" Margin="0,0,12,4" />
         <Button x:Name="ExportCsvButton" Content="{Binding Labels.ExportCsv}" Margin="0,0,6,4" IsEnabled="{Binding CanExport}" />
         <Button x:Name="ExportJsonButton" Content="{Binding Labels.ExportJson}" Margin="0,0,6,4" IsEnabled="{Binding CanExport}" />
         <Button x:Name="ExportPngButton" Content="{Binding Labels.ExportPng}" Margin="0,0,0,4" IsEnabled="{Binding CanExport}" />

@@ -20,6 +20,8 @@ public static class Program
             return RunStartupSmokeTest();
         }
 
+        if (args is ["--verify-k2-r3-signature", var signatureReference, var signatureEvidence])
+            return K2R3SignatureCheck.Run(signatureReference, signatureEvidence);
         if (args is ["--verify-k2-r3-integration", var r3Evidence])
             return K2R3IntegrationCheck.Run(r3Evidence);
         if (args is ["--verify-k2-r2-core", var r2Evidence])
