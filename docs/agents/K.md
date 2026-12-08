@@ -110,6 +110,23 @@ K1 必须从打包 EXE 实际操作开口预设、闭口预设、自定义输入
 - **Antigravity UI** 持有 `Editor/`、`Curves/`、`Modes/` 与 UI 验收。固定方式默认，仅压弯/拉弯出现方式选择；按工况显示字段、符号和单位。
 - **P3 总控** 持有公共契约、摘要/持久化边界、共享接线、生产锁和最终集成。R2 接受后先提交共用接口，再从同一完整 SHA 为两个任务签独立 D 盘工作树。完成每批范围的真实 Windows 操作、签署与可运行包，登记受测 SHA、启动及试算步骤。更密扫描、自适应加密、其他平台、规范承载、非线性及全量 CUFSM 覆盖另行安排。
 
+### 共同开发契约 · 2026-12-08
+
+- 已接受 R2 源码为 `65ec263a581bede1c84802008fa114154b9e8a15`。本次共享提交直接派生于该源码。两个开发任务先核对各自分支、共同签发 SHA 和干净状态。正式登记见 P3 [NEXT_TASKS](../NEXT_TASKS.md)。
+- `FsmLoadingRequest` 通过同一内部服务的 `IInternalFsmLoadingPreviewService.PrepareLoading(SectionMesh, FsmLoadingRequest)` 生成 `FsmLoadingPreview`。Core 在原 `InternalFsmAnalysisService` 上实现该接口，UI 从已注入的内部服务获取预览能力；总控审查接线。预览使用当前编辑器冻结的实际网格，返回规范化可变载荷、固定 N0 及按真实网格节点 ID 对齐的两份应力。网格、加载输入或单位换算后的物理值改变时，重新准备；预览过程不启动 Worker 或发布结果。
+- 请求使用 `FsmLoadCase`、`FsmLoadingPath` 和形心几何 `CoordinateAxis.SectionHorizontalX` / `SectionVerticalZ`。纯压为 `Proportional`、轴空、方向 0、两载荷字段空，由 Core 用 A×1 MPa。纯弯为 `Proportional`、轴必选、方向 +1/−1、两载荷字段空，由 Core 提供归一化 Mref。固定轴弯为 `FixedAxialForce`、输入带符号 `AxialForceN`，参考弯矩幅值留空；同比例轴弯同时输入带符号参考轴力及正的 `ReferenceMomentMagnitudeNmm`，弯矩符号由方向唯一确定。独立验收可构造固定 N0=0 的有效矩阵对，与纯弯核对。首版输入参考 N/M 表示同比例加载比值。
+- 使用预览的 `VariableLoading` 和 `FixedAxialForceN` 构造 `AnalysisInput.CreateSignatureSweep`，同一固定值也传入 `EditorInputFingerprint.Compute`。`null` 为单独放大现有参考荷载；`0` 是固定轴力路径的零预载，两者摘要不同。弯曲轴、方向及参考 N/M 进入可变载荷的规范化摘要；纯压旧摘要保持兼容。Core 接收冻结输入后复核归一化载荷和摘要。
+- `AnalysisResult.ReferenceStress` 为可变部分，`FixedStress` 在固定模式总是存在且含实际 N0，其它模式为空。以点的 `BucklingStatus` 区分 `CertifiedModes`、`InitialCritical`、`InitialUnstable`、`InitialIndeterminate`、`NoPositiveRoot`、`Uncertified`，旧结果缺字段时沿用原语义。记录点诊断并保持原下标和整簇。只有经认证的点带模式。整次失败、取消、超时及实际资源拒绝走既有执行状态，禁止从失败中发布可用曲线。全扫描无可用模式时呈现分点诊断，无可选曲线或三维模式。
+- P3 扩展工程持久化与摘要：`EditorDraftSnapshot` 保存 UI 的加载选择与有效输入，旧工程缺字段时走既有 R2 路径；固定 N0 按 N 保存。结果持久化覆盖固定和可变应力、逐点状态、带符号临界 N/M 及运行身份，保留对旧 R2 保存结果的摘要验证。UI 向 P3 提供草稿采集和恢复所需的属性、默认值及验证说明；集成前的测试替身仅限测试。
+
+| 任务 | 写入白名单 |
+| --- | --- |
+| K2-R3-Core · Codex | `src/Animusphere.Cufsm/Analysis/`、`Loading/`，`src/Animusphere.Desktop/Bootstrap/InternalFsmAnalysisService.cs`、`K2CertifiedPoint.cs`、新增 `K2R3*.cs`，`tests/Animusphere.Cufsm.Tests/K2Core/`、`docs/tasks/K/K2Core/R3/`。 |
+| K2-R3-UI · Antigravity | `src/Animusphere.Desktop/Editor/`（已签发的 `EditorInputFingerprint.cs` 由 P3 持有）、`Curves/`、`Modes/`，`tests/Animusphere.Cufsm.Tests/K2Ui/`、`docs/tasks/K/K2Ui/R3/`。 |
+| P3 总控 | 共同契约、摘要、`Workspace/`、`Storage/`、组合根及交付接线。冻结 G3-R、原始基准、ABI、项目文件和包锁遵循仓库保护规则。 |
+
+每项分别本地提交。交接带完整代码 SHA、真实运行命令、退出码、证据及文件清单。数值覆盖未通过的工况保持受限。总控验收从 Windows x64 交付目录启动，覆盖四工况、两条加载路径、应力预览、曲线／三维、取消和输入失效、保存重开。
+
 ## K1 可复制启动指令
 
 先阅读总控树 `D:/00-Code/Animusphere-integration-p3/docs/agents/K.md` 及 `docs/NEXT_TASKS.md`，再读任务树 AGENTS.md。以下核验分别从对应工作树执行。

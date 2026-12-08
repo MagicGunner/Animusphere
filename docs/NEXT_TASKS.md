@@ -1,21 +1,21 @@
-# 双线任务分配 · 2026-12-06
+# 双线任务分配 · 2026-12-08
 
-## 当前签发 · K2-R2 参数化 C 型截面轴压试算
+## 当前签发 · K2-R3 四工况与两种轴弯加载
 
-两个任务以共同签发提交 `df426b4fab5aa92f8695998e708ca51272ba62ee` 开工。其父提交是 R1 实际交付代码 `6f818a3c51f987cdc9f21ef0b60ac3ad63fec04a`。沿用现有服务契约，开发范围和验收见 [K2-R2 任务书](agents/K.md#k2-r2--参数化尖角卷边-c-型轴压试算)。
+P3 于 2026-12-08 正式签发 K2-R3，Core 和 UI 可并行开发。共同开工提交为 `1a881a9472803f22c3de1ab5f12223af18b968e7`（`codex/k2-r3-contract`），直接父提交为正式接受的 K2-R2 集成源码 `65ec263a581bede1c84802008fa114154b9e8a15`。共同提交使用 .NET SDK 10.0.115 通过锁定还原及 Release 构建，零警告零错误。
 
-| 任务 | 执行方 | 分支 | 实体工作树 |
+| 任务 | 执行方 | 分支 | D 盘实体工作树 |
 | --- | --- | --- | --- |
-| K2-R2-Core | Codex | `codex/k2-r2-core` | `D:/00-Code/Animusphere-Worktrees/Animusphere-k2-r2-core` |
-| K2-R2-UI | Antigravity | `codex/k2-r2-ui` | `D:/00-Code/Animusphere-Worktrees/Animusphere-k2-r2-ui` |
+| K2-R3-Core | Codex | `codex/k2-r3-core` | `D:/00-Code/Animusphere-Worktrees/Animusphere-k2-r3-core` |
+| K2-R3-UI | Antigravity | `codex/k2-r3-ui` | `D:/00-Code/Animusphere-Worktrees/Animusphere-k2-r3-ui` |
 
-2026-12-08 用户反馈为「Windows 本机已试用，流程与交付说明一致」。R1 包、验收报告及原来记录的窗口取消待补验、干净客户机/其他平台 NotRun 状态均保留。R2 两条任务完成后由总控集成并交付 Windows x64 内部试算包。普通生产准入和锁定状态沿用现行签署。
+两树的 Git 共用目录均为 `D:/00-Code/Animusphere/.git`，交接时工作区均干净、HEAD 一致。[共享契约、写入白名单及验收](agents/K.md#k2-r3--纯压纯弯压弯和拉弯)。Core 负责实应力及两加载路径，UI 负责四工况交互、应力和真实结果显示。P3 统一处理共享契约、持久化、集成及 Windows x64 可运行交付。普通生产入口与主轴按既定准入处理。
 
-R2 Core 已交付实测实现 `4c4b9afaa247ff9a08aadbd4e7ef2d2e1ef4cd30`，证据 HEAD `8e57f2dae95d3de42184f087a2831cc05c252e97`；UI 已交付 `5f6658915fe77bf87f5a25e480e55e9ce4ac66e0`。两树均干净。当前待总控合入、解决保存后重开自主结果工程的已登记 Workspace 缺口，再复验最终 Windows 包。按原 R2 轴压范围收尾。
+## 已接受 · K2-R2 参数化 C 型截面轴压试算
 
-## 后续待签发 · K2-R3 四工况与两种轴弯加载
+Windows x64 候选包 `D:/00-Code/Animusphere-Evidence/releases/K2-R2-65ec263-win-x64.zip` 已正式接受，受测源码 `65ec263a581bede1c84802008fa114154b9e8a15`。用户人工检查反馈为“未发现影响使用的问题”。正式记录 `D:/00-Code/Animusphere-Evidence/K2-R2-INTEGRATION/65ec263-win-x64/R2-ACCEPTANCE.md`。原候选报告、历史失败工程、归档与命令记录保留。干净断网 Windows 客户机、Linux x64、macOS ARM64 为 NotRun。
 
-纯压、纯弯、压弯、拉弯作为下一轮。压弯/拉弯默认固定轴力 N0、增加弯矩；用户可选同比例放大参考 N/M。起点为正式接受的 R2 集成 SHA，当前尚无该 SHA。P3 先锁定公共接口提交，再分别签发 Codex Core 和 Antigravity UI 的 D 盘独立工作树。现行 R2 工况和生产锁沿用。详见 [K2-R3 任务书](agents/K.md#k2-r3--纯压纯弯压弯和拉弯)。
+R2 开工契约 `df426b4fab5aa92f8695998e708ca51272ba62ee` 派生自 R1 交付 `6f818a3c51f987cdc9f21ef0b60ac3ad63fec04a`。Core 受测实现 `4c4b9afaa247ff9a08aadbd4e7ef2d2e1ef4cd30`，证据 HEAD `8e57f2dae95d3de42184f087a2831cc05c252e97`，UI `5f6658915fe77bf87f5a25e480e55e9ce4ac66e0`。R2 集成修复工程重开，原开发工作树保留。
 
 ## 历史签发 · K2-R1 Windows x64 内部验证
 
@@ -84,7 +84,7 @@ G3-R 定点修复提交 `b4ecf61192b071c847106e5798c4dfd0948f48c8` 已通过交�
 
 Windows x64 是当前唯一主交付平台。G3-R 与 N2 须完成该 RID 的原有强制实测和资源专项。B 仅在 Windows x64 证据齐备后签署该 RID 及获准工况。Linux x64、macOS ARM64 分别如实登记 Blocked / NotRun，后续独立安排实机与原生资源验收。其环境缺口只影响各自准入。[平台决策](adr/ADR-0010-p3.md)
 
-G3-R 和 N2-R4 已结案。当前启动 K2-R2 参数化尖角卷边 C 型轴压内部试算。B 生产准入和最终产品签署用于开放正式入口。
+G3-R 和 N2-R4 已结案。K2-R2 内部试算已接受，当前签发 K2-R3 四工况开发。B 生产准入和最终产品签署用于开放正式入口。
 
 待 K 经审查后另签产品 SHA，按 [Alpha 3 桌面交付任务书](agents/ALPHA3-DELIVERY.md) 验收。首包在已签署开口轴压域内完成自定义截面编辑、自主组装和求解、进度与错误显示、曲线与三维联动、工程往返及导出，含独立 CUFSM 对照。后续按[批次路线](07-roadmap.md)逐项扩域。每个通过独立验收的计算阶段交付 Windows x64 EXE、完整运行目录、启动说明、测试报告及 SHA-256。依赖签署、人工桌面实跑和产品证据齐备后方可交付。
 
