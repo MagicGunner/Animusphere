@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Globalization;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Animusphere.Cufsm.Contracts;
 using Animusphere.Cufsm.Engineering;
 using Animusphere.Desktop.Curves;
@@ -127,9 +128,15 @@ internal static class K2R32ProductCheck
                 restored is { IsRestoredFromProject: true } &&
                 restored.ResultId == result.Manifest.EvidenceId && restored.Provenance.ResultDigestSha256 ==
                     published.Value!.Provenance.ResultDigestSha256 &&
-                restored.AnalysisResult?.SignatureScan?.LongWavelength is not null &&
-                curves.BuildCsv() == csv && curves.BuildJson() == json,
-                sample.Id + " reopen: " + Describe(opened.Diagnostics));
+                restored.AnalysisResult?.SignatureScan?.LongWavelength is not null,
+                sample.Id + " reopen identity: " + Describe(opened.Diagnostics));
+            Require(curves.BuildCsv() == csv, sample.Id + " reopened CSV differs.");
+            var previousJson = JsonNode.Parse(json)!.AsObject();
+            var reopenedJson = JsonNode.Parse(curves.BuildJson()!)!.AsObject();
+            // The workspace assigns a current edit version when opening a saved project.
+            previousJson.Remove("projectVersion");
+            reopenedJson.Remove("projectVersion");
+            Require(JsonNode.DeepEquals(previousJson, reopenedJson), sample.Id + " reopened data differs.");
             if (vector is not null)
                 Require(workspace.TryResolveSelectedEigenpair().Value?.Mode.RawEigenvector.Span.SequenceEqual(vector) == true,
                     sample.Id + " restored mode");
