@@ -70,7 +70,7 @@ internal static class R3Check
                         mx=m.CriticalMomentXMxNmm,mz=m.CriticalMomentZMzNmm,vector=m.RawEigenvector,m.NormalizedResidual}) };
             });
             File.WriteAllText(Path.Combine(output,name+".json"),JsonSerializer.Serialize(new {name,request,input.InputHash,
-                mesh.Nodes,mesh.Strips,material,n0,response.Result?.FixedStress,response.Result?.ReferenceStress,
+                mesh.Nodes,mesh.Strips,material,n0,response.Result?.Manifest,response.Result?.FixedStress,response.Result?.ReferenceStress,
                 response.Diagnostics,response.ExecutionStatus,rows}));
             if (name == "fixedCompression" && response.Result is { } result)
             {

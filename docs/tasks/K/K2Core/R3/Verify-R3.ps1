@@ -27,6 +27,7 @@ function HostCheck($bin,[string[]]$arguments) {
 }
 Push-Location $repo
 try {
+    Run git @('rev-parse','HEAD')
     Run dotnet @('--version')
     Run dotnet @('restore','Animusphere.slnx','--locked-mode')
     Run dotnet @('build','Animusphere.slnx','-c','Release','--no-restore','-t:Rebuild')

@@ -47,7 +47,7 @@ internal static class K2CertifiedPoint
             if (first is not null)
                 diagnostics.Add(Diagnostic.Create("K2.PreloadInterval", DiagnosticSeverity.Info, AnalysisStage.EigenSolve,
                     $"First positive preload multiplier in [{first.LambdaLo:R}, {first.LambdaHi:R}]"));
-            if (ic.FloorCount != 0 || ic.UndecidableCount != 0 || ic.ComplexCount != 0 ||
+            if (!ic.IsKPositiveDefinite || ic.FloorCount != 0 || ic.UndecidableCount != 0 || ic.ComplexCount != 0 ||
                 ic.PositiveCount + ic.NegativeCount + ic.InfiniteCount != k.RowCount ||
                 (first is null) != (ic.PositiveCount == 0))
                 return Empty(FsmBucklingPointStatus.InitialIndeterminate, initial.Diagnostics);
@@ -79,6 +79,10 @@ internal static class K2CertifiedPoint
         if (IsNumericalRefusal(cert)) return Empty(FsmBucklingPointStatus.Uncertified, []);
         if (solved.ExecutionStatus != ExecutionStatus.Completed) return Failure(solved);
 
+        if (!cert.IsKPositiveDefinite)
+            return Empty(FsmBucklingPointStatus.Uncertified,
+                [Diagnostic.Create("K2.PositiveStiffnessUnverified", DiagnosticSeverity.Warning, AnalysisStage.EigenSolve,
+                    "The effective elastic stiffness lacks a positive definiteness certificate.")]);
         int count = cert.PublishedCount, n = problem.Dimension;
         if (cert.Status != SpectrumCertificationStatus.CertifiedFullSpectrum || cert.MissingCount != 0 ||
             count < precision.RequestedModeCount || count > n ||
