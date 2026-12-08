@@ -1,6 +1,7 @@
 using System.Globalization;
 using Animusphere.Cufsm.Contracts;
 using Animusphere.Cufsm.Engineering;
+using Animusphere.Cufsm.Elements;
 using Animusphere.Cufsm.MatrixAssembly;
 using Animusphere.Experiments.G3;
 
@@ -9,21 +10,74 @@ namespace Animusphere.Desktop.Bootstrap;
 internal static class K2CertifiedPoint
 {
     internal static OperationResult<LengthAnalysisPointResult> Solve(AssembledSystemMatrices system,
-        double length, SolverPrecisionOptions precision, G3GeneralizedEigenSolverAdapter solver, CancellationToken token)
+        double length, SolverPrecisionOptions precision, G3GeneralizedEigenSolverAdapter solver, CancellationToken token,
+        AssembledSystemMatrices? preload = null)
     {
         var reduced = system.ReducedSystem;
         var k = reduced.ReducedElasticStiffness;
         var g = reduced.ReducedGeometricStiffness;
         if (k.StorageOrder != g.StorageOrder)
             throw new InvalidDataException("Matrix storage orders differ.");
+        var diagnostics = system.Diagnostics.ToList();
+        double? fixedN = preload?.ReferenceStress!.ReferenceAxialForceN;
+        if (preload is not null)
+        {
+            var gf = preload.ReducedSystem.ReducedGeometricStiffness;
+            if (gf.StorageOrder != k.StorageOrder || gf.RowCount != k.RowCount ||
+                !preload.ReducedSystem.ReducedElasticStiffness.Values.Span.SequenceEqual(k.Values.Span) ||
+                preload.ReducedSystem.ReducedGeometricSymmetry.RelativeFrobeniusAsymmetry > precision.SymmetryTolerance)
+                throw new InvalidDataException("Incompatible fixed-load assembly.");
+
+            // The preload pencil measures the multiplier at which the starting load becomes critical.
+            // Inspect the full certified enclosures at multiplier one, including a zero/tensile preload.
+            var initial = solver.Solve(new(k.RowCount, k.Values, gf.Values, k.StorageOrder,
+                new SolverPrecisionOptions(requestedModeCount: 1)), token);
+            var init = solver.LastEnvelope!;
+            diagnostics.Add(Diagnostic.Create("K2.PreloadIdentity", DiagnosticSeverity.Info, AnalysisStage.EigenSolve,
+                $"K={init.Provenance.KSha256ColMajor} KgFixed={init.Provenance.KgSha256ColMajor} run={init.RunId} {init.Certification.ReasonCode}"));
+            diagnostics.Add(Diagnostic.Create("K2.VariableMatrix", DiagnosticSeverity.Info, AnalysisStage.EigenSolve,
+                $"KgVariable={DenseVerificationMath.Sha256ColMajorStreaming(g.ToArray2D())}"));
+            var ic = init.Certification;
+            if (ic.Status is not (SpectrumCertificationStatus.CertifiedFullSpectrum or SpectrumCertificationStatus.InsufficientPositiveRoots))
+            {
+                if (IsNumericalRefusal(ic)) return Empty(FsmBucklingPointStatus.InitialIndeterminate, initial.Diagnostics);
+                return Failure(initial);
+            }
+            var first = ic.Components.Where(c => c.Kind == "pos").MinBy(c => c.LambdaLo);
+            if (first is not null)
+                diagnostics.Add(Diagnostic.Create("K2.PreloadInterval", DiagnosticSeverity.Info, AnalysisStage.EigenSolve,
+                    $"First positive preload multiplier in [{first.LambdaLo:R}, {first.LambdaHi:R}]"));
+            if (ic.FloorCount != 0 || ic.UndecidableCount != 0 || ic.ComplexCount != 0 ||
+                ic.PositiveCount + ic.NegativeCount + ic.InfiniteCount != k.RowCount ||
+                (first is null) != (ic.PositiveCount == 0))
+                return Empty(FsmBucklingPointStatus.InitialIndeterminate, initial.Diagnostics);
+            if (first is { LambdaHi: < 1 }) return Empty(FsmBucklingPointStatus.InitialUnstable, []);
+            if (first is { LambdaLo: 1, LambdaHi: 1 }) return Empty(FsmBucklingPointStatus.InitialCritical, []);
+            if (first is { LambdaLo: <= 1 }) return Empty(FsmBucklingPointStatus.InitialIndeterminate, []);
+            diagnostics.Add(Diagnostic.Create("K2.InitialStable", DiagnosticSeverity.Info, AnalysisStage.EigenSolve,
+                "Full preload spectrum certifies stability at multiplier one."));
+            var shifted = k.Values.ToArray();
+            for (int i = 0; i < shifted.Length; i++) shifted[i] -= gf.Values.Span[i];
+            k = DenseMatrixBuffer.Create(k.RowCount, k.ColumnCount, shifted, k.StorageOrder);
+            if (k.ComputeSymmetryMetrics().RelativeFrobeniusAsymmetry > precision.SymmetryTolerance)
+                throw new InvalidDataException("Shifted stiffness exceeds requested symmetry tolerance.");
+        }
         var problem = new GeneralizedEigenProblem(k.RowCount, k.Values, g.Values, k.StorageOrder, precision);
         var solved = solver.Solve(problem, token);
         var envelope = solver.LastEnvelope ?? throw new InvalidDataException("Missing G3 certification.");
         var cert = envelope.Certification;
-        if (solved.ExecutionStatus == ExecutionStatus.Cancelled)
-            return OperationResult<LengthAnalysisPointResult>.Cancelled(solved.Diagnostics);
-        if (solved.ExecutionStatus != ExecutionStatus.Completed)
-            return OperationResult<LengthAnalysisPointResult>.Failed(solved.Diagnostics);
+        diagnostics.AddRange(solved.Diagnostics);
+        diagnostics.Add(Diagnostic.Create("K2.MatrixIdentity", DiagnosticSeverity.Info, AnalysisStage.EigenSolve,
+            $"K={envelope.Provenance.KSha256ColMajor} Kg={envelope.Provenance.KgSha256ColMajor} run={envelope.RunId}"));
+        if (cert.Status == SpectrumCertificationStatus.InsufficientPositiveRoots)
+        {
+            bool none = cert.PositiveCount == 0 && cert.FloorCount == 0 && cert.ComplexCount == 0 &&
+                cert.UndecidableCount == 0 && cert.NegativeCount + cert.InfiniteCount == k.RowCount;
+            return Empty(none ? FsmBucklingPointStatus.NoPositiveRoot : FsmBucklingPointStatus.Uncertified, [],
+                cert.PositiveCount, cert.MissingCount);
+        }
+        if (IsNumericalRefusal(cert)) return Empty(FsmBucklingPointStatus.Uncertified, []);
+        if (solved.ExecutionStatus != ExecutionStatus.Completed) return Failure(solved);
 
         int count = cert.PublishedCount, n = problem.Dimension;
         if (cert.Status != SpectrumCertificationStatus.CertifiedFullSpectrum || cert.MissingCount != 0 ||
@@ -58,9 +112,6 @@ internal static class K2CertifiedPoint
             DenseVerificationMath.FromColMajor(right, n, count));
         var lr = DenseVerificationMath.HomogeneousResiduals(DenseVerificationMath.Transpose(originalK),
             DenseVerificationMath.Transpose(originalG), roots, DenseVerificationMath.FromColMajor(left, n, count));
-        var diagnostics = system.Diagnostics.Concat(solved.Diagnostics).ToList();
-        diagnostics.Add(Diagnostic.Create("K2.MatrixIdentity", DiagnosticSeverity.Info, AnalysisStage.EigenSolve,
-            $"K={envelope.Provenance.KSha256ColMajor} Kg={envelope.Provenance.KgSha256ColMajor} run={envelope.RunId}"));
         var modes = new List<BucklingMode>(count);
         var classification = ModeClassificationResult.CreateUnclassified("K2 ordinary FSM, classification not evaluated.");
         double tolerance = Math.Min(precision.NormalizedResidualTolerance, DenseVerificationMath.ResidualTolerance);
@@ -68,7 +119,11 @@ internal static class K2CertifiedPoint
         {
             token.ThrowIfCancellationRequested();
             double residual = Math.Max(rr[i], lr[i]);
-            if (!double.IsFinite(residual) || residual > tolerance || !(roots[i] > precision.PositiveEigenvalueFloor))
+            if (roots[i] <= precision.PositiveEigenvalueFloor)
+                return Empty(FsmBucklingPointStatus.Uncertified,
+                    [Diagnostic.Create("K2.PositiveFloor", DiagnosticSeverity.Warning, AnalysisStage.EigenSolve,
+                        $"Certified root {i + 1} is below the requested positive floor.")], cert.PositiveCount);
+            if (!double.IsFinite(roots[i]) || !double.IsFinite(residual) || residual > tolerance)
                 throw new InvalidDataException($"Root {i + 1} failed original-coordinate residual or positive-floor check.");
             string entity = (i + 1).ToString(CultureInfo.InvariantCulture);
             diagnostics.Add(Diagnostic.Create("K2.RightResidual", DiagnosticSeverity.Info, AnalysisStage.EigenSolve,
@@ -76,11 +131,29 @@ internal static class K2CertifiedPoint
             diagnostics.Add(Diagnostic.Create("K2.LeftResidual", DiagnosticSeverity.Info, AnalysisStage.EigenSolve,
                 "Original transposed reduced pencil left residual", entityId: entity, numericValue: lr[i]));
             var full = reduced.ReductionMap.ExpandReducedVector(right.AsSpan(i * n, n));
-            modes.Add(new BucklingMode(i + 1, roots[i], roots[i] * system.ReferenceStress!.ReferenceAxialForceN,
-                0, 0, full, system.DofMap, ModeNormalizationRule.L2UnitNorm, 1, residual, clusterIds[i], classification));
+            modes.Add(new BucklingMode(i + 1, roots[i], fixedN ?? roots[i] * system.ReferenceStress!.ReferenceAxialForceN,
+                roots[i] * system.ReferenceStress!.ReferenceMomentXMxNmm, roots[i] * system.ReferenceStress.ReferenceMomentZMzNmm, full, system.DofMap, ModeNormalizationRule.L2UnitNorm, 1, residual, clusterIds[i], classification));
         }
         return OperationResult<LengthAnalysisPointResult>.Succeeded(new(LengthParameterKind.HalfWavelength, length,
             EndConditionKind.SimplySupported, Array.AsReadOnly(new[] { 1 }), modes.AsReadOnly(), precision.RequestedModeCount,
-            cert.PositiveCount, cert.MissingCount, diagnostics.AsReadOnly()));
+            cert.PositiveCount, cert.MissingCount, diagnostics.AsReadOnly()) { BucklingStatus = FsmBucklingPointStatus.CertifiedModes });
+
+        OperationResult<LengthAnalysisPointResult> Empty(FsmBucklingPointStatus status, IReadOnlyList<Diagnostic> detail,
+            int positive = 0, int? missing = null)
+        {
+            diagnostics.AddRange(detail);
+            diagnostics.Add(Diagnostic.Create($"K2.{status}", DiagnosticSeverity.Warning, AnalysisStage.EigenSolve, status.ToString()));
+            return OperationResult<LengthAnalysisPointResult>.Succeeded(new(LengthParameterKind.HalfWavelength, length,
+                EndConditionKind.SimplySupported, [1], [], precision.RequestedModeCount, positive,
+                missing ?? precision.RequestedModeCount, diagnostics.AsReadOnly()) { BucklingStatus = status });
+        }
+
+        static OperationResult<LengthAnalysisPointResult> Failure(GeneralizedEigenSolveResult r) =>
+            r.ExecutionStatus == ExecutionStatus.Cancelled ? OperationResult<LengthAnalysisPointResult>.Cancelled(r.Diagnostics)
+                : OperationResult<LengthAnalysisPointResult>.Failed(r.Diagnostics);
     }
+
+    private static bool IsNumericalRefusal(SpectrumCertificationRecord c) =>
+        c.Status == SpectrumCertificationStatus.RefusedMathematical || c.Status == SpectrumCertificationStatus.RefusedGuard &&
+        (c.ReasonCode is "SmallPivot" or "ScaleLoss" or "SingularPencil" || c.ReasonCode.StartsWith("NonPositiveK", StringComparison.Ordinal));
 }

@@ -5,17 +5,20 @@ using Animusphere.Cufsm.Engineering;
 using Animusphere.Cufsm.Analysis;
 using Animusphere.Cufsm.Longitudinal;
 using Animusphere.Cufsm.MatrixAssembly;
-using Animusphere.Cufsm.Section;
+using Animusphere.Cufsm.Loading;
 using Animusphere.Desktop.Editor;
 using Animusphere.Desktop.Workspace;
 using Animusphere.Experiments.G3;
 
 namespace Animusphere.Desktop.Bootstrap;
 
-internal sealed class InternalFsmAnalysisService(WindowsG3Backend backend) : IInternalFsmAnalysisService
+internal sealed class InternalFsmAnalysisService(WindowsG3Backend backend) : IInternalFsmAnalysisService, IInternalFsmLoadingPreviewService
 {
-    private const string Scope = "K2-R2 Windows x64 internal verification, sharp lipped C, S-S m=1 axial compression";
+    private const string Scope = "K2-R3 Windows x64 internal verification, sharp lipped C, S-S m=1 centroidal loading";
     private readonly SemaphoreSlim _workerSlot = new(1, 1);
+
+    public OperationResult<FsmLoadingPreview> PrepareLoading(SectionMesh mesh, FsmLoadingRequest request) =>
+        K2LoadingPreparation.Prepare(mesh, request);
 
     public AnalysisAdmissionDecision EvaluateAdmission(AnalysisInput input)
     {
@@ -28,18 +31,14 @@ internal sealed class InternalFsmAnalysisService(WindowsG3Backend backend) : IIn
             m.Model != MaterialModel.IsotropicLinearElastic || m.ExMpa != 210000 || m.EyMpa != 210000 ||
             m.NuX != 0.3 || m.NuY != 0.3 || Math.Abs(m.ShearModulusMpa - 210000 / 2.6) > 1e-10)
             reason = "The verified material requires E=210000 MPa, nu=0.30 and derived G.";
-        else if (input.Loading.CentroidalLoading is not { AxialForceN: > 0, MomentXMxNmm: 0, MomentZMzNmm: 0,
-            AxisConvention: MomentAxisConvention.CentroidalGeometricAxes })
-            reason = "Positive centroidal axial compression with zero moments is required.";
         else if (!input.Precision.IncludeClusterCompletion)
             reason = "Complete boundary clusters are required.";
         else if (!K2VerificationDomain.MatchesEditorMesh(input.Mesh, m.Id))
             reason = "Mesh is outside the K2-R2 sharp lipped C geometry, subdivision or mesh identity limits.";
-        else if (SectionPropertiesCalculator.ComputeProperties(input.Mesh).Value is not { } properties ||
-            Math.Abs(input.Loading.CentroidalLoading.AxialForceN / properties.AreaMm2 - 1) > 1e-12)
-            reason = "Set reference axial force to the current midline area times 1 MPa.";
+        else if (!K2LoadingPreparation.IsNormalized(input.Mesh, input.Loading, input.FixedAxialForceN))
+            reason = "Invalid centroidal load or normalization for the selected path.";
         else if (input.InputHash != EditorInputFingerprint.Compute(input.CaseId, input.CaseOrigin, m, input.Mesh,
-            input.Loading, input.AnalysisType, sweep, null, input.Precision, input.Source))
+            input.Loading, input.AnalysisType, sweep, null, input.Precision, input.Source, input.FixedAxialForceN))
             reason = "Frozen editor input identity mismatch.";
 
         if (reason is not null) return Decision(input, "K2.NotSupported", reason);
@@ -76,7 +75,7 @@ internal sealed class InternalFsmAnalysisService(WindowsG3Backend backend) : IIn
             opened = true;
             var solver = new G3GeneralizedEigenSolverAdapter(session.Certifier, session.Budget);
             var points = new List<LengthAnalysisPointResult>();
-            ReferenceStressResult? reference = null;
+            ReferenceStressResult? reference = null, fixedStress = null;
             var lengths = input.SignatureSweep!.HalfWavelengthsMm;
             for (int i = 0; i < lengths.Count; i++)
             {
@@ -92,7 +91,16 @@ internal sealed class InternalFsmAnalysisService(WindowsG3Backend backend) : IIn
                     system.ReducedSystem.ReducedGeometricSymmetry.RelativeFrobeniusAsymmetry) > input.Precision.SymmetryTolerance)
                     throw new InvalidDataException($"Original pencil exceeds requested symmetry tolerance at a={a} mm.");
                 progress?.Report(new(AnalysisStage.EigenSolve, (i + 0.5) / lengths.Count, "K2.EigenSolve", $"a={a} mm"));
-                var point = K2CertifiedPoint.Solve(system, a, input.Precision, solver, token);
+                AssembledSystemMatrices? preload = null;
+                if (input.FixedAxialForceN is double n0)
+                {
+                    var fixedAssembly = GlobalMatrixAssembler.Assemble(input.Mesh, input.Material,
+                        K2LoadingPreparation.Axial(n0), LongitudinalExpansionSpec.ForHalfWavelength(a), cancellationToken: token);
+                    if (fixedAssembly.Value is null) return Response(fixedAssembly.Status, null, fixedAssembly.Diagnostics);
+                    preload = fixedAssembly.Value;
+                    fixedStress ??= preload.ReferenceStress;
+                }
+                var point = K2CertifiedPoint.Solve(system, a, input.Precision, solver, token, preload);
                 token.ThrowIfCancellationRequested();
                 if (point.Value is null)
                     return Response(point.Status, null, point.Diagnostics.Select(d => d with { Reason = $"a={a} mm: {d.Reason}" }).ToArray());
@@ -105,8 +113,8 @@ internal sealed class InternalFsmAnalysisService(WindowsG3Backend backend) : IIn
                 solver.BackendName, solver.BackendVersion, 1, solver.LastEnvelope!.RunId, Scope);
             var result = new AnalysisResult(input.CaseId, input.CaseOrigin, input.AnalysisType, ExecutionStatus.Completed,
                 ConvergenceStatus.NotEvaluated, VerificationStatus.NotRun, VerificationStatus.NotRun, manifest, reference,
-                points.AsReadOnly(), []);
-            progress?.Report(new(AnalysisStage.EigenSolve, 1, "K2.Completed", $"{points.Count} certified points"));
+                points.AsReadOnly(), []) { FixedStress = fixedStress };
+            progress?.Report(new(AnalysisStage.EigenSolve, 1, "K2.Completed", $"{points.Count} sweep points"));
             token.ThrowIfCancellationRequested();
             return Response(ExecutionStatus.Completed, result, []);
         }
@@ -134,7 +142,7 @@ internal sealed class InternalFsmAnalysisService(WindowsG3Backend backend) : IIn
                 WindowsG3Backend.NativeSha256, RuntimeInformation.OSDescription, RuntimeInformation.RuntimeIdentifier,
                 RuntimeInformation.ProcessArchitecture.ToString(), opened, false, false, false, opened ? "Internal" : "Unavailable",
                 diagnostics.FirstOrDefault()?.Code ?? "", diagnostics.FirstOrDefault()?.Reason ?? "",
-                result is null ? VerificationStatus.NotRun : VerificationStatus.Passed, "Per-point frozen G3-R numerical certification",
+                result?.Points.All(p => p.BucklingStatus == FsmBucklingPointStatus.CertifiedModes) == true ? VerificationStatus.Passed : VerificationStatus.NotRun, "Per-point frozen G3-R numerical certification",
                 [Scope], [nameof(IInternalFsmAnalysisService)], []);
             return new(status, result is null ? ResultSourceKind.None : ResultSourceKind.Autonomous, result, capability, diagnostics);
         }
