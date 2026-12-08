@@ -147,7 +147,8 @@ public sealed class CurveDataset
         IReadOnlyList<CurveSeries> series,
         CurveVerticalAxisKind defaultVerticalAxis = CurveVerticalAxisKind.LoadFactor,
         bool isFixedAxialPath = false,
-        double? fixedAxialForceN = null)
+        double? fixedAxialForceN = null,
+        SignatureScanTrace? scan = null)
     {
         ArgumentNullException.ThrowIfNull(identity);
         ArgumentNullException.ThrowIfNull(provenance);
@@ -173,6 +174,7 @@ public sealed class CurveDataset
         DefaultVerticalAxis = defaultVerticalAxis;
         IsFixedAxialPath = isFixedAxialPath;
         FixedAxialForceN = fixedAxialForceN;
+        Scan = scan;
         SupportsCriticalMomentAxis = Series.SelectMany(s => s.Samples)
             .Any(s => s.IsValid && s.CriticalMomentMagnitudeKnm is { } m && double.IsFinite(m) && m > 0.0);
     }
@@ -189,6 +191,7 @@ public sealed class CurveDataset
         signatureOnly && SignatureSeries.Count > 0 ? SignatureSeries : Series;
     public bool IsFixedAxialPath { get; }
     public double? FixedAxialForceN { get; }
+    public SignatureScanTrace? Scan { get; }
 
     public LengthParameterKind LengthKind => Identity.LengthKind;
     public bool IsSynthetic => Provenance.SourceKind == ResultSourceKind.Synthetic;
@@ -203,12 +206,15 @@ public sealed class CurveDataset
     public (double XMin, double XMax, double YMin, double YMax)? ValidBounds() => ValidBounds(DefaultVerticalAxis);
 
     /// <summary>Bounds of valid samples only on the requested vertical axis; null when none exists.</summary>
-    public (double XMin, double XMax, double YMin, double YMax)? ValidBounds(CurveVerticalAxisKind axisKind, bool signatureOnly = false)
+    public (double XMin, double XMax, double YMin, double YMax)? ValidBounds(CurveVerticalAxisKind axisKind, bool signatureOnly = false,
+        (double Lower, double Upper)? lengthWindow = null)
     {
         double xMin = double.MaxValue, xMax = double.MinValue, yMin = double.MaxValue, yMax = double.MinValue;
         bool any = false;
         foreach (CurveSample sample in PlotSeries(signatureOnly).SelectMany(s => s.Samples).Where(s => s.IsValid))
         {
+            if (lengthWindow is { } window && (sample.LengthMm < window.Lower || sample.LengthMm > window.Upper))
+                continue;
             if (sample.GetPlottedY(axisKind) is not { } y || !double.IsFinite(y) || y <= 0.0)
             {
                 continue;
@@ -221,7 +227,11 @@ public sealed class CurveDataset
             yMax = Math.Max(yMax, y);
         }
 
-        if (any && signatureOnly && SignatureSeries.Count > 0)
+        if (any && lengthWindow is { } local)
+        {
+            (xMin, xMax) = local;
+        }
+        else if (any && SignatureSeries.Count > 0)
         {
             var lengths = SignatureSeries[0].Samples;
             xMin = lengths.Min(s => s.LengthMm);

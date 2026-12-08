@@ -580,7 +580,15 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
     /// Uses <see cref="WorkspaceAsyncToken"/> and <see cref="IActiveProjectWorkspace.TryCommitAsyncResult"/>
     /// to reject late results after input edits, project transitions, cancellation, or superseded runs.
     /// </summary>
-    public async Task<ExecutionStatus> RunInternalAnalysisAsync(CancellationToken externalCancellationToken = default)
+    public Task<ExecutionStatus> RunInternalAnalysisAsync(CancellationToken externalCancellationToken = default) =>
+        RunAsync(null, externalCancellationToken);
+
+    internal bool CanRefine => _internalAnalysisService is IInternalFsmSignatureRefinement && CanRunInternalAnalysis;
+
+    internal Task<ExecutionStatus> RefineInternalAnalysisAsync(double selectedLengthMm) =>
+        RunAsync(selectedLengthMm, default);
+
+    private async Task<ExecutionStatus> RunAsync(double? selectedLengthMm, CancellationToken externalCancellationToken)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
 
@@ -635,6 +643,11 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
         AnalysisInput input = frozen.AnalysisInput;
         string capturedInputHash = frozen.CanonicalInputHash;
         string capturedMeshHash = input.Mesh.ContentHash ?? string.Empty;
+
+        AnalysisResult? previous = selectedLengthMm.HasValue && _workspace.HasCurrentUsableResult
+            ? _workspace.ActiveResult?.AnalysisResult : null;
+        if (selectedLengthMm.HasValue && (previous is null || _internalAnalysisService is not IInternalFsmSignatureRefinement || IsRunning))
+            return ExecutionStatus.Failed;
 
         AnalysisAdmissionDecision admission = _internalAnalysisService.EvaluateAdmission(input);
         await DispatchToUiAsync(() =>
@@ -713,9 +726,10 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
 
         try
         {
-            response = await _internalAnalysisService
-                .RunSingleAnalysisAsync(input, progress, effectiveToken)
-                .ConfigureAwait(false);
+            response = previous is not null && selectedLengthMm is double focus &&
+                _internalAnalysisService is IInternalFsmSignatureRefinement refinement
+                ? await refinement.RefineAsync(input, previous, focus, progress, effectiveToken).ConfigureAwait(false)
+                : await _internalAnalysisService.RunSingleAnalysisAsync(input, progress, effectiveToken).ConfigureAwait(false);
         }
         catch (OperationCanceledException)
         {
@@ -1575,7 +1589,15 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
 
             if (submittedInput.SignatureSweep is { HalfWavelengthsMm: { Count: > 0 } submittedLengths })
             {
-                if (result.Points.Count != submittedLengths.Count)
+                if (result.SignatureScan is not null)
+                {
+                    if (!SignatureScanPlanner.Matches(result, submittedLengths))
+                    {
+                        errors.Add(Diagnostic.Create(HashMismatchCode, DiagnosticSeverity.Error, AnalysisStage.InputValidation,
+                            "Scan history does not match the submitted sequence and published point identities.", caseId: result.CaseId));
+                    }
+                }
+                else if (result.Points.Count != submittedLengths.Count)
                 {
                     errors.Add(Diagnostic.Create(
                         HashMismatchCode,

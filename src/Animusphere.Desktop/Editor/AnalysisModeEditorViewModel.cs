@@ -39,9 +39,9 @@ public sealed class AnalysisModeEditorViewModel : ObservableEditorObject
     // Signature Curve (Half-Wavelength a, locked S-S, m = [1]) — completely isolated from Member Length L
     private LengthDisplayUnit _halfWavelengthUnit = LengthDisplayUnit.Millimeter;
     private string _halfWavelengthsText = "50, 100, 200, 500, 1000, 2000, 5000";
-    private string _logSweepMinText = "50";
+    private string _logSweepMinText = "40";
     private string _logSweepMaxText = "10000";
-    private string _logSweepPointCountText = "30";
+    private string _logSweepPointCountText = "48";
 
     // General Boundary Member Analysis (Physical Length L, S-S / C-C / S-C, m-set)
     private LengthDisplayUnit _memberLengthUnit = LengthDisplayUnit.Millimeter;

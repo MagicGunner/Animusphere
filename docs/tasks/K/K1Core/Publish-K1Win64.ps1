@@ -8,6 +8,7 @@ param(
     [switch]$K2R2,
     [switch]$K2R3,
     [switch]$K2Signature,
+    [switch]$K2Adaptive,
     [string]$FrozenWindowsPackage = 'D:/00-Code/Animusphere-Evidence/releases/B-Production-c10f2d1-win-x64'
 )
 $ErrorActionPreference = 'Stop'
@@ -94,7 +95,7 @@ try {
     if ($K2R3) {
         Copy-Item -LiteralPath 'docs/tasks/K/K2Core/R3/INTEGRATION-START.md' -Destination "$Output/START.md"
         [void][IO.Directory]::CreateDirectory("$Output/examples")
-        $version = if ($K2Signature) { "K2-R3 Signature Curve " } else { "K2-R3 internal verification " }
+        $version = if ($K2Adaptive) { "K2-R3 Adaptive Signature Curve " } elseif ($K2Signature) { "K2-R3 Signature Curve " } else { "K2-R3 internal verification " }
         ($version + $sha.Substring(0, 7)) | Set-Content -LiteralPath "$Output/VERSION.txt"
     }
     elseif ($K2R2) {
@@ -129,6 +130,7 @@ try {
     }
     if ($K2R2 -or $K2R3) { $checks += ,@('--verify-k2-r2-core', 'k2-r2-core') }
     if ($K2R3) { $checks += ,@('--verify-k2-r3-integration', 'k2-r3-integration') }
+    if ($K2Adaptive) { $checks += ,@('--verify-k2-r3-adaptive', 'k2-r3-adaptive') }
     foreach ($check in $checks) {
         $argv = @($check[0], ('"' + (Join-Path $Evidence $check[1]) + '"'))
         $process = Start-Process -FilePath $exe -WorkingDirectory $Output -ArgumentList $argv -Wait -PassThru -WindowStyle Hidden
@@ -149,6 +151,10 @@ if ($K2R3) {
     Copy-Item -LiteralPath "$Evidence/k2-r3-integration/K2-R3-Channel.animusphere" -Destination "$Output/examples"
     if ($K2Signature) {
         Copy-Item -LiteralPath "$Evidence/k2-r3-integration/K2-R3-Signature.animusphere" -Destination "$Output/examples"
+        if ($K2Adaptive) {
+            Copy-Item -LiteralPath "$Evidence/k2-r3-integration/K2-R3-Adaptive.animusphere" -Destination "$Output/examples"
+            Copy-Item -LiteralPath "$PSScriptRoot/../K2Core/R3/ADAPTIVE-START.md" -Destination "$Output/ADAPTIVE-START.md"
+        }
         Copy-Item -LiteralPath "$PSScriptRoot/../K2Core/R3/SIGNATURE-START.md" -Destination "$Output/SIGNATURE-START.md"
     }
 }

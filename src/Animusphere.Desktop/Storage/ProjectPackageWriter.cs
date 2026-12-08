@@ -119,7 +119,8 @@ internal static class ProjectPackageWriter
         bool hasR3Metadata = request.EditorDraft.K2Loading is not null ||
             request.FrozenAnalysisInput?.FixedAxialForceN is not null ||
             (analysis is not null && InternalFsmPublication.HasPointwiseMetadata(analysis));
-        string version = hasR3Metadata ? ProjectPackageFormat.K2LoadingPackageSchemaVersion
+        string version = analysis?.SignatureScan is not null ? ProjectPackageFormat.K2AdaptivePackageSchemaVersion
+            : hasR3Metadata ? ProjectPackageFormat.K2LoadingPackageSchemaVersion
             : request.EditorDraft.CustomPlates is not null ? ProjectPackageFormat.PlateDraftPackageSchemaVersion
             : ProjectPackageFormat.PackageSchemaVersion;
         var core = new ProjectPackageManifest(

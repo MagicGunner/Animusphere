@@ -216,7 +216,8 @@ internal static class ProjectPackageReader
 
         bool hasPlateDraft = draft.CustomPlates is not null;
         bool plateSchema = manifest.PackageSchemaVersion == ProjectPackageFormat.PlateDraftPackageSchemaVersion;
-        bool r3Schema = manifest.PackageSchemaVersion == ProjectPackageFormat.K2LoadingPackageSchemaVersion;
+        bool adaptiveSchema = manifest.PackageSchemaVersion == ProjectPackageFormat.K2AdaptivePackageSchemaVersion;
+        bool r3Schema = adaptiveSchema || manifest.PackageSchemaVersion == ProjectPackageFormat.K2LoadingPackageSchemaVersion;
         if ((!r3Schema && (hasPlateDraft != plateSchema || draft.K2Loading is not null ||
                 input?.FixedAxialForceN is not null)) ||
             (input is not null && (input.Mesh.SourceKind == SectionGeometrySourceKind.CustomPlateLayout) !=
@@ -238,6 +239,9 @@ internal static class ProjectPackageReader
                 throw new StoragePackageException(StorageDiagnosticCodes.PackageSchemaInvalid,
                     "The stored result requires the K2 loading package version.");
             }
+
+            if (!adaptiveSchema && dto.AnalysisResult?.SignatureScan is not null)
+                throw new StoragePackageException(StorageDiagnosticCodes.PackageSchemaInvalid, "Scan history requires package version 1.3.0.");
 
             bool staleByHash = ProjectPackageStaleness.IsStale(
                 dto.ResultId,
@@ -388,11 +392,11 @@ internal static class ProjectPackageReader
 
         string? value = version.GetString();
         if (value is not (ProjectPackageFormat.PackageSchemaVersion or ProjectPackageFormat.PlateDraftPackageSchemaVersion
-                or ProjectPackageFormat.K2LoadingPackageSchemaVersion))
+                or ProjectPackageFormat.K2LoadingPackageSchemaVersion or ProjectPackageFormat.K2AdaptivePackageSchemaVersion))
         {
             throw new StoragePackageException(
                 StorageDiagnosticCodes.PackageUnknownVersion,
-                $"Package schema version '{value}' is not supported (this build reads '{ProjectPackageFormat.PackageSchemaVersion}' or '{ProjectPackageFormat.PlateDraftPackageSchemaVersion}' or '{ProjectPackageFormat.K2LoadingPackageSchemaVersion}').");
+                $"Package schema version '{value}' is not supported (this build reads '{ProjectPackageFormat.PackageSchemaVersion}' or '{ProjectPackageFormat.PlateDraftPackageSchemaVersion}' '{ProjectPackageFormat.K2LoadingPackageSchemaVersion}' or '{ProjectPackageFormat.K2AdaptivePackageSchemaVersion}').");
         }
 
         if (doc.RootElement.TryGetProperty(nameof(PackageManifestDto.ContractSchemaVersion), out JsonElement contract) &&

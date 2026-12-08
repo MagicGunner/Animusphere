@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Globalization;
 using Animusphere.Cufsm.Contracts;
+using Animusphere.Cufsm.Engineering;
 using Animusphere.Desktop.Curves.Model;
 using Animusphere.Desktop.Curves.Plot;
 using Animusphere.Desktop.Editor;
@@ -90,6 +91,8 @@ public sealed class CurveWorkspaceViewModel : INotifyPropertyChanged, IDisposabl
     private IReadOnlyList<CurvePointStatusRow> _pointStatusItems = [];
     private CurveVerticalAxisKind _activeVerticalAxis = CurveVerticalAxisKind.LoadFactor;
     private bool _signatureOnly;
+    private (double Lower, double Upper)? _localWindow;
+    private double? _refiningLength;
     private bool _logX = true;
     private bool _logY;
     private bool _showMarkers = true;
@@ -186,6 +189,78 @@ public sealed class CurveWorkspaceViewModel : INotifyPropertyChanged, IDisposabl
     public CurveVerticalAxisKind ActiveVerticalAxis => _activeVerticalAxis;
 
     public bool CanShowSignature => _build.Dataset?.SignatureSeries.Count > 0;
+    public bool CanChangeVerticalScale => !CanShowSignature;
+    public bool IsLocalView => _localWindow.HasValue;
+    public bool CanZoomValley => CanShowSignature && SelectedValley() is not null;
+    public bool CanRefineValley => CanZoomValley && _internalAnalysis?.CanRefine == true &&
+        _build.Dataset!.SignatureSeries[0].Samples.Count < SignatureScanPlanner.MaximumPoints;
+
+    public string SignaturePassSummary
+    {
+        get
+        {
+            if (_build.Dataset?.Scan is not { } scan)
+                return string.Empty;
+            return Labels.Format(CurveKeys.SignaturePassSummary, scan.Passes[0].HalfWavelengthsMm.Count,
+                scan.Passes.Skip(1).Sum(p => p.HalfWavelengthsMm.Count), scan.Passes.Count - 1);
+        }
+    }
+
+    public IReadOnlyList<string> SignatureRegionSummaries =>
+        _build.Dataset?.Scan?.Regions.Where(r => r.IsMinimum).Select(r =>
+            Labels.Format(CurveKeys.SignatureRegionSummary, r.SampleMm.ToString("G6", CultureInfo.InvariantCulture),
+                r.LowerMm.ToString("G6", CultureInfo.InvariantCulture), r.UpperMm.ToString("G6", CultureInfo.InvariantCulture),
+                Labels.Text(r.State switch
+                {
+                    SignatureRegionState.Converged => CurveKeys.SignatureConverged,
+                    SignatureRegionState.Incomplete => CurveKeys.SignatureIncomplete,
+                    _ => CurveKeys.SignatureBudgetLimited
+                }))).ToArray() ?? [];
+
+    public void ZoomValley()
+    {
+        if (SelectedValley() is not { } valley)
+            return;
+        _localWindow = (valley.Lower, valley.Upper);
+        FitToData();
+        NotifyAll();
+    }
+
+    public async Task RefineValleyAsync()
+    {
+        if (!CanRefineValley || SelectedValley() is not { } valley || _internalAnalysis is null)
+            return;
+        _refiningLength = valley.Length;
+        try
+        {
+            if (await _internalAnalysis.RefineInternalAnalysisAsync(valley.Length) != ExecutionStatus.Completed)
+                return;
+            var region = _build.Dataset?.Scan?.Regions.Where(r => r.IsMinimum)
+                .MinBy(r => Math.Abs(Math.Log(r.SampleMm / valley.Length)));
+            var sample = region is null ? null : _build.Dataset?.SignatureSeries
+                .SelectMany(x => x.Samples).FirstOrDefault(p => p.LengthMm == region.SampleMm);
+            if (sample is { IsValid: true })
+                TrySelect(sample);
+        }
+        finally { _refiningLength = null; }
+    }
+
+    private (double Lower, double Upper, double Length)? SelectedValley()
+    {
+        if (!CanShowSignature || _selected is not { } selected || _build.Dataset is not { } dataset)
+            return null;
+        var region = dataset.Scan?.Regions.FirstOrDefault(r => r.IsMinimum &&
+            selected.LengthMm >= r.LowerMm && selected.LengthMm <= r.UpperMm);
+        if (region is not null)
+            return (region.LowerMm, region.UpperMm, region.SampleMm);
+
+        var points = dataset.SignatureSeries[0].Samples;
+        int i = points.ToList().FindIndex(p => p.OriginalLengthIndex == selected.OriginalLengthIndex);
+        if (i <= 0 || i >= points.Count - 1 || points[i].LoadFactor is not double root ||
+            points[i - 1].LoadFactor is not double left || points[i + 1].LoadFactor is not double right || root >= left || root >= right)
+            return null;
+        return (points[i - 1].LengthMm, points[i + 1].LengthMm, points[i].LengthMm);
+    }
 
     public string SignatureSweepSummary
     {
@@ -532,6 +607,12 @@ public sealed class CurveWorkspaceViewModel : INotifyPropertyChanged, IDisposabl
 
     public void ResetView()
     {
+        _localWindow = null;
+        if (CanShowSignature)
+        {
+            _logX = true;
+            _logY = false;
+        }
         FitToData();
         NotifyAll();
     }
@@ -671,6 +752,20 @@ public sealed class CurveWorkspaceViewModel : INotifyPropertyChanged, IDisposabl
             // New result: only now do zoom/pan, vertical axis default, hidden series and local selection restart.
             _identity = identity;
             _signatureOnly = CanShowSignature;
+            if (_signatureOnly)
+            {
+                _logX = true;
+                _logY = false;
+                _showMinima = true;
+            }
+            _localWindow = null;
+            if (_refiningLength is double focus)
+            {
+                var region = build.Dataset?.Scan?.Regions.Where(r => r.IsMinimum)
+                    .MinBy(r => Math.Abs(Math.Log(r.SampleMm / focus)));
+                if (region is not null)
+                    _localWindow = (region.LowerMm, region.UpperMm);
+            }
             _activeVerticalAxis = build.Dataset!.DefaultVerticalAxis;
             if (!SupportsAxis(_activeVerticalAxis))
                 _activeVerticalAxis = CurveVerticalAxisKind.LoadFactor;
@@ -917,10 +1012,10 @@ public sealed class CurveWorkspaceViewModel : INotifyPropertyChanged, IDisposabl
         }
 
         _logX = logX;
-        _logY = logY;
+        _logY = logY && CanChangeVerticalScale;
         if (_build.Dataset?.ValidBounds(_activeVerticalAxis, SignatureOnly) is { } bounds)
         {
-            _view.Rescale(logX ? AxisScale.Log : AxisScale.Linear, logY ? AxisScale.Log : AxisScale.Linear, bounds);
+            _view.Rescale(logX ? AxisScale.Log : AxisScale.Linear, _logY ? AxisScale.Log : AxisScale.Linear, bounds);
         }
 
         NotifyAll();
@@ -928,9 +1023,10 @@ public sealed class CurveWorkspaceViewModel : INotifyPropertyChanged, IDisposabl
 
     private void FitToData()
     {
-        if (_build.Dataset?.ValidBounds(_activeVerticalAxis, SignatureOnly) is { } b)
+        if (_build.Dataset?.ValidBounds(_activeVerticalAxis, SignatureOnly, _localWindow) is { } b)
         {
-            _view.Fit(_logX ? AxisScale.Log : AxisScale.Linear, _logY ? AxisScale.Log : AxisScale.Linear, b.XMin, b.XMax, b.YMin, b.YMax);
+            _view.Fit(_logX ? AxisScale.Log : AxisScale.Linear, _logY ? AxisScale.Log : AxisScale.Linear,
+                b.XMin, b.XMax, b.YMin, b.YMax, padX: !CanShowSignature);
         }
     }
 

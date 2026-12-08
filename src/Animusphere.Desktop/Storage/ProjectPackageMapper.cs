@@ -298,7 +298,8 @@ internal static class ProjectPackageMapper
             points,
             ToDto(r.Diagnostics))
         {
-            FixedStress = ToDto(r.FixedStress)
+            FixedStress = ToDto(r.FixedStress),
+            SignatureScan = r.SignatureScan
         };
     }
 
@@ -525,7 +526,8 @@ internal static class ProjectPackageMapper
             Array.AsReadOnly(points.ToArray()),
             FromDto(d.Diagnostics))
         {
-            FixedStress = d.FixedStress is { } fixedStress ? FromDto(fixedStress) : null
+            FixedStress = d.FixedStress is { } fixedStress ? FromDto(fixedStress) : null,
+            SignatureScan = d.SignatureScan
         };
     }
 

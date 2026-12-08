@@ -14,6 +14,13 @@ public partial class CurvesWorkspaceView : UserControl
     {
         InitializeComponent();
         ResetViewButton.Click += (_, _) => ViewModel?.ResetView();
+        FullSignatureButton.Click += (_, _) => ViewModel?.ResetView();
+        ZoomValleyButton.Click += (_, _) => ViewModel?.ZoomValley();
+        RefineValleyButton.Click += async (_, _) =>
+        {
+            if (ViewModel is { } model)
+                await model.RefineValleyAsync();
+        };
         ClearSelectionButton.Click += (_, _) => ViewModel?.ClearSelection();
         CancelInternalRunButton.Click += (_, _) => ViewModel?.CancelInternalRun();
         OpenMode3DButton.Click += async (_, _) => await NavigateToMode3DAsync();

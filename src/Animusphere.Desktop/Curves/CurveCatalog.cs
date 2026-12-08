@@ -50,6 +50,14 @@ public static class CurveKeys
     public const string ToolbarShowMarkers = "curves.toolbar.show_markers";
     public const string ToolbarShowMinima = "curves.toolbar.show_minima";
     public const string SignatureOnly = "curves.toolbar.signature_only";
+    public const string SignatureFull = "curves.signature.full";
+    public const string SignatureLocal = "curves.signature.local";
+    public const string SignatureRefine = "curves.signature.refine";
+    public const string SignaturePassSummary = "curves.signature.pass_summary";
+    public const string SignatureRegionSummary = "curves.signature.region_summary";
+    public const string SignatureConverged = "curves.signature.converged";
+    public const string SignatureBudgetLimited = "curves.signature.budget_limited";
+    public const string SignatureIncomplete = "curves.signature.incomplete";
     public const string SignatureSweepSummary = "curves.signature.sweep_summary";
     public const string AxisCriticalStress = "curves.axis.critical_compressive_stress";
     public const string ToolbarPlotMoment = "curves.toolbar.plot_moment";
@@ -177,6 +185,14 @@ public static class CurveCatalog
         (CurveKeys.ToolbarShowMarkers, "显示数据点", "Show markers"),
         (CurveKeys.ToolbarShowMinima, "显示局部极小点", "Show local minima"),
         (CurveKeys.SignatureOnly, "最低有效正根", "Lowest valid root"),
+        (CurveKeys.SignatureFull, "恢复完整曲线", "Full curve"),
+        (CurveKeys.SignatureLocal, "放大谷值", "Zoom to valley"),
+        (CurveKeys.SignatureRefine, "加密选中谷值", "Refine selected valley"),
+        (CurveKeys.SignaturePassSummary, "初始 {0} 点 · 加密 {1} 点 / {2} 轮", "Initial {0} points · {1} added in {2} passes"),
+        (CurveKeys.SignatureRegionSummary, "谷值 {0} mm · [{1}, {2}] mm · {3}", "Valley {0} mm · [{1}, {2}] mm · {3}"),
+        (CurveKeys.SignatureConverged, "本轮收敛", "Converged"),
+        (CurveKeys.SignatureBudgetLimited, "加密预算已用尽", "Refinement budget reached"),
+        (CurveKeys.SignatureIncomplete, "区间含无效点或极值未被夹住", "Unresolved bracket"),
         (CurveKeys.SignatureSweepSummary, "半波长 {0}–{1} mm · {2} 个实算长度点 · {3}", "Half-wavelength {0}–{1} mm · {2} solved lengths · {3}"),
         (CurveKeys.AxisCriticalStress, "临界压应力 (MPa)", "Buckling Stress (MPa)"),
         (CurveKeys.ToolbarPlotMoment, "纵轴 |Mcr| (kN·m)", "Y-Axis |Mcr| (kN·m)"),

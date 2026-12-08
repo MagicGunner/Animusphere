@@ -11,6 +11,7 @@
         <TextBlock Text="{Binding Labels.Title}" FontSize="18" FontWeight="SemiBold" />
         <TextBlock Text="{Binding Labels.Hint}" FontSize="12" Opacity="0.75" TextWrapping="Wrap" />
         <TextBlock Text="{Binding SignatureSweepSummary}" IsVisible="{Binding CanShowSignature}" FontSize="12" TextWrapping="Wrap" />
+        <TextBlock Text="{Binding SignaturePassSummary}" IsVisible="{Binding CanShowSignature}" FontSize="12" TextWrapping="Wrap" />
       </StackPanel>
 
       <StackPanel Grid.Row="1" Spacing="4">
@@ -45,9 +46,12 @@
 
       <WrapPanel Grid.Row="2" Orientation="Horizontal">
         <Button x:Name="ResetViewButton" Content="{Binding Labels.ResetView}" Margin="0,0,6,4" IsEnabled="{Binding CanSelect}" />
+        <Button x:Name="FullSignatureButton" Content="{Binding Labels.SignatureFull}" IsVisible="{Binding IsLocalView}" Margin="0,0,6,4" />
+        <Button x:Name="ZoomValleyButton" Content="{Binding Labels.SignatureLocal}" IsVisible="{Binding CanShowSignature}" IsEnabled="{Binding CanZoomValley}" Margin="0,0,6,4" />
+        <Button x:Name="RefineValleyButton" Content="{Binding Labels.SignatureRefine}" IsVisible="{Binding CanShowSignature}" IsEnabled="{Binding CanRefineValley}" Margin="0,0,6,4" />
         <Button x:Name="ClearSelectionButton" Content="{Binding Labels.ClearSelection}" Margin="0,0,10,4" IsEnabled="{Binding HasSelection}" />
         <CheckBox Content="{Binding Labels.LogX}" IsChecked="{Binding LogX}" IsEnabled="{Binding CanSelect}" Margin="0,0,8,4" />
-        <CheckBox Content="{Binding Labels.LogY}" IsChecked="{Binding LogY}" IsEnabled="{Binding CanSelect}" Margin="0,0,8,4" />
+        <CheckBox IsVisible="{Binding CanChangeVerticalScale}" Content="{Binding Labels.LogY}" IsChecked="{Binding LogY}" IsEnabled="{Binding CanSelect}" Margin="0,0,8,4" />
         <CheckBox Content="{Binding Labels.ShowMarkers}" IsChecked="{Binding ShowMarkers}" IsEnabled="{Binding CanSelect}" Margin="0,0,8,4" />
         <CheckBox Content="{Binding Labels.ShowMinima}" IsChecked="{Binding ShowMinima}" IsEnabled="{Binding CanSelect}" Margin="0,0,8,4" />
         <CheckBox Content="{Binding Labels.SignatureOnly}" IsChecked="{Binding SignatureOnly}" IsVisible="{Binding CanShowSignature}" Margin="0,0,8,4" />
@@ -88,6 +92,11 @@
                     FontSize="11.5" />
             <TextBlock Text="{Binding Labels.SelectionHint}" FontSize="12" Opacity="0.75" TextWrapping="Wrap" />
             <TextBlock Text="{Binding ExportStatusText}" FontSize="12" TextWrapping="Wrap" />
+            <ItemsControl ItemsSource="{Binding SignatureRegionSummaries}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate><TextBlock Text="{Binding}" FontSize="11" TextWrapping="Wrap" /></DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
           </StackPanel>
 
           <Border BorderBrush="Gray" BorderThickness="0,1,0,0" Padding="0,8,0,0" IsVisible="{Binding HasSelectedLengthModes}">

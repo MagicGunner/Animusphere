@@ -20,7 +20,8 @@ public static class InternalFsmPublication
                 response.Result is not { ExecutionStatus: ExecutionStatus.Completed } result ||
                 input.InputHash is null || input.Mesh.ContentHash is null || result.CaseId != input.CaseId ||
                 snapshot.CurrentInputHash != input.InputHash || snapshot.CurrentMeshHash != input.Mesh.ContentHash ||
-                result.Manifest.InputHash != input.InputHash || result.Manifest.MeshHash != input.Mesh.ContentHash)
+                result.Manifest.InputHash != input.InputHash || result.Manifest.MeshHash != input.Mesh.ContentHash ||
+                (result.SignatureScan is not null && !SignatureScanPlanner.Matches(result, input.SignatureSweep?.HalfWavelengthsMm)))
             {
                 outcome = OperationResult<WorkspaceResultDescriptor>.Failed([Diagnostic.Create("K2.PublicationRejected",
                     DiagnosticSeverity.Error, AnalysisStage.EigenSolve, "Current input and certified autonomous result must match.")]);
@@ -47,6 +48,7 @@ public static class InternalFsmPublication
         stored.ResultId == result.Manifest.EvidenceId &&
         stored.Provenance.DatasetId == result.Manifest.EvidenceId &&
         stored.Provenance.ModelId == result.CaseId &&
+        (result.SignatureScan is null || SignatureScanPlanner.Matches(result)) &&
         stored.Provenance.ResultDigestSha256 == ComputeResultDigest(result);
 
     internal static bool HasPointwiseMetadata(AnalysisResult result) =>
@@ -95,7 +97,10 @@ public static class InternalFsmPublication
                     })
                 })
             };
-            return Convert.ToHexStringLower(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(scopedIdentity)));
+            byte[] identityBytes = result.SignatureScan is { } scan
+                ? JsonSerializer.SerializeToUtf8Bytes(new { result = scopedIdentity, scan })
+                : JsonSerializer.SerializeToUtf8Bytes(scopedIdentity);
+            return Convert.ToHexStringLower(SHA256.HashData(identityBytes));
         }
 
         // The mesh hash fixes node order and geometry; the signature specification fixes the m=1 DOF layout.

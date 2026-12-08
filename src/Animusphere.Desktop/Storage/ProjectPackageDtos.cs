@@ -235,6 +235,9 @@ internal sealed record AnalysisResultDto(
 {
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public ReferenceStressDto? FixedStress { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public SignatureScanTrace? SignatureScan { get; init; }
 }
 
 internal sealed record ResultDto(

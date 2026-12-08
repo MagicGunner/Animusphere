@@ -53,6 +53,11 @@ internal static class K2R3IntegrationCheck
         var signatureSample = workspace.SaveProjectAsync(Path.Combine(output, "K2-R3-Signature.animusphere"),
             overwriteExisting: false).GetAwaiter().GetResult();
         Require(signatureSample.IsSuccess, "Save signature-curve sample");
+        K2R3AdaptiveCheck.SetSweep(editor, 48);
+        editor.CaseId = "K2-R3-Adaptive";
+        var adaptiveSample = workspace.SaveProjectAsync(Path.Combine(output, "K2-R3-Adaptive.animusphere"),
+            overwriteExisting: false).GetAwaiter().GetResult();
+        Require(adaptiveSample.IsSuccess, "Save adaptive signature-curve sample");
         editor.AnalysisMode.HalfWavelengthsText = "40, 375";
         load.UseK2LoadCaseMode = true;
         load.ForceUnit = ForceDisplayUnit.Newton;
@@ -120,6 +125,11 @@ internal static class K2R3IntegrationCheck
 
             if (test.Second == Certified)
             {
+                Require(curves.ActiveVerticalAxis == (test.Case == FsmLoadCase.PureCompression
+                    ? Animusphere.Desktop.Curves.Model.CurveVerticalAxisKind.CriticalCompressiveStressMpa
+                    : Animusphere.Desktop.Curves.Model.CurveVerticalAxisKind.CriticalMomentMagnitudeKnm),
+                    test.Name + " default display quantity");
+                Require(!curves.LogY, test.Name + " default linear vertical scale");
                 Require(curves.TrySelectByOriginalIndices(1, 2), test.Name + " select exact curve sample");
                 Require(workspace.TryResolveSelectedEigenpair().Value?.Mode == result.Points[1].Modes[1],
                     test.Name + " resolved same-run eigenpair");

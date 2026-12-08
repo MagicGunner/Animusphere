@@ -14,6 +14,7 @@ public static partial class ProjectPackageFormat
     public const string PackageSchemaVersion = ContractMetadata.ProjectPackageSchemaVersion;
     public const string PlateDraftPackageSchemaVersion = "1.1.0";
     public const string K2LoadingPackageSchemaVersion = "1.2.0";
+    public const string K2AdaptivePackageSchemaVersion = "1.3.0";
     public const string UnitsLabel = "length=mm;force=N;stress=MPa;moment=N*mm";
 
     public const string ManifestEntry = "manifest.json";

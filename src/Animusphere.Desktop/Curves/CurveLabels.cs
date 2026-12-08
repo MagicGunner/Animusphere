@@ -58,6 +58,9 @@ public sealed class CurveLabels : INotifyPropertyChanged, IDisposable
     public string LogY => Text(CurveKeys.ToolbarLogY);
     public string ShowMarkers => Text(CurveKeys.ToolbarShowMarkers);
     public string ShowMinima => Text(CurveKeys.ToolbarShowMinima);
+    public string SignatureFull => Text(CurveKeys.SignatureFull);
+    public string SignatureLocal => Text(CurveKeys.SignatureLocal);
+    public string SignatureRefine => Text(CurveKeys.SignatureRefine);
     public string SignatureOnly => Text(CurveKeys.SignatureOnly);
     public string PlotStress => Text(CurveKeys.AxisCriticalStress);
     public string PlotLoadFactor => "λ";

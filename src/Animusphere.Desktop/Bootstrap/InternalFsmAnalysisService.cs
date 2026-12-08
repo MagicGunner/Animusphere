@@ -12,7 +12,7 @@ using Animusphere.Experiments.G3;
 
 namespace Animusphere.Desktop.Bootstrap;
 
-internal sealed class InternalFsmAnalysisService(WindowsG3Backend backend) : IInternalFsmAnalysisService, IInternalFsmLoadingPreviewService
+internal sealed class InternalFsmAnalysisService(WindowsG3Backend backend) : IInternalFsmAnalysisService, IInternalFsmLoadingPreviewService, IInternalFsmSignatureRefinement
 {
     private const string Scope = "K2-R3 Windows x64 internal verification, sharp lipped C, S-S m=1 centroidal loading";
     private readonly SemaphoreSlim _workerSlot = new(1, 1);
@@ -25,8 +25,8 @@ internal sealed class InternalFsmAnalysisService(WindowsG3Backend backend) : IIn
         ArgumentNullException.ThrowIfNull(input);
         var m = input.Material;
         string? reason = null;
-        if (input.SignatureSweep is not { } sweep || !K2VerificationDomain.MatchesSweep(sweep.HalfWavelengthsMm))
-            reason = "Select 2 to 16 strictly increasing half-wavelengths from 40 to 6000 mm.";
+        if (input.SignatureSweep is not { } sweep || !SignatureScanPlanner.CheckInitialLengths(sweep.HalfWavelengthsMm))
+            reason = "Select 2 to 60 strictly increasing half-wavelengths from 40 to 10000 mm.";
         else if (m.UnitSystem != UnitSystemId.CanonicalMillimeterNewtonMpa ||
             m.Model != MaterialModel.IsotropicLinearElastic || m.ExMpa != 210000 || m.EyMpa != 210000 ||
             m.NuX != 0.3 || m.NuY != 0.3 || Math.Abs(m.ShearModulusMpa - 210000 / 2.6) > 1e-10)
@@ -56,12 +56,26 @@ internal sealed class InternalFsmAnalysisService(WindowsG3Backend backend) : IIn
         IProgress<AnalysisProgressReport>? progress = null, CancellationToken cancellationToken = default) =>
         Task.Run(() => Run(input, progress, cancellationToken));
 
-    private AnalysisExecutionResponse Run(AnalysisInput input, IProgress<AnalysisProgressReport>? progress, CancellationToken caller)
+    public Task<AnalysisExecutionResponse> RefineAsync(AnalysisInput input, AnalysisResult previous, double selectedLengthMm,
+        IProgress<AnalysisProgressReport>? progress, CancellationToken cancellationToken) =>
+        Task.Run(() => Run(input, progress, cancellationToken, previous, selectedLengthMm));
+
+    internal AnalysisExecutionResponse Run(AnalysisInput input, IProgress<AnalysisProgressReport>? progress,
+        CancellationToken caller, AnalysisResult? previous = null, double? focus = null, TimeSpan? desktopDeadline = null)
     {
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(caller);
         var token = deadline.Token;
         var limits = new G3BudgetV1();
-        deadline.CancelAfter(limits.BatchTimeoutMs);
+        bool adaptive = input.SignatureSweep is { HalfWavelengthsMm.Count: > 0 } submitted &&
+            (focus.HasValue || SignatureScanPlanner.IsExtended(submitted.HalfWavelengthsMm));
+        int timeLimitMs = limits.BatchTimeoutMs;
+        if (adaptive)
+        {
+            timeLimitMs = Math.Min(timeLimitMs, (int)SignatureScanPlanner.AdaptiveDeadline.TotalMilliseconds);
+            if (desktopDeadline is { } shorter)
+                timeLimitMs = Math.Min(timeLimitMs, Math.Max(1, (int)shorter.TotalMilliseconds));
+        }
+        deadline.CancelAfter(timeLimitMs);
         bool acquired = false;
         bool opened = false;
         try
@@ -69,19 +83,83 @@ internal sealed class InternalFsmAnalysisService(WindowsG3Backend backend) : IIn
             token.ThrowIfCancellationRequested();
             var admission = EvaluateAdmission(input);
             if (!admission.IsAllowed) return Response(ExecutionStatus.Failed, null, admission.Diagnostics);
+            var initial = input.SignatureSweep!.HalfWavelengthsMm;
+            if (previous is not null && (previous.Manifest.InputHash != input.InputHash ||
+                previous.Manifest.MeshHash != input.Mesh.ContentHash || !SignatureScanPlanner.Matches(previous, initial) ||
+                previous.Points.Count >= SignatureScanPlanner.MaximumPoints ||
+                !previous.Points.Any(p => p.LengthMm == focus && p.Modes.Count > 0)))
+                return Fail("K2.RefineUnavailable", "A current sampled point and remaining point budget are required.");
+
             _workerSlot.Wait(token);
             acquired = true;
             using var session = backend.Open();
             opened = true;
             var solver = new G3GeneralizedEigenSolverAdapter(session.Certifier, session.Budget);
-            var points = new List<LengthAnalysisPointResult>();
+            var points = new SortedDictionary<double, LengthAnalysisPointResult>();
             ReferenceStressResult? reference = null, fixedStress = null;
-            var lengths = input.SignatureSweep!.HalfWavelengthsMm;
-            for (int i = 0; i < lengths.Count; i++)
+            var passes = previous?.SignatureScan?.Passes.ToList() ?? [new SignatureScanPass(initial)];
+            int progressBudget = adaptive ? SignatureScanPlanner.MaximumPoints : initial.Count;
+            foreach (var pass in passes)
+            {
+                if (SolveLengths(pass.HalfWavelengthsMm) is { } failure)
+                    return failure;
+            }
+
+            var regions = adaptive ? SignatureScanPlanner.FindRegions(points.Values.ToArray(), focus) : [];
+            if (focus.HasValue && regions.Length == 0)
+                return Fail("K2.RefineUnavailable", "The current run contains no bracketed sampled valley.");
+            for (int pass = 0; pass < SignatureScanPlanner.MaximumRefinementPasses; pass++)
+            {
+                var candidates = regions.Where(r => r.CanContinue).SelectMany(r => r.Candidates())
+                    .Distinct().Where(a => !points.ContainsKey(a))
+                    .Take(SignatureScanPlanner.MaximumPoints - points.Count).Order().ToArray();
+                if (candidates.Length == 0)
+                    break;
+                if (SolveLengths(candidates) is { } failure)
+                    return failure;
+                passes.Add(new SignatureScanPass(candidates));
+                foreach (var region in regions.Where(r => r.CanContinue &&
+                    candidates.Any(a => a > r.Left && a < r.Right)))
+                    region.Update(points);
+            }
+
+            SignatureScanTrace? trace = null;
+            if (adaptive)
+            {
+                var newRegions = regions.Select(r => r.ToResult()).ToArray();
+                var remaining = previous?.SignatureScan?.Regions.Where(old =>
+                    !newRegions.Any(n => old.IsMinimum == n.IsMinimum && n.SampleMm >= old.LowerMm && n.SampleMm <= old.UpperMm)) ?? [];
+                trace = new SignatureScanTrace(passes.AsReadOnly(),
+                    newRegions.Concat(remaining).Take(SignatureScanPlanner.MaximumRegions).OrderBy(r => r.SampleMm).ToArray());
+            }
+
+            string version = typeof(GlobalMatrixAssembler).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion;
+            string runId = adaptive ? "g3r-sweep-" + Guid.NewGuid().ToString("N") : solver.LastEnvelope!.RunId;
+            var manifest = new RunManifest(input.SchemaVersion, input.InputHash!, input.Mesh.ContentHash!, version.Split('+')[0],
+                version.Split('+').Last(), ContractMetadata.PinnedUpstreamCommit, GlobalMatrixAssembler.MethodVersion,
+                input.Precision.ToleranceVersion, RuntimeInformation.OSDescription, RuntimeInformation.ProcessArchitecture.ToString(),
+                solver.BackendName, solver.BackendVersion, 1, runId, Scope);
+            var result = new AnalysisResult(input.CaseId, input.CaseOrigin, input.AnalysisType, ExecutionStatus.Completed,
+                ConvergenceStatus.NotEvaluated, VerificationStatus.NotRun, VerificationStatus.NotRun, manifest, reference,
+                Array.AsReadOnly(points.Values.ToArray()), []) { FixedStress = fixedStress, SignatureScan = trace };
+            progress?.Report(new(AnalysisStage.EigenSolve, 1, "K2.Completed", $"{points.Count} sweep points"));
+            token.ThrowIfCancellationRequested();
+            return Response(ExecutionStatus.Completed, result, []);
+
+            AnalysisExecutionResponse? SolveLengths(IReadOnlyList<double> lengths)
+            {
+                foreach (double a in lengths)
+                {
+                    if (SolveLength(a) is { } failure)
+                        return failure;
+                }
+                return null;
+            }
+
+            AnalysisExecutionResponse? SolveLength(double a)
             {
                 token.ThrowIfCancellationRequested();
-                double a = lengths[i];
-                progress?.Report(new(AnalysisStage.Assembly, (double)i / lengths.Count, "K2.Assembly", $"a={a} mm"));
+                progress?.Report(new(AnalysisStage.Assembly, (double)points.Count / progressBudget, "K2.Assembly", $"a={a} mm"));
                 var assembled = GlobalMatrixAssembler.Assemble(input.Mesh, input.Material, input.Loading,
                     LongitudinalExpansionSpec.ForHalfWavelength(a), cancellationToken: token);
                 token.ThrowIfCancellationRequested();
@@ -90,7 +168,7 @@ internal sealed class InternalFsmAnalysisService(WindowsG3Backend backend) : IIn
                 if (Math.Max(system.ReducedSystem.ReducedElasticSymmetry.RelativeFrobeniusAsymmetry,
                     system.ReducedSystem.ReducedGeometricSymmetry.RelativeFrobeniusAsymmetry) > input.Precision.SymmetryTolerance)
                     throw new InvalidDataException($"Original pencil exceeds requested symmetry tolerance at a={a} mm.");
-                progress?.Report(new(AnalysisStage.EigenSolve, (i + 0.5) / lengths.Count, "K2.EigenSolve", $"a={a} mm"));
+                progress?.Report(new(AnalysisStage.EigenSolve, (points.Count + 0.5) / progressBudget, "K2.EigenSolve", $"a={a} mm"));
                 AssembledSystemMatrices? preload = null;
                 if (input.FixedAxialForceN is double n0)
                 {
@@ -104,24 +182,14 @@ internal sealed class InternalFsmAnalysisService(WindowsG3Backend backend) : IIn
                 token.ThrowIfCancellationRequested();
                 if (point.Value is null)
                     return Response(point.Status, null, point.Diagnostics.Select(d => d with { Reason = $"a={a} mm: {d.Reason}" }).ToArray());
-                points.Add(point.Value);
+                points.Add(a, point.Value);
+                return null;
             }
-            string version = typeof(GlobalMatrixAssembler).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion;
-            var manifest = new RunManifest(input.SchemaVersion, input.InputHash!, input.Mesh.ContentHash!, version.Split('+')[0],
-                version.Split('+').Last(), ContractMetadata.PinnedUpstreamCommit, GlobalMatrixAssembler.MethodVersion,
-                input.Precision.ToleranceVersion, RuntimeInformation.OSDescription, RuntimeInformation.ProcessArchitecture.ToString(),
-                solver.BackendName, solver.BackendVersion, 1, solver.LastEnvelope!.RunId, Scope);
-            var result = new AnalysisResult(input.CaseId, input.CaseOrigin, input.AnalysisType, ExecutionStatus.Completed,
-                ConvergenceStatus.NotEvaluated, VerificationStatus.NotRun, VerificationStatus.NotRun, manifest, reference,
-                points.AsReadOnly(), []) { FixedStress = fixedStress };
-            progress?.Report(new(AnalysisStage.EigenSolve, 1, "K2.Completed", $"{points.Count} sweep points"));
-            token.ThrowIfCancellationRequested();
-            return Response(ExecutionStatus.Completed, result, []);
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested)
         {
             return Fail(caller.IsCancellationRequested ? "K2.Cancelled" : "K2.BatchTimeout",
-                caller.IsCancellationRequested ? "Cancelled by caller." : "Frozen batch deadline expired.",
+                caller.IsCancellationRequested ? "Cancelled by caller." : "The guarded scan deadline expired.",
                 caller.IsCancellationRequested ? ExecutionStatus.Cancelled : ExecutionStatus.Failed);
         }
         catch (Exception e) when (e is not OutOfMemoryException)

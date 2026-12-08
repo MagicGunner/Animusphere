@@ -133,7 +133,8 @@ public static class CurveDatasetBuilder
             series,
             defaultVerticalAxis: defaultAxis,
             isFixedAxialPath: loadContext.IsFixedAxialPath,
-            fixedAxialForceN: loadContext.FixedAxialForceN);
+            fixedAxialForceN: loadContext.FixedAxialForceN,
+            scan: result.SignatureScan);
 
         if (series.Length == 0 || dataset.ValidBounds(defaultAxis) is null)
         {

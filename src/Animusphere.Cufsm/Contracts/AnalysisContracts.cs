@@ -581,4 +581,5 @@ public sealed record AnalysisResult(
 {
     /// <summary>Fixed axial stress for a fixed loading path. ReferenceStress contains the variable part.</summary>
     public ReferenceStressResult? FixedStress { get; init; }
+    public SignatureScanTrace? SignatureScan { get; init; }
 }
