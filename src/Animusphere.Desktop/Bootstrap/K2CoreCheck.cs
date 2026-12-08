@@ -34,6 +34,12 @@ internal static class K2CoreCheck
         var backend = services.GetRequiredService<WindowsG3Backend>();
         var editor = services.GetRequiredService<DesktopEditorViewModel>();
         var production = services.GetRequiredService<IFsmAnalysisService>();
+        var coordinator = services.GetRequiredService<K2InternalAnalysisViewModel>();
+        Require(service is InternalFsmAnalysisService && coordinator.IsServiceRegistered &&
+            ReferenceEquals(service, services.GetRequiredService<IInternalFsmAnalysisService>()) &&
+            production is LockedFsmAnalysisService, "Real singleton K2 service and separate production lock");
+        Write("desktop-services", new { internalService = service.GetType().FullName,
+            editorCoordinator = coordinator.GetType().FullName, productionService = production.GetType().FullName });
         var steel = MaterialDefinition.CreateDefaultSteel();
         bool passed = true;
         // CUFSM modelData.m node order and directed edges; nonsequential external IDs exercise DofMap.

@@ -83,6 +83,38 @@ public partial class EditorWorkspaceView : UserControl
         }
     }
 
+    private void OnK2PointRowPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (sender is Control { DataContext: K2PointSummaryItem { IsSelectable: true } item })
+        {
+            _ = ViewModel?.InternalAnalysis.TrySelectPointFromCurrentRun(item.OriginalLengthIndex, item.GoverningModeNumber);
+        }
+    }
+
+    private async void OnNavigateShellView(object? sender, RoutedEventArgs e)
+    {
+        if (sender is not Control { Tag: string target })
+        {
+            return;
+        }
+
+        ShellWorkspaceView? shellView = this.FindLogicalAncestorOfType<ShellWorkspaceView>();
+        if (shellView?.DataContext is not ShellViewModel shellVm)
+        {
+            return;
+        }
+
+        switch (target)
+        {
+            case "Curves":
+                await shellVm.ShowCurvesCommand.ExecuteAsync();
+                break;
+            case "Mode3D":
+                await shellVm.ShowMode3DCommand.ExecuteAsync();
+                break;
+        }
+    }
+
     private async void OnProjectQuickAction(object? sender, RoutedEventArgs e)
     {
         if (sender is not Control { Tag: string action })

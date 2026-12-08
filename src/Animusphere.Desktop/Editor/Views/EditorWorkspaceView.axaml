@@ -108,6 +108,107 @@
             <TextBlock Text="{Binding ProjectPersistenceNotice}" FontSize="11" MaxWidth="420" TextWrapping="Wrap" />
           </Border>
         </Grid>
+
+        <!-- K2-R1 Scoped Internal FSM Verification Strip (Production Lock Preserved) -->
+        <Border Background="#111C2D" BorderBrush="#264063" BorderThickness="1" CornerRadius="4" Padding="8,5">
+          <StackPanel Spacing="4">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+              <WrapPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                <Border Background="{Binding InternalAnalysis.RunStateBadgeBackground}"
+                        BorderBrush="{Binding InternalAnalysis.RunStateBadgeBorder}"
+                        BorderThickness="1"
+                        CornerRadius="3"
+                        Padding="6,2"
+                        Margin="0,0,8,2"
+                        VerticalAlignment="Center">
+                  <StackPanel Orientation="Horizontal" Spacing="5">
+                    <TextBlock Text="{Binding Labels.K2BarLabel}" FontSize="11" FontWeight="Bold" Foreground="#E0F2FE" />
+                    <TextBlock Text="·" FontSize="11" Foreground="#94A3B8" />
+                    <TextBlock AutomationProperties.AutomationId="K2RunStateBadge"
+                               Text="{Binding InternalAnalysis.RunStateBadgeText}"
+                               FontSize="11"
+                               FontWeight="Bold"
+                               Foreground="{Binding InternalAnalysis.RunStateBadgeForeground}" />
+                  </StackPanel>
+                </Border>
+                <Button AutomationProperties.AutomationId="K2RunInternalBtn"
+                        Content="{Binding Labels.K2RunInternalBtn}"
+                        Command="{Binding InternalAnalysis.RunInternalAnalysisCommand}"
+                        Background="#0F4C3A"
+                        Foreground="#ECFDF5"
+                        BorderBrush="#10B981"
+                        BorderThickness="1"
+                        FontSize="11.5"
+                        FontWeight="SemiBold"
+                        Padding="9,3"
+                        Margin="0,0,6,2" />
+                <Button AutomationProperties.AutomationId="K2CancelInternalBtn"
+                        Content="{Binding Labels.K2CancelInternalBtn}"
+                        Command="{Binding InternalAnalysis.CancelInternalAnalysisCommand}"
+                        FontSize="11.5"
+                        Padding="8,3"
+                        Margin="0,0,8,2" />
+                <Button AutomationProperties.AutomationId="K2LoadBaseline100Btn"
+                        Content="{Binding Labels.K2LoadBaseline100Btn}"
+                        Command="{Binding InternalAnalysis.ApplyK2R1Baseline100Command}"
+                        FontSize="11"
+                        Padding="7,3"
+                        Margin="0,0,4,2" />
+                <Button AutomationProperties.AutomationId="K2LoadBaseline125Btn"
+                        Content="{Binding Labels.K2LoadBaseline125Btn}"
+                        Command="{Binding InternalAnalysis.ApplyK2R1Baseline125Command}"
+                        FontSize="11"
+                        Padding="7,3"
+                        Margin="0,0,4,2" />
+                <Button AutomationProperties.AutomationId="K2SyncUnitStressBtn"
+                        Content="{Binding Labels.K2SyncUnitStressBtn}"
+                        Command="{Binding InternalAnalysis.SyncUnitStressAxialLoadCommand}"
+                        FontSize="11"
+                        Padding="7,3"
+                        Margin="0,0,0,2" />
+              </WrapPanel>
+
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                <Button AutomationProperties.AutomationId="K2OpenCurvesBtn"
+                        Content="{Binding Labels.K2OpenCurvesBtn}"
+                        Click="OnNavigateShellView"
+                        Tag="Curves"
+                        IsEnabled="{Binding InternalAnalysis.HasCurrentAutonomousResult}"
+                        FontSize="11"
+                        Padding="8,3" />
+                <Button AutomationProperties.AutomationId="K2OpenMode3DBtn"
+                        Content="{Binding Labels.K2OpenMode3DBtn}"
+                        Click="OnNavigateShellView"
+                        Tag="Mode3D"
+                        IsEnabled="{Binding InternalAnalysis.HasCurrentAutonomousResult}"
+                        FontSize="11"
+                        Padding="8,3" />
+              </StackPanel>
+            </Grid>
+
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+              <TextBlock Grid.Column="0"
+                         AutomationProperties.AutomationId="K2ProgressSummaryText"
+                         Text="{Binding InternalAnalysis.ProgressSummaryText}"
+                         FontSize="11"
+                         Foreground="#CBD5E1"
+                         TextWrapping="Wrap" />
+              <TextBlock Grid.Column="1"
+                         Text="{Binding InternalAnalysis.AdmissionSummaryText}"
+                         FontSize="10.5"
+                         Foreground="#93C5FD"
+                         MaxWidth="440"
+                         TextTrimming="CharacterEllipsis" />
+            </Grid>
+
+            <ProgressBar AutomationProperties.AutomationId="K2ProgressBar"
+                         IsVisible="{Binding InternalAnalysis.ShowProgressBar}"
+                         Minimum="0"
+                         Maximum="100"
+                         Value="{Binding InternalAnalysis.ProgressPercent}"
+                         Height="5" />
+          </StackPanel>
+        </Border>
       </StackPanel>
     </Border>
 
@@ -942,6 +1043,83 @@
                   </StackPanel>
                 </Border>
 
+              </StackPanel>
+            </ScrollViewer>
+          </TabItem>
+
+          <!-- Right Tab 4: K2-R1 Internal Verification Run, Diagnostics & Same-Run Points -->
+          <TabItem Header="{Binding Labels.K2TabRunStatus}" AutomationProperties.AutomationId="K2TabRunStatus">
+            <ScrollViewer Padding="8,8,10,12">
+              <StackPanel Spacing="9">
+                <Border BorderBrush="DarkGoldenrod" BorderThickness="1" CornerRadius="6" Padding="8">
+                  <TextBlock Text="{Binding Labels.K2ProductionLockNotice}" FontSize="11" TextWrapping="Wrap" />
+                </Border>
+
+                <Border BorderBrush="#38BDF8" BorderThickness="1" CornerRadius="6" Padding="8">
+                  <StackPanel Spacing="4">
+                    <TextBlock Text="{Binding Labels.K2AdmissionHeading}" FontSize="11.5" FontWeight="Bold" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding InternalAnalysis.AdmissionSummaryText}" FontSize="11" TextWrapping="Wrap" />
+                  </StackPanel>
+                </Border>
+
+                <Border BorderBrush="Gray" BorderThickness="1" CornerRadius="6" Padding="8">
+                  <StackPanel Spacing="5">
+                    <TextBlock Text="{Binding Labels.K2RunProgressHeading}" FontSize="11.5" FontWeight="Bold" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding InternalAnalysis.ProgressSummaryText}" FontSize="11" TextWrapping="Wrap" />
+                    <ProgressBar Minimum="0" Maximum="100" Value="{Binding InternalAnalysis.ProgressPercent}" Height="6" />
+                    <TextBlock Text="{Binding InternalAnalysis.RunIdentitySummaryText}" FontSize="10.5" FontFamily="Consolas, Menlo, monospace" Opacity="0.88" TextWrapping="Wrap" />
+                  </StackPanel>
+                </Border>
+
+                <Border BorderBrush="Gray" BorderThickness="1" CornerRadius="6" Padding="8">
+                  <StackPanel Spacing="5">
+                    <TextBlock Text="{Binding Labels.K2RunDiagnosticsHeading}" FontSize="11.5" FontWeight="Bold" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding Labels.K2NoRunDiagnostics}"
+                               IsVisible="{Binding !InternalAnalysis.HasRunDiagnostics}"
+                               FontSize="11"
+                               Opacity="0.8" />
+                    <ItemsControl ItemsSource="{Binding InternalAnalysis.RunDiagnostics}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="editor:EditorDiagnosticDisplayItem">
+                          <Border BorderBrush="Gray" BorderThickness="0,0,0,1" Padding="0,3">
+                            <TextBlock Text="{Binding SummaryLine}" FontSize="11" TextWrapping="Wrap" />
+                          </Border>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                </Border>
+
+                <Border BorderBrush="#10B981" BorderThickness="1" CornerRadius="6" Padding="8">
+                  <StackPanel Spacing="5">
+                    <TextBlock Text="{Binding Labels.K2SameRunPointsHeading}" FontSize="11.5" FontWeight="Bold" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding Labels.K2SameRunPointsHint}" FontSize="10.5" Opacity="0.8" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding Labels.K2NoSameRunPoints}"
+                               IsVisible="{Binding !InternalAnalysis.HasSameRunPoints}"
+                               FontSize="11"
+                               Opacity="0.8" />
+                    <ItemsControl ItemsSource="{Binding InternalAnalysis.SameRunPointItems}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="editor:K2PointSummaryItem">
+                          <Border BorderBrush="Gray"
+                                  BorderThickness="0,0,0,1"
+                                  Padding="4,5"
+                                  Cursor="Hand"
+                                  PointerPressed="OnK2PointRowPressed">
+                            <StackPanel Spacing="2">
+                              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                                <TextBlock Grid.Column="0" Text="{Binding LengthLabel}" FontSize="11" FontWeight="SemiBold" FontFamily="Consolas, Menlo, monospace" />
+                                <TextBlock Grid.Column="1" Text="{Binding LambdaLabel}" FontSize="11" FontWeight="Bold" FontFamily="Consolas, Menlo, monospace" />
+                              </Grid>
+                              <TextBlock Text="{Binding ForceStressLabel}" FontSize="10.5" FontFamily="Consolas, Menlo, monospace" Opacity="0.9" TextWrapping="Wrap" />
+                              <TextBlock Text="{Binding MetaLabel}" FontSize="10" Opacity="0.75" TextWrapping="Wrap" />
+                            </StackPanel>
+                          </Border>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                </Border>
               </StackPanel>
             </ScrollViewer>
           </TabItem>

@@ -38,6 +38,8 @@ public static class ModesKeys
         public const string LengthHalfWaveFormat = "modes.label.length_half_wave_format";
         public const string LengthPhysicalFormat = "modes.label.length_physical_format";
         public const string LoadFactorFormat = "modes.label.load_factor_format";
+        public const string CriticalLoadFormat = "modes.label.critical_load_format";
+        public const string RunBindingFormat = "modes.label.run_binding_format";
         public const string EndConditionFormat = "modes.label.end_condition_format";
         public const string TermsFormat = "modes.label.terms_format";
         public const string UnitsFormat = "modes.label.units_format";

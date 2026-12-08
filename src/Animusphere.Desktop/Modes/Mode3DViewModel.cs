@@ -421,6 +421,7 @@ public sealed class Mode3DViewModel : ObservableEditorObject, IDisposable
     public string ProvenanceBadgeBackground => (_activeScene?.Provenance.SourceKind ?? _workspace.ActiveResult?.Provenance.SourceKind) switch
     {
         ResultSourceKind.FrozenMatlab or ResultSourceKind.ExternalImport => "#17344E",
+        ResultSourceKind.Autonomous => "#064E3B",
         ResultSourceKind.Synthetic => "#4D3308",
         _ => "#262E3D"
     };
@@ -428,6 +429,7 @@ public sealed class Mode3DViewModel : ObservableEditorObject, IDisposable
     public string ProvenanceBadgeBorder => (_activeScene?.Provenance.SourceKind ?? _workspace.ActiveResult?.Provenance.SourceKind) switch
     {
         ResultSourceKind.FrozenMatlab or ResultSourceKind.ExternalImport => "#3E8EDE",
+        ResultSourceKind.Autonomous => "#10B981",
         ResultSourceKind.Synthetic => "#D99B26",
         _ => "#64748B"
     };
@@ -435,6 +437,7 @@ public sealed class Mode3DViewModel : ObservableEditorObject, IDisposable
     public string ProvenanceBadgeForeground => (_activeScene?.Provenance.SourceKind ?? _workspace.ActiveResult?.Provenance.SourceKind) switch
     {
         ResultSourceKind.FrozenMatlab or ResultSourceKind.ExternalImport => "#CFE8FF",
+        ResultSourceKind.Autonomous => "#A7F3D0",
         ResultSourceKind.Synthetic => "#FDE68A",
         _ => "#E2E8F0"
     };
@@ -488,6 +491,32 @@ public sealed class Mode3DViewModel : ObservableEditorObject, IDisposable
     public string LoadFactorLineText => _activeScene is null
         ? _localization.Format(ModesKeys.Label.LoadFactorFormat, "-")
         : _localization.Format(ModesKeys.Label.LoadFactorFormat, _activeScene.Eigenpair.Mode.LoadFactorLambda.ToString("G6", CultureInfo.InvariantCulture));
+
+    public string CriticalLoadLineText => _activeScene is null
+        ? _localization.Format(ModesKeys.Label.CriticalLoadFormat, "-", "-")
+        : _localization.Format(
+            ModesKeys.Label.CriticalLoadFormat,
+            _activeScene.Eigenpair.Mode.CriticalAxialForceN.ToString("G6", CultureInfo.InvariantCulture),
+            _activeScene.Eigenpair.Mode.NormalizedResidual.ToString("E2", CultureInfo.InvariantCulture));
+
+    public string RunBindingLineText
+    {
+        get
+        {
+            if (_activeScene is null)
+            {
+                return _localization.Format(ModesKeys.Label.RunBindingFormat, "-", "-");
+            }
+
+            string inputHash = string.IsNullOrWhiteSpace(_workspace.ActiveResult?.BoundInputHash)
+                ? "-"
+                : ShortDigest(_workspace.ActiveResult!.BoundInputHash!);
+            string meshHash = string.IsNullOrWhiteSpace(_activeScene.Eigenpair.Mesh.ContentHash)
+                ? "-"
+                : ShortDigest(_activeScene.Eigenpair.Mesh.ContentHash!);
+            return _localization.Format(ModesKeys.Label.RunBindingFormat, inputHash, meshHash);
+        }
+    }
 
     public string EndConditionLineText => _activeScene is null
         ? _localization.Format(ModesKeys.Label.EndConditionFormat, "-")
@@ -1236,6 +1265,8 @@ public sealed class Mode3DViewModel : ObservableEditorObject, IDisposable
         OnPropertyChanged(nameof(SelectionLineText));
         OnPropertyChanged(nameof(LengthLineText));
         OnPropertyChanged(nameof(LoadFactorLineText));
+        OnPropertyChanged(nameof(CriticalLoadLineText));
+        OnPropertyChanged(nameof(RunBindingLineText));
         OnPropertyChanged(nameof(EndConditionLineText));
         OnPropertyChanged(nameof(TermsLineText));
         OnPropertyChanged(nameof(UnitsLineText));

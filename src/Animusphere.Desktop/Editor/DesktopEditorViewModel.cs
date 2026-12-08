@@ -76,6 +76,8 @@ public sealed class DesktopEditorViewModel : ObservableEditorObject, ICustomPlat
     private SectionPreviewData? _livePreviewData;
     private bool _isForwardingCustomChange;
     private bool _isSwitchingSectionMode;
+    private K2InternalAnalysisViewModel _internalAnalysis;
+    private bool _ownsInternalAnalysis;
 
     private sealed record SectionPreviewData(
         bool HasProperties,
@@ -148,6 +150,8 @@ public sealed class DesktopEditorViewModel : ObservableEditorObject, ICustomPlat
 
         _validationSummary = new EditorValidationSummary(false, null, []);
         _resultLifecycle = _resultTracker.GetSnapshot();
+        _internalAnalysis = new K2InternalAnalysisViewModel(this, workspace: null, internalAnalysisService: null, labels: _labels, attachToEditor: false);
+        _ownsInternalAnalysis = true;
         EvaluateAll(changeReason: null);
     }
 
@@ -162,6 +166,26 @@ public sealed class DesktopEditorViewModel : ObservableEditorObject, ICustomPlat
     public AnalysisModeEditorViewModel AnalysisMode { get; }
 
     public EditorLabels Labels => _labels;
+
+    public K2InternalAnalysisViewModel InternalAnalysis => _internalAnalysis;
+
+    public void AttachInternalAnalysisCoordinator(K2InternalAnalysisViewModel coordinator)
+    {
+        ArgumentNullException.ThrowIfNull(coordinator);
+        if (ReferenceEquals(_internalAnalysis, coordinator))
+        {
+            return;
+        }
+
+        if (_ownsInternalAnalysis)
+        {
+            _internalAnalysis.Dispose();
+        }
+
+        _internalAnalysis = coordinator;
+        _ownsInternalAnalysis = false;
+        OnPropertyChanged(nameof(InternalAnalysis));
+    }
 
     public IReadOnlyList<CaseOriginKind> AvailableCaseOrigins => SupportedCaseOrigins;
 

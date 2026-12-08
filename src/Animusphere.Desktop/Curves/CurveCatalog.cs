@@ -75,11 +75,18 @@ public static class CurveKeys
     public const string LengthKindMemberLength = "curves.length_kind.member_length";
 
     public const string BannerSynthetic = "curves.banner.synthetic";
+    public const string BannerAutonomous = "curves.banner.autonomous";
     public const string BannerUnclassified = "curves.banner.unclassified";
     public const string BannerSolverLocked = "curves.banner.solver_locked";
     public const string BannerSolverLockedCode = "curves.banner.solver_locked_code";
     public const string BannerResultNotesHeading = "curves.banner.result_notes";
     public const string PlotHeaderUnclassified = "curves.plot.header_unclassified";
+
+    public const string K2OpenMode3D = "curves.k2.open_mode3d";
+    public const string K2CancelRun = "curves.k2.cancel_run";
+    public const string K2SelectedModesHeading = "curves.k2.selected_modes_heading";
+    public const string K2LengthPointsHeading = "curves.k2.length_points_heading";
+    public const string K2EigenpairDetailFormat = "curves.k2.eigenpair_detail_format";
 
     public const string StateNoResult = "curves.state.no_result";
     public const string StateStale = "curves.state.stale";
@@ -177,11 +184,17 @@ public static class CurveCatalog
         (CurveKeys.LengthKindMemberLength, "构件实长", "Physical member length"),
 
         (CurveKeys.BannerSynthetic, "合成数据 — 仅用于开发演示，不是工程结果", "SYNTHETIC — development demonstration data, not an engineering result"),
+        (CurveKeys.BannerAutonomous, "K2-R1 自主求解结果（内部验证 · 未分类 · 生产主入口保持锁定）", "K2-R1 Autonomous Result (Internal Verification · Unclassified · Public Production Entry Locked)"),
         (CurveKeys.BannerUnclassified, "未分类：本视图不对任何点作局部/畸变/整体归类，也不为极小点贴模态标签。", "Unclassified: this view assigns no local / distortional / global class to any point and puts no mode label on minima."),
         (CurveKeys.BannerSolverLocked, "求解器已锁定：Alpha-2 不运行分析，仅显示已附加且可追溯的结果。", "Solver locked: Alpha-2 runs no analysis and only shows an attached, traceable result."),
         (CurveKeys.BannerSolverLockedCode, "锁定码：{0}", "Lock code: {0}"),
         (CurveKeys.BannerResultNotesHeading, "结果自带说明", "Notice carried by the result"),
         (CurveKeys.PlotHeaderUnclassified, "未分类", "Unclassified"),
+        (CurveKeys.K2OpenMode3D, "在三维模态视图中查看所选点", "Inspect Selected in 3D Mode"),
+        (CurveKeys.K2CancelRun, "取消 K2 计算", "Cancel K2 Run"),
+        (CurveKeys.K2SelectedModesHeading, "当前长度点的全部模态（含簇内特征对）", "Modes at Selected Length (Incl. Cluster)"),
+        (CurveKeys.K2LengthPointsHeading, "同一次运行各长度点（最小正根）", "Same-Run Length Points (Min Positive Root)"),
+        (CurveKeys.K2EigenpairDetailFormat, "{0} = {1} mm · 模态 #{2} · λ = {3} · Ncr = {4} N{5} · 残差 = {6} · 簇 = {7}", "{0} = {1} mm · Mode #{2} · λ = {3} · Ncr = {4} N{5} · res = {6} · cluster = {7}"),
 
         (CurveKeys.StateNoResult, "当前没有结果可绘制。未运行分析，也未附加参考结果。", "No result to plot. No analysis was run and no reference result is attached."),
         (CurveKeys.StateStale, "输入在结果生成后已修改，该结果已失效，不再绘制，选点已清除。", "Inputs changed after the result was produced. The stale result is no longer plotted and the selection was cleared."),
