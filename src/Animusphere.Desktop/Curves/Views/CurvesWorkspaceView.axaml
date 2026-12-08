@@ -94,7 +94,7 @@
             <TextBlock Text="{Binding ExportStatusText}" FontSize="12" TextWrapping="Wrap" />
             <ItemsControl ItemsSource="{Binding SignatureRegionSummaries}">
               <ItemsControl.ItemTemplate>
-                <DataTemplate><TextBlock Text="{Binding}" FontSize="11" TextWrapping="Wrap" /></DataTemplate>
+                <DataTemplate x:DataType="x:String"><TextBlock Text="{Binding}" FontSize="11" TextWrapping="Wrap" /></DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>
           </StackPanel>
