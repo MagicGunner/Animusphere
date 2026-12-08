@@ -10,7 +10,7 @@ K2-R1 Windows x64 内部验证已交付，受测集成提交为 `6f818a3c51f987c
 
 K2-R2 Windows x64 内部试算已正式接受，受测集成提交为 `65ec263a581bede1c84802008fa114154b9e8a15`。2026-12-08 用户反馈为“R2 Windows x64 候选包已完成人工检查，未发现影响使用的问题”。交付 ZIP 为 `D:/00-Code/Animusphere-Evidence/releases/K2-R2-65ec263-win-x64.zip`，接受记录为 `D:/00-Code/Animusphere-Evidence/K2-R2-INTEGRATION/65ec263-win-x64/R2-ACCEPTANCE.md`。集成已完成工程重开修复，沿用原 340/340 回归、包内真实求解往返及独立数值对照。干净断网 Windows 客户机、Linux x64、macOS ARM64 保持 NotRun。
 
-K2-R3 已签发开发。共同开工提交 `1a881a9472803f22c3de1ab5f12223af18b968e7` 的直接父提交是上述已接受 R2 源码。Core/UI 分驻独立 D 盘工作树。四工况为纯压、纯弯、压弯与拉弯，组合工况默认固定轴力，另提供同比例加载。R3 功能仍待实现和验收。普通 FSM 与主轴按既定准入处理。[任务分配](NEXT_TASKS.md) · [K 任务书](agents/K.md)
+K2-R3 Windows x64 内部试算已交付。实机从交付 EXE 完成四工况、两种加载、曲线／三维联动，以及工程保存、完全退出和重开。受测源码为 `2753f1832a75ed20064093316366fa2e9a5c17ad`，包为 `D:/00-Code/Animusphere-Evidence/releases/K2-R3-2753f18-win-x64.zip`，证据为 `D:/00-Code/Animusphere-Evidence/K2-R3-INTEGRATION/2753f18-win-x64/ACCEPTANCE.md`。共同开工提交 `1a881a9472803f22c3de1ab5f12223af18b968e7` 的直接父提交是上述已接受 R2 源码。Core/UI 分驻独立 D 盘工作树。四工况为纯压、纯弯、压弯与拉弯，组合工况默认固定轴力，另提供同比例加载。345/345 测试与 180 根独立对照通过。干净断网 Windows 客户机、Linux x64、macOS ARM64 保持 NotRun。普通 FSM 与主轴按既定准入处理。[任务分配](NEXT_TASKS.md) · [K 任务书](agents/K.md)
 
 ## B 最终交付验收记录 · 生产准入待离线实证
 
