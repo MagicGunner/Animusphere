@@ -1,12 +1,13 @@
-# Animusphere K1-Core · Windows x64
+# Animusphere K1 集成试用版 · Windows x64
 
-解压整个包，双击 `Editor.cmd`，或从解压根目录运行 `Editor/Animusphere.Desktop.exe`。包内含桌面运行时。桌面可编辑现有开口、闭口预设并浏览冻结参考。正式普通 FSM 入口保持锁定。
+保留整个解压目录，双击 `Editor.cmd`，或从解压根目录启动 `Editor/Animusphere.Desktop.exe`。目录内含 .NET 桌面运行时、原生组件及许可。干净断网客户机以及 VCRUNTIME140.dll 的独立部署仍待验证。
 
-核心验收使用随包 EXE 的 `--verify-k1-core` 参数，并传入一个新的证据目录。该入口验证预设、自定义板件、几何诊断、材料和端部、工程重开以及结果失效。
+1. 在左侧选择开口预设，选槽钢或卷边槽钢。
+2. 修改壁厚或直板细分数，在中央查看实际 Core 网格变化，在右侧查看拓扑、诊断和截面属性。
+3. 切换闭口预设，并查看闭合截面的网格。
+4. 选择自定义截面，载入闭口箱形或 Z 形。选一块板件，修改厚度或细分数；细分点显示为蓝色。
+5. 将板件厚度改为负数，确认错误出现且生成网格撤下；修正为正值。
+6. 点击工程栏的“保存”，选择新的 `.animusphere` 文件。随后新建工程并用“打开”重新加载该文件。
+7. 核对截面模式、材料、板件尺寸、细分数量和网格。求解入口保持锁定，已有曲线与三维屈曲模态来自参考数据。
 
-```powershell
-$evidence = Join-Path (Get-Location) 'k1-core-evidence'
-Start-Process -FilePath .\Editor\Animusphere.Desktop.exe -WorkingDirectory (Get-Location) -ArgumentList @('--verify-k1-core', ('"' + $evidence + '"')) -Wait
-```
-
-`SOURCE.txt` 记录源码提交，`SHA256SUMS` 记录包内每个文件的摘要。冻结 B 资产沿用已签的 Windows 候选包。
+`SOURCE.txt` 记录集成提交，`SHA256SUMS` 记录包内文件摘要。K1 提供建模、静态预览和工程往返。自主屈曲曲线、临界特征值及对应三维模态需要 K2 的刚度与几何刚度组装、广义特征求解、曲线编排及模态结果接线，并需完成相应生产签署。

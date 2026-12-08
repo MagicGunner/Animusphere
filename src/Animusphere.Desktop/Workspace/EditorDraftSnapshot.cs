@@ -70,8 +70,6 @@ public sealed record EditorDraftSnapshot(
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public CustomPlateDraft? CustomPlates { get; init; }
 
-    internal static ICustomPlateDraftEditor? GetCustomPlateEditor(DesktopEditorViewModel editor) =>
-        (object)editor.Section as ICustomPlateDraftEditor;
 
     public static EditorDraftSnapshot CreateCanonicalDefault()
     {
@@ -186,7 +184,7 @@ public sealed record EditorDraftSnapshot(
             SymmetryToleranceText: editor.AnalysisMode.SymmetryToleranceText,
             PositiveEigenvalueFloorText: editor.AnalysisMode.PositiveEigenvalueFloorText)
         {
-            CustomPlates = GetCustomPlateEditor(editor)?.CaptureCustomPlateDraft()
+            CustomPlates = editor.CaptureCustomPlateDraft()
         };
     }
 
@@ -221,7 +219,7 @@ public sealed record EditorDraftSnapshot(
         editor.Section.CornerSubdivisionsText = CornerSubdivisionsText;
         editor.Section.St170ThicknessTenthsText = St170ThicknessTenthsText;
 
-        GetCustomPlateEditor(editor)?.RestoreCustomPlateDraft(CustomPlates);
+        editor.RestoreCustomPlateDraft(CustomPlates);
 
         // Loading
         editor.Loading.ClearPrincipalAxisAttemptNotice();

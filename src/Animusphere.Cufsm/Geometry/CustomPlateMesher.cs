@@ -120,7 +120,7 @@ public static class CustomPlateMesher
     }
 
     private static SectionStrip MakeStrip(SectionPlate plate, int id, int start, int end) =>
-        new(id, start, end, plate.ThicknessMm, plate.MaterialId, GetPlateRegionId(plate.Id), SectionRegionKind.Custom);
+        new(id, start, end, plate.ThicknessMm, plate.MaterialId, plate.RegionId ?? GetPlateRegionId(plate.Id), plate.RegionKind);
 
     private static Diagnostic Error(string code, string reason, int? plateId = null) =>
         Diagnostic.Create(code, DiagnosticSeverity.Error, AnalysisStage.Geometry, reason,

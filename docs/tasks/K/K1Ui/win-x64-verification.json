@@ -1,0 +1,78 @@
+{
+  "task": "K1-UI",
+  "branch": "codex/k1-ui",
+  "worktree": "C:/Users/MissBlue/.codex/worktrees/animusphere-k1-ui/Animusphere",
+  "baselineTag": "p3-k1-development-base",
+  "baselineCommit": "eaac2ac0b20640b577f1b6b241d65942c9dfca5c",
+  "codeCommit": "233075047756b7b1540f3423744d76d53a9d5226",
+  "platform": "win-x64",
+  "sdkVersion": "10.0.115",
+  "releaseDirectory": "D:/00-Code/Animusphere-Evidence/releases/K1-UI-2330750-win-x64",
+  "releaseArchive": "D:/00-Code/Animusphere-Evidence/releases/K1-UI-2330750-win-x64.zip",
+  "packageFileCount": 355,
+  "hashes": {
+    "exeSha256": "fcc7c66bf95d7df75d8451b35132fc7deeea5261e9b313c5984691369627741a",
+    "sha256SumsSha256": "9675545505d5fe93f34a1f65e638a73dde893591f0b0a299cfc14ef2cd298658",
+    "zipSha256": "f6f5451b33a79527fa40a1a92cecbf1c203abb5277230f93f56ff58d65db83d1"
+  },
+  "buildAndTests": {
+    "dotnetRestoreLockedModeExitCode": 0,
+    "dotnetBuildReleaseExitCode": 0,
+    "warnings": 0,
+    "errors": 0,
+    "dotnetTestReleaseExitCode": 0,
+    "xunitPassed": 297,
+    "xunitFailed": 0,
+    "xunitSkipped": 0
+  },
+  "runtimeChecks": {
+    "smokeTestExitCode": 0,
+    "verifyShellExitCode": 0,
+    "verifyProductExitCode": 0,
+    "directGuiLaunch": {
+      "mainWindowHandle": "1049912",
+      "coreclrPath": "D:/00-Code/Animusphere-Evidence/releases/K1-UI-2330750-win-x64/Editor/coreclr.dll",
+      "closedGracefullyReturned": true,
+      "exitNote": "MainWindowHandle and self-contained coreclr.dll verified; CloseMainWindow timed out and process was terminated cleanly."
+    },
+    "k1UiLiveVerifierExitCode": 0,
+    "k1UiLiveChecksPassed": 20,
+    "k1UiLiveChecksTotal": 20
+  },
+  "screenshots": [
+    {
+      "name": "01-closed-st170-zh.png",
+      "bytes": 252788,
+      "sha256": "fa21fe96f276d184f7e4af07dc5ed00f2b1b2842d4ed33b3433681a1b5a1527c"
+    },
+    {
+      "name": "02-open-lipped-channel-zh.png",
+      "bytes": 231551,
+      "sha256": "1a6d1085c4ea1013364f077bda32bc45d464fd37977bc2fd430591e4fa5f965f"
+    },
+    {
+      "name": "03-custom-z-section-edit-zh.png",
+      "bytes": 239241,
+      "sha256": "c309de34e47d9d4a1c92937fd4972fb2fb9e4ed5041397a703ea4b285e63b03f"
+    },
+    {
+      "name": "04-custom-error-diagnostics-mock-quality-zh.png",
+      "bytes": 242976,
+      "sha256": "9b18eb84a9531f52b32d4311452d132a5551bdd4620e56f3127ba2dcfa7fb746"
+    },
+    {
+      "name": "05-material-thickness-live-preview-en.png",
+      "bytes": 322836,
+      "sha256": "5560f6bdf6e1b3a2b3fd0350f722648b7e4a1db7006106d5c6bcd47cd4fb0208"
+    },
+    {
+      "name": "06-boundary-case-lock-zh.png",
+      "bytes": 276324,
+      "sha256": "cc9a1deba05f0762a2deadb68bbd6005888e233e6ebea0e632c5b90306458cee"
+    }
+  ],
+  "otherPlatforms": {
+    "linux-x64": "NotRun",
+    "osx-arm64": "NotRun"
+  }
+}

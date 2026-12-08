@@ -76,18 +76,58 @@ internal static class K1CoreCheck
             }, thicker, priorResult);
             Require(stale.LoadedResult?.StalenessState == ResultStalenessState.StaleRequiresRecompute, "prior result remains stale after reopen");
 
-            using ServiceProvider services = DesktopCompositionRoot.BuildServiceProvider();
+            var collection = new ServiceCollection();
+            DesktopCompositionRoot.ConfigureServices(collection);
+            collection.AddSingleton(new ProjectStorageOptions { RecentFilesDirectory = Path.Combine(output, "editor-recent") });
+            using ServiceProvider services = collection.BuildServiceProvider();
             var editor = services.GetRequiredService<DesktopEditorViewModel>();
-            bool editorAvailable = EditorDraftSnapshot.GetCustomPlateEditor(editor) is not null;
-            if (editorAvailable)
-            {
-                customDraft.ApplyTo(editor);
-                Require(EditorDraftSnapshot.Capture(editor).CustomPlates == raw, "editor draft apply and recapture");
-                presetDraft.ApplyTo(editor);
-                Require(EditorDraftSnapshot.Capture(editor).CustomPlates?.IsSelected != true, "editor reset clears custom mode");
-            }
+            var workspace = services.GetRequiredService<IActiveProjectWorkspace>();
+            editor.SetSectionMode(SectionEditorMode.OpenPreset);
+            string? presetHash = editor.ActiveBuiltMesh?.ContentHash;
+            editor.Section.ThicknessText = "2.75";
+            Require(editor.ActiveBuiltMesh is { TopologyKind: SectionTopologyKind.Open } changedPreset &&
+                changedPreset.ContentHash != presetHash, "open preset thickness refreshes the live Core mesh");
+            editor.SetSectionMode(SectionEditorMode.ClosedPreset);
+            Require(editor.ActiveBuiltMesh?.TopologyKind == SectionTopologyKind.ClosedSingleLoop,
+                "closed preset uses the actual Core mesh");
 
-            await WriteReport(output, checks, editorAvailable ? "Connected" : "Blocked", null);
+            editor.SetSectionMode(SectionEditorMode.CustomSection);
+            editor.CustomSection.LoadClosedBoxStarter();
+            var first = editor.CustomSection.Strips[0];
+            editor.CustomSection.SelectedStrip = first;
+            editor.CustomSection.SubdivideCountText = "3";
+            int coarseCount = editor.CustomSection.Strips.Count;
+            editor.CustomSection.SubdivideSelectedStripCommand.Execute(null);
+            first.ThicknessMmText = "3.25";
+            editor.Material.YoungsModulusText = "205000";
+            Require(editor.ActiveBuiltMesh is { SourceKind: SectionGeometrySourceKind.CustomPlateLayout } mesh &&
+                mesh.Strips.Count == coarseCount + 2 && mesh.Strips.Any(p => p.ThicknessMm == 3.25) &&
+                editor.ActiveTopologyReport is { HasErrors: false } && workspace.IsDirty,
+                "custom plate input, subdivision and topology use Core and dirty the project");
+            var captured = editor.CaptureCustomPlateDraft();
+            string? editorHash = editor.ValidateAndFreeze().FrozenSnapshot?.CanonicalInputHash;
+            string project = Path.Combine(output, "integrated-editor.animusphere");
+            Require(editorHash is not null && (await workspace.SaveProjectAsync(project, overwriteExisting: false)).IsSuccess &&
+                !workspace.IsDirty, "save integrated workspace");
+            Require((await workspace.CloseProjectAsync()).IsSuccess && !editor.IsCustomSectionMode &&
+                (await workspace.OpenProjectAsync(project)).IsSuccess &&
+                editor.IsCustomSectionMode && editor.CaptureCustomPlateDraft() == captured &&
+                editor.ValidateAndFreeze().FrozenSnapshot?.CanonicalInputHash == editorHash,
+                "close and reopen editable plates, subdivision and material with identical input");
+
+            editor.CustomSection.Strips[0].ThicknessMmText = "-";
+            Require(editor.ActiveBuiltMesh is null && editor.ValidationSummary.ErrorCount > 0 && workspace.IsDirty,
+                "invalid edit removes Core preview and reports a diagnostic");
+            Require(!(await workspace.SaveProjectAsync(project, overwriteExisting: false)).IsSuccess && workspace.IsDirty,
+                "failed save preserves the current edited workspace");
+            string invalidProject = Path.Combine(output, "integrated-incomplete.animusphere");
+            Require((await workspace.SaveProjectAsync(invalidProject, overwriteExisting: false)).IsSuccess &&
+                (await workspace.CloseProjectAsync()).IsSuccess &&
+                (await workspace.OpenProjectAsync(invalidProject)).IsSuccess &&
+                editor.CustomSection.Strips[0].ThicknessMmText == "-" && editor.ActiveBuiltMesh is null,
+                "incomplete raw draft reopens with its diagnostic");
+            Require(!editor.IsSolverExecutionUnlocked, "K1 editor solver stays locked");
+            await WriteReport(output, checks, "Connected", null);
             return 0;
 
             SectionDefinition Definition(SectionPlate[] rows) => SectionDefinition.FromCustomPlates(

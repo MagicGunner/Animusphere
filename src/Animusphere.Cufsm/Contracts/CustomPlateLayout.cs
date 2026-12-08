@@ -7,7 +7,11 @@ public sealed record SectionPlate(
     int EndNodeId,
     double ThicknessMm,
     string MaterialId,
-    int Subdivisions = 1);
+    int Subdivisions = 1)
+{
+    public string? RegionId { get; init; }
+    public SectionRegionKind RegionKind { get; init; } = SectionRegionKind.Custom;
+}
 
 /// <summary>Editable joints and plates before subdivision. Connections are explicit through shared node IDs.</summary>
 public sealed record CustomPlateLayout

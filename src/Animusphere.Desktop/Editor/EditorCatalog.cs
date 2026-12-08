@@ -141,6 +141,77 @@ public static class EditorKeys
     public const string AnalysisCanonicalInvalid = "editor.analysis.canonical_invalid";
     public const string AnalysisCanonicalSignature = "editor.analysis.canonical_signature";
     public const string AnalysisCanonicalMember = "editor.analysis.canonical_member";
+
+    // K1-UI Section Editor & Interactive Canvas
+    public const string K1ModeOpenPreset = "editor.k1.mode_open_preset";
+    public const string K1ModeClosedPreset = "editor.k1.mode_closed_preset";
+    public const string K1ModeCustom = "editor.k1.mode_custom";
+    public const string K1CopyPresetToCustom = "editor.k1.copy_preset_to_custom";
+
+    public const string K1ProjectBarLabel = "editor.k1.project_bar_label";
+    public const string K1ProjectNew = "editor.k1.project_new";
+    public const string K1ProjectOpen = "editor.k1.project_open";
+    public const string K1ProjectSave = "editor.k1.project_save";
+    public const string K1ProjectSaveAs = "editor.k1.project_save_as";
+    public const string K1PersistencePresetNote = "editor.k1.persistence_preset_note";
+    public const string K1PersistenceCustomNote = "editor.k1.persistence_custom_note";
+
+    public const string K1TabGeometry = "editor.k1.tab_geometry";
+    public const string K1TabMaterialLoad = "editor.k1.tab_material_load";
+    public const string K1TabBoundaryCase = "editor.k1.tab_boundary_case";
+    public const string K1TabNodes = "editor.k1.tab_nodes";
+    public const string K1TabStrips = "editor.k1.tab_strips";
+    public const string K1TabQualityDiag = "editor.k1.tab_quality_diag";
+
+    public const string K1ToolSelect = "editor.k1.tool_select";
+    public const string K1ToolAddNode = "editor.k1.tool_add_node";
+    public const string K1ToolAddStrip = "editor.k1.tool_add_strip";
+    public const string K1ToolDelete = "editor.k1.tool_delete";
+    public const string K1CanvasFit = "editor.k1.canvas_fit";
+    public const string K1ShowNodeIds = "editor.k1.show_node_ids";
+    public const string K1ShowStripIds = "editor.k1.show_strip_ids";
+    public const string K1ShowThickness = "editor.k1.show_thickness";
+    public const string K1ShowGrid = "editor.k1.show_grid";
+    public const string K1ShowCentroidDims = "editor.k1.show_centroid_dims";
+    public const string K1ShowRestraints = "editor.k1.show_restraints";
+    public const string K1CanvasHintPreset = "editor.k1.canvas_hint_preset";
+    public const string K1CanvasHintCustom = "editor.k1.canvas_hint_custom";
+
+    public const string K1CustomHeading = "editor.k1.custom_heading";
+    public const string K1CustomDeclaredTopology = "editor.k1.custom_declared_topology";
+    public const string K1CustomSnapStep = "editor.k1.custom_snap_step";
+    public const string K1CustomDefaultThickness = "editor.k1.custom_default_thickness";
+    public const string K1CustomDefaultRegion = "editor.k1.custom_default_region";
+    public const string K1CustomUniformThickness = "editor.k1.custom_uniform_thickness";
+    public const string K1CustomApplyUniformThickness = "editor.k1.custom_apply_uniform_thickness";
+    public const string K1CustomSubdivide = "editor.k1.custom_subdivide";
+    public const string K1CustomCloseLoop = "editor.k1.custom_close_loop";
+    public const string K1CustomClearAll = "editor.k1.custom_clear_all";
+    public const string K1CustomStartersHeading = "editor.k1.custom_starters_heading";
+    public const string K1StarterOpenC = "editor.k1.starter_open_c";
+    public const string K1StarterClosedBox = "editor.k1.starter_closed_box";
+    public const string K1StarterZ = "editor.k1.starter_z";
+    public const string K1StarterHat = "editor.k1.starter_hat";
+    public const string K1StarterInvalidDemo = "editor.k1.starter_invalid_demo";
+    public const string CustomMeshInvalidSummary = "editor.k1.custom_mesh_invalid_summary";
+
+    public const string K1NodesHeading = "editor.k1.nodes_heading";
+    public const string K1StripsHeading = "editor.k1.strips_heading";
+    public const string K1AddNode = "editor.k1.add_node";
+    public const string K1RemoveNode = "editor.k1.remove_node";
+    public const string K1AddStrip = "editor.k1.add_strip";
+    public const string K1RemoveStrip = "editor.k1.remove_strip";
+    public const string K1PresetReadonlyListNote = "editor.k1.preset_readonly_list_note";
+
+    public const string K1CoreTopologyHeading = "editor.k1.core_topology_heading";
+    public const string K1CoreLivePreviewHeading = "editor.k1.core_live_preview_heading";
+    public const string K1LivePreviewFormat = "editor.k1.live_preview_format";
+    public const string K1LivePreviewStressFormat = "editor.k1.live_preview_stress_format";
+    public const string K1LivePreviewUnavailable = "editor.k1.live_preview_unavailable";
+    public const string K1TopologyDetailFormat = "editor.k1.topology_detail_format";
+    public const string K1TopologyUnavailable = "editor.k1.topology_unavailable";
+    public const string K1DiagnosticNone = "editor.k1.diagnostic_none";
+    public const string K1CoreContractBanner = "editor.k1.core_contract_banner";
 }
 
 /// <summary>zh-CN / English resources of the input editor. English notices reuse the engineering constants verbatim.</summary>
@@ -357,7 +428,104 @@ public static class EditorCatalog
             "Signature Curve (HalfWavelength a, locked S-S, m=[1]): {0} points, range [{1}, {2}] mm, k = {3}"),
         (EditorKeys.AnalysisCanonicalMember,
             "一般边界构件（实际构件长度 L = {0} mm，端部 = {1}，纵向项 = [{2}]，k = {3}）",
-            "General Boundary Member (PhysicalMemberLength L = {0} mm, BC = {1}, terms = [{2}], k = {3})"));
+            "General Boundary Member (PhysicalMemberLength L = {0} mm, BC = {1}, terms = [{2}], k = {3})"),
+
+        // K1-UI Section Editor & Interactive Canvas
+        (EditorKeys.K1ModeOpenPreset, "开口预设截面", "Open Preset"),
+        (EditorKeys.K1ModeClosedPreset, "闭口预设截面", "Closed Preset"),
+        (EditorKeys.K1ModeCustom, "自定义绘制/编辑", "Custom Draw / Edit"),
+        (EditorKeys.K1CopyPresetToCustom, "复制当前预设至自定义", "Copy Preset to Custom"),
+
+        (EditorKeys.K1ProjectBarLabel, "工程", "Project"),
+        (EditorKeys.K1ProjectNew, "新建", "New"),
+        (EditorKeys.K1ProjectOpen, "打开", "Open"),
+        (EditorKeys.K1ProjectSave, "保存", "Save"),
+        (EditorKeys.K1ProjectSaveAs, "另存为", "Save As"),
+        (EditorKeys.K1PersistencePresetNote,
+            "预设截面支持 .animusphere 工程新建、保存与无损重开。",
+            "Preset sections support full .animusphere project New, Save, and lossless Reopen."),
+        (EditorKeys.K1PersistenceCustomNote,
+            "工程保存当前自定义节点、板件、材料与网格设置。",
+            "The project saves the custom joints, plates, material, and mesh settings."),
+
+        (EditorKeys.K1TabGeometry, "截面与网格", "Section"),
+        (EditorKeys.K1TabMaterialLoad, "材料与荷载", "Material"),
+        (EditorKeys.K1TabBoundaryCase, "边界与算例", "Boundary"),
+        (EditorKeys.K1TabNodes, "节点列表", "Nodes"),
+        (EditorKeys.K1TabStrips, "板件列表", "Strips"),
+        (EditorKeys.K1TabQualityDiag, "质量与诊断", "Diagnostics"),
+
+        (EditorKeys.K1ToolSelect, "选择/拖动", "Select / Drag"),
+        (EditorKeys.K1ToolAddNode, "绘制节点", "Add Node"),
+        (EditorKeys.K1ToolAddStrip, "连接板件", "Add Strip"),
+        (EditorKeys.K1ToolDelete, "删除图元", "Delete"),
+        (EditorKeys.K1CanvasFit, "自适应视图", "Fit View"),
+        (EditorKeys.K1ShowNodeIds, "节点编号", "Node IDs"),
+        (EditorKeys.K1ShowStripIds, "板件编号", "Strip IDs"),
+        (EditorKeys.K1ShowThickness, "板厚", "Thickness"),
+        (EditorKeys.K1ShowGrid, "网格坐标", "Grid"),
+        (EditorKeys.K1ShowCentroidDims, "形心与尺寸", "Centroid & Dims"),
+        (EditorKeys.K1ShowRestraints, "节点约束", "Restraints"),
+        (EditorKeys.K1CanvasHintPreset,
+            "滚轮缩放 · 右键/中键平移 · 左键点选节点或板件 · 双击复位视图",
+            "Wheel: zoom · Right/Middle drag: pan · Left click: select node/strip · Double-click: fit"),
+        (EditorKeys.K1CanvasHintCustom,
+            "自定义模式：选择工具可拖动节点，绘制节点点击放置，连接板件依次点击起止节点（右键结束连线）",
+            "Custom mode: Select drags nodes · Add Node clicks canvas · Add Strip clicks start->end nodes (Right-click ends chain)"),
+
+        (EditorKeys.K1CustomHeading, "自定义薄壁截面建模（中线节点与板件）", "Custom Thin-Walled Section Modeling (Midline Nodes & Strips)"),
+        (EditorKeys.K1CustomDeclaredTopology, "声明拓扑", "Declared Topology"),
+        (EditorKeys.K1CustomSnapStep, "捕捉步长 (mm)", "Grid Snap (mm)"),
+        (EditorKeys.K1CustomDefaultThickness, "默认板厚 t (mm)", "Default Thickness t (mm)"),
+        (EditorKeys.K1CustomDefaultRegion, "默认区域类型", "Default Region"),
+        (EditorKeys.K1CustomUniformThickness, "统一板厚 (mm)", "Uniform t (mm)"),
+        (EditorKeys.K1CustomApplyUniformThickness, "应用全部板件", "Apply All Strips"),
+        (EditorKeys.K1CustomSubdivide, "细分所选板件", "Subdivide Strip"),
+        (EditorKeys.K1CustomCloseLoop, "闭合首尾节点", "Close Loop"),
+        (EditorKeys.K1CustomClearAll, "清空画布", "Clear All"),
+        (EditorKeys.K1CustomStartersHeading, "快速自定义样例（直连核心 SectionMeshBuilder 校验）", "Quick Custom Starters (Validated by Core SectionMeshBuilder)"),
+        (EditorKeys.K1StarterOpenC, "开口卷边槽", "Open C-Lip"),
+        (EditorKeys.K1StarterClosedBox, "闭口矩形箱", "Closed Box"),
+        (EditorKeys.K1StarterZ, "开口 Z 形", "Open Z"),
+        (EditorKeys.K1StarterHat, "开口几字形", "Open Hat"),
+        (EditorKeys.K1StarterInvalidDemo, "自相交错误样例", "Self-Intersect Demo"),
+        (EditorKeys.CustomMeshInvalidSummary,
+            "自定义草稿：{0} 节点，{1} 板件 | 存在 {2} 个几何/拓扑错误（详见诊断区）",
+            "Custom draft: {0} nodes, {1} strips | {2} geometry/topology error(s) — see Diagnostics"),
+
+        (EditorKeys.K1NodesHeading, "节点表（ID / X, Z mm / 自由度约束 u,v,w,r）", "Nodes (ID / X, Z mm / DOF u,v,w,r)"),
+        (EditorKeys.K1StripsHeading, "板件条带表（ID / 拓扑连接 / 壁厚 t / 长度 / 区域）", "Plate Strips (ID / Connectivity / t / Length / Region)"),
+        (EditorKeys.K1AddNode, "+ 添加节点", "+ Node"),
+        (EditorKeys.K1RemoveNode, "- 删除所选节点", "- Del Node"),
+        (EditorKeys.K1AddStrip, "+ 添加板件", "+ Strip"),
+        (EditorKeys.K1RemoveStrip, "- 删除所选板件", "- Del Strip"),
+        (EditorKeys.K1PresetReadonlyListNote,
+            "预设模式为只读网格视图；点击顶部“复制当前预设至自定义”可编辑任意节点坐标、约束与单板厚度。",
+            "Preset mode displays generated mesh read-only. Click 'Copy Preset to Custom' to edit individual nodes, DOFs, or strip thicknesses."),
+
+        (EditorKeys.K1CoreTopologyHeading, "核心几何与拓扑诊断 [CORE · SectionGeometryValidator]", "Core Geometry & Topology [CORE · SectionGeometryValidator]"),
+        (EditorKeys.K1CoreLivePreviewHeading, "实时薄壁截面属性预览 [CORE · 非 FSM 计算]", "Real-Time Section Preview [CORE · Not FSM]"),
+        (EditorKeys.K1LivePreviewFormat,
+            "A = {0} mm² | 形心 ({1}, {2}) mm | Ixx = {3} mm⁴ | Izz = {4} mm⁴",
+            "A = {0} mm² | Centroid ({1}, {2}) mm | Ixx = {3} mm⁴ | Izz = {4} mm⁴"),
+        (EditorKeys.K1LivePreviewStressFormat,
+            "参考节点应力 σ（+受压）：{0} … {1} MPa",
+            "Ref nodal σ (+comp): {0} … {1} MPa"),
+        (EditorKeys.K1LivePreviewUnavailable,
+            "实时截面属性暂不可用（请先修正几何或材料输入错误）。",
+            "Live section properties unavailable (fix geometry or material errors first)."),
+        (EditorKeys.K1TopologyDetailFormat,
+            "拓扑：{0} | 连通分量：{1} | 环秩：{2} | 方向一致：{3} | 节点：{4} | 板件：{5} | 总长：{6} mm | 板宽：[{7}, {8}] mm | 包络：{9} × {10} mm",
+            "Topology: {0} | Components: {1} | CycleRank: {2} | Oriented: {3} | Nodes: {4} | Strips: {5} | Midline: {6} mm | Strip L: [{7}, {8}] mm | Box: {9} × {10} mm"),
+        (EditorKeys.K1TopologyUnavailable,
+            "拓扑报告不可用。",
+            "Topology report unavailable."),
+        (EditorKeys.K1DiagnosticNone,
+            "当前无几何或输入诊断错误。",
+            "No active geometry or input diagnostics."),
+        (EditorKeys.K1CoreContractBanner,
+            "K1 截面建模 · Core 网格、拓扑与截面属性 · FSM 求解入口锁定",
+            "K1 Section Modeling · Core mesh, topology and section properties · FSM solver locked"));
 
     public static IEnumerable<string> AllKeys => typeof(EditorKeys)
         .GetFields(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static)

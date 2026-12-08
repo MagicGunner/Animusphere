@@ -539,11 +539,11 @@ public sealed class ActiveProjectWorkspace : IActiveProjectWorkspace
         }
 
         LoadedProjectPackage loaded = openResult.Value;
-        if (loaded.EditorDraft?.CustomPlates is not null && EditorDraftSnapshot.GetCustomPlateEditor(_editor) is null)
+        if (loaded.EditorDraft?.CustomPlates is { } plates && !CustomSectionEditorViewModel.CanRestoreDraft(plates))
         {
             return new ProjectTransitionResult(ExecutionStatus.Failed, false, BuildSnapshot(),
                 [Diagnostic.Create(WorkspaceDiagnosticCodes.TransitionFailedPreserved, DiagnosticSeverity.Error,
-                    AnalysisStage.Storage, "Opening this project requires the K1 custom plate editor.")]);
+                    AnalysisStage.Storage, "The saved custom section draft is invalid or uses an unsupported editor format.")]);
         }
         string? restoredDirectory = null;
         if (RestoreReference is { } restore && loaded.LoadedResult is { } stored)
@@ -585,6 +585,12 @@ public sealed class ActiveProjectWorkspace : IActiveProjectWorkspace
             if (loaded.EditorDraft is not null)
             {
                 loaded.EditorDraft.ApplyTo(_editor);
+                if (loaded.EditorDraft.CustomPlates is null &&
+                    loaded.AnalysisInput?.Mesh is { SourceKind: SectionGeometrySourceKind.CustomManualMesh } legacyMesh)
+                {
+                    _editor.CustomSection.LoadFromMesh(legacyMesh);
+                    _editor.SetSectionMode(SectionEditorMode.CustomSection);
+                }
             }
             else
             {

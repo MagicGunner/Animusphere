@@ -139,4 +139,69 @@ public sealed class EditorLabels : INotifyPropertyChanged, IDisposable
     public string AnalysisTolerances => Text(EditorKeys.AnalysisTolerances);
 
     public string DiagnosticsHeading => Text(EditorKeys.DiagnosticsHeading);
+
+    // K1-UI Section Editor & Interactive Canvas
+    public string K1ModeOpenPreset => Text(EditorKeys.K1ModeOpenPreset);
+    public string K1ModeClosedPreset => Text(EditorKeys.K1ModeClosedPreset);
+    public string K1ModeCustom => Text(EditorKeys.K1ModeCustom);
+    public string K1CopyPresetToCustom => Text(EditorKeys.K1CopyPresetToCustom);
+
+    public string K1ProjectBarLabel => Text(EditorKeys.K1ProjectBarLabel);
+    public string K1ProjectNew => Text(EditorKeys.K1ProjectNew);
+    public string K1ProjectOpen => Text(EditorKeys.K1ProjectOpen);
+    public string K1ProjectSave => Text(EditorKeys.K1ProjectSave);
+    public string K1ProjectSaveAs => Text(EditorKeys.K1ProjectSaveAs);
+    public string K1PersistencePresetNote => Text(EditorKeys.K1PersistencePresetNote);
+    public string K1PersistenceCustomNote => Text(EditorKeys.K1PersistenceCustomNote);
+
+    public string K1TabGeometry => Text(EditorKeys.K1TabGeometry);
+    public string K1TabMaterialLoad => Text(EditorKeys.K1TabMaterialLoad);
+    public string K1TabBoundaryCase => Text(EditorKeys.K1TabBoundaryCase);
+    public string K1TabNodes => Text(EditorKeys.K1TabNodes);
+    public string K1TabStrips => Text(EditorKeys.K1TabStrips);
+    public string K1TabQualityDiag => Text(EditorKeys.K1TabQualityDiag);
+
+    public string K1ToolSelect => Text(EditorKeys.K1ToolSelect);
+    public string K1ToolAddNode => Text(EditorKeys.K1ToolAddNode);
+    public string K1ToolAddStrip => Text(EditorKeys.K1ToolAddStrip);
+    public string K1ToolDelete => Text(EditorKeys.K1ToolDelete);
+    public string K1CanvasFit => Text(EditorKeys.K1CanvasFit);
+    public string K1ShowNodeIds => Text(EditorKeys.K1ShowNodeIds);
+    public string K1ShowStripIds => Text(EditorKeys.K1ShowStripIds);
+    public string K1ShowThickness => Text(EditorKeys.K1ShowThickness);
+    public string K1ShowGrid => Text(EditorKeys.K1ShowGrid);
+    public string K1ShowCentroidDims => Text(EditorKeys.K1ShowCentroidDims);
+    public string K1ShowRestraints => Text(EditorKeys.K1ShowRestraints);
+    public string K1CanvasHintPreset => Text(EditorKeys.K1CanvasHintPreset);
+    public string K1CanvasHintCustom => Text(EditorKeys.K1CanvasHintCustom);
+
+    public string K1CustomHeading => Text(EditorKeys.K1CustomHeading);
+    public string K1CustomDeclaredTopology => Text(EditorKeys.K1CustomDeclaredTopology);
+    public string K1CustomSnapStep => Text(EditorKeys.K1CustomSnapStep);
+    public string K1CustomDefaultThickness => Text(EditorKeys.K1CustomDefaultThickness);
+    public string K1CustomDefaultRegion => Text(EditorKeys.K1CustomDefaultRegion);
+    public string K1CustomUniformThickness => Text(EditorKeys.K1CustomUniformThickness);
+    public string K1CustomApplyUniformThickness => Text(EditorKeys.K1CustomApplyUniformThickness);
+    public string K1CustomSubdivide => Text(EditorKeys.K1CustomSubdivide);
+    public string K1CustomCloseLoop => Text(EditorKeys.K1CustomCloseLoop);
+    public string K1CustomClearAll => Text(EditorKeys.K1CustomClearAll);
+    public string K1CustomStartersHeading => Text(EditorKeys.K1CustomStartersHeading);
+    public string K1StarterOpenC => Text(EditorKeys.K1StarterOpenC);
+    public string K1StarterClosedBox => Text(EditorKeys.K1StarterClosedBox);
+    public string K1StarterZ => Text(EditorKeys.K1StarterZ);
+    public string K1StarterHat => Text(EditorKeys.K1StarterHat);
+    public string K1StarterInvalidDemo => Text(EditorKeys.K1StarterInvalidDemo);
+
+    public string K1NodesHeading => Text(EditorKeys.K1NodesHeading);
+    public string K1StripsHeading => Text(EditorKeys.K1StripsHeading);
+    public string K1AddNode => Text(EditorKeys.K1AddNode);
+    public string K1RemoveNode => Text(EditorKeys.K1RemoveNode);
+    public string K1AddStrip => Text(EditorKeys.K1AddStrip);
+    public string K1RemoveStrip => Text(EditorKeys.K1RemoveStrip);
+    public string K1PresetReadonlyListNote => Text(EditorKeys.K1PresetReadonlyListNote);
+
+    public string K1CoreTopologyHeading => Text(EditorKeys.K1CoreTopologyHeading);
+    public string K1CoreLivePreviewHeading => Text(EditorKeys.K1CoreLivePreviewHeading);
+    public string K1DiagnosticNone => Text(EditorKeys.K1DiagnosticNone);
+    public string K1CoreContractBanner => Text(EditorKeys.K1CoreContractBanner);
 }
