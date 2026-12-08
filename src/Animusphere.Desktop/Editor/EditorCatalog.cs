@@ -337,6 +337,34 @@ public static class EditorKeys
     public const string K2R3PointStatusUncertified = "editor.k2.r3_point_status_uncertified";
     public const string K2R3StatusCompletedNoModesFormat = "editor.k2.r3_status_completed_no_modes_format";
     public const string K2R3ScopeLoadLine = "editor.k2.r3_scope_load_line";
+
+    // K2-R3.2 Signed Scan Upper Limit, Range Boundary Prompt & Current Point Status
+    public const string K2R32SignedScanLimitFormat = "editor.k2.r32_signed_scan_limit_format";
+    public const string K2R32RangeBoundaryExceedsUpperFormat = "editor.k2.r32_range_boundary_exceeds_upper_format";
+    public const string K2R32RangeBoundaryBelowLowerFormat = "editor.k2.r32_range_boundary_below_lower_format";
+    public const string K2R32RangeBoundaryCountOrOrderFormat = "editor.k2.r32_range_boundary_count_or_order_format";
+    public const string K2R32RangeBoundaryAtUpperFormat = "editor.k2.r32_range_boundary_at_upper_format";
+    public const string K2R32RangeBoundaryWithinSignedFormat = "editor.k2.r32_range_boundary_within_signed_format";
+    public const string K2R32CurrentPointStatusHeading = "editor.k2.r32_current_point_status_heading";
+    public const string K2R32CurrentPointStatusNone = "editor.k2.r32_current_point_status_none";
+    public const string K2R32CurrentPointStatusFormat = "editor.k2.r32_current_point_status_format";
+    public const string K2R32LongWaveBoundaryLowerTag = "editor.k2.r32_lw_boundary_lower_tag";
+    public const string K2R32LongWaveBoundaryUpperTag = "editor.k2.r32_lw_boundary_upper_tag";
+    public const string K2R32LongWaveInteriorTagFormat = "editor.k2.r32_lw_interior_tag_format";
+    public const string K2R32LongWaveEndpointAlertFormat = "editor.k2.r32_lw_endpoint_alert_format";
+    public const string K2R32LongWaveLowerEndpointName = "editor.k2.r32_lw_lower_endpoint_name";
+    public const string K2R32LongWaveUpperEndpointName = "editor.k2.r32_lw_upper_endpoint_name";
+    public const string K2R32LongWaveBranchTagFormat = "editor.k2.r32_lw_branch_tag_format";
+    public const string K2R32LongWaveBranchUnassigned = "editor.k2.r32_lw_branch_unassigned";
+    public const string K2R32LongWaveBehaviorUndetermined = "editor.k2.r32_lw_behavior_undetermined";
+    public const string K2R32LongWaveBehaviorFlexural = "editor.k2.r32_lw_behavior_flexural";
+    public const string K2R32LongWaveBehaviorTorsional = "editor.k2.r32_lw_behavior_torsional";
+    public const string K2R32LongWaveBehaviorFlexuralTorsional = "editor.k2.r32_lw_behavior_flexural_torsional";
+    public const string K2R32LongWaveContinuityMatched = "editor.k2.r32_lw_continuity_matched";
+    public const string K2R32LongWaveContinuityAmbiguous = "editor.k2.r32_lw_continuity_ambiguous";
+    public const string K2R32LongWaveRegionConverged = "editor.k2.r32_lw_region_converged";
+    public const string K2R32LongWaveRegionBudgetLimited = "editor.k2.r32_lw_region_budget_limited";
+    public const string K2R32LongWaveRegionIncomplete = "editor.k2.r32_lw_region_incomplete";
 }
 
 /// <summary>zh-CN / English resources of the input editor. English notices reuse the engineering constants verbatim.</summary>
@@ -921,7 +949,65 @@ public static class EditorCatalog
             "Completed (Autonomous): {0} half-wavelength point(s), no valid positive roots; per-point status & diagnostics shown (no 3D mode bound)."),
         (EditorKeys.K2R3ScopeLoadLine,
             "K2-R3 加载：纯压、纯弯、压弯、拉弯；组合工况默认固定轴力 N0（可选同比例 Nref/Mref）；形心几何轴 Mx/Mz（主轴 M11/M22 保持 A-01 锁定）。",
-            "K2-R3 loading: Pure Compression, Pure Bending, Compression+Bending, Tension+Bending; combined cases default to Fixed N0 (optional Proportional Nref/Mref); centroidal Mx/Mz (M11/M22 remain A-01 locked)."));
+            "K2-R3 loading: Pure Compression, Pure Bending, Compression+Bending, Tension+Bending; combined cases default to Fixed N0 (optional Proportional Nref/Mref); centroidal Mx/Mz (M11/M22 remain A-01 locked)."),
+
+        // K2-R3.2 Signed Scan Upper Limit, Range Boundary Prompt & Current Point Status
+        (EditorKeys.K2R32SignedScanLimitFormat,
+            "经签署扫描上限：正式内部通道支持半波长 a ∈ [40, {0}] mm（初始 2–{1} 点，全量 ≤{2} 点，自动加密 ≤{3} 轮，应用限时 3 分钟）；20,000 / 40,000 mm 等候选长波节点仅在 P3 独立验收签署后开放。",
+            "Signed scan upper limit: formal internal channel supports half-wavelength a ∈ [40, {0}] mm (initial 2–{1} pts, total ≤{2} pts, ≤{3} auto-refinement passes, 3 min app limit); candidate long-wave nodes (20,000 / 40,000 mm) open only after P3 sign-off."),
+        (EditorKeys.K2R32RangeBoundaryExceedsUpperFormat,
+            "范围边界提示：当前列表上限 a_max = {0} mm 超出当前经签署上限 {1} mm；内部准入将拒收（保留 K1 编辑）。",
+            "Range boundary notice: active a_max = {0} mm exceeds the signed upper limit {1} mm; internal admission will reject (K1 editing preserved)."),
+        (EditorKeys.K2R32RangeBoundaryBelowLowerFormat,
+            "范围边界提示：当前列表下限 a_min = {0} mm 低于经签署下限 40 mm；内部准入将拒收。",
+            "Range boundary notice: active a_min = {0} mm is below the signed lower limit 40 mm; internal admission will reject."),
+        (EditorKeys.K2R32RangeBoundaryCountOrOrderFormat,
+            "范围边界提示：内部扫描需 2–{0} 个严格递增无重复半波长（当前 {1} 点）；内部准入将拒收。",
+            "Range boundary notice: internal scan requires 2–{0} strictly increasing unique half-wavelengths (currently {1} pt(s)); internal admission will reject."),
+        (EditorKeys.K2R32RangeBoundaryAtUpperFormat,
+            "范围边界提示：当前扫描区间 [{0}, {1}] mm 已触及经签署上限 {2} mm；若最低值落于端点，将报告为扫描边界最小值而非内部谷值。",
+            "Range boundary notice: active interval [{0}, {1}] mm reaches the signed upper limit {2} mm; any lowest value at an endpoint is reported as a scan boundary minimum, not an interior valley."),
+        (EditorKeys.K2R32RangeBoundaryWithinSignedFormat,
+            "范围边界提示：当前扫描区间 [{0}, {1}] mm 位于经签署范围 [40, {2}] mm 内；端点极小值仅记为扫描边界最小值，内部谷值须双侧有效点包围。",
+            "Range boundary notice: active interval [{0}, {1}] mm is within signed bounds [40, {2}] mm; endpoint minima are reported as scan boundary minima, while interior valleys require certified bracketing."),
+        (EditorKeys.K2R32CurrentPointStatusHeading,
+            "当前选中点状态与长波分支证据",
+            "Selected Point Status & Long-Wave Branch Evidence"),
+        (EditorKeys.K2R32CurrentPointStatusNone,
+            "当前未选中同次运行特征对；点击下方同次长度点或曲线有效点以查看状态并联动三维。",
+            "No same-run eigenpair selected; click a same-run length point below or a valid curve sample to inspect status and sync 3D."),
+        (EditorKeys.K2R32CurrentPointStatusFormat,
+            "已选中：#{0}（idx {1}）· {2} = {3} mm · M{4} · 状态：{5} · 模态类别：未分类",
+            "Selected: #{0} (idx {1}) · {2} = {3} mm · M{4} · Status: {5} · Mode class: Unclassified"),
+        (EditorKeys.K2R32LongWaveBoundaryLowerTag,
+            "扫描下边界最小值（非内部谷，无收敛状态）",
+            "Lower scan boundary min (not valley; no convergence state)"),
+        (EditorKeys.K2R32LongWaveBoundaryUpperTag,
+            "扫描上边界最小值（非内部谷，无收敛状态）",
+            "Upper scan boundary min (not valley; no convergence state)"),
+        (EditorKeys.K2R32LongWaveInteriorTagFormat,
+            "内部谷值（夹逼 [{0}, {1}] mm · 状态：{2}）",
+            "Interior valley (bracket [{0}, {1}] mm · State: {2})"),
+        (EditorKeys.K2R32LongWaveEndpointAlertFormat,
+            "端点未判定：{0}（idx {1}，a = {2} mm，状态：{3}），保留点状态且禁止用邻近有效点替代。",
+            "Undetermined endpoint: {0} (idx {1}, a = {2} mm, status: {3}); point status preserved, nearest valid point not substituted."),
+        (EditorKeys.K2R32LongWaveLowerEndpointName, "扫描下边界端点", "Lower scan endpoint"),
+        (EditorKeys.K2R32LongWaveUpperEndpointName, "扫描上边界端点", "Upper scan endpoint"),
+        (EditorKeys.K2R32LongWaveBranchTagFormat,
+            "分支 {0} · {1} · {2} · 依据 {3}（模态类别：未分类）",
+            "Branch {0} · {1} · {2} · ref {3} (Mode class: Unclassified)"),
+        (EditorKeys.K2R32LongWaveBranchUnassigned,
+            "分支证据：未归属长波分支 / 未判定（模态类别保持未分类）",
+            "Branch evidence: unassigned / undetermined (mode class remains Unclassified)"),
+        (EditorKeys.K2R32LongWaveBehaviorUndetermined, "未判定", "Undetermined"),
+        (EditorKeys.K2R32LongWaveBehaviorFlexural, "整体弯曲趋势（长波观测）", "Flexural trend (long-wave obs)"),
+        (EditorKeys.K2R32LongWaveBehaviorTorsional, "整体扭转趋势（长波观测）", "Torsional trend (long-wave obs)"),
+        (EditorKeys.K2R32LongWaveBehaviorFlexuralTorsional, "弯扭耦合趋势（长波观测）", "Flexural-torsional trend (long-wave obs)"),
+        (EditorKeys.K2R32LongWaveContinuityMatched, "连续匹配", "Matched"),
+        (EditorKeys.K2R32LongWaveContinuityAmbiguous, "换支歧义/待判定", "Ambiguous/unresolved"),
+        (EditorKeys.K2R32LongWaveRegionConverged, "本轮收敛", "Converged"),
+        (EditorKeys.K2R32LongWaveRegionBudgetLimited, "加密预算已用尽", "Budget limited"),
+        (EditorKeys.K2R32LongWaveRegionIncomplete, "区间未完整包围", "Incomplete"));
 
     public static IEnumerable<string> AllKeys => typeof(EditorKeys)
         .GetFields(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static)

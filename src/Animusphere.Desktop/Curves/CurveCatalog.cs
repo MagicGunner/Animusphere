@@ -114,6 +114,48 @@ public static class CurveKeys
     public const string K2StressTotalCriticalFormat = "curves.k2.stress_total_critical_format";
     public const string TooltipCriticalMoment = "curves.tooltip.critical_moment";
 
+    // K2-R3.2 Long-Wavelength Boundary Minima, Interior Valleys & Branch Evidence
+    public const string LongWaveMinimaHeading = "curves.longwave.minima_heading";
+    public const string LongWaveBoundaryMinimaHeading = "curves.longwave.boundary_minima_heading";
+    public const string LongWaveInteriorValleysHeading = "curves.longwave.interior_valleys_heading";
+    public const string LongWaveNoInteriorValley = "curves.longwave.no_interior_valley";
+    public const string LongWaveBoundaryLowerStatus = "curves.longwave.boundary_lower_status";
+    public const string LongWaveBoundaryUpperStatus = "curves.longwave.boundary_upper_status";
+    public const string LongWaveBoundaryEndpointInvalid = "curves.longwave.boundary_endpoint_invalid";
+    public const string LongWaveInteriorBracketInvalid = "curves.longwave.interior_bracket_invalid";
+    public const string LongWaveEndpointUndeterminedFormat = "curves.longwave.endpoint_undetermined_format";
+    public const string LongWaveLowerEndpointName = "curves.longwave.lower_endpoint_name";
+    public const string LongWaveUpperEndpointName = "curves.longwave.upper_endpoint_name";
+    public const string LongWaveInteriorDetailFormat = "curves.longwave.interior_detail_format";
+    public const string LongWaveBoundaryDetailFormat = "curves.longwave.boundary_detail_format";
+    public const string LongWaveBranchesHeading = "curves.longwave.branches_heading";
+    public const string LongWaveClassificationDisclaimer = "curves.longwave.classification_disclaimer";
+    public const string LongWaveBehaviorUndetermined = "curves.longwave.behavior_undetermined";
+    public const string LongWaveBehaviorFlexural = "curves.longwave.behavior_flexural";
+    public const string LongWaveBehaviorTorsional = "curves.longwave.behavior_torsional";
+    public const string LongWaveBehaviorFlexuralTorsional = "curves.longwave.behavior_flexural_torsional";
+    public const string LongWaveContinuityMatched = "curves.longwave.continuity_matched";
+    public const string LongWaveContinuityAmbiguous = "curves.longwave.continuity_ambiguous";
+    public const string LongWaveEvidenceRefFormat = "curves.longwave.evidence_ref_format";
+    public const string LongWaveEvidenceRefMissing = "curves.longwave.evidence_ref_missing";
+    public const string LongWaveClusterTagFormat = "curves.longwave.cluster_tag_format";
+    public const string LongWaveSimpleRootTag = "curves.longwave.simple_root_tag";
+    public const string LongWaveMetricInitial = "curves.longwave.metric_initial";
+    public const string LongWaveMetricMacFormat = "curves.longwave.metric_mac_format";
+    public const string LongWaveMetricSubspaceFormat = "curves.longwave.metric_subspace_format";
+    public const string LongWaveMetricUnavailable = "curves.longwave.metric_unavailable";
+    public const string LongWaveTrackSummaryFormat = "curves.longwave.track_summary_format";
+    public const string LongWaveTrackOrderWarning = "curves.longwave.track_order_warning";
+    public const string LongWaveSelectedMinimumFormat = "curves.longwave.selected_minimum_format";
+    public const string LongWaveSelectedPointOrdinary = "curves.longwave.selected_point_ordinary";
+    public const string LongWaveSelectedBranchFormat = "curves.longwave.selected_branch_format";
+    public const string LongWaveSelectedBranchUnassigned = "curves.longwave.selected_branch_unassigned";
+    public const string LegendBoundaryMinimum = "curves.legend.boundary_minimum";
+    public const string LegendBoundaryMinimumHint = "curves.legend.boundary_minimum_hint";
+    public const string TooltipBoundaryMinimum = "curves.tooltip.boundary_minimum";
+    public const string TooltipInteriorValley = "curves.tooltip.interior_valley";
+    public const string TooltipBranchEvidence = "curves.tooltip.branch_evidence";
+
     public const string StateNoResult = "curves.state.no_result";
     public const string StateStale = "curves.state.stale";
     public const string StateSyntheticBlocked = "curves.state.synthetic_blocked";
@@ -247,6 +289,48 @@ public static class CurveCatalog
         (CurveKeys.K2StressVariableFormat, "可变参考应力 σ_variable：{0}", "Variable ref stress σ_variable: {0}"),
         (CurveKeys.K2StressTotalCriticalFormat, "临界总应力 σ_total = σ_fixed + λcr·σ_variable：{0}", "Critical total stress σ_total = σ_fixed + λcr·σ_variable: {0}"),
         (CurveKeys.TooltipCriticalMoment, "临界弯矩 |Mcr| = {0} kN·m（{1}）", "Critical moment |Mcr| = {0} kN·m ({1})"),
+
+        // K2-R3.2 Long-Wavelength Boundary Minima, Interior Valleys & Branch Evidence
+        (CurveKeys.LongWaveMinimaHeading, "长波扫描极小值与边界状态", "Long-Wavelength Minima & Boundary Status"),
+        (CurveKeys.LongWaveBoundaryMinimaHeading, "扫描边界最小值（非内部谷）", "Scan Boundary Minima (Not Interior Valleys)"),
+        (CurveKeys.LongWaveInteriorValleysHeading, "内部谷值（两侧已认证点包围）", "Interior Valleys (Certified Bracket)"),
+        (CurveKeys.LongWaveNoInteriorValley, "本次扫描未发布内部谷值（如最低值位于扫描边界、并列极小、断支或采样不足）；已保留全部实际点与诊断。", "No interior valley published in this scan (e.g. boundary minimum, tie, broken branch, or insufficient sampling); actual points and diagnostics preserved."),
+        (CurveKeys.LongWaveBoundaryLowerStatus, "最低值位于扫描下边界（非内部谷，无收敛状态）", "Lowest value at lower scan boundary (not interior valley; no convergence state)"),
+        (CurveKeys.LongWaveBoundaryUpperStatus, "最低值位于扫描上边界（非内部谷，无收敛状态）", "Lowest value at upper scan boundary (not interior valley; no convergence state)"),
+        (CurveKeys.LongWaveBoundaryEndpointInvalid, "边界极小记录与请求端点或认证状态不匹配（未判定，禁止替代端点）", "Boundary minimum mismatches requested endpoint or certification (undetermined; endpoint not substituted)"),
+        (CurveKeys.LongWaveInteriorBracketInvalid, "内部谷值缺少有效双侧已认证包围（未判定）", "Interior valley lacks valid certified bracket on both sides (undetermined)"),
+        (CurveKeys.LongWaveEndpointUndeterminedFormat, "{0}（idx {1}，a = {2} mm）未能判定：{3}；保留实际点状态，禁止用邻近有效点冒充端点。", "{0} (idx {1}, a = {2} mm) undetermined: {3}; point status preserved, nearest valid point not substituted."),
+        (CurveKeys.LongWaveLowerEndpointName, "扫描下边界端点", "Lower scan endpoint"),
+        (CurveKeys.LongWaveUpperEndpointName, "扫描上边界端点", "Upper scan endpoint"),
+        (CurveKeys.LongWaveInteriorDetailFormat, "夹逼 [{0}, {1}] mm（idx {2}..{3}）· 谷值状态：{4}", "Bracket [{0}, {1}] mm (idx {2}..{3}) · Valley state: {4}"),
+        (CurveKeys.LongWaveBoundaryDetailFormat, "请求端点 idx {0} · λ = {1} · 不沿用内部谷收敛状态", "Requested endpoint idx {0} · λ = {1} · No interior valley convergence state"),
+        (CurveKeys.LongWaveBranchesHeading, "长波分支跟踪与证据（不改变未分类状态）", "Long-Wavelength Branch Tracking & Evidence (Unclassified)"),
+        (CurveKeys.LongWaveClassificationDisclaimer, "整体弯曲/扭转/弯扭判读属于 K2-R3.2 长波形状观测依据，产品模态类别沿用未分类（Unclassified）。", "Flexural / torsional / flexural-torsional observations are K2-R3.2 long-wave shape evidence only; product mode classification remains Unclassified."),
+        (CurveKeys.LongWaveBehaviorUndetermined, "未判定（保留证据）", "Undetermined (evidence preserved)"),
+        (CurveKeys.LongWaveBehaviorFlexural, "整体弯曲趋势（长波观测）", "Flexural trend (long-wave observation)"),
+        (CurveKeys.LongWaveBehaviorTorsional, "整体扭转趋势（长波观测）", "Torsional trend (long-wave observation)"),
+        (CurveKeys.LongWaveBehaviorFlexuralTorsional, "弯扭耦合趋势（长波观测）", "Flexural-torsional trend (long-wave observation)"),
+        (CurveKeys.LongWaveContinuityMatched, "连续匹配", "Matched"),
+        (CurveKeys.LongWaveContinuityAmbiguous, "换支歧义 / 待判定", "Ambiguous / unresolved"),
+        (CurveKeys.LongWaveEvidenceRefFormat, "计算依据：{0}", "Evidence ref: {0}"),
+        (CurveKeys.LongWaveEvidenceRefMissing, "计算依据：未声明（未判定）", "Evidence ref: not declared (undetermined)"),
+        (CurveKeys.LongWaveClusterTagFormat, "完整根簇（{0} 个原模态，点击任一模态联动三维）", "Whole cluster ({0} original modes; click any mode for 3D)"),
+        (CurveKeys.LongWaveSimpleRootTag, "孤立根（点击联动三维）", "Simple root (click for 3D)"),
+        (CurveKeys.LongWaveMetricInitial, "首点无邻点指标（null）", "First point: no adjacent metric (null)"),
+        (CurveKeys.LongWaveMetricMacFormat, "邻点 MAC = {0}", "Adj. MAC = {0}"),
+        (CurveKeys.LongWaveMetricSubspaceFormat, "最大子空间主角 = {0} rad", "Max subspace angle = {0} rad"),
+        (CurveKeys.LongWaveMetricUnavailable, "邻点指标：—", "Adjacent metric: —"),
+        (CurveKeys.LongWaveTrackSummaryFormat, "{0} 个观测点 · {1} · 歧义 {2} · 根簇 {3}", "{0} obs · {1} · ambiguous {2} · clusters {3}"),
+        (CurveKeys.LongWaveTrackOrderWarning, "分支轨道标识重复或原长度索引未递增（请核查证据）", "Duplicate track ID or non-ascending length indices (inspect evidence)"),
+        (CurveKeys.LongWaveSelectedMinimumFormat, "当前点极值状态：{0}", "Selected point extremum: {0}"),
+        (CurveKeys.LongWaveSelectedPointOrdinary, "当前点极值状态：已认证采样点（非已发布边界极小或内部谷）", "Selected point extremum: certified sample (not a published boundary min or interior valley)"),
+        (CurveKeys.LongWaveSelectedBranchFormat, "当前点分支证据：{0} · {1} · {2} · 依据 {3}（模态类别：未分类）", "Selected point branch evidence: {0} · {1} · {2} · ref {3} (Mode class: Unclassified)"),
+        (CurveKeys.LongWaveSelectedBranchUnassigned, "当前点分支证据：未归属长波分支 / 未判定（模态类别：未分类）", "Selected point branch evidence: unassigned / undetermined (Mode class: Unclassified)"),
+        (CurveKeys.LegendBoundaryMinimum, "扫描边界最小值", "Scan boundary minimum"),
+        (CurveKeys.LegendBoundaryMinimumHint, "（端点最低，非内部谷）", "(endpoint min, not valley)"),
+        (CurveKeys.TooltipBoundaryMinimum, "扫描边界最小值：{0}", "Scan boundary min: {0}"),
+        (CurveKeys.TooltipInteriorValley, "内部谷值：{0}", "Interior valley: {0}"),
+        (CurveKeys.TooltipBranchEvidence, "分支：{0} · {1} · {2} · 依据 {3}", "Branch: {0} · {1} · {2} · ref {3}"),
 
         (CurveKeys.StateNoResult, "当前没有结果可绘制。未运行分析，也未附加参考结果。", "No result to plot. No analysis was run and no reference result is attached."),
         (CurveKeys.StateStale, "输入在结果生成后已修改，该结果已失效，不再绘制，选点已清除。", "Inputs changed after the result was produced. The stale result is no longer plotted and the selection was cleared."),

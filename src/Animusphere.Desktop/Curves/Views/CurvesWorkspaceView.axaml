@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:curves="using:Animusphere.Desktop.Curves"
+             xmlns:model="using:Animusphere.Desktop.Curves.Model"
              xmlns:plot="using:Animusphere.Desktop.Curves.Plot"
              x:Class="Animusphere.Desktop.Curves.Views.CurvesWorkspaceView"
              x:DataType="curves:CurveWorkspaceViewModel">
@@ -83,6 +84,17 @@
                 <TextBlock Text="{Binding SelectedTotalCriticalStressText}" FontSize="10.5" FontWeight="SemiBold" FontFamily="Consolas, Menlo, monospace" TextWrapping="Wrap" />
               </StackPanel>
             </Border>
+            <Border AutomationProperties.AutomationId="CurvesSelectedLongWavePanel"
+                    BorderBrush="#0D9488"
+                    BorderThickness="1"
+                    CornerRadius="4"
+                    Padding="6"
+                    IsVisible="{Binding HasSelectedLongWavelengthStatus}">
+              <StackPanel Spacing="2">
+                <TextBlock Text="{Binding SelectedLongWavelengthStatusText}" FontSize="10.5" FontWeight="SemiBold" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding SelectedLongWavelengthBranchText}" FontSize="10.5" Opacity="0.9" TextWrapping="Wrap" />
+              </StackPanel>
+            </Border>
             <Button x:Name="OpenMode3DButton"
                     AutomationProperties.AutomationId="CurvesOpenMode3DBtn"
                     Content="{Binding Labels.K2OpenMode3D}"
@@ -98,6 +110,131 @@
               </ItemsControl.ItemTemplate>
             </ItemsControl>
           </StackPanel>
+
+          <!-- K2-R3.2 Long-Wavelength Scan Boundary Minima & Interior Valleys -->
+          <Border AutomationProperties.AutomationId="CurvesLongWavelengthMinimaPanel"
+                  BorderBrush="#0D9488"
+                  BorderThickness="0,1,0,0"
+                  Padding="0,8,0,0"
+                  IsVisible="{Binding HasLongWavelengthTrace}">
+            <StackPanel Spacing="6">
+              <TextBlock Text="{Binding Labels.LongWaveMinimaHeading}" FontWeight="SemiBold" FontSize="12" TextWrapping="Wrap" />
+
+              <!-- Failed / Undetermined Scan Endpoints -->
+              <ItemsControl ItemsSource="{Binding LongWavelengthEndpointNotices}" IsVisible="{Binding HasLongWavelengthEndpointNotices}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="model:CurveLongWavelengthEndpointStatusItem">
+                    <Border Background="#451A03" BorderBrush="#F59E0B" BorderThickness="1" CornerRadius="4" Padding="6,4" Margin="0,0,0,4">
+                      <StackPanel Spacing="2">
+                        <TextBlock Text="{Binding Message}" FontSize="10.5" Foreground="#FEF3C7" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding DiagnosticSummary}" FontSize="10" Foreground="#FDE68A" TextWrapping="Wrap" IsVisible="{Binding DiagnosticSummary, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                      </StackPanel>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+
+              <!-- Scan Boundary Minima (Strictly separate from Interior Valleys; no interior convergence status) -->
+              <StackPanel Spacing="3" IsVisible="{Binding HasLongWavelengthBoundaryMinima}" AutomationProperties.AutomationId="CurvesBoundaryMinimaSection">
+                <TextBlock Text="{Binding Labels.LongWaveBoundaryMinimaHeading}" FontSize="11" FontWeight="SemiBold" Foreground="#0D9488" TextWrapping="Wrap" />
+                <ItemsControl ItemsSource="{Binding LongWavelengthBoundaryMinima}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="model:CurveLongWavelengthMinimumItem">
+                      <Border BorderBrush="#0D9488" BorderThickness="1" CornerRadius="4" Padding="5,4" Margin="0,0,0,3" Cursor="Hand" PointerPressed="OnLongWavelengthMinimumPressed">
+                        <StackPanel Spacing="1">
+                          <TextBlock Text="{Binding PrimaryLine}" FontSize="10.5" FontWeight="SemiBold" FontFamily="Consolas, Menlo, monospace" TextWrapping="Wrap" />
+                          <TextBlock Text="{Binding StatusLabel}" FontSize="10" FontWeight="Medium" TextWrapping="Wrap" />
+                          <TextBlock Text="{Binding DetailLine}" FontSize="10" Opacity="0.82" TextWrapping="Wrap" />
+                        </StackPanel>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+
+              <!-- Interior Valleys (Certified Bracket & State) -->
+              <StackPanel Spacing="3" AutomationProperties.AutomationId="CurvesInteriorValleysSection">
+                <TextBlock Text="{Binding Labels.LongWaveInteriorValleysHeading}" FontSize="11" FontWeight="SemiBold" Foreground="DarkOrange" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding LongWavelengthNoInteriorValleyNotice}"
+                           IsVisible="{Binding HasLongWavelengthNoInteriorValleyNotice}"
+                           FontSize="10.5"
+                           Opacity="0.82"
+                           TextWrapping="Wrap" />
+                <ItemsControl ItemsSource="{Binding LongWavelengthInteriorMinima}" IsVisible="{Binding HasLongWavelengthInteriorMinima}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="model:CurveLongWavelengthMinimumItem">
+                      <Border BorderBrush="DarkOrange" BorderThickness="1" CornerRadius="4" Padding="5,4" Margin="0,0,0,3" Cursor="Hand" PointerPressed="OnLongWavelengthMinimumPressed">
+                        <StackPanel Spacing="1">
+                          <TextBlock Text="{Binding PrimaryLine}" FontSize="10.5" FontWeight="SemiBold" FontFamily="Consolas, Menlo, monospace" TextWrapping="Wrap" />
+                          <TextBlock Text="{Binding DetailLine}" FontSize="10" Opacity="0.88" TextWrapping="Wrap" />
+                        </StackPanel>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </StackPanel>
+          </Border>
+
+          <!-- K2-R3.2 Long-Wavelength Branch Tracking & Evidence (Unclassified Preserved) -->
+          <Border AutomationProperties.AutomationId="CurvesLongWavelengthBranchesPanel"
+                  BorderBrush="#38BDF8"
+                  BorderThickness="0,1,0,0"
+                  Padding="0,8,0,0"
+                  IsVisible="{Binding HasLongWavelengthBranches}">
+            <StackPanel Spacing="5">
+              <TextBlock Text="{Binding Labels.LongWaveBranchesHeading}" FontWeight="SemiBold" FontSize="12" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding Labels.LongWaveClassificationDisclaimer}" FontSize="10" Opacity="0.8" TextWrapping="Wrap" />
+              <ScrollViewer MaxHeight="260" VerticalScrollBarVisibility="Auto">
+                <ItemsControl ItemsSource="{Binding LongWavelengthBranches}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="model:CurveLongWavelengthBranchItem">
+                      <Border BorderBrush="Gray" BorderThickness="1" CornerRadius="4" Padding="6,5" Margin="0,0,0,6">
+                        <StackPanel Spacing="3">
+                          <TextBlock Text="{Binding TrackId}" FontSize="11" FontWeight="Bold" FontFamily="Consolas, Menlo, monospace" TextWrapping="Wrap" />
+                          <TextBlock Text="{Binding BehaviorLabel}" FontSize="10.5" FontWeight="SemiBold" TextWrapping="Wrap" />
+                          <TextBlock Text="{Binding EvidenceLine}" FontSize="10" FontFamily="Consolas, Menlo, monospace" Opacity="0.85" TextWrapping="Wrap" />
+                          <TextBlock Text="{Binding SummaryLine}" FontSize="10" Opacity="0.8" TextWrapping="Wrap" />
+                          <TextBlock Text="{Binding ContractWarningText}" FontSize="10" Foreground="DarkOrange" FontWeight="SemiBold" TextWrapping="Wrap" IsVisible="{Binding HasContractWarning}" />
+                          <ItemsControl ItemsSource="{Binding Observations}">
+                            <ItemsControl.ItemTemplate>
+                              <DataTemplate x:DataType="model:CurveLongWavelengthObservationItem">
+                                <Border BorderBrush="Gray" BorderThickness="0,1,0,0" Padding="0,3,0,2" Margin="0,2,0,0">
+                                  <StackPanel Spacing="2">
+                                    <TextBlock Text="{Binding PrimaryLine}" FontSize="10" FontWeight="SemiBold" FontFamily="Consolas, Menlo, monospace" TextWrapping="Wrap" />
+                                    <TextBlock Text="{Binding MetricLine}" FontSize="9.5" FontFamily="Consolas, Menlo, monospace" Opacity="0.85" TextWrapping="Wrap" />
+                                    <TextBlock Text="{Binding RootKindTag}" FontSize="9.5" Opacity="0.75" TextWrapping="Wrap" />
+                                    <ItemsControl ItemsSource="{Binding ModeTargets}">
+                                      <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                          <WrapPanel Orientation="Horizontal" />
+                                        </ItemsPanelTemplate>
+                                      </ItemsControl.ItemsPanel>
+                                      <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="model:CurveLongWavelengthModeTarget">
+                                          <Button Content="{Binding Label}"
+                                                  IsEnabled="{Binding IsSelectable}"
+                                                  Click="OnLongWavelengthModeTargetClicked"
+                                                  Padding="5,2"
+                                                  Margin="0,2,4,0"
+                                                  FontSize="10"
+                                                  FontFamily="Consolas, Menlo, monospace" />
+                                        </DataTemplate>
+                                      </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                  </StackPanel>
+                                </Border>
+                              </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                          </ItemsControl>
+                        </StackPanel>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </ScrollViewer>
+            </StackPanel>
+          </Border>
 
           <Border BorderBrush="Gray" BorderThickness="0,1,0,0" Padding="0,8,0,0" IsVisible="{Binding HasSelectedLengthModes}">
             <StackPanel Spacing="4">

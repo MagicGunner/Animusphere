@@ -268,6 +268,28 @@ public sealed class EditorLabels : INotifyPropertyChanged, IDisposable
     public string K2R3PreviewNodeTableHint => Text(EditorKeys.K2R3PreviewNodeTableHint);
     public string K2R3ShowStressPreview => Text(EditorKeys.K2R3ShowStressPreview);
     public string K2R3ScopeLoadLine => Text(EditorKeys.K2R3ScopeLoadLine);
+    public string K2R32CurrentPointStatusHeading => Text(EditorKeys.K2R32CurrentPointStatusHeading);
+
+    public string FormatLongWaveBehavior(LongWavelengthBranchBehavior behavior) => behavior switch
+    {
+        LongWavelengthBranchBehavior.Flexural => Text(EditorKeys.K2R32LongWaveBehaviorFlexural),
+        LongWavelengthBranchBehavior.Torsional => Text(EditorKeys.K2R32LongWaveBehaviorTorsional),
+        LongWavelengthBranchBehavior.FlexuralTorsional => Text(EditorKeys.K2R32LongWaveBehaviorFlexuralTorsional),
+        _ => Text(EditorKeys.K2R32LongWaveBehaviorUndetermined)
+    };
+
+    public string FormatLongWaveContinuity(SignatureBranchContinuity continuity) => continuity switch
+    {
+        SignatureBranchContinuity.Matched => Text(EditorKeys.K2R32LongWaveContinuityMatched),
+        _ => Text(EditorKeys.K2R32LongWaveContinuityAmbiguous)
+    };
+
+    public string FormatRegionState(SignatureRegionState state) => state switch
+    {
+        SignatureRegionState.Converged => Text(EditorKeys.K2R32LongWaveRegionConverged),
+        SignatureRegionState.Incomplete => Text(EditorKeys.K2R32LongWaveRegionIncomplete),
+        _ => Text(EditorKeys.K2R32LongWaveRegionBudgetLimited)
+    };
 
     public string FormatBucklingPointStatus(FsmBucklingPointStatus? status) => status switch
     {

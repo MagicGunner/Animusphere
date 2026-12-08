@@ -1,8 +1,10 @@
 using System.Text;
+using Animusphere.Desktop.Curves.Model;
 using Animusphere.Desktop.Shell;
 using Animusphere.Desktop.Shell.Views;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
 using Avalonia.Platform.Storage;
 
@@ -156,6 +158,22 @@ public partial class CurvesWorkspaceView : UserControl
         if (sender is Control { DataContext: CurveEigenpairOption option })
         {
             _ = ViewModel?.TrySelectByOriginalIndices(option.OriginalLengthIndex, option.OriginalModeNumber);
+        }
+    }
+
+    private void OnLongWavelengthMinimumPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (sender is Control { DataContext: CurveLongWavelengthMinimumItem { IsSelectable: true } item })
+        {
+            _ = ViewModel?.TrySelectByOriginalIndices(item.OriginalLengthIndex, item.OriginalModeNumber);
+        }
+    }
+
+    private void OnLongWavelengthModeTargetClicked(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Control { DataContext: CurveLongWavelengthModeTarget { IsSelectable: true } target })
+        {
+            _ = ViewModel?.TrySelectByOriginalIndices(target.OriginalLengthIndex, target.OriginalModeNumber);
         }
     }
 

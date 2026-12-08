@@ -86,6 +86,7 @@ public sealed class CurveWorkspaceViewModel : INotifyPropertyChanged, IDisposabl
     private CurveBuildResult _build = new(CurveAvailability.NoResult, null, null);
     private CurveDatasetIdentity? _identity;
     private IReadOnlyList<CurveLocalMinimum> _minima = [];
+    private CurveLongWavelengthProjection _longWavelength = CurveLongWavelengthProjection.Empty;
     private IReadOnlyList<CurveEigenpairOption> _selectedLengthModes = [];
     private IReadOnlyList<CurveEigenpairOption> _governingLengthPoints = [];
     private IReadOnlyList<CurvePointStatusRow> _pointStatusItems = [];
@@ -143,6 +144,80 @@ public sealed class CurveWorkspaceViewModel : INotifyPropertyChanged, IDisposabl
     public bool IsReady => _build.IsReady;
 
     public IReadOnlyList<CurveLocalMinimum> LocalMinima => _minima;
+
+    public CurveLongWavelengthProjection LongWavelength => _longWavelength;
+
+    public bool HasLongWavelengthTrace => _longWavelength.HasLongWavelengthTrace;
+
+    public IReadOnlyList<CurveLongWavelengthMinimumItem> LongWavelengthBoundaryMinima => _longWavelength.BoundaryMinima;
+
+    public bool HasLongWavelengthBoundaryMinima => _longWavelength.HasBoundaryMinima;
+
+    public IReadOnlyList<CurveLongWavelengthMinimumItem> LongWavelengthInteriorMinima => _longWavelength.InteriorMinima;
+
+    public bool HasLongWavelengthInteriorMinima => _longWavelength.HasInteriorMinima;
+
+    public string LongWavelengthNoInteriorValleyNotice => _longWavelength.NoInteriorValleyNotice;
+
+    public bool HasLongWavelengthNoInteriorValleyNotice => _longWavelength.HasLongWavelengthTrace && !_longWavelength.HasInteriorMinima;
+
+    public IReadOnlyList<CurveLongWavelengthEndpointStatusItem> LongWavelengthEndpointNotices => _longWavelength.EndpointNotices;
+
+    public bool HasLongWavelengthEndpointNotices => _longWavelength.HasEndpointNotices;
+
+    public IReadOnlyList<CurveLongWavelengthBranchItem> LongWavelengthBranches => _longWavelength.Branches;
+
+    public bool HasLongWavelengthBranches => _longWavelength.HasBranches;
+
+    public bool HasSelectedLongWavelengthStatus => _longWavelength.HasLongWavelengthTrace && _selected is not null;
+
+    public string SelectedLongWavelengthStatusText
+    {
+        get
+        {
+            if (!_longWavelength.HasLongWavelengthTrace || _selected is not { } sel)
+            {
+                return string.Empty;
+            }
+
+            if (_longWavelength.FindMinimum(sel.OriginalLengthIndex, sel.OriginalModeNumber) is { } minItem)
+            {
+                string summary = minItem.IsBoundaryMinimum
+                    ? $"{minItem.StatusLabel} ({minItem.DetailLine})"
+                    : $"{minItem.DetailLine}";
+                return Labels.Format(CurveKeys.LongWaveSelectedMinimumFormat, summary);
+            }
+
+            return Labels.Text(CurveKeys.LongWaveSelectedPointOrdinary);
+        }
+    }
+
+    public string SelectedLongWavelengthBranchText
+    {
+        get
+        {
+            if (!_longWavelength.HasLongWavelengthTrace || _selected is not { } sel)
+            {
+                return string.Empty;
+            }
+
+            IReadOnlyList<(CurveLongWavelengthBranchItem Branch, CurveLongWavelengthObservationItem Observation)> matches =
+                _longWavelength.FindBranchesForSample(sel.OriginalLengthIndex, sel.OriginalModeNumber);
+            if (matches.Count == 0)
+            {
+                return Labels.Text(CurveKeys.LongWaveSelectedBranchUnassigned);
+            }
+
+            return string.Join(
+                "\n",
+                matches.Select(m => Labels.Format(
+                    CurveKeys.LongWaveSelectedBranchFormat,
+                    m.Branch.TrackId,
+                    m.Branch.BehaviorLabel,
+                    $"{m.Observation.ContinuityLabel} ({m.Observation.MetricLine})",
+                    string.IsNullOrWhiteSpace(m.Branch.EvidenceReference) ? "—" : m.Branch.EvidenceReference)));
+        }
+    }
 
     public CurveSample? SelectedSample => _selected;
 
@@ -249,6 +324,29 @@ public sealed class CurveWorkspaceViewModel : INotifyPropertyChanged, IDisposabl
     {
         if (!CanShowSignature || _selected is not { } selected || _build.Dataset is not { } dataset)
             return null;
+
+        if (_longWavelength.HasLongWavelengthTrace)
+        {
+            CurveLongWavelengthMinimumItem? matchedMin = _longWavelength.FindMinimum(selected.OriginalLengthIndex, selected.OriginalModeNumber);
+            if (matchedMin is { IsBoundaryMinimum: true })
+            {
+                return null;
+            }
+
+            CurveLongWavelengthMinimumItem? lwInterior = _longWavelength.InteriorMinima.FirstOrDefault(m =>
+                m.IsValidContractRecord &&
+                m.BracketLowerLengthIndex is { } lo &&
+                m.BracketUpperLengthIndex is { } hi &&
+                selected.OriginalLengthIndex >= lo &&
+                selected.OriginalLengthIndex <= hi &&
+                m.BracketLowerMm is { } loMm &&
+                m.BracketUpperMm is { } hiMm);
+            if (lwInterior is not null)
+            {
+                return (lwInterior.BracketLowerMm!.Value, lwInterior.BracketUpperMm!.Value, lwInterior.LengthMm);
+            }
+        }
+
         var region = dataset.Scan?.Regions.FirstOrDefault(r => r.IsMinimum &&
             selected.LengthMm >= r.LowerMm && selected.LengthMm <= r.UpperMm);
         if (region is not null)
@@ -329,6 +427,7 @@ public sealed class CurveWorkspaceViewModel : INotifyPropertyChanged, IDisposabl
         if (!SupportsAxis(_activeVerticalAxis))
             _activeVerticalAxis = CurveVerticalAxisKind.LoadFactor;
         _minima = CurveLocalMinimumFinder.Find(dataset, _activeVerticalAxis, SignatureOnly);
+        RebuildLongWavelengthProjection();
         FitToData();
     }
 
@@ -722,6 +821,7 @@ public sealed class CurveWorkspaceViewModel : INotifyPropertyChanged, IDisposabl
     private void OnLabelsChanged(object? sender, PropertyChangedEventArgs e)
     {
         RebuildPointStatusItems();
+        RebuildLongWavelengthProjection();
         NotifyAll();
     }
 
@@ -744,6 +844,7 @@ public sealed class CurveWorkspaceViewModel : INotifyPropertyChanged, IDisposabl
             _selected = null;
             _activeVerticalAxis = CurveVerticalAxisKind.LoadFactor;
             RebuildPointStatusItems();
+            RebuildLongWavelengthProjection();
             return;
         }
 
@@ -776,6 +877,7 @@ public sealed class CurveWorkspaceViewModel : INotifyPropertyChanged, IDisposabl
         _minima = CurveLocalMinimumFinder.Find(build.Dataset!, _activeVerticalAxis, SignatureOnly);
         RebuildPointStatusItems();
         SyncSelectionFromAccessor();
+        RebuildLongWavelengthProjection();
     }
 
     private void SyncSelectionFromAccessor()
@@ -806,6 +908,24 @@ public sealed class CurveWorkspaceViewModel : INotifyPropertyChanged, IDisposabl
         }
 
         RebuildEigenpairOptions();
+        RebuildLongWavelengthProjection();
+    }
+
+    private void RebuildLongWavelengthProjection()
+    {
+        if (_accessor.ActiveResult is not { AnalysisResult: { } ar } ||
+            _build.Availability is CurveAvailability.NoResult or CurveAvailability.Stale or CurveAvailability.SyntheticBlocked)
+        {
+            _longWavelength = CurveLongWavelengthProjection.Empty;
+            return;
+        }
+
+        _longWavelength = CurveLongWavelengthProjection.Build(
+            ar,
+            _build.Dataset,
+            _activeVerticalAxis,
+            _selected,
+            Labels);
     }
 
     private void RebuildEigenpairOptions()

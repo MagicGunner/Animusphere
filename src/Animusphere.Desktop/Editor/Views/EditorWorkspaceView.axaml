@@ -933,6 +933,11 @@
                                    FontSize="10.5"
                                    Opacity="0.88"
                                    TextWrapping="Wrap" />
+                        <TextBlock AutomationProperties.AutomationId="K2R32SignedScanLimitText"
+                                   Text="{Binding AnalysisMode.SignedScanLimitNotice}"
+                                   FontSize="10.5"
+                                   Foreground="#7DD3FC"
+                                   TextWrapping="Wrap" />
                         <Grid ColumnDefinitions="108,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="6" RowSpacing="5">
                           <TextBlock Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Text="{Binding Labels.AnalysisHalfWavelengthUnit}" />
                           <ComboBox Grid.Row="0" Grid.Column="1"
@@ -997,6 +1002,13 @@
                                 HorizontalAlignment="Stretch"
                                 Padding="7,4" />
                         <TextBlock Text="{Binding AnalysisMode.ActiveHalfWavelengthSummary}" FontSize="10.5" Opacity="0.88" TextWrapping="Wrap" />
+                        <Border AutomationProperties.AutomationId="K2R32RangeBoundaryBanner"
+                                BorderBrush="#0D9488"
+                                BorderThickness="1"
+                                CornerRadius="4"
+                                Padding="6,4">
+                          <TextBlock Text="{Binding AnalysisMode.ScanRangeBoundaryNotice}" FontSize="10.5" TextWrapping="Wrap" />
+                        </Border>
                         <Border AutomationProperties.AutomationId="K2UnappliedSweepBanner"
                                 IsVisible="{Binding AnalysisMode.HasUnappliedLogSweepSettings}"
                                 Background="#451A03"
@@ -1427,10 +1439,16 @@
                     <TextBlock Text="{Binding Labels.K2R2ScopeCaseLine}" FontSize="10.5" TextWrapping="Wrap" />
                     <TextBlock Text="{Binding Labels.K2R3ScopeLoadLine}" FontSize="10.5" Foreground="#7DD3FC" TextWrapping="Wrap" />
                     <TextBlock Text="{Binding Labels.K2R2ScopeSweepLine}" FontSize="10.5" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding InternalAnalysis.SignedScanLimitNotice}" FontSize="10.5" Foreground="#7DD3FC" TextWrapping="Wrap" />
                     <Border BorderBrush="Gray" BorderThickness="0,1,0,0" Padding="0,4,0,0" Margin="0,2,0,0">
                       <StackPanel Spacing="3">
                         <TextBlock Text="{Binding InternalAnalysis.R2LiveSectionParametersSummary}" FontSize="10.5" FontWeight="SemiBold" TextWrapping="Wrap" />
                         <TextBlock Text="{Binding InternalAnalysis.ActiveHalfWavelengthSummary}" FontSize="10.5" Opacity="0.88" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding InternalAnalysis.ScanRangeBoundaryNotice}"
+                                   IsVisible="{Binding InternalAnalysis.HasScanRangeBoundaryNotice}"
+                                   FontSize="10.5"
+                                   Foreground="#5EEAD4"
+                                   TextWrapping="Wrap" />
                         <TextBlock Text="{Binding InternalAnalysis.UnitStressSyncNotice}"
                                    IsVisible="{Binding InternalAnalysis.NeedsUnitStressSync}"
                                    FontSize="10.5"
@@ -1491,6 +1509,26 @@
                   </StackPanel>
                 </Border>
 
+                <Border AutomationProperties.AutomationId="K2R32CurrentPointStatusCard" BorderBrush="#0D9488" BorderThickness="1" CornerRadius="6" Padding="8">
+                  <StackPanel Spacing="4">
+                    <TextBlock Text="{Binding Labels.K2R32CurrentPointStatusHeading}" FontSize="11.5" FontWeight="Bold" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding InternalAnalysis.CurrentPointStatusSummary}" FontSize="10.5" FontFamily="Consolas, Menlo, monospace" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding InternalAnalysis.CurrentPointLongWaveSummary}"
+                               IsVisible="{Binding InternalAnalysis.HasCurrentPointLongWaveSummary}"
+                               FontSize="10.5"
+                               Foreground="#5EEAD4"
+                               TextWrapping="Wrap" />
+                    <Border IsVisible="{Binding InternalAnalysis.HasLongWavelengthEndpointAlert}"
+                            Background="#451A03"
+                            BorderBrush="#F59E0B"
+                            BorderThickness="1"
+                            CornerRadius="4"
+                            Padding="6,4">
+                      <TextBlock Text="{Binding InternalAnalysis.LongWavelengthEndpointAlertText}" FontSize="10.5" Foreground="#FEF3C7" TextWrapping="Wrap" />
+                    </Border>
+                  </StackPanel>
+                </Border>
+
                 <Border BorderBrush="#10B981" BorderThickness="1" CornerRadius="6" Padding="8">
                   <StackPanel Spacing="5">
                     <TextBlock Text="{Binding Labels.K2SameRunPointsHeading}" FontSize="11.5" FontWeight="Bold" TextWrapping="Wrap" />
@@ -1513,6 +1551,11 @@
                                 <TextBlock Grid.Column="1" Text="{Binding LambdaLabel}" FontSize="11" FontWeight="Bold" FontFamily="Consolas, Menlo, monospace" />
                               </Grid>
                               <TextBlock Text="{Binding ForceStressLabel}" FontSize="10.5" FontFamily="Consolas, Menlo, monospace" Opacity="0.9" TextWrapping="Wrap" />
+                              <TextBlock Text="{Binding LongWavelengthTag}"
+                                         IsVisible="{Binding HasLongWavelengthTag}"
+                                         FontSize="10"
+                                         Foreground="#5EEAD4"
+                                         TextWrapping="Wrap" />
                               <TextBlock Text="{Binding MetaLabel}" FontSize="10" Opacity="0.75" TextWrapping="Wrap" />
                             </StackPanel>
                           </Border>
