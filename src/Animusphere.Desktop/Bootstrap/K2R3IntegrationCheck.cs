@@ -70,6 +70,7 @@ internal static class K2R3IntegrationCheck
             ("axial", FsmLoadCase.PureCompression, prop, x, 1, "0", "1", Certified, Certified),
             ("mx", bending, prop, x, 1, "0", "1", Certified, Certified),
             ("mxMinus", bending, prop, x, -1, "0", "1", Certified, Certified),
+            ("fixedZero", compression, fixedPath, x, 1, "0", "1", Certified, Certified),
             ("fixedCompression", compression, fixedPath, x, 1, "500", "1", Certified, Certified),
             ("fixedTension", tension, fixedPath, z, -1, "-500", "1", Certified, Certified),
             ("proportional", compression, prop, z, 1, "500", "20000", Certified, Certified),

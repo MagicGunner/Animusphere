@@ -37,7 +37,7 @@ public static class K2LoadingPreparation
         bool valid = request.LoadCase switch
         {
             FsmLoadCase.PureCompression or FsmLoadCase.PureBending => !fixedPath && force is null && magnitude is null,
-            FsmLoadCase.CompressionBending => force > 0,
+            FsmLoadCase.CompressionBending => fixedPath ? force >= 0 : force > 0,
             FsmLoadCase.TensionBending => force < 0,
             _ => false
         };
