@@ -9,6 +9,7 @@ param(
     [switch]$K2R3,
     [switch]$K2Signature,
     [switch]$K2Adaptive,
+    [switch]$K2R31,
     [string]$FrozenWindowsPackage = 'D:/00-Code/Animusphere-Evidence/releases/B-Production-c10f2d1-win-x64'
 )
 $ErrorActionPreference = 'Stop'
@@ -95,7 +96,7 @@ try {
     if ($K2R3) {
         Copy-Item -LiteralPath 'docs/tasks/K/K2Core/R3/INTEGRATION-START.md' -Destination "$Output/START.md"
         [void][IO.Directory]::CreateDirectory("$Output/examples")
-        $version = if ($K2Adaptive) { "K2-R3 Adaptive Signature Curve " } elseif ($K2Signature) { "K2-R3 Signature Curve " } else { "K2-R3 internal verification " }
+        $version = if ($K2R31) { "K2-R3.1 Signature Curve Verification " } elseif ($K2Adaptive) { "K2-R3 Adaptive Signature Curve " } elseif ($K2Signature) { "K2-R3 Signature Curve " } else { "K2-R3 internal verification " }
         ($version + $sha.Substring(0, 7)) | Set-Content -LiteralPath "$Output/VERSION.txt"
     }
     elseif ($K2R2) {
@@ -123,6 +124,7 @@ finally {
 Push-Location -LiteralPath $Output
 try {
     $exe = Join-Path $Output 'Editor/Animusphere.Desktop.exe'
+    if ($K2R31 -and !($K2R3 -and $K2Adaptive -and $K2Signature)) { throw "K2R31 requires the R3 and Adaptive publish switches." }
     $checks = @(@('--verify-k1-core', 'k1-core'), @('--verify-product', 'desktop-reference'))
     if ($K2Integration -or $K2R2 -or $K2R3) {
         $checks += ,@('--verify-k2-core', 'k2-core')
@@ -131,9 +133,30 @@ try {
     if ($K2R2 -or $K2R3) { $checks += ,@('--verify-k2-r2-core', 'k2-r2-core') }
     if ($K2R3) { $checks += ,@('--verify-k2-r3-integration', 'k2-r3-integration') }
     if ($K2Adaptive) { $checks += ,@('--verify-k2-r3-adaptive', 'k2-r3-adaptive') }
+    if ($K2R31) { $checks += ,@('--verify-k2-r31', 'k2-r31') }
     foreach ($check in $checks) {
         $argv = @($check[0], ('"' + (Join-Path $Evidence $check[1]) + '"'))
-        $process = Start-Process -FilePath $exe -WorkingDirectory $Output -ArgumentList $argv -Wait -PassThru -WindowStyle Hidden
+        if ($check[0] -eq '--verify-k2-r31') {
+            $process = Start-Process -FilePath $exe -WorkingDirectory $Output -ArgumentList $argv -PassThru -WindowStyle Hidden
+            $samples = Join-Path $Evidence 'r31-worker-samples.jsonl'
+            while (!$process.WaitForExit(250)) {
+                foreach ($child in Get-CimInstance Win32_Process -Filter "ParentProcessId = $($process.Id)") {
+                    if ($child.CommandLine -notmatch ' --worker --native-path ') { continue }
+                    $worker = Get-Process -Id $child.ProcessId -ErrorAction SilentlyContinue
+                    if (!$worker -or $worker.HasExited) { continue }
+                    try {
+                        $row = @{ time = [DateTimeOffset]::UtcNow; workerId = $worker.Id
+                            privateBytes = $worker.PrivateMemorySize64; peakWorkingSetBytes = $worker.PeakWorkingSet64
+                            cpuMs = $worker.TotalProcessorTime.TotalMilliseconds }
+                    }
+                    catch [InvalidOperationException] { continue }
+                    $row | ConvertTo-Json -Compress | Add-Content -LiteralPath $samples
+                }
+            }
+        }
+        else {
+            $process = Start-Process -FilePath $exe -WorkingDirectory $Output -ArgumentList $argv -Wait -PassThru -WindowStyle Hidden
+        }
         if ($process.ExitCode -and (Test-Path -LiteralPath "$Evidence/$($check[1])/failure.txt")) {
             Get-Content -LiteralPath "$Evidence/$($check[1])/failure.txt" | Write-Output
         }
@@ -157,6 +180,11 @@ if ($K2R3) {
         }
         Copy-Item -LiteralPath "$PSScriptRoot/../K2Core/R3/SIGNATURE-START.md" -Destination "$Output/SIGNATURE-START.md"
     }
+}
+if ($K2R31) {
+    Copy-Item -LiteralPath "$PSScriptRoot/../K2Core/R3/R31-START.md" -Destination "$Output/R31-START.md"
+    [void][IO.Directory]::CreateDirectory("$Output/examples/R31")
+    Copy-Item -Path "$Evidence/k2-r31/*.animusphere" -Destination "$Output/examples/R31"
 }
 Get-ChildItem -LiteralPath $Output -Recurse -File | Sort-Object FullName | ForEach-Object {
     (Get-FileHash -LiteralPath $_.FullName).Hash.ToLowerInvariant() + '  ' +
