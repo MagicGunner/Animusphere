@@ -165,9 +165,13 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
         SyncUnitStressAxialLoadCommand = new EditorRelayCommand(
             SyncUnitStressAxialLoadFromCurrentMesh,
             () => !IsRunning && !IsReadOnlyReference && _editor.ActiveBuiltMesh is not null);
+        ApplyLogSweepCommand = new EditorRelayCommand(
+            () => _editor.AnalysisMode.GenerateLogHalfWavelengths(),
+            () => !IsRunning && !IsReadOnlyReference && _editor.AnalysisMode.IsSignatureCurveMode);
 
         _labels.PropertyChanged += OnLabelsChanged;
         _editor.PropertyChanged += OnEditorPropertyChanged;
+        _editor.AnalysisMode.PropertyChanged += OnAnalysisModePropertyChanged;
         if (_workspace is not null)
         {
             _workspace.WorkspaceChanged += OnWorkspaceChanged;
@@ -197,6 +201,7 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
     public EditorRelayCommand ApplyK2R1Baseline100Command { get; }
     public EditorRelayCommand ApplyK2R1Baseline125Command { get; }
     public EditorRelayCommand SyncUnitStressAxialLoadCommand { get; }
+    public EditorRelayCommand ApplyLogSweepCommand { get; }
 
     public bool IsServiceRegistered => _internalAnalysisService is not null;
     public bool IsReadOnlyReference => _workspace?.IsReadOnlyReference == true;
@@ -232,6 +237,94 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
 
     public bool HasRunDiagnostics => RunDiagnostics.Count > 0;
     public bool HasSameRunPoints => SameRunPointItems.Count > 0;
+    public bool HasUnappliedLogSweepSettings => _editor.AnalysisMode.HasUnappliedLogSweepSettings;
+    public string UnappliedLogSweepNotice => _editor.AnalysisMode.UnappliedLogSweepNotice;
+    public string ActiveHalfWavelengthSummary => _editor.AnalysisMode.ActiveHalfWavelengthSummary;
+    public bool IsLippedChannelPresetActive => _editor.IsOpenPresetMode && _editor.Section.SelectedPreset == PresetSectionKind.LippedChannel;
+
+    public bool NeedsUnitStressSync
+    {
+        get
+        {
+            if (IsReadOnlyReference || _editor.ActiveBuiltMesh is not { } mesh)
+            {
+                return false;
+            }
+
+            double areaMm2 = ComputeMidlineAreaMm2(mesh);
+            if (!double.IsFinite(areaMm2) || areaMm2 <= 0.0)
+            {
+                return false;
+            }
+
+            LoadingDefinition? loading = _editor.Loading.ValidatedLoading;
+            if (loading?.CentroidalLoading is not { } c)
+            {
+                return true;
+            }
+
+            double tol = 1e-6 * Math.Max(1.0, areaMm2);
+            return Math.Abs(c.AxialForceN - areaMm2) > tol ||
+                   Math.Abs(c.MomentXMxNmm) > 1e-9 ||
+                   Math.Abs(c.MomentZMzNmm) > 1e-9;
+        }
+    }
+
+    public string UnitStressSyncNotice
+    {
+        get
+        {
+            if (!NeedsUnitStressSync || _editor.ActiveBuiltMesh is not { } mesh)
+            {
+                return string.Empty;
+            }
+
+            double areaMm2 = ComputeMidlineAreaMm2(mesh);
+            return _labels.Format(
+                EditorKeys.K2R2UnitStressSyncNeededFormat,
+                areaMm2.ToString("G7", CultureInfo.InvariantCulture));
+        }
+    }
+
+    public string R2LiveSectionParametersSummary
+    {
+        get
+        {
+            if (_editor.IsPresetMode &&
+                _editor.Section.ValidatedSectionDefinition?.PresetParameters is LippedChannelSectionParameters lc &&
+                _editor.ActiveBuiltMesh is { } mesh)
+            {
+                double h = lc.OuterDepthMm;
+                double b = lc.OuterFlangeWidthMm;
+                double d = lc.OuterLipLengthMm;
+                double t = lc.ThicknessMm;
+                double bh = h > 0.0 ? b / h : 0.0;
+                double db = b > 0.0 ? d / b : 0.0;
+                double hm = h - t;
+                double bm = b - t;
+                double dm = d - (t * 0.5);
+                int dofs = mesh.Nodes.Count * 4;
+                return _labels.Format(
+                    EditorKeys.K2R2LiveParamsSectionFormat,
+                    h.ToString("G6", CultureInfo.InvariantCulture),
+                    b.ToString("G6", CultureInfo.InvariantCulture),
+                    d.ToString("G6", CultureInfo.InvariantCulture),
+                    t.ToString("G6", CultureInfo.InvariantCulture),
+                    bh.ToString("F3", CultureInfo.InvariantCulture),
+                    db.ToString("F3", CultureInfo.InvariantCulture),
+                    hm.ToString("G6", CultureInfo.InvariantCulture),
+                    bm.ToString("G6", CultureInfo.InvariantCulture),
+                    dm.ToString("G6", CultureInfo.InvariantCulture),
+                    lc.StraightSubdivisions,
+                    mesh.Strips.Count,
+                    mesh.Nodes.Count,
+                    dofs,
+                    lc.OuterCornerRadiusMm.ToString("G6", CultureInfo.InvariantCulture));
+            }
+
+            return _labels.Text(EditorKeys.K2R2LiveParamsOtherSection);
+        }
+    }
 
     public AnalysisAdmissionDecision? LiveAdmission => _liveAdmission;
     public bool IsAdmissionAllowed => _liveAdmission?.IsAllowed == true;
@@ -398,9 +491,9 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
 
         _editor.AnalysisMode.SelectedAnalysisType = AnalysisType.SignatureCurve;
         _editor.AnalysisMode.HalfWavelengthUnit = LengthDisplayUnit.Millimeter;
-        _editor.AnalysisMode.HalfWavelengthsText = string.Join(
-            ", ",
-            DefaultK2R1HalfWavelengthsMm.Select(a => a.ToString("G12", CultureInfo.InvariantCulture)));
+        _editor.AnalysisMode.ApplyExplicitHalfWavelengthListMm(
+            DefaultK2R1HalfWavelengthsMm,
+            "Applied K2-R1 example half-wavelength sequence.");
         _editor.AnalysisMode.RequestedModeCountText = "10";
         _editor.AnalysisMode.IncludeClusterCompletion = true;
 
@@ -431,8 +524,8 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
         _editor.Loading.SelectedLoadingKind = LoadingInputKind.CentroidalResultants;
         _editor.Loading.ForceUnit = ForceDisplayUnit.Newton;
         _editor.Loading.MomentUnit = MomentDisplayUnit.NewtonMillimeter;
-        _editor.Loading.LoadingId = "k2-r1-axial-1mpa";
-        _editor.Loading.Source = "K2-R1 uniform axial compression (sigma_ref = 1.0 MPa)";
+        _editor.Loading.LoadingId = "k2-axial-1mpa";
+        _editor.Loading.Source = "K2 uniform axial compression (sigma_ref = 1.0 MPa)";
         _editor.Loading.AxialForceText = areaMm2.ToString("G15", CultureInfo.InvariantCulture);
         _editor.Loading.MomentXText = "0";
         _editor.Loading.MomentZText = "0";
@@ -851,7 +944,7 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
         }
 
         // 4. Publication precondition verification (source kind, certification, input/mesh hash, length integrity)
-        IReadOnlyList<Diagnostic> publishErrors = ValidatePublicationPreconditions(response, capturedInputHash, capturedMeshHash);
+        IReadOnlyList<Diagnostic> publishErrors = ValidatePublicationPreconditions(submittedInput, response, capturedInputHash, capturedMeshHash);
         if (publishErrors.Count > 0)
         {
             var combined = new List<Diagnostic>(publishErrors);
@@ -1027,6 +1120,26 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
         }
     }
 
+    private void OnAnalysisModePropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (_disposed || _isCommittingActiveRun)
+        {
+            return;
+        }
+
+        if (e.PropertyName is nameof(AnalysisModeEditorViewModel.HasUnappliedLogSweepSettings)
+            or nameof(AnalysisModeEditorViewModel.UnappliedLogSweepNotice)
+            or nameof(AnalysisModeEditorViewModel.ActiveHalfWavelengthSummary)
+            or nameof(AnalysisModeEditorViewModel.IsSignatureCurveMode))
+        {
+            OnPropertyChanged(nameof(HasUnappliedLogSweepSettings));
+            OnPropertyChanged(nameof(UnappliedLogSweepNotice));
+            OnPropertyChanged(nameof(ActiveHalfWavelengthSummary));
+            ApplyLogSweepCommand.RaiseCanExecuteChanged();
+            StateChanged?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
     private void OnLabelsChanged(object? sender, PropertyChangedEventArgs e)
     {
         // Language switch updates localized labels only; never mutates run state, drafts, or hashes.
@@ -1034,6 +1147,10 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
         OnPropertyChanged(nameof(AdmissionSummaryText));
         OnPropertyChanged(nameof(ProgressSummaryText));
         OnPropertyChanged(nameof(RunIdentitySummaryText));
+        OnPropertyChanged(nameof(UnappliedLogSweepNotice));
+        OnPropertyChanged(nameof(ActiveHalfWavelengthSummary));
+        OnPropertyChanged(nameof(R2LiveSectionParametersSummary));
+        OnPropertyChanged(nameof(UnitStressSyncNotice));
         StateChanged?.Invoke(this, EventArgs.Empty);
     }
 
@@ -1095,7 +1212,27 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
             SameRunPointItems.Clear();
         }
         else if (_workspace is not null &&
-                 _workspace.ActiveResult is null &&
+                 _workspace.HasCurrentUsableResult &&
+                 _workspace.ActiveResult is { } reopenedActive &&
+                 reopenedActive.Provenance.SourceKind == ResultSourceKind.Autonomous &&
+                 reopenedActive.AnalysisResult is { } reopenedResult &&
+                 !IsRunning)
+        {
+            _runState = K2RunLifecycleState.Completed;
+            _lastExecutionStatus = reopenedResult.ExecutionStatus;
+            _progressFraction = 1.0;
+            _activeRunResultId = reopenedActive.ResultId;
+            _activeRunDigestSha256 = reopenedActive.Provenance.ResultDigestSha256;
+            _activeRunBoundInputHash = reopenedActive.BoundInputHash;
+            _activeRunBoundMeshHash = reopenedActive.BoundMeshHash;
+            _activeRunBackendSummary = $"{reopenedResult.Manifest.SolverBackendName} {reopenedResult.Manifest.SolverBackendVersion}".Trim();
+            _progressDetail = _labels.Format(
+                EditorKeys.K2StatusCompletedSummaryFormat,
+                reopenedResult.Points.Count,
+                reopenedResult.Points.Count(p => p.ValidPositiveRootCount > 0));
+        }
+        else if (_workspace is not null &&
+                 (_workspace.ActiveResult is null || _workspace.ActiveResult.Provenance.SourceKind != ResultSourceKind.Autonomous) &&
                  _runState is K2RunLifecycleState.Completed or K2RunLifecycleState.Stale)
         {
             _runState = K2RunLifecycleState.Idle;
@@ -1231,6 +1368,13 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
         OnPropertyChanged(nameof(IsResultStale));
         OnPropertyChanged(nameof(HasRunDiagnostics));
         OnPropertyChanged(nameof(HasSameRunPoints));
+        OnPropertyChanged(nameof(HasUnappliedLogSweepSettings));
+        OnPropertyChanged(nameof(UnappliedLogSweepNotice));
+        OnPropertyChanged(nameof(ActiveHalfWavelengthSummary));
+        OnPropertyChanged(nameof(IsLippedChannelPresetActive));
+        OnPropertyChanged(nameof(NeedsUnitStressSync));
+        OnPropertyChanged(nameof(UnitStressSyncNotice));
+        OnPropertyChanged(nameof(R2LiveSectionParametersSummary));
         OnPropertyChanged(nameof(LiveAdmission));
         OnPropertyChanged(nameof(IsAdmissionAllowed));
         OnPropertyChanged(nameof(AdmissionCode));
@@ -1247,6 +1391,7 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
         ApplyK2R1Baseline100Command.RaiseCanExecuteChanged();
         ApplyK2R1Baseline125Command.RaiseCanExecuteChanged();
         SyncUnitStressAxialLoadCommand.RaiseCanExecuteChanged();
+        ApplyLogSweepCommand.RaiseCanExecuteChanged();
         StateChanged?.Invoke(this, EventArgs.Empty);
     }
 
@@ -1265,6 +1410,7 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
     }
 
     private static IReadOnlyList<Diagnostic> ValidatePublicationPreconditions(
+        AnalysisInput submittedInput,
         AnalysisExecutionResponse response,
         string expectedInputHash,
         string expectedMeshHash)
@@ -1342,6 +1488,39 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
                     AnalysisStage.InputValidation,
                     "AnalysisResult mixes HalfWavelength and PhysicalMemberLength points.",
                     caseId: result.CaseId));
+            }
+
+            if (submittedInput.SignatureSweep is { HalfWavelengthsMm: { Count: > 0 } submittedLengths })
+            {
+                if (result.Points.Count != submittedLengths.Count)
+                {
+                    errors.Add(Diagnostic.Create(
+                        HashMismatchCode,
+                        DiagnosticSeverity.Error,
+                        AnalysisStage.InputValidation,
+                        $"AnalysisResult length point count ({result.Points.Count}) does not match submitted signature sweep count ({submittedLengths.Count}).",
+                        caseId: result.CaseId));
+                }
+                else
+                {
+                    for (int i = 0; i < submittedLengths.Count; i++)
+                    {
+                        LengthAnalysisPointResult pt = result.Points[i];
+                        double expectedA = submittedLengths[i];
+                        double tol = 1e-9 * Math.Max(1.0, Math.Abs(expectedA));
+                        if (pt.LengthKind != LengthParameterKind.HalfWavelength ||
+                            Math.Abs(pt.LengthMm - expectedA) > tol)
+                        {
+                            errors.Add(Diagnostic.Create(
+                                HashMismatchCode,
+                                DiagnosticSeverity.Error,
+                                AnalysisStage.InputValidation,
+                                $"AnalysisResult point #{i} ({pt.LengthKind} {pt.LengthMm:G12} mm) does not match submitted half-wavelength {expectedA:G12} mm.",
+                                caseId: result.CaseId));
+                            break;
+                        }
+                    }
+                }
             }
         }
 
@@ -1491,6 +1670,7 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
         _disposed = true;
         _labels.PropertyChanged -= OnLabelsChanged;
         _editor.PropertyChanged -= OnEditorPropertyChanged;
+        _editor.AnalysisMode.PropertyChanged -= OnAnalysisModePropertyChanged;
         if (_workspace is not null)
         {
             _workspace.WorkspaceChanged -= OnWorkspaceChanged;

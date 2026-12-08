@@ -1,0 +1,74 @@
+{
+  "task": "Animusphere K2-R2-UI",
+  "branch": "codex/k2-r2-ui",
+  "baseCommit": "df426b4fab5aa92f8695998e708ca51272ba62ee",
+  "platform": "Windows x64",
+  "dotnetSdk": "10.0.115",
+  "linuxX64Status": "NotRun",
+  "macOsArm64Status": "NotRun",
+  "cleanWindowsOfflineClientStatus": "NotRun",
+  "liveRealSolverAcceptanceStatus": "PendingIntegrationWithK2R2Core",
+  "productionLockPreserved": true,
+  "productionCodeContainsTestDouble": false,
+  "whitelistOnlyModified": true,
+  "crossDirectoryGapReported": "Workspace/ActiveProjectWorkspace.cs:554-566 rejects reopening saved packages containing ResultSourceKind.Autonomous when DesktopCompositionRoot.RestoreReference is configured; documented in docs/tasks/K/K2Ui/R2/integrator-notes.md.",
+  "commands": [
+    {
+      "name": "locked-restore",
+      "command": "dotnet restore Animusphere.slnx --locked-mode",
+      "exitCode": 0
+    },
+    {
+      "name": "release-build",
+      "command": "dotnet build Animusphere.slnx -c Release --no-restore",
+      "exitCode": 0,
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "name": "xunit-suite",
+      "command": "dotnet test Animusphere.slnx -c Release --no-build",
+      "exitCode": 0,
+      "passed": 320,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "desktop-smoke-test",
+      "command": "dotnet src/Animusphere.Desktop/bin/Release/net10.0/Animusphere.Desktop.dll --smoke-test",
+      "exitCode": 0,
+      "output": "Animusphere.Desktop smoke-test OK | Schema=1.0.0 | Upstream=ab449cef8d05bb489df591d2e5b4e74571a793f5"
+    },
+    {
+      "name": "desktop-verify-shell",
+      "command": "dotnet src/Animusphere.Desktop/bin/Release/net10.0/Animusphere.Desktop.dll --verify-shell <scratch>/shell",
+      "exitCode": 0,
+      "note": "Bilingual audit clean, draft/dirty/hash preserved across zh-CN/en switches, rendered zh.png and en.png verified."
+    },
+    {
+      "name": "desktop-verify-k1-core",
+      "command": "dotnet src/Animusphere.Desktop/bin/Release/net10.0/Animusphere.Desktop.dll --verify-k1-core <scratch>/k1",
+      "exitCode": 0
+    },
+    {
+      "name": "desktop-verify-product",
+      "command": "dotnet src/Animusphere.Desktop/bin/Release/net10.0/Animusphere.Desktop.dll --verify-product <scratch>/product",
+      "exitCode": 0
+    },
+    {
+      "name": "desktop-verify-k2-core-unbundled",
+      "command": "dotnet src/Animusphere.Desktop/bin/Release/net10.0/Animusphere.Desktop.dll --verify-k2-core <scratch>/k2-core",
+      "exitCode": 2,
+      "status": "Blocked",
+      "note": "G3DeploymentException: native library or manifest missing in unbundled bin/Release/net10.0; requires integrated publish payload with K2-R2-Core."
+    },
+    {
+      "name": "k2-r2-ui-runtime-verifier-scratch-double",
+      "command": "dotnet run --project <scratch>/K2R2UiVerifier/K2R2UiVerifier.csproj -c Release -- <scratch>/k2-r2-ui-out",
+      "exitCode": 0,
+      "passedChecks": 63,
+      "note": "Scratch test double strictly outside repository; verified scope display, unapplied sweep guard, real ProjectStoragePort save/reopen (mm/m/unapplied/explicit), 180x95x25 t=2.00 n=6 124-DOF 16-point run, Curve/3D same-run index binding, invalidation, cancellation, late discard, mismatch rejection, K2.NotSupported, and production lock."
+    }
+  ],
+  "runtimeChecksPassedCount": 63
+}
