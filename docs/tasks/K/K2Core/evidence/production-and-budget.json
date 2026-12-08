@@ -1,0 +1,40 @@
+{
+  "passed": true,
+  "version": "a6aa90881e43eb86b81822adf282112b4e76058a",
+  "productionIsRunnable": false,
+  "checkedEntryPoints": [
+    "MenuCommand",
+    "ToolbarButton",
+    "EditorPanelCommand",
+    "CommandRouter",
+    "BatchQueue",
+    "DirectServiceCall",
+    "ProjectReopen"
+  ],
+  "budget": {
+    "MaxOrder": 240,
+    "MaxWorkCapBytes": 16777216,
+    "MaxExplicitFp64StageBytes": 33554432,
+    "MaxWorkerTreePeakBytes": 536870912,
+    "SingleFp64TimeoutMs": 10000,
+    "FullPairTimeoutMs": 120000,
+    "BatchTimeoutMs": 7200000,
+    "CancelGraceMs": 1000,
+    "MaxCertPrecisionBits": 288,
+    "MaxExactBlockOrder": 32,
+    "AllowTier3": true,
+    "AllowAsymmetric": false,
+    "VerifyLdlInertia": true,
+    "AllowInvolutionDecomp": true,
+    "MaxInvolutionGenerators": 4,
+    "MaxInvolutionNodes": 50000,
+    "MaxInvolutionSearchMs": 500
+  },
+  "workerExited": true,
+  "guarded": "BudgetExceeded(StageBytes:23664>5200;fixed=22000,minWork=1664)",
+  "startup": "StartupEstimateExceedsBudget(estimate=8354928,cap=32768)",
+  "cancellation": "Cancelled",
+  "quarantine": "CertificationQuarantined",
+  "expired": "BatchTimeout",
+  "recovered": "CertifiedFullSpectrum"
+}

@@ -1,0 +1,8 @@
+{"command":"git","arguments":["rev-parse","HEAD"],"exitCode":0}
+{"command":"dotnet","arguments":["--version"],"exitCode":0}
+{"command":"dotnet","arguments":["restore","Animusphere.slnx","--locked-mode"],"exitCode":0}
+{"command":"dotnet","arguments":["build","Animusphere.slnx","-c","Release","--no-restore"],"exitCode":0}
+{"command":"dotnet","arguments":["test","Animusphere.slnx","-c","Release","--no-build","--logger","trx;LogFileName=K2-Core.trx","--results-directory","$OUT"],"exitCode":0}
+{"command":"Animusphere.Desktop.exe","arguments":"--verify-b-production \"$OUT\\verify-b-production\"","exitCode":0}
+{"command":"Animusphere.Desktop.exe","arguments":"--verify-k2-core \"$OUT\\verify-k2-core\"","exitCode":0}
+{"command":"matlab","arguments":["-batch","addpath('$REPO\\docs\\tasks\\K\\K2Core'); compare_reference(fullfile('$OUT','verify-k2-core'),fullfile('$OUT','comparison'))"],"exitCode":0}
