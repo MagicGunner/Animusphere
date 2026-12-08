@@ -61,9 +61,13 @@ public sealed class K2UiStaticGuardAndContractTests
             "FakeInternalFsmAnalysisService",
             "MockInternalFsmAnalysisService",
             "StubInternalFsmAnalysisService",
-            "TestInternalFsmAnalysisService"
+            "TestInternalFsmAnalysisService",
+            "FakeInternalFsmLoadingPreviewService",
+            "MockInternalFsmLoadingPreviewService",
+            "StubInternalFsmLoadingPreviewService",
+            "TestInternalFsmLoadingPreviewService"
         ];
-        var internalServiceImplRegex = new Regex(@"\b(class|struct|record)\s+\w+[^{]*:\s*[^{]*\bIInternalFsmAnalysisService\b", RegexOptions.Compiled);
+        var internalServiceImplRegex = new Regex(@"\b(class|struct|record)\s+\w+[^{]*:\s*[^{]*\b(IInternalFsmAnalysisService|IInternalFsmLoadingPreviewService)\b", RegexOptions.Compiled);
 
         foreach (string dir in new[] { editorRoot, curvesRoot, modesRoot })
         {
@@ -154,10 +158,23 @@ public sealed class K2UiStaticGuardAndContractTests
         // Verify ModesKeys.Label new entries are registered in ModesCatalog.cs
         string modesKeysSource = File.ReadAllText(Path.Combine(desktopRoot, "Modes", "Localization", "ModesKeys.cs"));
         string modesCatalogSource = File.ReadAllText(Path.Combine(desktopRoot, "Modes", "Localization", "ModesCatalog.cs"));
-        Assert.Contains("CriticalLoadFormat", modesKeysSource, StringComparison.Ordinal);
-        Assert.Contains("RunBindingFormat", modesKeysSource, StringComparison.Ordinal);
-        Assert.Contains("ModesKeys.Label.CriticalLoadFormat", modesCatalogSource, StringComparison.Ordinal);
-        Assert.Contains("ModesKeys.Label.RunBindingFormat", modesCatalogSource, StringComparison.Ordinal);
+        string[] requiredModesKeys =
+        [
+            "CriticalLoadFormat",
+            "CriticalLoadsSignedFormat",
+            "LoadPathFixedFormat",
+            "LoadPathProportionalFormat",
+            "StressFixedFormat",
+            "StressFixedNone",
+            "StressVariableFormat",
+            "StressTotalCriticalFormat",
+            "RunBindingFormat"
+        ];
+        foreach (string key in requiredModesKeys)
+        {
+            Assert.Contains(key, modesKeysSource, StringComparison.Ordinal);
+            Assert.Contains($"ModesKeys.Label.{key}", modesCatalogSource, StringComparison.Ordinal);
+        }
     }
 
     [Fact]
@@ -429,6 +446,152 @@ public sealed class K2UiStaticGuardAndContractTests
         Assert.Equal(950.0, sampled.LengthMm);
         Assert.Equal(LengthParameterKind.HalfWavelength, sampled.LengthKind);
         Assert.True(mode.RawEigenvector.Span.SequenceEqual(rawCopy));
+    }
+
+    [Fact]
+    public void K2R3UiSources_ImplementFourLoadCasesCombinedPathsPreviewAndCertifiedLinkageGuards()
+    {
+        string repoRoot = LocateRepositoryRoot();
+        string desktopRoot = Path.Combine(repoRoot, "src", "Animusphere.Desktop");
+        string editorRoot = Path.Combine(desktopRoot, "Editor");
+        string curvesRoot = Path.Combine(desktopRoot, "Curves");
+        string modesRoot = Path.Combine(desktopRoot, "Modes");
+
+        // 1. LoadingEditorViewModel wires IInternalFsmLoadingPreviewService, 4 load cases, fixed default + proportional, and draft capture/restore
+        string loadingSource = File.ReadAllText(Path.Combine(editorRoot, "LoadingEditorViewModel.cs"));
+        Assert.Contains("IInternalFsmLoadingPreviewService", loadingSource, StringComparison.Ordinal);
+        Assert.Contains("FsmLoadCase.PureCompression", loadingSource, StringComparison.Ordinal);
+        Assert.Contains("FsmLoadCase.PureBending", loadingSource, StringComparison.Ordinal);
+        Assert.Contains("FsmLoadCase.CompressionBending", loadingSource, StringComparison.Ordinal);
+        Assert.Contains("FsmLoadCase.TensionBending", loadingSource, StringComparison.Ordinal);
+        Assert.Contains("FsmLoadingPath.FixedAxialForce", loadingSource, StringComparison.Ordinal);
+        Assert.Contains("FsmLoadingPath.Proportional", loadingSource, StringComparison.Ordinal);
+        Assert.Contains("CoordinateAxis.SectionHorizontalX", loadingSource, StringComparison.Ordinal);
+        Assert.Contains("CoordinateAxis.SectionVerticalZ", loadingSource, StringComparison.Ordinal);
+        Assert.Contains("PrepareLoading", loadingSource, StringComparison.Ordinal);
+        Assert.Contains("ApplyAverageAxialStressHelper", loadingSource, StringComparison.Ordinal);
+        Assert.Contains("CaptureK2LoadingDraft", loadingSource, StringComparison.Ordinal);
+        Assert.Contains("RestoreK2LoadingDraft", loadingSource, StringComparison.Ordinal);
+
+        // 2. DesktopEditorViewModel passes FixedAxialForceN to both EditorInputFingerprint.Compute and AnalysisInput.CreateSignatureSweep
+        string desktopVmSource = File.ReadAllText(Path.Combine(editorRoot, "DesktopEditorViewModel.cs"));
+        Assert.Contains("fixedAxialForceN: fixedAxialForceN", desktopVmSource, StringComparison.Ordinal);
+        Assert.Contains("CaptureK2LoadingDraft", desktopVmSource, StringComparison.Ordinal);
+        Assert.Contains("RestoreK2LoadingDraft", desktopVmSource, StringComparison.Ordinal);
+
+        // 3. DI resolves IInternalFsmLoadingPreviewService optionally without registering any production stub
+        string diSource = File.ReadAllText(Path.Combine(editorRoot, "EditorServiceCollectionExtensions.cs"));
+        Assert.Contains("GetService<IInternalFsmLoadingPreviewService>()", diSource, StringComparison.Ordinal);
+        Assert.DoesNotContain("AddSingleton<IInternalFsmLoadingPreviewService", diSource, StringComparison.Ordinal);
+        Assert.DoesNotContain("TryAddSingleton<IInternalFsmLoadingPreviewService", diSource, StringComparison.Ordinal);
+
+        // 4. Curves and 3D Modes enforce FsmBucklingPointStatus certification, |Mcr| plotting, and total stress composition
+        string builderSource = File.ReadAllText(Path.Combine(curvesRoot, "Model", "CurveDatasetBuilder.cs"));
+        Assert.Contains("FsmBucklingPointStatus.CertifiedModes", builderSource, StringComparison.Ordinal);
+        Assert.Contains("CurveVerticalAxisKind.CriticalMomentMagnitudeKnm", builderSource, StringComparison.Ordinal);
+
+        string curveVmSource = File.ReadAllText(Path.Combine(curvesRoot, "CurveWorkspaceViewModel.cs"));
+        Assert.Contains("PlotCriticalMomentAxis", curveVmSource, StringComparison.Ordinal);
+        Assert.Contains("PointStatusItems", curveVmSource, StringComparison.Ordinal);
+        Assert.Contains("SelectedTotalCriticalStressText", curveVmSource, StringComparison.Ordinal);
+        Assert.Contains("ComputeCriticalTotalStress", curveVmSource, StringComparison.Ordinal);
+
+        string adapterSource = File.ReadAllText(Path.Combine(modesRoot, "Scene", "ResolvedEigenpairSceneAdapter.cs"));
+        Assert.Contains("IsPointCertified(runPoint)", adapterSource, StringComparison.Ordinal);
+
+        string modeVmSource = File.ReadAllText(Path.Combine(modesRoot, "Mode3DViewModel.cs"));
+        Assert.Contains("CriticalTotalStressLineText", modeVmSource, StringComparison.Ordinal);
+        Assert.Contains("FixedStressLineText", modeVmSource, StringComparison.Ordinal);
+        Assert.Contains("VariableStressLineText", modeVmSource, StringComparison.Ordinal);
+
+        // 5. XAML views bind K2-R3 load case, path, sign hint, stress preview, |Mcr| axis, and point diagnostics elements
+        string editorXaml = File.ReadAllText(Path.Combine(editorRoot, "Views", "EditorWorkspaceView.axaml"));
+        string[] requiredEditorTokens =
+        [
+            "K2R3StructuredModeBtn",
+            "K2R3LegacyModeBtn",
+            "K2R3CasePureCompBtn",
+            "K2R3CasePureBendBtn",
+            "K2R3CaseCompBendBtn",
+            "K2R3CaseTensBendBtn",
+            "K2R3LoadingPathPanel",
+            "K2R3PathFixedBtn",
+            "K2R3PathProportionalBtn",
+            "K2R3AxisXBtn",
+            "K2R3AxisZBtn",
+            "K2R3DirPosBtn",
+            "K2R3DirNegBtn",
+            "K2R3AxialSignHintText",
+            "K2R3BendingSignHintText",
+            "K2R3AxialForceBox",
+            "K2R3AvgStressHelperBox",
+            "K2R3ApplyAvgStressBtn",
+            "K2R3RefMomentMagBox",
+            "K2R3StressPreviewCard"
+        ];
+        foreach (string token in requiredEditorTokens)
+        {
+            Assert.Contains(token, editorXaml, StringComparison.Ordinal);
+        }
+
+        string curvesXaml = File.ReadAllText(Path.Combine(curvesRoot, "Views", "CurvesWorkspaceView.axaml"));
+        Assert.Contains("CurvesPlotMomentCheck", curvesXaml, StringComparison.Ordinal);
+        Assert.Contains("CurvesPointDiagnosticsPanel", curvesXaml, StringComparison.Ordinal);
+        Assert.Contains("SelectedTotalCriticalStressText", curvesXaml, StringComparison.Ordinal);
+
+        string modesXaml = File.ReadAllText(Path.Combine(modesRoot, "Views", "Mode3DWorkspaceView.axaml"));
+        Assert.Contains("CriticalTotalStressLineText", modesXaml, StringComparison.Ordinal);
+        Assert.Contains("FixedStressLineText", modesXaml, StringComparison.Ordinal);
+        Assert.Contains("VariableStressLineText", modesXaml, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void K2R3Contracts_DistinctFixedZeroPreloadAndCombinedStressComposition()
+    {
+        MaterialDefinition steel = MaterialDefinition.CreateDefaultSteel("steel-k2-r3");
+        SectionMesh mesh = BuildK2R1LippedChannelMesh(1.00, steel.Id);
+        OperationResult<SectionPropertiesResult> propsRes = SectionPropertiesCalculator.ComputeProperties(mesh);
+        Assert.True(propsRes.IsSuccess && propsRes.Value is not null);
+        SectionPropertiesResult props = propsRes.Value!;
+
+        // 1. Verify bending reference stress Mx (+Mx compresses +z on symmetric lipped channel) and Mz (+Mz tensions +x)
+        LoadingDefinition mxPosLoad = LoadingDefinition.FromCentroidalResultants(
+            "k2-r3-mx-pos",
+            CentroidalLoadingInput.FromGeometricAxes(0.0, 1_000_000.0, 0.0),
+            "K2-R3 +Mx check");
+        OperationResult<ReferenceStressResult> mxPosStress = ReferenceStressBuilder.BuildReferenceStress(mesh, mxPosLoad, props);
+        Assert.True(mxPosStress.IsSuccess && mxPosStress.Value is not null);
+        double maxZ = mesh.Nodes.Max(n => n.ZMm);
+        double minZ = mesh.Nodes.Min(n => n.ZMm);
+        int topNodeId = mesh.Nodes.First(n => Math.Abs(n.ZMm - maxZ) < 1e-9).Id;
+        int bottomNodeId = mesh.Nodes.First(n => Math.Abs(n.ZMm - minZ) < 1e-9).Id;
+        double sigmaTopMx = mxPosStress.Value!.NodalStresses.First(e => e.NodeId == topNodeId).LongitudinalStressMpa;
+        double sigmaBotMx = mxPosStress.Value.NodalStresses.First(e => e.NodeId == bottomNodeId).LongitudinalStressMpa;
+        Assert.True(sigmaTopMx > 0.0, "+Mx must compress +z side on symmetric section.");
+        Assert.True(sigmaBotMx < 0.0, "+Mx must tension -z side on symmetric section.");
+
+        LoadingDefinition mzPosLoad = LoadingDefinition.FromCentroidalResultants(
+            "k2-r3-mz-pos",
+            CentroidalLoadingInput.FromGeometricAxes(0.0, 0.0, 1_000_000.0),
+            "K2-R3 +Mz check");
+        OperationResult<ReferenceStressResult> mzPosStress = ReferenceStressBuilder.BuildReferenceStress(mesh, mzPosLoad, props);
+        Assert.True(mzPosStress.IsSuccess && mzPosStress.Value is not null);
+        double maxX = mesh.Nodes.Max(n => n.XMm);
+        int rightNodeId = mesh.Nodes.First(n => Math.Abs(n.XMm - maxX) < 1e-9).Id;
+        double sigmaRightMz = mzPosStress.Value!.NodalStresses.First(e => e.NodeId == rightNodeId).LongitudinalStressMpa;
+        Assert.True(sigmaRightMz < 0.0, "+Mz must tension +x side on symmetric section.");
+
+        // 2. Verify AnalysisInput distinguishes FixedAxialForceN = null (proportional) vs 0.0 (fixed zero preload)
+        var sweep = new SignatureSweepSpecification([100.0, 600.0, 3000.0]);
+        AnalysisInput propInput = AnalysisInput.CreateSignatureSweep("R3-PROP", CaseOriginKind.Derived, steel, mesh, mxPosLoad, sweep, fixedAxialForceN: null);
+        AnalysisInput fixedZeroInput = AnalysisInput.CreateSignatureSweep("R3-FIX0", CaseOriginKind.Derived, steel, mesh, mxPosLoad, sweep, fixedAxialForceN: 0.0);
+        Assert.Null(propInput.FixedAxialForceN);
+        Assert.Equal(0.0, fixedZeroInput.FixedAxialForceN);
+
+        // 3. Verify all 6 FsmBucklingPointStatus values are defined
+        Assert.Equal(6, Enum.GetValues<FsmBucklingPointStatus>().Length);
+        Assert.Equal(4, Enum.GetValues<FsmLoadCase>().Length);
+        Assert.Equal(2, Enum.GetValues<FsmLoadingPath>().Length);
     }
 
     private static SectionMesh BuildK2R1LippedChannelMesh(double thicknessMm, string materialId)

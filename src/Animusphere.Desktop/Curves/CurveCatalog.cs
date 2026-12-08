@@ -12,6 +12,7 @@ public static class CurveKeys
     public const string AxisHalfWavelength = "curves.axis.half_wavelength";
     public const string AxisMemberLength = "curves.axis.member_length";
     public const string AxisLoadFactor = "curves.axis.load_factor";
+    public const string AxisCriticalMomentMag = "curves.axis.critical_moment_mag";
     public const string AxisLog = "curves.axis.log";
     public const string AxisLinear = "curves.axis.linear";
 
@@ -25,6 +26,11 @@ public static class CurveKeys
     public const string StatusFailed = "curves.status.failed";
     public const string StatusNotConverged = "curves.status.not_converged";
     public const string StatusMissing = "curves.status.missing";
+    public const string StatusInitialCritical = "curves.status.initial_critical";
+    public const string StatusInitialUnstable = "curves.status.initial_unstable";
+    public const string StatusInitialIndeterminate = "curves.status.initial_indeterminate";
+    public const string StatusNoPositiveRoot = "curves.status.no_positive_root";
+    public const string StatusUncertified = "curves.status.uncertified";
 
     public const string TooltipPoint = "curves.tooltip.point";
     public const string TooltipLengthHalf = "curves.tooltip.length_half";
@@ -43,6 +49,7 @@ public static class CurveKeys
     public const string ToolbarLogY = "curves.toolbar.log_y";
     public const string ToolbarShowMarkers = "curves.toolbar.show_markers";
     public const string ToolbarShowMinima = "curves.toolbar.show_minima";
+    public const string ToolbarPlotMoment = "curves.toolbar.plot_moment";
     public const string ToolbarExportCsv = "curves.toolbar.export_csv";
     public const string ToolbarExportJson = "curves.toolbar.export_json";
     public const string ToolbarExportPng = "curves.toolbar.export_png";
@@ -87,6 +94,14 @@ public static class CurveKeys
     public const string K2SelectedModesHeading = "curves.k2.selected_modes_heading";
     public const string K2LengthPointsHeading = "curves.k2.length_points_heading";
     public const string K2EigenpairDetailFormat = "curves.k2.eigenpair_detail_format";
+    public const string K2PointDiagnosticsHeading = "curves.k2.point_diagnostics_heading";
+    public const string K2LoadPathFixedFormat = "curves.k2.load_path_fixed_format";
+    public const string K2LoadPathProportionalFormat = "curves.k2.load_path_proportional_format";
+    public const string K2StressFixedFormat = "curves.k2.stress_fixed_format";
+    public const string K2StressFixedNone = "curves.k2.stress_fixed_none";
+    public const string K2StressVariableFormat = "curves.k2.stress_variable_format";
+    public const string K2StressTotalCriticalFormat = "curves.k2.stress_total_critical_format";
+    public const string TooltipCriticalMoment = "curves.tooltip.critical_moment";
 
     public const string StateNoResult = "curves.state.no_result";
     public const string StateStale = "curves.state.stale";
@@ -121,6 +136,7 @@ public static class CurveCatalog
         (CurveKeys.AxisHalfWavelength, "半波长 a (mm)", "Half-wavelength a (mm)"),
         (CurveKeys.AxisMemberLength, "构件长度 L (mm)", "Member length L (mm)"),
         (CurveKeys.AxisLoadFactor, "荷载因子 λ（无量纲）", "Load factor λ (dimensionless)"),
+        (CurveKeys.AxisCriticalMomentMag, "临界弯矩幅值 |Mcr| (kN·m)", "Critical moment |Mcr| (kN·m)"),
         (CurveKeys.AxisLog, "[对数]", "[log]"),
         (CurveKeys.AxisLinear, "[线性]", "[linear]"),
 
@@ -134,6 +150,11 @@ public static class CurveCatalog
         (CurveKeys.StatusFailed, "失败", "Failed"),
         (CurveKeys.StatusNotConverged, "未收敛", "Not converged"),
         (CurveKeys.StatusMissing, "缺失", "Missing"),
+        (CurveKeys.StatusInitialCritical, "初始已临界", "Initial critical"),
+        (CurveKeys.StatusInitialUnstable, "初始已失稳", "Initial unstable"),
+        (CurveKeys.StatusInitialIndeterminate, "初态未确定", "Initial indeterminate"),
+        (CurveKeys.StatusNoPositiveRoot, "未找到有效正根", "No positive root"),
+        (CurveKeys.StatusUncertified, "未通过认证", "Uncertified"),
 
         (CurveKeys.TooltipPoint, "模态 {0} · 长度序号 #{1}（原始索引 {2}）", "Mode {0} · length #{1} (index {2})"),
         (CurveKeys.TooltipLengthHalf, "半波长 a = {0} mm", "Half-wavelength a = {0} mm"),
@@ -152,6 +173,7 @@ public static class CurveCatalog
         (CurveKeys.ToolbarLogY, "Y 轴对数", "Log Y"),
         (CurveKeys.ToolbarShowMarkers, "显示数据点", "Show markers"),
         (CurveKeys.ToolbarShowMinima, "显示局部极小点", "Show local minima"),
+        (CurveKeys.ToolbarPlotMoment, "纵轴 |Mcr| (kN·m)", "Y-Axis |Mcr| (kN·m)"),
         (CurveKeys.ToolbarExportCsv, "导出 CSV", "Export CSV"),
         (CurveKeys.ToolbarExportJson, "导出 JSON", "Export JSON"),
         (CurveKeys.ToolbarExportPng, "导出 PNG", "Export PNG"),
@@ -195,6 +217,14 @@ public static class CurveCatalog
         (CurveKeys.K2SelectedModesHeading, "当前长度点的全部模态（含簇内特征对）", "Modes at Selected Length (Incl. Cluster)"),
         (CurveKeys.K2LengthPointsHeading, "同一次运行各长度点（最小正根）", "Same-Run Length Points (Min Positive Root)"),
         (CurveKeys.K2EigenpairDetailFormat, "{0} = {1} mm · 模态 #{2} · λ = {3} · Ncr = {4} N{5} · 残差 = {6} · 簇 = {7}", "{0} = {1} mm · Mode #{2} · λ = {3} · Ncr = {4} N{5} · res = {6} · cluster = {7}"),
+        (CurveKeys.K2PointDiagnosticsHeading, "逐半波长状态与诊断（无有效点留空且不可选）", "Per-Half-Wavelength Status & Diagnostics (Blank Points Unselectable)"),
+        (CurveKeys.K2LoadPathFixedFormat, "加载路径：固定轴力（N0 = {0}；可变参考 {1}）", "Loading path: Fixed axial force (N0 = {0}; variable ref {1})"),
+        (CurveKeys.K2LoadPathProportionalFormat, "加载路径：同比例加载（参考 {0}）", "Loading path: Proportional (reference {0})"),
+        (CurveKeys.K2StressFixedFormat, "固定应力 σ_fixed：{0}", "Fixed stress σ_fixed: {0}"),
+        (CurveKeys.K2StressFixedNone, "固定应力 σ_fixed：0 MPa（同比例路径无固定预载）", "Fixed stress σ_fixed: 0 MPa (no fixed preload)"),
+        (CurveKeys.K2StressVariableFormat, "可变参考应力 σ_variable：{0}", "Variable ref stress σ_variable: {0}"),
+        (CurveKeys.K2StressTotalCriticalFormat, "临界总应力 σ_total = σ_fixed + λcr·σ_variable：{0}", "Critical total stress σ_total = σ_fixed + λcr·σ_variable: {0}"),
+        (CurveKeys.TooltipCriticalMoment, "临界弯矩 |Mcr| = {0} kN·m（{1}）", "Critical moment |Mcr| = {0} kN·m ({1})"),
 
         (CurveKeys.StateNoResult, "当前没有结果可绘制。未运行分析，也未附加参考结果。", "No result to plot. No analysis was run and no reference result is attached."),
         (CurveKeys.StateStale, "输入在结果生成后已修改，该结果已失效，不再绘制，选点已清除。", "Inputs changed after the result was produced. The stale result is no longer plotted and the selection was cleared."),

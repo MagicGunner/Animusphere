@@ -13,6 +13,17 @@ public enum CurveSampleStatus
 }
 
 /// <summary>
+/// Plotted vertical-axis quantity for buckling curves.
+/// Bending and combined bending K2-R3 runs default to <see cref="CriticalMomentMagnitudeKnm"/> (<c>|Mcr|</c>),
+/// while pure compression and legacy reference datasets default to <see cref="LoadFactor"/> (<c>λ</c>).
+/// </summary>
+public enum CurveVerticalAxisKind
+{
+    LoadFactor = 0,
+    CriticalMomentMagnitudeKnm = 1
+}
+
+/// <summary>
 /// One plotted sample. It always carries the ORIGINAL 0-based length index and ORIGINAL 1-based mode number
 /// of the underlying result so selection never depends on the sample's lambda value or on its screen position.
 /// </summary>
@@ -25,7 +36,12 @@ public sealed record CurveSample
         double? loadFactor,
         CurveSampleStatus status,
         string? clusterOrBasisId,
-        string? note)
+        string? note,
+        FsmBucklingPointStatus? pointBucklingStatus = null,
+        double? criticalAxialForceN = null,
+        double? criticalMomentXMxNmm = null,
+        double? criticalMomentZMzNmm = null,
+        double? criticalMomentMagnitudeKnm = null)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(originalLengthIndex);
         ArgumentOutOfRangeException.ThrowIfLessThan(originalModeNumber, 1);
@@ -46,6 +62,11 @@ public sealed record CurveSample
         Status = status;
         ClusterOrBasisId = string.IsNullOrWhiteSpace(clusterOrBasisId) ? null : clusterOrBasisId;
         Note = note;
+        PointBucklingStatus = pointBucklingStatus;
+        CriticalAxialForceN = criticalAxialForceN is { } n && double.IsFinite(n) ? n : null;
+        CriticalMomentXMxNmm = criticalMomentXMxNmm is { } mx && double.IsFinite(mx) ? mx : null;
+        CriticalMomentZMzNmm = criticalMomentZMzNmm is { } mz && double.IsFinite(mz) ? mz : null;
+        CriticalMomentMagnitudeKnm = criticalMomentMagnitudeKnm is { } mm && double.IsFinite(mm) && mm > 0.0 ? mm : null;
     }
 
     public int OriginalLengthIndex { get; }
@@ -55,7 +76,18 @@ public sealed record CurveSample
     public CurveSampleStatus Status { get; }
     public string? ClusterOrBasisId { get; }
     public string? Note { get; }
+    public FsmBucklingPointStatus? PointBucklingStatus { get; }
+    public double? CriticalAxialForceN { get; }
+    public double? CriticalMomentXMxNmm { get; }
+    public double? CriticalMomentZMzNmm { get; }
+    public double? CriticalMomentMagnitudeKnm { get; }
     public bool IsValid => Status == CurveSampleStatus.Valid;
+
+    public double? GetPlottedY(CurveVerticalAxisKind axisKind) => axisKind switch
+    {
+        CurveVerticalAxisKind.CriticalMomentMagnitudeKnm => CriticalMomentMagnitudeKnm,
+        _ => LoadFactor
+    };
 }
 
 /// <summary>One original mode number evaluated over all original length indices.</summary>
@@ -101,7 +133,10 @@ public sealed class CurveDataset
         long boundProjectVersion,
         ResultProvenanceDescriptor provenance,
         string classificationNotice,
-        IReadOnlyList<CurveSeries> series)
+        IReadOnlyList<CurveSeries> series,
+        CurveVerticalAxisKind defaultVerticalAxis = CurveVerticalAxisKind.LoadFactor,
+        bool isFixedAxialPath = false,
+        double? fixedAxialForceN = null)
     {
         ArgumentNullException.ThrowIfNull(identity);
         ArgumentNullException.ThrowIfNull(provenance);
@@ -116,6 +151,11 @@ public sealed class CurveDataset
         Provenance = provenance;
         ClassificationNotice = classificationNotice;
         Series = Array.AsReadOnly(series.OrderBy(s => s.OriginalModeNumber).ToArray());
+        DefaultVerticalAxis = defaultVerticalAxis;
+        IsFixedAxialPath = isFixedAxialPath;
+        FixedAxialForceN = fixedAxialForceN;
+        SupportsCriticalMomentAxis = Series.SelectMany(s => s.Samples)
+            .Any(s => s.IsValid && s.CriticalMomentMagnitudeKnm is { } m && double.IsFinite(m) && m > 0.0);
     }
 
     public CurveDatasetIdentity Identity { get; }
@@ -123,6 +163,10 @@ public sealed class CurveDataset
     public ResultProvenanceDescriptor Provenance { get; }
     public string ClassificationNotice { get; }
     public IReadOnlyList<CurveSeries> Series { get; }
+    public CurveVerticalAxisKind DefaultVerticalAxis { get; }
+    public bool SupportsCriticalMomentAxis { get; }
+    public bool IsFixedAxialPath { get; }
+    public double? FixedAxialForceN { get; }
 
     public LengthParameterKind LengthKind => Identity.LengthKind;
     public bool IsSynthetic => Provenance.SourceKind == ResultSourceKind.Synthetic;
@@ -133,15 +177,22 @@ public sealed class CurveDataset
     public CurveSample? FindSample(int originalLengthIndex, int originalModeNumber) =>
         FindSeries(originalModeNumber)?.Samples.FirstOrDefault(s => s.OriginalLengthIndex == originalLengthIndex);
 
-    /// <summary>Bounds of valid samples only (length mm, load factor); null when none exists.</summary>
-    public (double XMin, double XMax, double YMin, double YMax)? ValidBounds()
+    /// <summary>Bounds of valid samples only on the dataset's default vertical axis; null when none exists.</summary>
+    public (double XMin, double XMax, double YMin, double YMax)? ValidBounds() => ValidBounds(DefaultVerticalAxis);
+
+    /// <summary>Bounds of valid samples only on the requested vertical axis; null when none exists.</summary>
+    public (double XMin, double XMax, double YMin, double YMax)? ValidBounds(CurveVerticalAxisKind axisKind)
     {
         double xMin = double.MaxValue, xMax = double.MinValue, yMin = double.MaxValue, yMax = double.MinValue;
         bool any = false;
         foreach (CurveSample sample in Series.SelectMany(s => s.Samples).Where(s => s.IsValid))
         {
+            if (sample.GetPlottedY(axisKind) is not { } y || !double.IsFinite(y) || y <= 0.0)
+            {
+                continue;
+            }
+
             any = true;
-            double y = sample.LoadFactor!.Value;
             xMin = Math.Min(xMin, sample.LengthMm);
             xMax = Math.Max(xMax, sample.LengthMm);
             yMin = Math.Min(yMin, y);

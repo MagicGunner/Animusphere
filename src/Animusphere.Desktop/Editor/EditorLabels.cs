@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Globalization;
+using Animusphere.Cufsm.Contracts;
 using Animusphere.Desktop.Localization;
 
 namespace Animusphere.Desktop.Editor;
@@ -234,4 +235,48 @@ public sealed class EditorLabels : INotifyPropertyChanged, IDisposable
     public string K2R2ScopeSweepLine => Text(EditorKeys.K2R2ScopeSweepLine);
     public string K2R2ScopeCompactHint => Text(EditorKeys.K2R2ScopeCompactHint);
     public string K2ApplyLogSweepBtn => Text(EditorKeys.K2ApplyLogSweepBtn);
+
+    // K2-R3 Four Load Cases, Combined Paths, Sign Prompts & Reference Stress Preview
+    public string K2R3LoadModeStructured => Text(EditorKeys.K2R3LoadModeStructured);
+    public string K2R3LoadModeLegacy => Text(EditorKeys.K2R3LoadModeLegacy);
+    public string K2R3LoadCaseLabel => Text(EditorKeys.K2R3LoadCaseLabel);
+    public string K2R3LoadCasePureCompression => Text(EditorKeys.K2R3LoadCasePureCompression);
+    public string K2R3LoadCasePureBending => Text(EditorKeys.K2R3LoadCasePureBending);
+    public string K2R3LoadCaseCompressionBending => Text(EditorKeys.K2R3LoadCaseCompressionBending);
+    public string K2R3LoadCaseTensionBending => Text(EditorKeys.K2R3LoadCaseTensionBending);
+    public string K2R3LoadingPathLabel => Text(EditorKeys.K2R3LoadingPathLabel);
+    public string K2R3PathFixedAxial => Text(EditorKeys.K2R3PathFixedAxial);
+    public string K2R3PathProportional => Text(EditorKeys.K2R3PathProportional);
+    public string K2R3PathFixedHint => Text(EditorKeys.K2R3PathFixedHint);
+    public string K2R3PathProportionalHint => Text(EditorKeys.K2R3PathProportionalHint);
+    public string K2R3BendingAxisLabel => Text(EditorKeys.K2R3BendingAxisLabel);
+    public string K2R3AxisHorizontalX => Text(EditorKeys.K2R3AxisHorizontalX);
+    public string K2R3AxisVerticalZ => Text(EditorKeys.K2R3AxisVerticalZ);
+    public string K2R3BendingDirectionLabel => Text(EditorKeys.K2R3BendingDirectionLabel);
+    public string K2R3DirPositive => Text(EditorKeys.K2R3DirPositive);
+    public string K2R3DirNegative => Text(EditorKeys.K2R3DirNegative);
+    public string K2R3SignHintAxial => Text(EditorKeys.K2R3SignHintAxial);
+    public string K2R3PureCompressionAutoNote => Text(EditorKeys.K2R3PureCompressionAutoNote);
+    public string K2R3PureBendingAutoNote => Text(EditorKeys.K2R3PureBendingAutoNote);
+    public string K2R3FixedAxialForceLabel => Text(EditorKeys.K2R3FixedAxialForceLabel);
+    public string K2R3RefAxialForceLabel => Text(EditorKeys.K2R3RefAxialForceLabel);
+    public string K2R3RefMomentMagLabel => Text(EditorKeys.K2R3RefMomentMagLabel);
+    public string K2R3AvgStressHelperLabel => Text(EditorKeys.K2R3AvgStressHelperLabel);
+    public string K2R3ApplyAvgStressBtn => Text(EditorKeys.K2R3ApplyAvgStressBtn);
+    public string K2R3AvgStressPreserveNote => Text(EditorKeys.K2R3AvgStressPreserveNote);
+    public string K2R3PreviewHeading => Text(EditorKeys.K2R3PreviewHeading);
+    public string K2R3PreviewNodeTableHint => Text(EditorKeys.K2R3PreviewNodeTableHint);
+    public string K2R3ShowStressPreview => Text(EditorKeys.K2R3ShowStressPreview);
+    public string K2R3ScopeLoadLine => Text(EditorKeys.K2R3ScopeLoadLine);
+
+    public string FormatBucklingPointStatus(FsmBucklingPointStatus? status) => status switch
+    {
+        null or FsmBucklingPointStatus.CertifiedModes => Text(EditorKeys.K2R3PointStatusCertified),
+        FsmBucklingPointStatus.InitialCritical => Text(EditorKeys.K2R3PointStatusInitialCritical),
+        FsmBucklingPointStatus.InitialUnstable => Text(EditorKeys.K2R3PointStatusInitialUnstable),
+        FsmBucklingPointStatus.InitialIndeterminate => Text(EditorKeys.K2R3PointStatusInitialIndeterminate),
+        FsmBucklingPointStatus.NoPositiveRoot => Text(EditorKeys.K2R3PointStatusNoPositiveRoot),
+        FsmBucklingPointStatus.Uncertified => Text(EditorKeys.K2R3PointStatusUncertified),
+        _ => status.Value.ToString()
+    };
 }

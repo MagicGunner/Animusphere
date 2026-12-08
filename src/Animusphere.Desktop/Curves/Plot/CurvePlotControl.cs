@@ -119,9 +119,10 @@ public sealed class CurvePlotControl : Control
         }
 
         PlotLayout layout = ComputeLayout(Bounds.Size);
+        CurveVerticalAxisKind yAxis = ViewModel.ActiveVerticalAxis;
         if (sample.IsValid)
         {
-            return TryScreen(layout, sample, out Point at) ? at : null;
+            return TryScreen(layout, sample, yAxis, out Point at) ? at : null;
         }
 
         return PlotView.IsPlottable(layout.View.XScale, sample.LengthMm)
@@ -134,7 +135,7 @@ public sealed class CurvePlotControl : Control
     {
         _hoverPoint = position;
         _hover = ViewModel?.Dataset is { } ds
-            ? PlotHitTester.Find(ComputeLayout(Bounds.Size), ds, ViewModel.HiddenModes, position)
+            ? PlotHitTester.Find(ComputeLayout(Bounds.Size), ds, ViewModel.HiddenModes, position, verticalAxis: ViewModel.ActiveVerticalAxis)
             : null;
         InvalidateVisual();
     }
@@ -282,7 +283,7 @@ public sealed class CurvePlotControl : Control
         }
 
         _hoverPoint = pos;
-        PlotHit? hit = vm.Dataset is { } ds ? PlotHitTester.Find(layout, ds, vm.HiddenModes, pos) : null;
+        PlotHit? hit = vm.Dataset is { } ds ? PlotHitTester.Find(layout, ds, vm.HiddenModes, pos, verticalAxis: vm.ActiveVerticalAxis) : null;
         if (!Equals(hit, _hover))
         {
             _hover = hit;
@@ -306,7 +307,7 @@ public sealed class CurvePlotControl : Control
             return;
         }
 
-        PlotHit? hit = PlotHitTester.Find(ComputeLayout(Bounds.Size), ds, vm.HiddenModes, e.GetPosition(this));
+        PlotHit? hit = PlotHitTester.Find(ComputeLayout(Bounds.Size), ds, vm.HiddenModes, e.GetPosition(this), verticalAxis: vm.ActiveVerticalAxis);
         if (hit is not null)
         {
             vm.TrySelect(hit.Sample);
@@ -447,7 +448,7 @@ public sealed class CurvePlotControl : Control
         FormattedText xt = MakeText(xTitle, 12, Brushes.Black, bold: true);
         ctx.DrawText(xt, new Point(plot.X + plot.Width / 2 - xt.Width / 2, labelY + 17));
 
-        string yTitle = labels.Text(CurveKeys.AxisLoadFactor) + "  " + labels.Text(vm.LogY ? CurveKeys.AxisLog : CurveKeys.AxisLinear);
+        string yTitle = labels.VerticalAxisTitle(vm.ActiveVerticalAxis) + "  " + labels.Text(vm.LogY ? CurveKeys.AxisLog : CurveKeys.AxisLinear);
         FormattedText yt = MakeText(yTitle, 11.5, Brushes.Black, bold: true);
         ctx.DrawText(yt, new Point(plot.Right - yt.Width, plot.Y - 19));
     }
@@ -468,7 +469,7 @@ public sealed class CurvePlotControl : Control
             IReadOnlyList<CurveSample> pts = s.Samples;
             for (int i = 0; i < pts.Count; i++)
             {
-                if (!TryScreen(layout, pts[i], out Point a))
+                if (!TryScreen(layout, pts[i], vm.ActiveVerticalAxis, out Point a))
                 {
                     continue;
                 }
@@ -476,7 +477,7 @@ public sealed class CurvePlotControl : Control
                 // Only consecutive original indices are joined; an invalid, skipped, or missing sample breaks the line.
                 if (i + 1 < pts.Count
                     && pts[i + 1].OriginalLengthIndex == pts[i].OriginalLengthIndex + 1
-                    && TryScreen(layout, pts[i + 1], out Point b))
+                    && TryScreen(layout, pts[i + 1], vm.ActiveVerticalAxis, out Point b))
                 {
                     ctx.DrawLine(pen, a, b);
                 }
@@ -489,7 +490,7 @@ public sealed class CurvePlotControl : Control
         }
     }
 
-    private static bool TryScreen(PlotLayout layout, CurveSample p, out Point screen)
+    private static bool TryScreen(PlotLayout layout, CurveSample p, CurveVerticalAxisKind verticalAxis, out Point screen)
     {
         screen = default;
         if (!p.IsValid)
@@ -497,7 +498,11 @@ public sealed class CurvePlotControl : Control
             return false;
         }
 
-        double y = p.LoadFactor!.Value;
+        if (p.GetPlottedY(verticalAxis) is not { } y)
+        {
+            return false;
+        }
+
         if (!PlotView.IsPlottable(layout.View.XScale, p.LengthMm) || !PlotView.IsPlottable(layout.View.YScale, y))
         {
             return false;
@@ -525,7 +530,7 @@ public sealed class CurvePlotControl : Control
 
     private static void DrawSelection(DrawingContext ctx, PlotLayout layout, CurveWorkspaceViewModel vm)
     {
-        if (vm.SelectedSample is not { } sel || !TryScreen(layout, sel, out Point at))
+        if (vm.SelectedSample is not { } sel || !TryScreen(layout, sel, vm.ActiveVerticalAxis, out Point at))
         {
             return;
         }
@@ -663,8 +668,18 @@ public sealed class CurvePlotControl : Control
             : labels.Text(CurveKeys.TooltipClusterUnknown);
         string text = labels.Format(CurveKeys.TooltipPoint, p.OriginalModeNumber, p.OriginalLengthIndex + 1, p.OriginalLengthIndex)
             + "\n" + lengthLine
-            + "\n" + valueLine
-            + "\n" + labels.Format(CurveKeys.TooltipStatus, labels.StatusName(p.Status))
+            + "\n" + valueLine;
+        if (p.CriticalMomentMagnitudeKnm is { } mcrMag)
+        {
+            string signedM = p.CriticalMomentXMxNmm is { } mx && Math.Abs(mx) >= Math.Abs(p.CriticalMomentZMzNmm ?? 0.0)
+                ? string.Create(CultureInfo.InvariantCulture, $"Mcr,x = {mx / 1_000_000.0:+0.####;-0.####;0} kN·m")
+                : p.CriticalMomentZMzNmm is { } mz
+                    ? string.Create(CultureInfo.InvariantCulture, $"Mcr,z = {mz / 1_000_000.0:+0.####;-0.####;0} kN·m")
+                    : string.Empty;
+            text += "\n" + labels.Format(CurveKeys.TooltipCriticalMoment, mcrMag.ToString("G6", CultureInfo.InvariantCulture), signedM);
+        }
+
+        text += "\n" + labels.Format(CurveKeys.TooltipStatus, labels.SampleStatusName(p))
             + "\n" + cluster;
         if (!string.IsNullOrEmpty(p.Note))
         {

@@ -492,12 +492,123 @@ public sealed class Mode3DViewModel : ObservableEditorObject, IDisposable
         ? _localization.Format(ModesKeys.Label.LoadFactorFormat, "-")
         : _localization.Format(ModesKeys.Label.LoadFactorFormat, _activeScene.Eigenpair.Mode.LoadFactorLambda.ToString("G6", CultureInfo.InvariantCulture));
 
-    public string CriticalLoadLineText => _activeScene is null
-        ? _localization.Format(ModesKeys.Label.CriticalLoadFormat, "-", "-")
-        : _localization.Format(
-            ModesKeys.Label.CriticalLoadFormat,
-            _activeScene.Eigenpair.Mode.CriticalAxialForceN.ToString("G6", CultureInfo.InvariantCulture),
-            _activeScene.Eigenpair.Mode.NormalizedResidual.ToString("E2", CultureInfo.InvariantCulture));
+    public string CriticalLoadLineText
+    {
+        get
+        {
+            if (_activeScene is null)
+            {
+                return _localization.Format(ModesKeys.Label.CriticalLoadFormat, "-", "-");
+            }
+
+            BucklingMode mode = _activeScene.Eigenpair.Mode;
+            if (_workspace.ActiveResult?.AnalysisResult is { } ar)
+            {
+                K2ResultLoadContext ctx = K2StressSummaryHelper.AnalyzeResultLoadContext(ar);
+                if (ctx.HasBendingMoment || ctx.IsFixedAxialPath)
+                {
+                    return _localization.Format(
+                        ModesKeys.Label.CriticalLoadsSignedFormat,
+                        K2StressSummaryHelper.FormatSignedCriticalLoadsCompact(mode, ctx),
+                        mode.NormalizedResidual.ToString("E2", CultureInfo.InvariantCulture));
+                }
+            }
+
+            return _localization.Format(
+                ModesKeys.Label.CriticalLoadFormat,
+                mode.CriticalAxialForceN.ToString("G6", CultureInfo.InvariantCulture),
+                mode.NormalizedResidual.ToString("E2", CultureInfo.InvariantCulture));
+        }
+    }
+
+    public bool HasStressCompositionLines =>
+        _activeScene is not null && _workspace.ActiveResult?.AnalysisResult?.ReferenceStress is not null;
+
+    public string LoadingPathLineText
+    {
+        get
+        {
+            if (_activeScene is null || _workspace.ActiveResult?.AnalysisResult is not { } ar || ar.ReferenceStress is null)
+            {
+                return string.Empty;
+            }
+
+            K2ResultLoadContext ctx = K2StressSummaryHelper.AnalyzeResultLoadContext(ar);
+            if (ctx.IsFixedAxialPath && ctx.FixedAxialForceN is { } n0)
+            {
+                return _localization.Format(ModesKeys.Label.LoadPathFixedFormat, K2StressSummaryHelper.FormatSignedForce(n0));
+            }
+
+            var parts = new List<string>(3);
+            if (Math.Abs(ctx.ReferenceAxialForceN) > 1e-12 || !ctx.HasBendingMoment)
+            {
+                parts.Add($"Nref={K2StressSummaryHelper.FormatSignedForce(ctx.ReferenceAxialForceN)}");
+            }
+
+            if (Math.Abs(ctx.ReferenceMomentXMxNmm) > 1e-12)
+            {
+                parts.Add($"Mx,ref={K2StressSummaryHelper.FormatSignedMomentShort(ctx.ReferenceMomentXMxNmm)}");
+            }
+
+            if (Math.Abs(ctx.ReferenceMomentZMzNmm) > 1e-12)
+            {
+                parts.Add($"Mz,ref={K2StressSummaryHelper.FormatSignedMomentShort(ctx.ReferenceMomentZMzNmm)}");
+            }
+
+            return _localization.Format(ModesKeys.Label.LoadPathProportionalFormat, parts.Count > 0 ? string.Join(", ", parts) : "—");
+        }
+    }
+
+    public string FixedStressLineText
+    {
+        get
+        {
+            if (_activeScene is null || _workspace.ActiveResult?.AnalysisResult is not { } ar || ar.ReferenceStress is null)
+            {
+                return string.Empty;
+            }
+
+            K2StressFieldExtrema? ext = K2StressSummaryHelper.SummarizeStressResult(ar.FixedStress);
+            return ext is { } f
+                ? _localization.Format(ModesKeys.Label.StressFixedFormat, f.FormatRangeCompact())
+                : _localization.Get(ModesKeys.Label.StressFixedNone);
+        }
+    }
+
+    public string VariableStressLineText
+    {
+        get
+        {
+            if (_activeScene is null || _workspace.ActiveResult?.AnalysisResult is not { } ar)
+            {
+                return string.Empty;
+            }
+
+            K2StressFieldExtrema? ext = K2StressSummaryHelper.SummarizeStressResult(ar.ReferenceStress);
+            return ext is { } v
+                ? _localization.Format(ModesKeys.Label.StressVariableFormat, v.FormatRangeCompact())
+                : string.Empty;
+        }
+    }
+
+    public string CriticalTotalStressLineText
+    {
+        get
+        {
+            if (_activeScene is null || _workspace.ActiveResult?.AnalysisResult is not { } ar)
+            {
+                return string.Empty;
+            }
+
+            K2StressFieldExtrema? ext = K2StressSummaryHelper.ComputeCriticalTotalStress(
+                ar.FixedStress,
+                ar.ReferenceStress,
+                _activeScene.Eigenpair.Mode.LoadFactorLambda);
+            return ext is { } t
+                ? _localization.Format(ModesKeys.Label.StressTotalCriticalFormat, t.FormatRangeCompact())
+                : string.Empty;
+        }
+    }
 
     public string RunBindingLineText
     {
@@ -1266,6 +1377,11 @@ public sealed class Mode3DViewModel : ObservableEditorObject, IDisposable
         OnPropertyChanged(nameof(LengthLineText));
         OnPropertyChanged(nameof(LoadFactorLineText));
         OnPropertyChanged(nameof(CriticalLoadLineText));
+        OnPropertyChanged(nameof(HasStressCompositionLines));
+        OnPropertyChanged(nameof(LoadingPathLineText));
+        OnPropertyChanged(nameof(FixedStressLineText));
+        OnPropertyChanged(nameof(VariableStressLineText));
+        OnPropertyChanged(nameof(CriticalTotalStressLineText));
         OnPropertyChanged(nameof(RunBindingLineText));
         OnPropertyChanged(nameof(EndConditionLineText));
         OnPropertyChanged(nameof(TermsLineText));

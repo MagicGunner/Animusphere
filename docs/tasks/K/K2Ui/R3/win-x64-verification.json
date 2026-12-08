@@ -1,0 +1,75 @@
+{
+  "task": "Animusphere K2-R3-UI",
+  "branch": "codex/k2-r3-ui",
+  "baseCommit": "1a881a9472803f22c3de1ab5f12223af18b968e7",
+  "platform": "Windows x64",
+  "dotnetSdk": "10.0.115",
+  "linuxX64Status": "NotRun",
+  "macOsArm64Status": "NotRun",
+  "cleanWindowsOfflineClientStatus": "NotRun",
+  "liveRealSolverAcceptanceStatus": "PendingIntegrationWithK2R3Core",
+  "productionLockPreserved": true,
+  "principalAxisA01LockPreserved": true,
+  "productionCodeContainsTestDouble": false,
+  "whitelistOnlyModified": true,
+  "draftHandoverDocument": "docs/tasks/K/K2Ui/R3/integrator-notes.md",
+  "commands": [
+    {
+      "name": "locked-restore",
+      "command": "dotnet restore Animusphere.slnx --locked-mode",
+      "exitCode": 0
+    },
+    {
+      "name": "release-build",
+      "command": "dotnet build Animusphere.slnx -c Release --no-restore",
+      "exitCode": 0,
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "name": "xunit-suite",
+      "command": "dotnet test Animusphere.slnx -c Release --no-build",
+      "exitCode": 0,
+      "passed": 342,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "desktop-smoke-test",
+      "command": "dotnet src/Animusphere.Desktop/bin/Release/net10.0/Animusphere.Desktop.dll --smoke-test",
+      "exitCode": 0,
+      "output": "Animusphere.Desktop smoke-test OK | Schema=1.0.0 | Upstream=ab449cef8d05bb489df591d2e5b4e74571a793f5"
+    },
+    {
+      "name": "desktop-verify-shell",
+      "command": "dotnet src/Animusphere.Desktop/bin/Release/net10.0/Animusphere.Desktop.dll --verify-shell <scratch>/shell2",
+      "exitCode": 0,
+      "note": "Bilingual audit clean including all new K2-R3 keys; draft/dirty/hash preserved across zh-CN/en switches; rendered zh.png and en.png verified."
+    },
+    {
+      "name": "desktop-verify-k1-core",
+      "command": "dotnet src/Animusphere.Desktop/bin/Release/net10.0/Animusphere.Desktop.dll --verify-k1-core <scratch>/k1-core2",
+      "exitCode": 0
+    },
+    {
+      "name": "desktop-verify-product",
+      "command": "dotnet src/Animusphere.Desktop/bin/Release/net10.0/Animusphere.Desktop.dll --verify-product <scratch>/product2",
+      "exitCode": 0
+    },
+    {
+      "name": "desktop-verify-k2-core-unbundled",
+      "command": "dotnet src/Animusphere.Desktop/bin/Release/net10.0/Animusphere.Desktop.dll --verify-k2-core <scratch>/k2-core2",
+      "exitCode": 2,
+      "status": "Blocked",
+      "note": "G3DeploymentException: native library or manifest missing in unbundled bin/Release/net10.0; requires integrated publish payload with K2-R3-Core."
+    },
+    {
+      "name": "k2-r3-ui-runtime-verifier-scratch-double",
+      "command": "dotnet run --project <scratch>/K2R3UiVerifier/K2R3UiVerifier.csproj -c Release -- <scratch>/k2-r3-ui-out2",
+      "exitCode": 0,
+      "passedChecks": 101,
+      "note": "Scratch test double strictly outside repository; verified 4 load cases, default FixedAxialForce + optional Proportional paths, dynamic axial/bending sign hints, A-01 lock, missing preview service K2.Blocked, N0=0 vs PureBending distinct hash, kN<->N unit invariance without redundant PrepareLoading, average axial stress helper preserving N0 across thickness edits while recomputing N0/A, K2LoadingDraftState capture/restore round-trip, all 6 FsmBucklingPointStatus outcomes, |Mcr| default curve axis, cluster mode (idx, mode) binding across Curves and 3D Modes, sigma_fixed + lambda_cr * sigma_variable total stress, all-no-root scan diagnostics, cancellation, input invalidation, mid-flight edit late-result rejection, and headless zh-CN/en rendering."
+    }
+  ],
+  "runtimeChecksPassedCount": 101
+}

@@ -537,7 +537,7 @@
                   </StackPanel>
                 </Border>
 
-                <!-- 2. Loading Form (Mutually Exclusive + A-01 Locked) -->
+                <!-- 2. Loading Form (K2-R3 Structured 4-Load-Case + Legacy Centroidal/Nodal + A-01 Locked) -->
                 <Border BorderBrush="Gray" BorderThickness="1" CornerRadius="6" Padding="10">
                   <StackPanel Spacing="7">
                     <TextBlock Text="{Binding Labels.LoadingHeading}" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" />
@@ -546,100 +546,354 @@
                       <TextBlock Text="{Binding Loading.A01LockNotice}" FontSize="11" TextWrapping="Wrap" />
                     </Border>
 
-                    <Grid ColumnDefinitions="115,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="6">
-                      <TextBlock Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Text="{Binding Labels.LoadingInputMode}" />
-                      <ComboBox Grid.Row="0" Grid.Column="1"
-                                ItemsSource="{Binding Loading.AvailableLoadingKinds}"
-                                SelectedItem="{Binding Loading.SelectedLoadingKind}"
-                                HorizontalAlignment="Stretch" />
-
-                      <TextBlock Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" Text="{Binding Labels.LoadingId}" />
-                      <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Loading.LoadingId}" />
-
-                      <TextBlock Grid.Row="2" Grid.Column="0" VerticalAlignment="Center" Text="{Binding Labels.LoadingSource}" />
-                      <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding Loading.Source}" />
+                    <!-- Mode Switcher: K2-R3 Structured Load Cases vs Legacy Manual Resultants/Nodal -->
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="5">
+                      <StackPanel Grid.Column="0">
+                        <Button AutomationProperties.AutomationId="K2R3StructuredModeBtn"
+                                Content="{Binding Labels.K2R3LoadModeStructured}"
+                                Command="{Binding Loading.SelectStructuredLoadModeCommand}"
+                                HorizontalAlignment="Stretch"
+                                FontSize="11"
+                                FontWeight="SemiBold"
+                                Padding="6,4" />
+                        <Border Height="2.5" Background="#38BDF8" CornerRadius="1" IsVisible="{Binding Loading.IsK2LoadCaseMode}" />
+                      </StackPanel>
+                      <StackPanel Grid.Column="1">
+                        <Button AutomationProperties.AutomationId="K2R3LegacyModeBtn"
+                                Content="{Binding Labels.K2R3LoadModeLegacy}"
+                                Command="{Binding Loading.SelectLegacyLoadModeCommand}"
+                                HorizontalAlignment="Stretch"
+                                FontSize="11"
+                                Padding="6,4" />
+                        <Border Height="2.5" Background="#94A3B8" CornerRadius="1" IsVisible="{Binding Loading.IsLegacyManualMode}" />
+                      </StackPanel>
                     </Grid>
 
-                    <!-- Centroidal Resultants Sub-Form -->
-                    <StackPanel Spacing="6" IsVisible="{Binding Loading.IsCentroidalMode}">
-                      <Grid ColumnDefinitions="115,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="6">
-                        <TextBlock Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Text="{Binding Labels.LoadingForceUnit}" />
-                        <ComboBox Grid.Row="0" Grid.Column="1"
-                                  ItemsSource="{Binding Loading.AvailableForceUnits}"
-                                  SelectedItem="{Binding Loading.ForceUnit}"
-                                  HorizontalAlignment="Stretch" />
-
-                        <TextBlock Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" Text="{Binding Labels.LoadingMomentUnit}" />
-                        <ComboBox Grid.Row="1" Grid.Column="1"
-                                  ItemsSource="{Binding Loading.AvailableMomentUnits}"
-                                  SelectedItem="{Binding Loading.MomentUnit}"
-                                  HorizontalAlignment="Stretch" />
-
-                        <TextBlock Grid.Row="2" Grid.Column="0" VerticalAlignment="Center" TextWrapping="Wrap">
-                          <TextBlock.Text>
-                            <MultiBinding Converter="{x:Static views:EditorFormatConverter.Instance}">
-                              <Binding Path="Labels.LoadingAxialForce" />
-                              <Binding Path="Loading.ForceUnitSymbol" />
-                            </MultiBinding>
-                          </TextBlock.Text>
-                        </TextBlock>
-                        <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding Loading.AxialForceText}" />
-
-                        <TextBlock Grid.Row="3" Grid.Column="0" VerticalAlignment="Center" TextWrapping="Wrap">
-                          <TextBlock.Text>
-                            <MultiBinding Converter="{x:Static views:EditorFormatConverter.Instance}">
-                              <Binding Path="Labels.LoadingMomentMx" />
-                              <Binding Path="Loading.MomentUnitSymbol" />
-                            </MultiBinding>
-                          </TextBlock.Text>
-                        </TextBlock>
-                        <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding Loading.MomentXText}" />
-
-                        <TextBlock Grid.Row="4" Grid.Column="0" VerticalAlignment="Center" TextWrapping="Wrap">
-                          <TextBlock.Text>
-                            <MultiBinding Converter="{x:Static views:EditorFormatConverter.Instance}">
-                              <Binding Path="Labels.LoadingMomentMz" />
-                              <Binding Path="Loading.MomentUnitSymbol" />
-                            </MultiBinding>
-                          </TextBlock.Text>
-                        </TextBlock>
-                        <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding Loading.MomentZText}" />
-
-                        <TextBlock Grid.Row="5" Grid.Column="0" VerticalAlignment="Center" Text="{Binding Labels.LoadingMomentAxis}" />
-                        <TextBox Grid.Row="5" Grid.Column="1" Text="{Binding Labels.LoadingMomentAxisValue}" IsReadOnly="True" />
+                    <!-- K2-R3 Structured 4-Load-Case Sub-Form -->
+                    <StackPanel Spacing="7" IsVisible="{Binding Loading.IsK2LoadCaseMode}" AutomationProperties.AutomationId="K2R3StructuredLoadingPanel">
+                      <TextBlock Text="{Binding Labels.K2R3LoadCaseLabel}" FontSize="11.5" FontWeight="SemiBold" />
+                      <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="5" RowSpacing="5">
+                        <StackPanel Grid.Row="0" Grid.Column="0">
+                          <Button AutomationProperties.AutomationId="K2R3CasePureCompBtn"
+                                  Content="{Binding Labels.K2R3LoadCasePureCompression}"
+                                  Command="{Binding Loading.SelectPureCompressionCommand}"
+                                  HorizontalAlignment="Stretch" FontSize="11" Padding="6,4" />
+                          <Border Height="2.5" Background="#10B981" CornerRadius="1" IsVisible="{Binding Loading.IsPureCompressionSelected}" />
+                        </StackPanel>
+                        <StackPanel Grid.Row="0" Grid.Column="1">
+                          <Button AutomationProperties.AutomationId="K2R3CasePureBendBtn"
+                                  Content="{Binding Labels.K2R3LoadCasePureBending}"
+                                  Command="{Binding Loading.SelectPureBendingCommand}"
+                                  HorizontalAlignment="Stretch" FontSize="11" Padding="6,4" />
+                          <Border Height="2.5" Background="#10B981" CornerRadius="1" IsVisible="{Binding Loading.IsPureBendingSelected}" />
+                        </StackPanel>
+                        <StackPanel Grid.Row="1" Grid.Column="0">
+                          <Button AutomationProperties.AutomationId="K2R3CaseCompBendBtn"
+                                  Content="{Binding Labels.K2R3LoadCaseCompressionBending}"
+                                  Command="{Binding Loading.SelectCompressionBendingCommand}"
+                                  HorizontalAlignment="Stretch" FontSize="11" Padding="6,4" />
+                          <Border Height="2.5" Background="#10B981" CornerRadius="1" IsVisible="{Binding Loading.IsCompressionBendingSelected}" />
+                        </StackPanel>
+                        <StackPanel Grid.Row="1" Grid.Column="1">
+                          <Button AutomationProperties.AutomationId="K2R3CaseTensBendBtn"
+                                  Content="{Binding Labels.K2R3LoadCaseTensionBending}"
+                                  Command="{Binding Loading.SelectTensionBendingCommand}"
+                                  HorizontalAlignment="Stretch" FontSize="11" Padding="6,4" />
+                          <Border Height="2.5" Background="#10B981" CornerRadius="1" IsVisible="{Binding Loading.IsTensionBendingSelected}" />
+                        </StackPanel>
                       </Grid>
-                      <Button Content="{Binding Labels.LoadingApplyAdr06}" Command="{Binding Loading.ApplyAdr06PureBendingCommand}" Padding="8,4" />
+
+                      <TextBlock AutomationProperties.AutomationId="K2R3AxialSignHintText"
+                                 Text="{Binding Loading.K2AxialSignHint}"
+                                 FontSize="10.5"
+                                 Opacity="0.88"
+                                 TextWrapping="Wrap" />
+
+                      <!-- Pure Compression Auto-Generation Note -->
+                      <Border BorderBrush="#10B981" BorderThickness="1" CornerRadius="4" Padding="6"
+                              IsVisible="{Binding Loading.ShowPureCompressionAutoNote}">
+                        <TextBlock Text="{Binding Labels.K2R3PureCompressionAutoNote}" FontSize="10.5" TextWrapping="Wrap" />
+                      </Border>
+
+                      <!-- Pure Bending Auto-Normalization Note -->
+                      <Border BorderBrush="#38BDF8" BorderThickness="1" CornerRadius="4" Padding="6"
+                              IsVisible="{Binding Loading.ShowPureBendingAutoNote}">
+                        <TextBlock Text="{Binding Labels.K2R3PureBendingAutoNote}" FontSize="10.5" TextWrapping="Wrap" />
+                      </Border>
+
+                      <!-- Combined Loading Path Selector (ONLY visible for Compression+Bending and Tension+Bending) -->
+                      <Border AutomationProperties.AutomationId="K2R3LoadingPathPanel"
+                              IsVisible="{Binding Loading.ShowLoadingPathSelector}"
+                              BorderBrush="#38BDF8" BorderThickness="1" CornerRadius="4" Padding="7">
+                        <StackPanel Spacing="5">
+                          <TextBlock Text="{Binding Labels.K2R3LoadingPathLabel}" FontSize="11.5" FontWeight="SemiBold" />
+                          <Grid ColumnDefinitions="*,*" ColumnSpacing="5">
+                            <StackPanel Grid.Column="0">
+                              <Button AutomationProperties.AutomationId="K2R3PathFixedBtn"
+                                      Content="{Binding Labels.K2R3PathFixedAxial}"
+                                      Command="{Binding Loading.SelectFixedAxialPathCommand}"
+                                      HorizontalAlignment="Stretch" FontSize="10.5" Padding="5,4" />
+                              <Border Height="2.5" Background="#F59E0B" CornerRadius="1" IsVisible="{Binding Loading.IsFixedAxialPathSelected}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1">
+                              <Button AutomationProperties.AutomationId="K2R3PathProportionalBtn"
+                                      Content="{Binding Labels.K2R3PathProportional}"
+                                      Command="{Binding Loading.SelectProportionalPathCommand}"
+                                      HorizontalAlignment="Stretch" FontSize="10.5" Padding="5,4" />
+                              <Border Height="2.5" Background="#F59E0B" CornerRadius="1" IsVisible="{Binding Loading.IsProportionalCombinedPathSelected}" />
+                            </StackPanel>
+                          </Grid>
+                          <TextBlock Text="{Binding Loading.K2LoadingPathHint}" FontSize="10.5" Opacity="0.88" TextWrapping="Wrap" />
+                        </StackPanel>
+                      </Border>
+
+                      <!-- Bending Axis & Direction (Pure Bending, Compression+Bending, Tension+Bending) -->
+                      <Border AutomationProperties.AutomationId="K2R3BendingControlsPanel"
+                              IsVisible="{Binding Loading.ShowBendingControls}"
+                              BorderBrush="SteelBlue" BorderThickness="1" CornerRadius="4" Padding="7">
+                        <StackPanel Spacing="6">
+                          <TextBlock Text="{Binding Labels.K2R3BendingAxisLabel}" FontSize="11.5" FontWeight="SemiBold" />
+                          <Grid ColumnDefinitions="*,*" ColumnSpacing="5">
+                            <StackPanel Grid.Column="0">
+                              <Button AutomationProperties.AutomationId="K2R3AxisXBtn"
+                                      Content="{Binding Labels.K2R3AxisHorizontalX}"
+                                      Command="{Binding Loading.SelectAxisHorizontalXCommand}"
+                                      HorizontalAlignment="Stretch" FontSize="11" Padding="6,4" />
+                              <Border Height="2.5" Background="#38BDF8" CornerRadius="1" IsVisible="{Binding Loading.IsAxisHorizontalXSelected}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1">
+                              <Button AutomationProperties.AutomationId="K2R3AxisZBtn"
+                                      Content="{Binding Labels.K2R3AxisVerticalZ}"
+                                      Command="{Binding Loading.SelectAxisVerticalZCommand}"
+                                      HorizontalAlignment="Stretch" FontSize="11" Padding="6,4" />
+                              <Border Height="2.5" Background="#38BDF8" CornerRadius="1" IsVisible="{Binding Loading.IsAxisVerticalZSelected}" />
+                            </StackPanel>
+                          </Grid>
+
+                          <TextBlock Text="{Binding Labels.K2R3BendingDirectionLabel}" FontSize="11.5" FontWeight="SemiBold" />
+                          <Grid ColumnDefinitions="*,*" ColumnSpacing="5">
+                            <StackPanel Grid.Column="0">
+                              <Button AutomationProperties.AutomationId="K2R3DirPosBtn"
+                                      Content="{Binding Labels.K2R3DirPositive}"
+                                      Command="{Binding Loading.SelectBendingPositiveCommand}"
+                                      HorizontalAlignment="Stretch" FontSize="11" Padding="6,4" />
+                              <Border Height="2.5" Background="#38BDF8" CornerRadius="1" IsVisible="{Binding Loading.IsBendingPositiveSelected}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1">
+                              <Button AutomationProperties.AutomationId="K2R3DirNegBtn"
+                                      Content="{Binding Labels.K2R3DirNegative}"
+                                      Command="{Binding Loading.SelectBendingNegativeCommand}"
+                                      HorizontalAlignment="Stretch" FontSize="11" Padding="6,4" />
+                              <Border Height="2.5" Background="#38BDF8" CornerRadius="1" IsVisible="{Binding Loading.IsBendingNegativeSelected}" />
+                            </StackPanel>
+                          </Grid>
+
+                          <TextBlock AutomationProperties.AutomationId="K2R3BendingSignHintText"
+                                     Text="{Binding Loading.K2BendingSignHint}"
+                                     FontSize="10.5"
+                                     Foreground="#93C5FD"
+                                     TextWrapping="Wrap" />
+                        </StackPanel>
+                      </Border>
+
+                      <!-- Combined Axial Force Input (Fixed N0 or Proportional Nref) -->
+                      <StackPanel Spacing="6" IsVisible="{Binding Loading.ShowK2AxialForceInput}">
+                        <Grid ColumnDefinitions="122,*" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="6">
+                          <TextBlock Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Text="{Binding Labels.LoadingForceUnit}" FontSize="11.5" />
+                          <ComboBox Grid.Row="0" Grid.Column="1"
+                                    AutomationProperties.AutomationId="K2R3ForceUnitCombo"
+                                    ItemsSource="{Binding Loading.AvailableForceUnits}"
+                                    SelectedItem="{Binding Loading.ForceUnit}"
+                                    HorizontalAlignment="Stretch" />
+
+                          <TextBlock Grid.Row="1" Grid.Column="0" VerticalAlignment="Center"
+                                     Text="{Binding Loading.K2AxialForceFieldLabel}" FontSize="11.5" TextWrapping="Wrap" />
+                          <TextBox Grid.Row="1" Grid.Column="1"
+                                   AutomationProperties.AutomationId="K2R3AxialForceBox"
+                                   Text="{Binding Loading.K2AxialForceText}" />
+                        </Grid>
+
+                        <!-- Fixed Axial Force Average Stress Helper (converts once to N0; section edits keep N0 and recompute N0/A) -->
+                        <Border BorderBrush="Gray" BorderThickness="1" CornerRadius="4" Padding="6"
+                                IsVisible="{Binding Loading.ShowAverageAxialStressHelper}">
+                          <StackPanel Spacing="5">
+                            <TextBlock AutomationProperties.AutomationId="K2R3AvgStressReadoutText"
+                                       Text="{Binding Loading.FixedAxialAverageStressReadout}"
+                                       FontSize="10.5" FontWeight="SemiBold" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding Labels.K2R3AvgStressHelperLabel}" FontSize="10.5" Opacity="0.85" TextWrapping="Wrap" />
+                            <Grid ColumnDefinitions="78,*" ColumnSpacing="6">
+                              <TextBox Grid.Column="0"
+                                       AutomationProperties.AutomationId="K2R3AvgStressHelperBox"
+                                       Text="{Binding Loading.AverageAxialStressHelperText}" />
+                              <Button Grid.Column="1"
+                                      AutomationProperties.AutomationId="K2R3ApplyAvgStressBtn"
+                                      Content="{Binding Labels.K2R3ApplyAvgStressBtn}"
+                                      Command="{Binding Loading.ApplyAverageAxialStressCommand}"
+                                      HorizontalAlignment="Stretch" FontSize="10.5" Padding="6,4" />
+                            </Grid>
+                            <TextBlock Text="{Binding Labels.K2R3AvgStressPreserveNote}" FontSize="10" Opacity="0.78" TextWrapping="Wrap" />
+                          </StackPanel>
+                        </Border>
+                      </StackPanel>
+
+                      <!-- Proportional Combined Reference Moment Magnitude |Mref| > 0 -->
+                      <StackPanel Spacing="5" IsVisible="{Binding Loading.ShowK2ReferenceMomentMagnitudeInput}">
+                        <Grid ColumnDefinitions="122,*" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="6">
+                          <TextBlock Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Text="{Binding Labels.LoadingMomentUnit}" FontSize="11.5" />
+                          <ComboBox Grid.Row="0" Grid.Column="1"
+                                    AutomationProperties.AutomationId="K2R3MomentUnitCombo"
+                                    ItemsSource="{Binding Loading.AvailableMomentUnits}"
+                                    SelectedItem="{Binding Loading.MomentUnit}"
+                                    HorizontalAlignment="Stretch" />
+
+                          <TextBlock Grid.Row="1" Grid.Column="0" VerticalAlignment="Center"
+                                     Text="{Binding Loading.K2ReferenceMomentMagnitudeFieldLabel}" FontSize="11.5" TextWrapping="Wrap" />
+                          <TextBox Grid.Row="1" Grid.Column="1"
+                                   AutomationProperties.AutomationId="K2R3RefMomentMagBox"
+                                   Text="{Binding Loading.K2ReferenceMomentMagnitudeText}" />
+                        </Grid>
+                        <TextBlock AutomationProperties.AutomationId="K2R3SignedRefMomentText"
+                                   Text="{Binding Loading.K2SignedReferenceMomentPreview}"
+                                   FontSize="10.5" FontWeight="SemiBold" Foreground="#A7F3D0" TextWrapping="Wrap" />
+                      </StackPanel>
+
+                      <!-- Live Reference Stress Preview Card (IInternalFsmLoadingPreviewService) -->
+                      <Border AutomationProperties.AutomationId="K2R3StressPreviewCard"
+                              BorderBrush="#10B981" BorderThickness="1" CornerRadius="4" Padding="7">
+                        <StackPanel Spacing="4">
+                          <TextBlock Text="{Binding Labels.K2R3PreviewHeading}" FontSize="11" FontWeight="Bold" TextWrapping="Wrap" />
+                          <TextBlock AutomationProperties.AutomationId="K2R3PreviewNormLoadText"
+                                     Text="{Binding Loading.PreviewNormalizedLoadText}"
+                                     FontSize="10.5" FontFamily="Consolas, Menlo, monospace" TextWrapping="Wrap" />
+                          <TextBlock AutomationProperties.AutomationId="K2R3PreviewFixedStressText"
+                                     Text="{Binding Loading.PreviewFixedStressText}"
+                                     IsVisible="{Binding Loading.HasFixedStressPreview}"
+                                     FontSize="10.5" FontFamily="Consolas, Menlo, monospace" Foreground="#FCD34D" TextWrapping="Wrap" />
+                          <TextBlock AutomationProperties.AutomationId="K2R3PreviewVarStressText"
+                                     Text="{Binding Loading.PreviewVariableStressText}"
+                                     IsVisible="{Binding Loading.HasLoadingPreview}"
+                                     FontSize="10.5" FontFamily="Consolas, Menlo, monospace" Foreground="#7DD3FC" TextWrapping="Wrap" />
+
+                          <StackPanel Spacing="3" IsVisible="{Binding Loading.HasPreviewStressRows}">
+                            <TextBlock Text="{Binding Labels.K2R3PreviewNodeTableHint}" FontSize="10" Opacity="0.8" TextWrapping="Wrap" />
+                            <Border BorderBrush="Gray" BorderThickness="1" CornerRadius="3" Padding="4" MaxHeight="130">
+                              <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                <ItemsControl ItemsSource="{Binding Loading.PreviewStressRows}">
+                                  <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="editor:K2PreviewStressNodeRow">
+                                      <Grid ColumnDefinitions="36,88,68,*" ColumnSpacing="4" Margin="0,1">
+                                        <TextBlock Grid.Column="0" Text="{Binding NodeLabel}" FontSize="10" FontWeight="SemiBold" FontFamily="Consolas, Menlo, monospace" />
+                                        <TextBlock Grid.Column="1" Text="{Binding CoordinatesLabel}" FontSize="9.5" Opacity="0.78" FontFamily="Consolas, Menlo, monospace" />
+                                        <TextBlock Grid.Column="2" Text="{Binding FixedStressLabel}" FontSize="10" Foreground="#FCD34D" FontFamily="Consolas, Menlo, monospace" />
+                                        <TextBlock Grid.Column="3" Text="{Binding VariableStressLabel}" FontSize="10" Foreground="#7DD3FC" FontFamily="Consolas, Menlo, monospace" HorizontalAlignment="Right" />
+                                      </Grid>
+                                    </DataTemplate>
+                                  </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                              </ScrollViewer>
+                            </Border>
+                          </StackPanel>
+                        </StackPanel>
+                      </Border>
                     </StackPanel>
 
-                    <!-- Nodal Longitudinal Stress Sub-Form -->
-                    <StackPanel Spacing="6" IsVisible="{Binding Loading.IsNodalStressMode}">
-                      <WrapPanel Orientation="Horizontal">
-                        <TextBlock VerticalAlignment="Center" Text="{Binding Labels.LoadingUniformFill}" FontSize="11" Margin="0,0,6,4" />
-                        <TextBox Width="74" Text="{Binding Loading.UniformStressFillText}" Margin="0,0,6,4" />
-                        <Button Content="{Binding Labels.LoadingApplyUniform}" Command="{Binding Loading.ApplyUniformCompressionCommand}" Padding="7,4" Margin="0,0,0,4" />
-                      </WrapPanel>
-                      <Border BorderBrush="Gray" BorderThickness="1" CornerRadius="4" Padding="6" MaxHeight="180">
-                        <ScrollViewer>
-                          <ItemsControl ItemsSource="{Binding Loading.NodalStressRows}">
-                            <ItemsControl.ItemTemplate>
-                              <DataTemplate x:DataType="editor:NodalStressRowViewModel">
-                                <Grid ColumnDefinitions="56,112,*" ColumnSpacing="4" Margin="0,2">
-                                  <TextBlock Grid.Column="0" VerticalAlignment="Center" FontSize="11">
-                                    <TextBlock.Text>
-                                      <MultiBinding Converter="{x:Static views:EditorFormatConverter.Instance}">
-                                        <Binding Path="$parent[views:EditorWorkspaceView].((editor:DesktopEditorViewModel)DataContext).Labels.LoadingNode" />
-                                        <Binding Path="NodeId" />
-                                      </MultiBinding>
-                                    </TextBlock.Text>
-                                  </TextBlock>
-                                  <TextBlock Grid.Column="1" VerticalAlignment="Center" FontSize="10" Text="{Binding CoordinatesDisplay}" Opacity="0.8" />
-                                  <TextBox Grid.Column="2" Text="{Binding StressMpaText}" />
-                                </Grid>
-                              </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                          </ItemsControl>
-                        </ScrollViewer>
-                      </Border>
+                    <!-- Legacy Manual Loading Form (Centroidal Resultants OR Nodal Stresses) -->
+                    <StackPanel Spacing="7" IsVisible="{Binding Loading.IsLegacyManualMode}">
+                      <Grid ColumnDefinitions="115,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="6">
+                        <TextBlock Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Text="{Binding Labels.LoadingInputMode}" />
+                        <ComboBox Grid.Row="0" Grid.Column="1"
+                                  ItemsSource="{Binding Loading.AvailableLoadingKinds}"
+                                  SelectedItem="{Binding Loading.SelectedLoadingKind}"
+                                  HorizontalAlignment="Stretch" />
+
+                        <TextBlock Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" Text="{Binding Labels.LoadingId}" />
+                        <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Loading.LoadingId}" />
+
+                        <TextBlock Grid.Row="2" Grid.Column="0" VerticalAlignment="Center" Text="{Binding Labels.LoadingSource}" />
+                        <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding Loading.Source}" />
+                      </Grid>
+
+                      <!-- Centroidal Resultants Sub-Form -->
+                      <StackPanel Spacing="6" IsVisible="{Binding Loading.IsCentroidalMode}">
+                        <Grid ColumnDefinitions="115,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="6">
+                          <TextBlock Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Text="{Binding Labels.LoadingForceUnit}" />
+                          <ComboBox Grid.Row="0" Grid.Column="1"
+                                    ItemsSource="{Binding Loading.AvailableForceUnits}"
+                                    SelectedItem="{Binding Loading.ForceUnit}"
+                                    HorizontalAlignment="Stretch" />
+
+                          <TextBlock Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" Text="{Binding Labels.LoadingMomentUnit}" />
+                          <ComboBox Grid.Row="1" Grid.Column="1"
+                                    ItemsSource="{Binding Loading.AvailableMomentUnits}"
+                                    SelectedItem="{Binding Loading.MomentUnit}"
+                                    HorizontalAlignment="Stretch" />
+
+                          <TextBlock Grid.Row="2" Grid.Column="0" VerticalAlignment="Center" TextWrapping="Wrap">
+                            <TextBlock.Text>
+                              <MultiBinding Converter="{x:Static views:EditorFormatConverter.Instance}">
+                                <Binding Path="Labels.LoadingAxialForce" />
+                                <Binding Path="Loading.ForceUnitSymbol" />
+                              </MultiBinding>
+                            </TextBlock.Text>
+                          </TextBlock>
+                          <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding Loading.AxialForceText}" />
+
+                          <TextBlock Grid.Row="3" Grid.Column="0" VerticalAlignment="Center" TextWrapping="Wrap">
+                            <TextBlock.Text>
+                              <MultiBinding Converter="{x:Static views:EditorFormatConverter.Instance}">
+                                <Binding Path="Labels.LoadingMomentMx" />
+                                <Binding Path="Loading.MomentUnitSymbol" />
+                              </MultiBinding>
+                            </TextBlock.Text>
+                          </TextBlock>
+                          <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding Loading.MomentXText}" />
+
+                          <TextBlock Grid.Row="4" Grid.Column="0" VerticalAlignment="Center" TextWrapping="Wrap">
+                            <TextBlock.Text>
+                              <MultiBinding Converter="{x:Static views:EditorFormatConverter.Instance}">
+                                <Binding Path="Labels.LoadingMomentMz" />
+                                <Binding Path="Loading.MomentUnitSymbol" />
+                              </MultiBinding>
+                            </TextBlock.Text>
+                          </TextBlock>
+                          <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding Loading.MomentZText}" />
+
+                          <TextBlock Grid.Row="5" Grid.Column="0" VerticalAlignment="Center" Text="{Binding Labels.LoadingMomentAxis}" />
+                          <TextBox Grid.Row="5" Grid.Column="1" Text="{Binding Labels.LoadingMomentAxisValue}" IsReadOnly="True" />
+                        </Grid>
+                        <Button Content="{Binding Labels.LoadingApplyAdr06}" Command="{Binding Loading.ApplyAdr06PureBendingCommand}" Padding="8,4" />
+                      </StackPanel>
+
+                      <!-- Nodal Longitudinal Stress Sub-Form -->
+                      <StackPanel Spacing="6" IsVisible="{Binding Loading.IsNodalStressMode}">
+                        <WrapPanel Orientation="Horizontal">
+                          <TextBlock VerticalAlignment="Center" Text="{Binding Labels.LoadingUniformFill}" FontSize="11" Margin="0,0,6,4" />
+                          <TextBox Width="74" Text="{Binding Loading.UniformStressFillText}" Margin="0,0,6,4" />
+                          <Button Content="{Binding Labels.LoadingApplyUniform}" Command="{Binding Loading.ApplyUniformCompressionCommand}" Padding="7,4" Margin="0,0,0,4" />
+                        </WrapPanel>
+                        <Border BorderBrush="Gray" BorderThickness="1" CornerRadius="4" Padding="6" MaxHeight="180">
+                          <ScrollViewer>
+                            <ItemsControl ItemsSource="{Binding Loading.NodalStressRows}">
+                              <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="editor:NodalStressRowViewModel">
+                                  <Grid ColumnDefinitions="56,112,*" ColumnSpacing="4" Margin="0,2">
+                                    <TextBlock Grid.Column="0" VerticalAlignment="Center" FontSize="11">
+                                      <TextBlock.Text>
+                                        <MultiBinding Converter="{x:Static views:EditorFormatConverter.Instance}">
+                                          <Binding Path="$parent[views:EditorWorkspaceView].((editor:DesktopEditorViewModel)DataContext).Labels.LoadingNode" />
+                                          <Binding Path="NodeId" />
+                                        </MultiBinding>
+                                      </TextBlock.Text>
+                                    </TextBlock>
+                                    <TextBlock Grid.Column="1" VerticalAlignment="Center" FontSize="10" Text="{Binding CoordinatesDisplay}" Opacity="0.8" />
+                                    <TextBox Grid.Column="2" Text="{Binding StressMpaText}" />
+                                  </Grid>
+                                </DataTemplate>
+                              </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                          </ScrollViewer>
+                        </Border>
+                      </StackPanel>
                     </StackPanel>
 
                     <TextBlock Text="{Binding Loading.CanonicalLoadingSummary}" FontSize="11" FontWeight="Medium" TextWrapping="Wrap" />
@@ -912,7 +1166,8 @@
               <CheckBox Content="{Binding Labels.K1ShowThickness}" IsChecked="{Binding ShowThickness}" FontSize="11" Margin="0,0,10,0" />
               <CheckBox Content="{Binding Labels.K1ShowGrid}" IsChecked="{Binding ShowGrid}" FontSize="11" Margin="0,0,10,0" />
               <CheckBox Content="{Binding Labels.K1ShowCentroidDims}" IsChecked="{Binding ShowCentroidAndDims}" FontSize="11" Margin="0,0,10,0" />
-              <CheckBox Content="{Binding Labels.K1ShowRestraints}" IsChecked="{Binding ShowRestraints}" FontSize="11" Margin="0,0,0,0" />
+              <CheckBox Content="{Binding Labels.K1ShowRestraints}" IsChecked="{Binding ShowRestraints}" FontSize="11" Margin="0,0,10,0" />
+              <CheckBox Content="{Binding Labels.K2R3ShowStressPreview}" IsChecked="{Binding ShowStressPreview}" FontSize="11" Margin="0,0,0,0" />
             </WrapPanel>
           </StackPanel>
         </Border>
@@ -936,7 +1191,10 @@
                                       CentroidXMm="{Binding LiveCentroidXMm}"
                                       CentroidZMm="{Binding LiveCentroidZMm}"
                                       SnapStepMm="{Binding CustomSection.SnapStepMm}"
-                                      FitRequestToken="{Binding FitRequestToken}" />
+                                      FitRequestToken="{Binding FitRequestToken}"
+                                      ShowStressPreview="{Binding ShowStressPreview}"
+                                      PreviewVariableStress="{Binding ActivePreviewVariableStress}"
+                                      PreviewFixedStress="{Binding ActivePreviewFixedStress}" />
 
           <!-- Top-Left Canvas Compact Title Pill (Unobtrusive) -->
           <Border HorizontalAlignment="Left" VerticalAlignment="Top" Margin="8"
@@ -1167,6 +1425,7 @@
                     <TextBlock Text="{Binding Labels.K2R2ScopeSectionLine}" FontSize="10.5" TextWrapping="Wrap" />
                     <TextBlock Text="{Binding Labels.K2R2ScopeMeshLine}" FontSize="10.5" TextWrapping="Wrap" />
                     <TextBlock Text="{Binding Labels.K2R2ScopeCaseLine}" FontSize="10.5" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding Labels.K2R3ScopeLoadLine}" FontSize="10.5" Foreground="#7DD3FC" TextWrapping="Wrap" />
                     <TextBlock Text="{Binding Labels.K2R2ScopeSweepLine}" FontSize="10.5" TextWrapping="Wrap" />
                     <Border BorderBrush="Gray" BorderThickness="0,1,0,0" Padding="0,4,0,0" Margin="0,2,0,0">
                       <StackPanel Spacing="3">

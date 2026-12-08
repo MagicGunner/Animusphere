@@ -48,7 +48,8 @@
         <CheckBox Content="{Binding Labels.LogX}" IsChecked="{Binding LogX}" IsEnabled="{Binding CanSelect}" Margin="0,0,8,4" />
         <CheckBox Content="{Binding Labels.LogY}" IsChecked="{Binding LogY}" IsEnabled="{Binding CanSelect}" Margin="0,0,8,4" />
         <CheckBox Content="{Binding Labels.ShowMarkers}" IsChecked="{Binding ShowMarkers}" IsEnabled="{Binding CanSelect}" Margin="0,0,8,4" />
-        <CheckBox Content="{Binding Labels.ShowMinima}" IsChecked="{Binding ShowMinima}" IsEnabled="{Binding CanSelect}" Margin="0,0,12,4" />
+        <CheckBox Content="{Binding Labels.ShowMinima}" IsChecked="{Binding ShowMinima}" IsEnabled="{Binding CanSelect}" Margin="0,0,8,4" />
+        <CheckBox AutomationProperties.AutomationId="CurvesPlotMomentCheck" Content="{Binding Labels.PlotMoment}" IsChecked="{Binding PlotCriticalMomentAxis}" IsVisible="{Binding CanToggleVerticalAxis}" Margin="0,0,12,4" />
         <Button x:Name="ExportCsvButton" Content="{Binding Labels.ExportCsv}" Margin="0,0,6,4" IsEnabled="{Binding CanExport}" />
         <Button x:Name="ExportJsonButton" Content="{Binding Labels.ExportJson}" Margin="0,0,6,4" IsEnabled="{Binding CanExport}" />
         <Button x:Name="ExportPngButton" Content="{Binding Labels.ExportPng}" Margin="0,0,0,4" IsEnabled="{Binding CanExport}" />
@@ -66,6 +67,14 @@
           <StackPanel Spacing="4">
             <TextBlock Text="{Binding SelectionText}" FontWeight="SemiBold" TextWrapping="Wrap" />
             <TextBlock Text="{Binding SelectedEigenpairDetailsText}" IsVisible="{Binding HasSelectedEigenpairDetails}" FontSize="11.5" FontFamily="Consolas, Menlo, monospace" TextWrapping="Wrap" />
+            <Border BorderBrush="#38BDF8" BorderThickness="1" CornerRadius="4" Padding="6" IsVisible="{Binding HasSelectedStressBreakdown}">
+              <StackPanel Spacing="2">
+                <TextBlock Text="{Binding SelectedLoadPathText}" FontSize="10.5" FontWeight="SemiBold" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding SelectedFixedStressText}" FontSize="10.5" FontFamily="Consolas, Menlo, monospace" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding SelectedVariableStressText}" FontSize="10.5" FontFamily="Consolas, Menlo, monospace" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding SelectedTotalCriticalStressText}" FontSize="10.5" FontWeight="SemiBold" FontFamily="Consolas, Menlo, monospace" TextWrapping="Wrap" />
+              </StackPanel>
+            </Border>
             <Button x:Name="OpenMode3DButton"
                     AutomationProperties.AutomationId="CurvesOpenMode3DBtn"
                     Content="{Binding Labels.K2OpenMode3D}"
@@ -106,6 +115,26 @@
                         <StackPanel Spacing="1">
                           <TextBlock Text="{Binding PrimaryLine}" FontSize="11" FontWeight="SemiBold" FontFamily="Consolas, Menlo, monospace" TextWrapping="Wrap" />
                           <TextBlock Text="{Binding SecondaryLine}" FontSize="10" Opacity="0.8" FontFamily="Consolas, Menlo, monospace" TextWrapping="Wrap" />
+                        </StackPanel>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </ScrollViewer>
+            </StackPanel>
+          </Border>
+
+          <Border BorderBrush="DarkOrange" BorderThickness="0,1,0,0" Padding="0,8,0,0" IsVisible="{Binding HasPointStatusItems}" AutomationProperties.AutomationId="CurvesPointDiagnosticsPanel">
+            <StackPanel Spacing="4">
+              <TextBlock Text="{Binding Labels.K2PointDiagnosticsHeading}" FontWeight="SemiBold" FontSize="12" TextWrapping="Wrap" />
+              <ScrollViewer MaxHeight="160" VerticalScrollBarVisibility="Auto">
+                <ItemsControl ItemsSource="{Binding PointStatusItems}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="curves:CurvePointStatusRow">
+                      <Border BorderBrush="Gray" BorderThickness="0,0,0,1" Padding="3,4">
+                        <StackPanel Spacing="1">
+                          <TextBlock Text="{Binding PrimaryLine}" FontSize="10.5" FontWeight="SemiBold" FontFamily="Consolas, Menlo, monospace" TextWrapping="Wrap" />
+                          <TextBlock Text="{Binding SecondaryLine}" FontSize="10" Opacity="0.82" TextWrapping="Wrap" />
                         </StackPanel>
                       </Border>
                     </DataTemplate>

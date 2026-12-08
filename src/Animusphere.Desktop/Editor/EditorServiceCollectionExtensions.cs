@@ -25,7 +25,9 @@ public static class EditorServiceCollectionExtensions
         services.AddSingleton(sp => new CustomSectionEditorViewModel(
             sp.GetRequiredService<IK1SectionModelingPort>(),
             sp.GetService<EditorLabels>()));
-        services.AddSingleton(sp => new LoadingEditorViewModel(sp.GetService<EditorLabels>()));
+        services.AddSingleton(sp => new LoadingEditorViewModel(
+            sp.GetService<EditorLabels>(),
+            sp.GetService<IInternalFsmLoadingPreviewService>() ?? sp.GetService<IInternalFsmAnalysisService>() as IInternalFsmLoadingPreviewService));
         services.AddSingleton(sp => new AnalysisModeEditorViewModel(sp.GetService<EditorLabels>()));
         services.AddSingleton(sp => new DesktopEditorViewModel(
             sp.GetRequiredService<MaterialEditorViewModel>(),

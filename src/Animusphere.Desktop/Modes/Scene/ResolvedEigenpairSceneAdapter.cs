@@ -2,6 +2,7 @@ using System.Numerics;
 using Animusphere.Cufsm.Contracts;
 using Animusphere.Cufsm.Engineering;
 using Animusphere.Cufsm.Reconstruction;
+using Animusphere.Desktop.Editor;
 using Animusphere.Desktop.Workspace;
 
 namespace Animusphere.Desktop.Modes.Scene;
@@ -184,6 +185,15 @@ public static class ResolvedEigenpairSceneAdapter
             }
 
             LengthAnalysisPointResult runPoint = activeAnalysis.Points[expectedKey.OriginalLengthIndex];
+            if (!K2StressSummaryHelper.IsPointCertified(runPoint))
+            {
+                return Diagnostic.Create(
+                    ModesDiagnosticCodes.MissingEigenvector,
+                    DiagnosticSeverity.Error,
+                    AnalysisStage.ModeReconstruction,
+                    $"Length point #{expectedKey.DisplayLengthOrdinal} has non-certified status '{runPoint.BucklingStatus}'; only certified positive modes may bind to 3D.");
+            }
+
             if (runPoint.LengthKind != resolved.LengthKind ||
                 Math.Abs(runPoint.LengthMm - resolved.LengthMm) > 1e-9 * Math.Max(1.0, Math.Abs(runPoint.LengthMm)) ||
                 runPoint.EndCondition != resolved.EndCondition ||

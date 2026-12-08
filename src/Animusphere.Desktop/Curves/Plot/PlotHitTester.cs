@@ -32,7 +32,8 @@ public static class PlotHitTester
         CurveDataset dataset,
         ISet<int> hiddenModes,
         Point screen,
-        double radiusPx = 10)
+        double radiusPx = 10,
+        CurveVerticalAxisKind verticalAxis = CurveVerticalAxisKind.LoadFactor)
     {
         PlotHit? best = null;
         foreach (CurveSeries series in dataset.Series)
@@ -46,9 +47,8 @@ public static class PlotHitTester
             {
                 Point at;
                 bool strip;
-                if (sample.IsValid)
+                if (sample.IsValid && sample.GetPlottedY(verticalAxis) is { } y)
                 {
-                    double y = sample.LoadFactor!.Value;
                     if (!PlotView.IsPlottable(layout.View.XScale, sample.LengthMm) || !PlotView.IsPlottable(layout.View.YScale, y))
                     {
                         continue;

@@ -26,6 +26,12 @@ public static class EditorDiagnosticCodes
     public const string NodalStressIncomplete = "EDITOR_NODAL_STRESS_INCOMPLETE";
     public const string NodalStressDuplicateNode = "EDITOR_NODAL_STRESS_DUPLICATE_NODE";
 
+    public const string K2PreviewServiceUnavailable = "K2.Blocked";
+    public const string K2AxialSignMismatch = "EDITOR_K2_AXIAL_SIGN_MISMATCH";
+    public const string K2ReferenceMomentInvalid = "EDITOR_K2_REFERENCE_MOMENT_INVALID";
+    public const string K2BendingAxisRequired = "EDITOR_K2_BENDING_AXIS_REQUIRED";
+    public const string K2FixedAxialRequiresSignatureCurve = "EDITOR_K2_FIXED_AXIAL_SIGNATURE_ONLY";
+
     public const string HalfWavelengthListInvalid = "EDITOR_HALF_WAVELENGTH_LIST_INVALID";
     public const string LogSweepRangeInvalid = "EDITOR_LOG_SWEEP_RANGE_INVALID";
     public const string LongitudinalTermsInvalid = "EDITOR_LONGITUDINAL_TERMS_INVALID";

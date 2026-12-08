@@ -64,6 +64,7 @@ public sealed class DesktopEditorViewModel : ObservableEditorObject, ICustomPlat
     private bool _showGrid = true;
     private bool _showCentroidAndDims = true;
     private bool _showRestraints = true;
+    private bool _showStressPreview;
     private int _fitRequestToken;
     private int? _selectedNodeId;
     private int? _selectedStripId;
@@ -88,7 +89,10 @@ public sealed class DesktopEditorViewModel : ObservableEditorObject, ICustomPlat
         double IzzMm4,
         bool HasStress,
         double MinStressMpa,
-        double MaxStressMpa);
+        double MaxStressMpa,
+        bool HasFixedStress = false,
+        double FixedMinStressMpa = 0,
+        double FixedMaxStressMpa = 0);
 
     public DesktopEditorViewModel(
         MaterialEditorViewModel materialEditor,
@@ -318,6 +322,18 @@ public sealed class DesktopEditorViewModel : ObservableEditorObject, ICustomPlat
         set => SetProperty(ref _showRestraints, value);
     }
 
+    public bool ShowStressPreview
+    {
+        get => _showStressPreview;
+        set => SetProperty(ref _showStressPreview, value);
+    }
+
+    public ReferenceStressResult? ActivePreviewVariableStress =>
+        Loading.IsK2LoadCaseMode ? Loading.CurrentLoadingPreview?.VariableStress : null;
+
+    public ReferenceStressResult? ActivePreviewFixedStress =>
+        Loading.IsK2LoadCaseMode ? Loading.CurrentLoadingPreview?.FixedStress : null;
+
     public int FitRequestToken
     {
         get => _fitRequestToken;
@@ -380,6 +396,14 @@ public sealed class DesktopEditorViewModel : ObservableEditorObject, ICustomPlat
                 EditorKeys.K1LivePreviewStressFormat,
                 p.MinStressMpa.ToString("F3", CultureInfo.InvariantCulture),
                 p.MaxStressMpa.ToString("F3", CultureInfo.InvariantCulture));
+            if (p.HasFixedStress)
+            {
+                string fixedRange = Math.Abs(p.FixedMaxStressMpa - p.FixedMinStressMpa) <= 1e-6 * Math.Max(1.0, Math.Abs(p.FixedMaxStressMpa))
+                    ? string.Create(CultureInfo.InvariantCulture, $"σ_fixed = {p.FixedMaxStressMpa:+0.###;-0.###;0} MPa")
+                    : string.Create(CultureInfo.InvariantCulture, $"σ_fixed = {p.FixedMinStressMpa:F3} … {p.FixedMaxStressMpa:F3} MPa");
+                return propsLine + " | " + fixedRange + " | " + stressLine;
+            }
+
             return propsLine + " | " + stressLine;
         }
     }
@@ -628,6 +652,14 @@ public sealed class DesktopEditorViewModel : ObservableEditorObject, ICustomPlat
         RequestCanvasFit();
     }
 
+    public K2LoadingDraftState? CaptureK2LoadingDraft() => Loading.CaptureK2LoadingDraft();
+
+    public void RestoreK2LoadingDraft(K2LoadingDraftState? draft)
+    {
+        Loading.RestoreK2LoadingDraft(draft);
+        EvaluateAll(null);
+    }
+
     public void CopyCurrentPresetToCustom()
     {
         if (Section.BuiltMesh is not { } mesh)
@@ -746,6 +778,20 @@ public sealed class DesktopEditorViewModel : ObservableEditorObject, ICustomPlat
             return new SectionPreviewData(false, 0, 0, 0, 0, 0, false, 0, 0);
         }
 
+        if (Loading.IsK2LoadCaseMode && Loading.CurrentLoadingPreview is { VariableStress.NodalStresses.Count: > 0 } preview)
+        {
+            double varMin = preview.VariableStress.NodalStresses.Min(n => n.LongitudinalStressMpa);
+            double varMax = preview.VariableStress.NodalStresses.Max(n => n.LongitudinalStressMpa);
+            if (preview.FixedStress is { NodalStresses.Count: > 0 } fixedStress)
+            {
+                double fixMin = fixedStress.NodalStresses.Min(n => n.LongitudinalStressMpa);
+                double fixMax = fixedStress.NodalStresses.Max(n => n.LongitudinalStressMpa);
+                return new SectionPreviewData(true, p.AreaMm2, p.CentroidXMm, p.CentroidZMm, p.IxxMm4, p.IzzMm4, true, varMin, varMax, true, fixMin, fixMax);
+            }
+
+            return new SectionPreviewData(true, p.AreaMm2, p.CentroidXMm, p.CentroidZMm, p.IxxMm4, p.IzzMm4, true, varMin, varMax);
+        }
+
         OperationResult<ReferenceStressResult> stress = _modelingPort.BuildReferenceStress(input.Mesh, input.Loading, p);
         if (!stress.IsSuccess || stress.Value is not { } result)
         {
@@ -779,10 +825,19 @@ public sealed class DesktopEditorViewModel : ObservableEditorObject, ICustomPlat
             return summary + "\n" + _labels.Text(EditorKeys.PreviewStressUnavailable);
         }
 
-        return summary + "\n" + _labels.Format(
+        string variableLine = _labels.Format(
             EditorKeys.PreviewStressSummary,
             data.MinStressMpa.ToString("G7", CultureInfo.InvariantCulture),
             data.MaxStressMpa.ToString("G7", CultureInfo.InvariantCulture));
+        if (data.HasFixedStress)
+        {
+            string fixedLine = string.Create(
+                CultureInfo.InvariantCulture,
+                $"Fixed σ (+comp): {data.FixedMinStressMpa:G7} … {data.FixedMaxStressMpa:G7} MPa");
+            return summary + "\n" + fixedLine + "\n" + variableLine;
+        }
+
+        return summary + "\n" + variableLine;
     }
 
     private void FreezeCurrentInput() => _ = ValidateAndFreeze();
@@ -897,6 +952,16 @@ public sealed class DesktopEditorViewModel : ObservableEditorObject, ICustomPlat
         SectionMesh? activeMesh = ActiveBuiltMesh;
         SectionMeshTopologyReport? activeReport = ActiveTopologyReport;
 
+        double? fixedAxialForceN = Loading.EffectiveFixedAxialForceN;
+        if (fixedAxialForceN is not null && AnalysisMode.SelectedAnalysisType != AnalysisType.SignatureCurve)
+        {
+            allDiagnostics.Add(Diagnostic.Create(
+                EditorDiagnosticCodes.K2FixedAxialRequiresSignatureCurve,
+                DiagnosticSeverity.Error,
+                AnalysisStage.InputValidation,
+                "Fixed axial force loading path is only supported in Signature Curve (half-wavelength sweep) mode."));
+        }
+
         FrozenEditorInputSnapshot? frozenSnapshot = null;
         if (!allDiagnostics.Any(d => d.Severity == DiagnosticSeverity.Error) &&
             Material.ValidatedMaterial is { } material &&
@@ -925,7 +990,8 @@ public sealed class DesktopEditorViewModel : ObservableEditorObject, ICustomPlat
                         ? AnalysisMode.ValidatedMemberAnalysis
                         : null,
                     precision: precision,
-                    source: trimmedSource);
+                    source: trimmedSource,
+                    fixedAxialForceN: fixedAxialForceN);
 
                 AnalysisInput analysisInput = AnalysisMode.SelectedAnalysisType == AnalysisType.SignatureCurve
                     ? AnalysisInput.CreateSignatureSweep(
@@ -937,7 +1003,8 @@ public sealed class DesktopEditorViewModel : ObservableEditorObject, ICustomPlat
                         signatureSweep: AnalysisMode.ValidatedSignatureSweep!,
                         precision: precision,
                         source: trimmedSource,
-                        inputHash: inputHash)
+                        inputHash: inputHash,
+                        fixedAxialForceN: fixedAxialForceN)
                     : AnalysisInput.CreateMemberAnalysis(
                         caseId: trimmedCaseId,
                         caseOrigin: _caseOrigin,
@@ -1034,6 +1101,8 @@ public sealed class DesktopEditorViewModel : ObservableEditorObject, ICustomPlat
         RaiseActiveCanvasDraftChanged();
         OnPropertyChanged(nameof(LiveCentroidXMm));
         OnPropertyChanged(nameof(LiveCentroidZMm));
+        OnPropertyChanged(nameof(ActivePreviewVariableStress));
+        OnPropertyChanged(nameof(ActivePreviewFixedStress));
         OnPropertyChanged(nameof(LivePropertiesSummary));
         OnPropertyChanged(nameof(LiveTopologySummary));
         OnPropertyChanged(nameof(HasNoDiagnostics));

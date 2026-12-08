@@ -65,6 +65,15 @@ public sealed class SectionCanvasControl : Control
     public static readonly StyledProperty<int> FitRequestTokenProperty =
         AvaloniaProperty.Register<SectionCanvasControl, int>(nameof(FitRequestToken));
 
+    public static readonly StyledProperty<bool> ShowStressPreviewProperty =
+        AvaloniaProperty.Register<SectionCanvasControl, bool>(nameof(ShowStressPreview));
+
+    public static readonly StyledProperty<ReferenceStressResult?> PreviewVariableStressProperty =
+        AvaloniaProperty.Register<SectionCanvasControl, ReferenceStressResult?>(nameof(PreviewVariableStress));
+
+    public static readonly StyledProperty<ReferenceStressResult?> PreviewFixedStressProperty =
+        AvaloniaProperty.Register<SectionCanvasControl, ReferenceStressResult?>(nameof(PreviewFixedStress));
+
     private static readonly IBrush CanvasBackground = new SolidColorBrush(Color.Parse("#0E1520"));
     private static readonly IPen MinorGridPen = new Pen(new SolidColorBrush(Color.Parse("#172233")), 1.0);
     private static readonly IPen MajorGridPen = new Pen(new SolidColorBrush(Color.Parse("#23334B")), 1.0);
@@ -119,7 +128,10 @@ public sealed class SectionCanvasControl : Control
             CentroidXMmProperty,
             CentroidZMmProperty,
             SnapStepMmProperty,
-            FitRequestTokenProperty);
+            FitRequestTokenProperty,
+            ShowStressPreviewProperty,
+            PreviewVariableStressProperty,
+            PreviewFixedStressProperty);
     }
 
     public SectionCanvasControl()
@@ -237,6 +249,24 @@ public sealed class SectionCanvasControl : Control
     {
         get => GetValue(FitRequestTokenProperty);
         set => SetValue(FitRequestTokenProperty, value);
+    }
+
+    public bool ShowStressPreview
+    {
+        get => GetValue(ShowStressPreviewProperty);
+        set => SetValue(ShowStressPreviewProperty, value);
+    }
+
+    public ReferenceStressResult? PreviewVariableStress
+    {
+        get => GetValue(PreviewVariableStressProperty);
+        set => SetValue(PreviewVariableStressProperty, value);
+    }
+
+    public ReferenceStressResult? PreviewFixedStress
+    {
+        get => GetValue(PreviewFixedStressProperty);
+        set => SetValue(PreviewFixedStressProperty, value);
     }
 
     public void FitToView()
@@ -412,6 +442,12 @@ public sealed class SectionCanvasControl : Control
             {
                 DrawCentroidMarker(context, WorldToScreen(gx, gz, scale, centerX, centerZ), gx, gz);
             }
+        }
+
+        // 3b. Optional K2-R3 Nodal Reference Stress Preview Overlay (+compression warm, -tension cool)
+        if (ShowStressPreview && PreviewVariableStress is { NodalStresses.Count: > 0 } varStress)
+        {
+            DrawStressPreviewOverlay(context, nodeMap, varStress, PreviewFixedStress);
         }
 
         // 4. Strip ID labels
@@ -1127,6 +1163,73 @@ public sealed class SectionCanvasControl : Control
     {
         double normalized = Math.Abs(value) < 1e-9 ? 0.0 : value;
         return normalized.ToString("G5", CultureInfo.InvariantCulture);
+    }
+
+    private static void DrawStressPreviewOverlay(
+        DrawingContext context,
+        Dictionary<int, (SectionCanvasDraftNode Node, Point Screen)> nodeMap,
+        ReferenceStressResult variableStress,
+        ReferenceStressResult? fixedStress)
+    {
+        double maxAbsVar = 0.0;
+        foreach (NodalStressEntry e in variableStress.NodalStresses)
+        {
+            if (double.IsFinite(e.LongitudinalStressMpa))
+            {
+                maxAbsVar = Math.Max(maxAbsVar, Math.Abs(e.LongitudinalStressMpa));
+            }
+        }
+
+        if (maxAbsVar <= 1e-12)
+        {
+            maxAbsVar = 1.0;
+        }
+
+        Dictionary<int, double>? fixedByNode = null;
+        if (fixedStress is { NodalStresses.Count: > 0 })
+        {
+            fixedByNode = new Dictionary<int, double>(fixedStress.NodalStresses.Count);
+            foreach (NodalStressEntry e in fixedStress.NodalStresses)
+            {
+                fixedByNode[e.NodeId] = e.LongitudinalStressMpa;
+            }
+        }
+
+        int stride = Math.Max(1, variableStress.NodalStresses.Count / 16);
+        int idx = 0;
+        foreach (NodalStressEntry e in variableStress.NodalStresses)
+        {
+            if (!nodeMap.TryGetValue(e.NodeId, out var entry) || !double.IsFinite(e.LongitudinalStressMpa))
+            {
+                idx++;
+                continue;
+            }
+
+            double sigma = e.LongitudinalStressMpa;
+            double frac = Math.Clamp(Math.Abs(sigma) / maxAbsVar, 0.15, 1.0);
+            Color fillColor = sigma > 1e-9
+                ? Color.FromArgb((byte)(120 + (120 * frac)), 239, 68, 68)   // warm red = +compression
+                : sigma < -1e-9
+                    ? Color.FromArgb((byte)(120 + (120 * frac)), 56, 189, 248) // cool cyan = -tension
+                    : Color.FromArgb(140, 148, 163, 184);
+
+            double radius = 4.0 + (6.0 * frac);
+            context.DrawEllipse(new SolidColorBrush(fillColor), new Pen(Brushes.White, 0.8), entry.Screen, radius, radius);
+
+            bool isExtreme = Math.Abs(Math.Abs(sigma) - maxAbsVar) <= 1e-6 * maxAbsVar;
+            if (isExtreme || idx % stride == 0)
+            {
+                string text = fixedByNode is not null && fixedByNode.TryGetValue(e.NodeId, out double sf)
+                    ? string.Create(CultureInfo.InvariantCulture, $"σf={sf:+0.##;-0.##;0}, σv={sigma:+0.##;-0.##;0}")
+                    : string.Create(CultureInfo.InvariantCulture, $"{sigma:+0.##;-0.##;0} MPa");
+                FormattedText ft = CreateText(text, 9.5, Brushes.White, MonoTypeface);
+                var box = new Rect(entry.Screen.X + 8, entry.Screen.Y - ft.Height - 4, ft.Width + 6, ft.Height + 2);
+                context.FillRectangle(new SolidColorBrush(Color.FromArgb(200, 15, 23, 42)), box, 2);
+                context.DrawText(ft, new Point(box.X + 3, box.Y + 1));
+            }
+
+            idx++;
+        }
     }
 
     private static FormattedText CreateText(string text, double size, IBrush brush, Typeface typeface)
