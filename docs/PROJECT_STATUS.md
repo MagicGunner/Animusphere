@@ -22,6 +22,8 @@ K2-R3.1 已通过当前 Windows x64 主机的限定内部试用验收。源码 `
 
 P3 已正式接受 K2-R3.1 Windows x64 限定内部试用版。发布源码、最终集成基线、354 个交付文件和 304 份证据见[正式接受记录](reviews/k2-r3.1/ACCEPTANCE.md)。用户已开始人工试用，逐项结果待补录。
 
+P3 已签发 [K2-R3.2 长波专项](agents/K2-R3.2.md)。共用接口提交 `d887c1cdaa2caba27f63f2b7e5311bdd489e15e4` 通过 347/347 Release 回归并固定 Core/UI 本地分支。K2-R3.3 须待 R3.2 独立验收和集成基线固定后签发。
+
 ## B 最终交付验收记录 · 生产准入待离线实证
 
 Windows x64 B 候选源码 `c10f2d15862a145c0f694b69ea7c788f6c4ab6ff` 和交接 `eaac2ac0b20640b577f1b6b241d65942c9dfca5c` 已分别以 `p3-b-win64-review-source`、`p3-b-win64-review-handoff` 冻结。交付包的 339 个文件逐项通过 SHA-256 验证，清单摘要为 `61bd2c08d93a7449d4049689b00517983e609f91f7131c4158b4c5dcd117f0eb`。
