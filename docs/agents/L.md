@@ -8,6 +8,8 @@
 - 只允许修改 src/Animusphere.Cufsm/Classification、tests/Animusphere.Cufsm.Tests/L、docs/tasks/L。其他路径只读。
 - 验收要求为分类贡献、约束解和残差分开，ST170 分类未验证时返回“未分类”及原因。缺少依赖或平台的部分必须报告受阻。
 
+[K2-R3.3 开口 C 型先导](K2-R3.3.md)记录参考审计、分解对照和人工辅助分类的待签发范围。
+
 ## 新会话执行指令
 
 ```text
