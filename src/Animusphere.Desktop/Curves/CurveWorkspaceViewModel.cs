@@ -667,7 +667,9 @@ public sealed class CurveWorkspaceViewModel : INotifyPropertyChanged, IDisposabl
 
     public bool CanSelect => _build.IsReady;
 
-    public bool CanExport => _build.IsReady;
+    public bool CanExport => _build.IsReady ||
+        (_build.Availability == CurveAvailability.NoPlottableSamples &&
+         _build.Dataset?.Scan?.LongWavelength is not null);
 
     public string SelectionText
     {
@@ -700,9 +702,9 @@ public sealed class CurveWorkspaceViewModel : INotifyPropertyChanged, IDisposabl
         NotifyAll();
     }
 
-    public string? BuildCsv() => _build.Dataset is { } d && _build.IsReady ? CurveExporter.ToCsv(d) : null;
+    public string? BuildCsv() => _build.Dataset is { } d && CanExport ? CurveExporter.ToCsv(d) : null;
 
-    public string? BuildJson() => _build.Dataset is { } d && _build.IsReady ? CurveExporter.ToJson(d) : null;
+    public string? BuildJson() => _build.Dataset is { } d && CanExport ? CurveExporter.ToJson(d) : null;
 
     public void ResetView()
     {

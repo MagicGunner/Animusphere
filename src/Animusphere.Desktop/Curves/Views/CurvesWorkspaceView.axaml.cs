@@ -57,7 +57,7 @@ public partial class CurvesWorkspaceView : UserControl
 
     public bool ExportPngTo(string path)
     {
-        if (ViewModel is not { CanExport: true } vm)
+        if (ViewModel is not { IsReady: true } vm)
         {
             ViewModel?.ReportExportUnavailable();
             return false;
@@ -109,7 +109,7 @@ public partial class CurvesWorkspaceView : UserControl
             return;
         }
 
-        if (!vm.CanExport)
+        if (kind == ExportKind.Png ? !vm.IsReady : !vm.CanExport)
         {
             vm.ReportExportUnavailable();
             return;
