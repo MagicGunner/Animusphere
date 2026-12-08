@@ -453,7 +453,7 @@ public static class EditorCatalog
         (EditorKeys.K1TabBoundaryCase, "边界与算例", "Boundary"),
         (EditorKeys.K1TabNodes, "节点列表", "Nodes"),
         (EditorKeys.K1TabStrips, "板件列表", "Strips"),
-        (EditorKeys.K1TabQualityDiag, "质量与诊断", "Diagnostics"),
+        (EditorKeys.K1TabQualityDiag, "拓扑与诊断", "Topology and Diagnostics"),
 
         (EditorKeys.K1ToolSelect, "选择/拖动", "Select / Drag"),
         (EditorKeys.K1ToolAddNode, "绘制节点", "Add Node"),

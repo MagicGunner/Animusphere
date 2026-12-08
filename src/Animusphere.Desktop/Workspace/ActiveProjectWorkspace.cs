@@ -1330,7 +1330,7 @@ public sealed class ActiveProjectWorkspace : IActiveProjectWorkspace
             EditVersion: _editVersion,
             OperationGeneration: _operationGeneration,
             CurrentInputHash: _editor.ValidationSummary.FrozenSnapshot?.CanonicalInputHash,
-            CurrentMeshHash: _editor.Section.BuiltMesh?.ContentHash,
+            CurrentMeshHash: _editor.ActiveBuiltMesh?.ContentHash,
             IsInputValid: _editor.IsInputValid,
             ActiveResult: _activeResult,
             ActiveSelection: _activeSelection,

@@ -102,6 +102,7 @@ internal static class K1CoreCheck
             editor.Material.YoungsModulusText = "205000";
             Require(editor.ActiveBuiltMesh is { SourceKind: SectionGeometrySourceKind.CustomPlateLayout } mesh &&
                 mesh.Strips.Count == coarseCount + 2 && mesh.Strips.Any(p => p.ThicknessMm == 3.25) &&
+                workspace.CurrentSnapshot.CurrentMeshHash == mesh.ContentHash &&
                 editor.ActiveTopologyReport is { HasErrors: false } && workspace.IsDirty,
                 "custom plate input, subdivision and topology use Core and dirty the project");
             var captured = editor.CaptureCustomPlateDraft();
@@ -116,7 +117,8 @@ internal static class K1CoreCheck
                 "close and reopen editable plates, subdivision and material with identical input");
 
             editor.CustomSection.Strips[0].ThicknessMmText = "-";
-            Require(editor.ActiveBuiltMesh is null && editor.ValidationSummary.ErrorCount > 0 && workspace.IsDirty,
+            Require(editor.ActiveBuiltMesh is null && workspace.CurrentSnapshot.CurrentMeshHash is null &&
+                editor.ValidationSummary.ErrorCount > 0 && workspace.IsDirty,
                 "invalid edit removes Core preview and reports a diagnostic");
             Require(!(await workspace.SaveProjectAsync(project, overwriteExisting: false)).IsSuccess && workspace.IsDirty,
                 "failed save preserves the current edited workspace");
