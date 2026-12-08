@@ -64,8 +64,12 @@ internal static class SignatureScanPlanner
     {
         if (result.SignatureScan is not { } trace)
             return initial is null || result.Points.Select(p => p.LengthMm).SequenceEqual(initial);
+        bool qualification = K2R32ProductCases.IsQualification(result);
+        int maximum = qualification ? K2R32ProductCases.MaximumHalfWavelengthMm : MaximumHalfWavelengthMm;
         if (trace.Passes.Count is < 1 or > MaximumPoints || trace.Passes.Any(p => p.HalfWavelengthsMm.Count is < 1 or > MaximumInitialPoints) ||
-            !CheckInitialLengths(trace.Passes[0].HalfWavelengthsMm))
+            !CheckInitialLengths(trace.Passes[0].HalfWavelengthsMm, maximum) ||
+            (qualification && (trace.LongWavelength is null ||
+                !K2R32ProductCases.Matches(result.CaseId, trace.Passes[0].HalfWavelengthsMm))))
             return false;
 
         var expected = trace.Passes.SelectMany(p => p.HalfWavelengthsMm).Order().ToArray();
@@ -75,7 +79,7 @@ internal static class SignatureScanPlanner
             expected.Length == result.Points.Count &&
             expected[0] >= trace.Passes[0].HalfWavelengthsMm[0] &&
             expected[^1] <= trace.Passes[0].HalfWavelengthsMm[^1] &&
-            trace.Regions.Count <= MaximumRegions &&
+            LongWavelengthTraceValidation.Matches(result, trace) && trace.Regions.Count <= MaximumRegions &&
             trace.Regions.All(r => Enum.IsDefined(r.State) && r.LowerMm < r.SampleMm && r.SampleMm < r.UpperMm &&
                 expected.Contains(r.LowerMm) && expected.Contains(r.SampleMm) && expected.Contains(r.UpperMm));
     }

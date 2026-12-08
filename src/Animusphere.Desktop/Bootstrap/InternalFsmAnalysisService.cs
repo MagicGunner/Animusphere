@@ -84,7 +84,7 @@ internal sealed class InternalFsmAnalysisService(WindowsG3Backend backend) : IIn
         try
         {
             token.ThrowIfCancellationRequested();
-            var admission = EvaluateAdmission(input, qualification is null ? SignatureScanPlanner.MaximumHalfWavelengthMm : 40000);
+            var admission = EvaluateAdmission(input, qualification is null ? SignatureScanPlanner.MaximumHalfWavelengthMm : K2R32ProductCases.MaximumHalfWavelengthMm);
             if (!admission.IsAllowed) return Response(ExecutionStatus.Failed, null, admission.Diagnostics);
             var initial = input.SignatureSweep!.HalfWavelengthsMm;
             if (previous is not null && (previous.Manifest.InputHash != input.InputHash ||
@@ -138,12 +138,12 @@ internal sealed class InternalFsmAnalysisService(WindowsG3Backend backend) : IIn
 
             string version = typeof(GlobalMatrixAssembler).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion;
             string runId = adaptive ? "g3r-sweep-" + Guid.NewGuid().ToString("N") : solver.LastEnvelope!.RunId;
-            if (trace is not null && qualification is not null)
+            if (trace is not null)
                 trace = trace with { LongWavelength = K2R32Tracking.Analyze(input.Mesh, points.Values.ToArray(), trace, runId, token) };
             var manifest = new RunManifest(input.SchemaVersion, input.InputHash!, input.Mesh.ContentHash!, version.Split('+')[0],
                 version.Split('+').Last(), ContractMetadata.PinnedUpstreamCommit, GlobalMatrixAssembler.MethodVersion,
                 input.Precision.ToleranceVersion, RuntimeInformation.OSDescription, RuntimeInformation.ProcessArchitecture.ToString(),
-                solver.BackendName, solver.BackendVersion, 1, runId, Scope);
+                solver.BackendName, solver.BackendVersion, 1, runId, qualification is null ? Scope : K2R32ProductCases.Scope);
             var result = new AnalysisResult(input.CaseId, input.CaseOrigin, input.AnalysisType, ExecutionStatus.Completed,
                 ConvergenceStatus.NotEvaluated, VerificationStatus.NotRun, VerificationStatus.NotRun, manifest, reference,
                 Array.AsReadOnly(points.Values.ToArray()), []) { FixedStress = fixedStress, SignatureScan = trace };

@@ -97,6 +97,11 @@ public static class InternalFsmPublication
                     })
                 })
             };
+            // Qualification scope affects the permitted interval and is therefore part of its identity.
+            if (result.SignatureScan is { } qualifiedScan && K2R32ProductCases.IsQualification(result))
+                return Convert.ToHexStringLower(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(
+                    new { result = scopedIdentity, scan = qualifiedScan, scope = result.Manifest.ApplicableScope })));
+
             byte[] identityBytes = result.SignatureScan is { } scan
                 ? JsonSerializer.SerializeToUtf8Bytes(new { result = scopedIdentity, scan })
                 : JsonSerializer.SerializeToUtf8Bytes(scopedIdentity);
