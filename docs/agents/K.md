@@ -1,22 +1,73 @@
-# K · P2 算法任务书
+# K · 普通 FSM 第一阶段任务书
 
-Antigravity / Gemini Pro · High。基点 B-K，等待 D/E/F、J、双轴、N2、B 与总控的后端生产准入及接线。遵守[统一分配](../NEXT_TASKS.md)、[桌面决策](../adr/ADR-0008-dual-track.md)与[数值门槛](../research/p2-route.md)。
+## 授权范围
 
-## 沿用的分项要求
+K1、K2 可在独立工作树及内部验证程序中开发和测试。B 的干净断网 Windows x64 客户机验证排期 Deferred，执行状态 NotRun，VCRUNTIME140.dll 的干净环境验证待补。现有 Windows 主机独立交付验收通过。B 完整准入和 B-K 尚未签署，普通 FSM 与公开主轴生产入口保持锁定。G3-R 冻结标签 `g3-r-win-x64-frozen` 对应 `f7eba00746c79c2f1c43b12ab38ad7c6cc3d27ea`。通过既有求解器公共契约调用冻结实现，不变更原型、基准、ABI 或历史证据。[当前状态](../PROJECT_STATUS.md) · [验收标准](../06-validation.md)
 
-- 输入 D、E、F、已验收的 J、G3 后端准入与 N2 独立复核。依据[架构](../02-architecture.md)、[移植](../03-port.md)、[三维](../04-visualization.md)、[契约](../05-contracts.md)、[验收](../06-validation.md)与[风险](../08-risks.md)。
-- 验收要求为P1 官方例、三端部、重构和取消测试通过，缺根不静默。缺少依赖或平台的部分必须报告受阻。
+第一阶段交付与 CUFSM 相当的普通 FSM 核心功能。覆盖常见开口、闭口和自定义薄壁截面，截面几何、板件网格、材料、厚度、边界，弹性刚度及几何刚度组装、广义特征值求解和半波长曲线。交付局部、畸变、整体屈曲模态的验证和展示、三维可视化、CSV/Excel 导出及工程保存、重开和结果管理。仅在模态识别有独立证据时输出局部、畸变或整体标签，证据不足的模态保留原特征向量并显示未分类。规范抗弯承载力、DSM、光伏支架专项设计和高级 cFSM 属后续范围。
 
-## Alpha 3 首包接线交付
+## K1 · 截面建模与板件网格
 
-K 按 B-K 签署范围提供桌面所需的真实普通 FSM 编排、进度和状态、结构化失败，以及可追溯的特征值、长度、曲线点、对应振型及结果来源。优先验证官方基准覆盖的开口轴压，并支持已签域内由编辑器生成的网格和输入。桌面自定义编辑、保存重开、曲线与三维联动及打包由相应模块和总控实施。遵守现有白名单和计算锁，交付拟接线契约及回归证据，由总控在另签的产品 SHA 上完成[端到端桌面验收](ALPHA3-DELIVERY.md)。
+|任务|执行方|工作树与分支|开工基线|
+|---|---|---|---|
+|K1 核心与集成|Codex Sol High|`C:/Users/MissBlue/.codex/worktrees/animusphere-k1-core/Animusphere`，`codex/k1-core`|`p3-k1-development-base` = `eaac2ac0b20640b577f1b6b241d65942c9dfca5c`|
+|K1 桌面 UI|Antigravity Gemini Neon High|`C:/Users/MissBlue/.codex/worktrees/animusphere-k1-ui/Animusphere`，`codex/k1-ui`|同一固定基线|
 
-## 可复制执行指令
+- **核心与集成**复用 `SectionDefinition`、`CustomSectionDefinition`、`SectionMesh`、D 的几何生成与验证，负责常见开口与闭口模板及自定义板件的稳定建模，验证材料、厚度、连通性、端部录入和网格诊断。确认节点和条带身份、单位、规范化输入摘要，以及保存重开后的网格与结果失效。遇到共享契约缺口，由 Codex 负责兼容扩展和版本记录。先公布接口、样例、拒绝语义和完整提交，再同步 UI。核心验收通过后，Codex 串行审查 UI 提交并集成到核心树。
+- **桌面 UI**复用现有编辑器和网格预览，通过已存在的契约编辑截面、板件和材料，呈现开口、闭口、自定义网格及验证错误。保持静态几何预览和普通 FSM 入口锁。K1 中的曲线与三维原有参考浏览继续可用。UI 遇公共契约、存储或组合根缺口时提交需求，由核心与集成人统一处理。UI 进展可与核心并行，共享接口变更待固定提交再接线。
+- **核心白名单**为 `src/Animusphere.Cufsm/Geometry/`、`src/Animusphere.Cufsm/Contracts/` 的兼容扩展、`src/Animusphere.Desktop/Bootstrap/`、`Workspace/`、`Storage/` 的必要接线，以及 `tests/Animusphere.Cufsm.Tests/K1Core/`、`docs/tasks/K/K1Core/` 和 K1 专项发布脚本。集成人独占共享接线。共享构建或包锁确需变更，走仓库既有 B 负责人审查。
+- **UI 白名单**为 `src/Animusphere.Desktop/Editor/`、`tests/Animusphere.Cufsm.Tests/K1Ui/`、`docs/tasks/K/K1Ui/`。UI 的第三维视图和曲线代码属 K2 UI。两项各自提交，不在对方工作树编辑。未列路径只读。
 
-```text
-只执行 Animusphere K。打开 D:/00-Code/Animusphere-k，分支 codex/k。等待 D/E/F、J、双轴、N2、B 与总控的后端生产准入及接线。只使用总控为 B-K 书面签发的完整集成 SHA，缺项即停止。
-核对 git worktree list、分支、起点及 git status。目录缺失、依赖不全、基点不符或有他人改动即停。先读 AGENTS.md、docs/PROJECT_STATUS.md、docs/NEXT_TASKS.md、docs/agents/K.md 及所引规则。
-实现普通 FSM 编排、两种长度语义、三端部、多项、自由到全空间振型、基础扫描、取消和结果来源。仅对准入输入输出真实曲线/模态。复核 S-S 多项并集及已准入的官方算例。ST170 代表工况、27 组先导及后续 969 组按各自签署阶段执行。未分类禁止规范输入。
-先验单工况，再验扫描与三维还原。缺完整认证、超预算或取消不得发布结果。未获独立端到端签署时保持桌面锁，继续交付参考浏览。
-仅改 src/Animusphere.Cufsm/Analysis/、tests/Animusphere.Cufsm.Tests/K/、docs/tasks/K/。其他目录、生产项目文件、包锁、CI、冻结数据、上游及其他工作树只读。保留失败，不降低验收标准，不提前解锁。锁定还原、Release 构建、测试，交付可复核证据。界面任务实跑并截图，未接线的部分标 NotRun。记录文件、完整基点/提交、命令与退出码、平台、差异和阻塞。仅本地提交，不合并、不推送、不启动后续任务。
-```
+K1 必须从打包 EXE 实际操作开口预设、闭口预设、自定义输入、板件网格可视化、坏输入拒绝、修改材料或厚度后的网格更新及工程重开。交付 Windows x64 EXE、完整运行目录、启动说明、构建和测试命令及退出码、实际运行截图、文件 SHA-256 与验收报告。报告注明 K1 验收范围和实测平台。
+
+## K2-R1 · Windows x64 首轮内部验证
+
+### 范围和验收目标
+
+- K1 已交付基线为 `273dc711be79668d5885cab5e45880b36ec0bd1d`。2026-12-08 用户反馈记录为“Windows 本机编辑流程试用无明显阻碍”。保留 K1 包和独立验收证据。
+- 输入域限开口尖角卷边 C 型、单一各向同性材料（E = 210000 MPa，ν = 0.30，G = E / [2(1+ν)]）、S–S、\(m=1\)、全部节点 U/V/W/R 自由、形心均匀轴压、零弯矩。试用随 K1 编辑器输入生成的网格运行。首轮只拟核准下列两种厚度及列明的半波长；其余工况保留编辑能力并提示 NotSupported。
+- 独立算例源：锁定 CUFSM `ab449cef8d05bb489df591d2e5b4e74571a793f5` 的 `examples/fcFSM_examples/C_120X80X15X1/modelData.m`，中线尺寸 120×80×15 mm，t=1.00 mm，17 节点/16 条带，均匀 1 MPa，S–S、m=1。保留 Task FC A1 独立历史结果，只作交叉检查；用锁定 MATLAB/CUFSM 的普通 FSM 重新导出原输入、全精度 K/Kg、根与向量。`official_batchcufsm5` 冻结输入应力有梯度，不充当均匀轴压基准。
+- Windows 编辑器验收基准使用同中线几何的 `LippedChannel` 尖角预设，外尺寸 H/B/D=121/81/15.5 mm，t=1.00 mm，各直板 3 等分，圆角 0。厚度变体保持外尺寸及细分设置，t=1.25 mm。两者分别用上游独立 MATLAB CUFSM 生成与编辑器完全相同的坐标、条带方向、材料、约束和荷载的基准，按 K1 的明确外尺寸规则独立构造中线 `H-t`、`B-t`、`D-t/2`，以 `x,z` 几何比对节点而不是使用 C# 结果作期望值。上游原 17 节点网格单列验证，禁止比较不同网格的根来判定 0.1%。
+- 默认扫描 a=60、100、300、600、1200、3000、6000 mm。首轮三组输入均对照七点，最低有限正根与独立普通 FSM 的相对差 ≤0.1%，原约化矩阵对的左右残差各 ≤1e-8，沿用既有更严分项判据及统一尺度。孤立模态映射至同一坐标和自由度后 MAC ≥0.999。边界簇完整同维且最大主角 ≤1e-6 rad，不逐列强配。分别记录物理对标和数值认证。保存 MATLAB/CUFSM 版本、原输入、矩阵 SHA、每根残差和命令退出码，原冻结基准保持只读。
+- 从最终 Windows x64 内部包触发真实计算并复核选点、三维同源、进度、取消、失败、域外输入与过期结果。至少实测修改厚度后重算。闭口、自定义、弯曲、组合荷载、广义端部、弹簧、自动分类、设计规范及公开生产入口留待相应签署。Linux x64、macOS ARM64、干净客户机保持 NotRun，当前包属内部验证，B/B-K 准入状态沿用现状。
+
+### 公共契约与接线
+
+|层|沿用类型与行为|
+|---|---|
+|冻结输入|编辑器 `ValidateAndFreeze` 所给 `AnalysisInput` 与 canonical input hash，`SectionMesh.ContentHash` 为网格身份。`SignatureSweepSpecification` 固定 S–S、[1]、`HalfWavelength`；`a` 以 mm 表示一个半波，y 从 0 到 a。模型单位 N、mm、MPa，截面坐标 x/z，构件轴 y；从 −y 向 +y 看，+x 向右、+z 向上。|
+|组装与约束|`SectionMesh.Nodes` 顺序及其稳定外部 ID 为索引，`Strips` 保持起点→终点方向、厚度与材料，按 ID 查找节点，不用 ID 当数组下标。每项 DofMap 块 `(U0,V0,…) (W0,R0,…)`，U/V/W 对应 x/y/z，R 是局部 Hermite 法向斜率。S–S 由纵向基函数施加，不映射成整条节点线固定。`DofReductionMap` 从节点自由标识约化，`ExpandReducedVector` 对固定分量补零；首轮节点约化为恒等映射。|
+|荷载与特征对|`ReferenceStressBuilder` 以压正约定从形心 `Nref>0、Mx=Mz=0` 生成 σref=Nref/A。对照固定 σref=1 MPa，Nref 按该网格中线面积换算，不沿用上次面积。`GlobalMatrixAssembler` 生成 K/Kg 并约化。以 `GeneralizedEigenProblem` 的实际存储序传入原 Kff/Kgff，求解 `Kff φ=λ Kgff φ`。λ 是无量纲参考荷载因子，`Ncr=λ Nref`（N），`σcr=λ σref`（MPa），无抗力换算。|
+|内部服务边界|`IInternalFsmAnalysisService` 是独立的内部验证入口，沿用 `AnalysisAdmissionDecision`、`AnalysisProgressReport`、`AnalysisExecutionResponse` 及现有 `AnalysisResult`。常规 `IFsmAnalysisService` 与 Shell 生产锁继续生效。域外用诊断代码 `K2.NotSupported`，部署、权限或后端缺失用 `K2.Blocked`；取消用 `ExecutionStatus.Cancelled`，超时、失败、认证拒绝使用结构化原因及失败状态。失败或取消的响应无可绑定结果，不切换到参考数据。|
+|输出与联动|`AnalysisResult.Points` 保留输入长度的索引，`LengthAnalysisPointResult` 携带长度类型/值、端部、纵向项、诊断和根数；`BucklingMode` 携带模式序号、载荷因子、临界力、残差、簇 ID、`DofMap` 和完整向量。最小正根绘制曲线；簇需完整保存。响应标记 `ResultSourceKind.Autonomous`，发布仍以认证、项目 ID、编辑版本、操作代号和 canonical/hash 一致为前提。用 `WorkspaceAsyncToken`、`TryCommitAsyncResult`、`ModeSelectionKey`、`ModeShapeSampler` 处理并发、选点及重构；模态放大只改变显示。|
+
+|现状|结论|
+|---|---|
+|可复用|K1 冻结输入及摘要，`ReferenceStressBuilder`，`GlobalMatrixAssembler`，`LongitudinalExpansionSpec.ForHalfWavelength`，`DofMap`/`DofReductionMap`，`ModeShapeSampler`、曲线、三维和 Workspace 已实现。|
+|尚未接入|Windows G3 部署核验、`WindowsG3Backend.Open`、隔离 Worker、Resource Guard 与 `G3GeneralizedEigenSolverAdapter` 已在树内。产品 DI 仍只注册 `LockedFsmAnalysisService`。旧适配器未逐根填充簇 ID，以最大残差填充候选残差；K2-Core 必须在接线层结合冻结认证信封和原矩阵回代补足真实逐根和簇信息，并保留已有拒绝、预算、终止和恢复。|
+|本轮补齐|域校验、从当前输入组装并扫描、认证信封到真实结果的映射、内部服务装配、独立 MATLAB 对照、Autonomous 曲线/选点/模态及取消/失效。发布动作仍走 Workspace 版本检查。|
+
+### 签发及写入范围
+
+|执行方|专用工作树和分支|写入范围|
+|---|---|---|
+|新的 Codex K2-Core 开发会话|`D:/00-Code/Animusphere-Worktrees/Animusphere-k2-core` · `codex/k2-core`|`src/Animusphere.Cufsm/Analysis/`、`src/Animusphere.Desktop/Bootstrap/` 与 `Workspace/` 中本轮必要适配和内部入口实现、`tests/Animusphere.Cufsm.Tests/K2Core/`、`docs/tasks/K/K2Core/`。新增独立基准只进新专项证据目录，保留原基准和上游。|
+|Antigravity K2-UI|`D:/00-Code/Animusphere-Worktrees/Animusphere-k2-ui` · `codex/k2-ui`|`src/Animusphere.Desktop/Editor/`、`Curves/`、`Modes/`，`tests/Animusphere.Cufsm.Tests/K2Ui/`、`docs/tasks/K/K2Ui/`。公共接口、Workspace、Bootstrap、Shell 及生产锁由总控协调。|
+
+两树从同一 `codex/k2-contract` 提交开工，完整 SHA 按 P3 [NEXT_TASKS](../NEXT_TASKS.md) 登记。公共接口变更由总控统一发新 SHA。两个开发任务各自在其分支本地提交，交付命令、退出码和证据目录。总控接收后另做合入、Windows x64 回归及实机包。项目文件、包锁、CI、冻结 G3-R/ABI、历史证据和其他工作树保持保护，生产准入和安全锁按现有签署要求办理。
+
+## K1 可复制启动指令
+
+先阅读总控树 `D:/00-Code/Animusphere-integration-p3/docs/agents/K.md` 及 `docs/NEXT_TASKS.md`，再读任务树 AGENTS.md。以下核验分别从对应工作树执行。
+
+~~~powershell
+git worktree list
+git branch --show-current
+git status --short --branch
+git rev-parse HEAD 'p3-k1-development-base^{commit}'
+~~~
+
+- **发给 Codex Sol High。** 执行 K1 核心与集成。打开 `C:/Users/MissBlue/.codex/worktrees/animusphere-k1-core/Animusphere`。确认分支 `codex/k1-core`、干净状态及两个 SHA 均为 `eaac2ac0b20640b577f1b6b241d65942c9dfca5c`。按核心白名单实现几何和网格、公开稳定接口与用例，审查 UI 后集成并交付可运行 Windows x64 K1 包。只在任务分支本地提交。
+- **发给 Antigravity Gemini Neon High。** 执行 K1 桌面 UI。打开 `C:/Users/MissBlue/.codex/worktrees/animusphere-k1-ui/Animusphere`。确认分支 `codex/k1-ui`、干净状态及两个 SHA 均为 `eaac2ac0b20640b577f1b6b241d65942c9dfca5c`。按 UI 白名单完成截面编辑、网格预览、校验提示和实机截图。提交兼容性报告及 SHA，由 Codex 审查集成。只在任务分支本地提交。
+
+任一身份不符或工作树已有改动，先保留现场并报告。
