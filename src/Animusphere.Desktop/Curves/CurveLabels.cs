@@ -82,6 +82,11 @@ public sealed class CurveLabels : INotifyPropertyChanged, IDisposable
     public string K2SelectedModesHeading => Text(CurveKeys.K2SelectedModesHeading);
     public string K2LengthPointsHeading => Text(CurveKeys.K2LengthPointsHeading);
     public string K2PointDiagnosticsHeading => Text(CurveKeys.K2PointDiagnosticsHeading);
+    public string LongWaveMinimaHeading => Text(CurveKeys.LongWaveMinimaHeading);
+    public string LongWaveBoundaryMinimaHeading => Text(CurveKeys.LongWaveBoundaryMinimaHeading);
+    public string LongWaveInteriorValleysHeading => Text(CurveKeys.LongWaveInteriorValleysHeading);
+    public string LongWaveBranchesHeading => Text(CurveKeys.LongWaveBranchesHeading);
+    public string LongWaveClassificationDisclaimer => Text(CurveKeys.LongWaveClassificationDisclaimer);
 
     public string VerticalAxisTitle(CurveVerticalAxisKind axisKind) => Text(axisKind switch
     {
@@ -131,6 +136,27 @@ public sealed class CurveLabels : INotifyPropertyChanged, IDisposable
         sample.PointBucklingStatus is { } pbs && pbs != FsmBucklingPointStatus.CertifiedModes
             ? PointBucklingStatusName(pbs)
             : StatusName(sample.Status);
+
+    public string RegionStateName(SignatureRegionState state) => Text(state switch
+    {
+        SignatureRegionState.Converged => CurveKeys.SignatureConverged,
+        SignatureRegionState.Incomplete => CurveKeys.SignatureIncomplete,
+        _ => CurveKeys.SignatureBudgetLimited
+    });
+
+    public string BranchBehaviorName(LongWavelengthBranchBehavior behavior) => Text(behavior switch
+    {
+        LongWavelengthBranchBehavior.Flexural => CurveKeys.LongWaveBehaviorFlexural,
+        LongWavelengthBranchBehavior.Torsional => CurveKeys.LongWaveBehaviorTorsional,
+        LongWavelengthBranchBehavior.FlexuralTorsional => CurveKeys.LongWaveBehaviorFlexuralTorsional,
+        _ => CurveKeys.LongWaveBehaviorUndetermined
+    });
+
+    public string BranchContinuityName(SignatureBranchContinuity continuity) => Text(continuity switch
+    {
+        SignatureBranchContinuity.Matched => CurveKeys.LongWaveContinuityMatched,
+        _ => CurveKeys.LongWaveContinuityAmbiguous
+    });
 
     public string AvailabilityText(CurveAvailability availability) => availability switch
     {

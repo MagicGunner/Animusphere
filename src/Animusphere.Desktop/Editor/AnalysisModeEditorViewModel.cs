@@ -2,6 +2,7 @@ using System.Globalization;
 using Animusphere.Cufsm.Contracts;
 using Animusphere.Cufsm.Engineering;
 using Animusphere.Cufsm.Longitudinal;
+using Animusphere.Desktop.Workspace;
 
 namespace Animusphere.Desktop.Editor;
 
@@ -90,6 +91,89 @@ public sealed class AnalysisModeEditorViewModel : ObservableEditorObject
     public string HalfWavelengthSeparationNotice => _labels.Text(EditorKeys.NoticeHalfWavelength);
 
     public string HalfWavelengthMeaningNotice => _labels.Text(EditorKeys.AnalysisHalfWavelengthMeaning);
+
+    public double SignedScanMinHalfWavelengthMm => 40.0;
+
+    public double SignedScanMaxHalfWavelengthMm => SignatureScanPlanner.MaximumHalfWavelengthMm;
+
+    public string SignedScanLimitNotice => _labels.Format(
+        EditorKeys.K2R32SignedScanLimitFormat,
+        SignatureScanPlanner.MaximumHalfWavelengthMm,
+        SignatureScanPlanner.MaximumInitialPoints,
+        SignatureScanPlanner.MaximumPoints,
+        SignatureScanPlanner.MaximumRefinementPasses);
+
+    public bool HasScanRangeBoundaryAlert
+    {
+        get
+        {
+            if (!IsSignatureCurveMode)
+            {
+                return false;
+            }
+
+            if (_validatedSignatureSweep is not { HalfWavelengthsMm: { Count: > 0 } values })
+            {
+                return true;
+            }
+
+            return !SignatureScanPlanner.CheckInitialLengths(values);
+        }
+    }
+
+    public string ScanRangeBoundaryNotice
+    {
+        get
+        {
+            if (!IsSignatureCurveMode)
+            {
+                return string.Empty;
+            }
+
+            if (_validatedSignatureSweep is not { HalfWavelengthsMm: { Count: > 0 } values })
+            {
+                return _labels.Format(
+                    EditorKeys.K2R32RangeBoundaryCountOrOrderFormat,
+                    SignatureScanPlanner.MaximumInitialPoints,
+                    0);
+            }
+
+            double minA = values.Min();
+            double maxA = values.Max();
+            double signedMax = SignedScanMaxHalfWavelengthMm;
+            double signedMin = SignedScanMinHalfWavelengthMm;
+
+            if (maxA > signedMax)
+            {
+                return _labels.Format(
+                    EditorKeys.K2R32RangeBoundaryExceedsUpperFormat,
+                    maxA.ToString("G12", CultureInfo.InvariantCulture),
+                    signedMax.ToString("G12", CultureInfo.InvariantCulture));
+            }
+
+            if (minA < signedMin)
+            {
+                return _labels.Format(
+                    EditorKeys.K2R32RangeBoundaryBelowLowerFormat,
+                    minA.ToString("G12", CultureInfo.InvariantCulture));
+            }
+
+            if (!SignatureScanPlanner.CheckInitialLengths(values))
+            {
+                return _labels.Format(
+                    EditorKeys.K2R32RangeBoundaryCountOrOrderFormat,
+                    SignatureScanPlanner.MaximumInitialPoints,
+                    values.Count);
+            }
+
+            bool atUpper = Math.Abs(maxA - signedMax) <= 1e-9 * Math.Max(1.0, signedMax);
+            return _labels.Format(
+                atUpper ? EditorKeys.K2R32RangeBoundaryAtUpperFormat : EditorKeys.K2R32RangeBoundaryWithinSignedFormat,
+                minA.ToString("G12", CultureInfo.InvariantCulture),
+                maxA.ToString("G12", CultureInfo.InvariantCulture),
+                signedMax.ToString("G12", CultureInfo.InvariantCulture));
+        }
+    }
 
     public string PhysicalMemberSeparationNotice => _labels.Text(EditorKeys.NoticePhysicalMember);
 
@@ -640,6 +724,8 @@ public sealed class AnalysisModeEditorViewModel : ObservableEditorObject
     {
         OnPropertyChanged(nameof(HalfWavelengthSeparationNotice));
         OnPropertyChanged(nameof(HalfWavelengthMeaningNotice));
+        OnPropertyChanged(nameof(SignedScanLimitNotice));
+        OnPropertyChanged(nameof(ScanRangeBoundaryNotice));
         OnPropertyChanged(nameof(PhysicalMemberSeparationNotice));
         OnPropertyChanged(nameof(SignatureLockedEndConditionLabel));
         OnPropertyChanged(nameof(SignatureLockedTermsLabel));
@@ -689,6 +775,9 @@ public sealed class AnalysisModeEditorViewModel : ObservableEditorObject
         OnPropertyChanged(nameof(HasLogSweepError));
         OnPropertyChanged(nameof(LogSweepErrorNotice));
         OnPropertyChanged(nameof(ActiveHalfWavelengthSummary));
+        OnPropertyChanged(nameof(SignedScanLimitNotice));
+        OnPropertyChanged(nameof(HasScanRangeBoundaryAlert));
+        OnPropertyChanged(nameof(ScanRangeBoundaryNotice));
     }
 
     private void Revalidate(bool notifyParent, string? changeReason)

@@ -353,6 +353,10 @@ public sealed class CurvePlotControl : Control
         using (context.PushClip(plot))
         {
             DrawSeries(context, layout, vm, ds);
+        }
+
+        using (context.PushClip(plot.Inflate(9)))
+        {
             if (vm.ShowMinima)
             {
                 DrawMinima(context, layout, vm);
@@ -514,7 +518,51 @@ public sealed class CurvePlotControl : Control
 
     private static void DrawMinima(DrawingContext ctx, PlotLayout layout, CurveWorkspaceViewModel vm)
     {
-        var pen = new Pen(Brushes.DarkOrange, 2);
+        Rect visibleBounds = layout.PlotRect.Inflate(1);
+        var interiorPen = new Pen(Brushes.DarkOrange, 2);
+        if (vm.HasLongWavelengthTrace)
+        {
+            foreach (CurveLongWavelengthMinimumItem m in vm.LongWavelengthInteriorMinima)
+            {
+                if (!m.IsValidContractRecord
+                    || m.PlottedY is not { } y
+                    || (!vm.SignatureOnly && vm.HiddenModes.Contains(m.OriginalModeNumber))
+                    || !PlotView.IsPlottable(layout.View.XScale, m.LengthMm)
+                    || !PlotView.IsPlottable(layout.View.YScale, y))
+                {
+                    continue;
+                }
+
+                Point at = layout.ToScreen(m.LengthMm, y);
+                if (visibleBounds.Contains(at))
+                {
+                    ctx.DrawGeometry(Brushes.White, interiorPen, Diamond(at, 7));
+                }
+            }
+
+            var boundaryFill = new SolidColorBrush(Color.Parse("#CCFBF1"));
+            var boundaryPen = new Pen(new SolidColorBrush(Color.Parse("#0F766E")), 2);
+            foreach (CurveLongWavelengthMinimumItem m in vm.LongWavelengthBoundaryMinima)
+            {
+                if (!m.IsValidContractRecord
+                    || m.PlottedY is not { } y
+                    || (!vm.SignatureOnly && vm.HiddenModes.Contains(m.OriginalModeNumber))
+                    || !PlotView.IsPlottable(layout.View.XScale, m.LengthMm)
+                    || !PlotView.IsPlottable(layout.View.YScale, y))
+                {
+                    continue;
+                }
+
+                Point at = layout.ToScreen(m.LengthMm, y);
+                if (visibleBounds.Contains(at))
+                {
+                    ctx.DrawGeometry(boundaryFill, boundaryPen, DownTriangle(at, 7));
+                }
+            }
+
+            return;
+        }
+
         foreach (CurveLocalMinimum m in vm.LocalMinima)
         {
             if ((!vm.SignatureOnly && vm.HiddenModes.Contains(m.OriginalModeNumber))
@@ -524,14 +572,19 @@ public sealed class CurvePlotControl : Control
                 continue;
             }
 
-            ctx.DrawGeometry(Brushes.White, pen, Diamond(layout.ToScreen(m.LengthMm, m.LoadFactor), 7));
+            Point at = layout.ToScreen(m.LengthMm, m.LoadFactor);
+            if (visibleBounds.Contains(at))
+            {
+                ctx.DrawGeometry(Brushes.White, interiorPen, Diamond(at, 7));
+            }
         }
     }
 
     private static void DrawSelection(DrawingContext ctx, PlotLayout layout, CurveWorkspaceViewModel vm)
     {
         if (vm.SelectedSample is not { } sel || (vm.SignatureOnly && vm.Dataset!.SignatureSeries.Count > 0 &&
-            !vm.Dataset.SignatureSeries[0].Samples.Contains(sel)) || !TryScreen(layout, sel, vm.ActiveVerticalAxis, out Point at))
+            !vm.Dataset.SignatureSeries[0].Samples.Contains(sel)) || !TryScreen(layout, sel, vm.ActiveVerticalAxis, out Point at)
+            || !layout.PlotRect.Inflate(1).Contains(at))
         {
             return;
         }
@@ -635,6 +688,13 @@ public sealed class CurvePlotControl : Control
         DrawText(ctx, labels.Text(CurveKeys.LegendLocalMinimum), 11, Brushes.Black, new Point(x + 30, y));
         DrawText(ctx, labels.Text(CurveKeys.LegendLocalMinimumHint), 10, Brushes.DimGray, new Point(x + 30, y + 13));
         y += 32;
+        if (vm.HasLongWavelengthBoundaryMinima)
+        {
+            ctx.DrawGeometry(new SolidColorBrush(Color.Parse("#CCFBF1")), new Pen(new SolidColorBrush(Color.Parse("#0F766E")), 2), DownTriangle(new Point(x + 12, y + 8), 6));
+            DrawText(ctx, labels.Text(CurveKeys.LegendBoundaryMinimum), 11, Brushes.Black, new Point(x + 30, y));
+            DrawText(ctx, labels.Text(CurveKeys.LegendBoundaryMinimumHint), 10, Brushes.DimGray, new Point(x + 30, y + 13));
+            y += 32;
+        }
         DrawStatusGlyph(ctx, CurveSampleStatus.Failed, new Point(x + 12, y + 8));
         DrawText(ctx, labels.StatusName(CurveSampleStatus.Failed), 11, Brushes.Black, new Point(x + 30, y));
         y += 18;
@@ -686,6 +746,27 @@ public sealed class CurvePlotControl : Control
 
         text += "\n" + labels.Format(CurveKeys.TooltipStatus, labels.SampleStatusName(p))
             + "\n" + cluster;
+        if (vm.HasLongWavelengthTrace)
+        {
+            if (vm.LongWavelength.FindMinimum(p.OriginalLengthIndex, p.OriginalModeNumber) is { } minItem)
+            {
+                text += "\n" + labels.Format(
+                    minItem.IsBoundaryMinimum ? CurveKeys.TooltipBoundaryMinimum : CurveKeys.TooltipInteriorValley,
+                    minItem.IsBoundaryMinimum ? minItem.StatusLabel : minItem.DetailLine);
+            }
+
+            foreach ((CurveLongWavelengthBranchItem branch, CurveLongWavelengthObservationItem obs) in
+                vm.LongWavelength.FindBranchesForSample(p.OriginalLengthIndex, p.OriginalModeNumber))
+            {
+                text += "\n" + labels.Format(
+                    CurveKeys.TooltipBranchEvidence,
+                    branch.TrackId,
+                    branch.BehaviorLabel,
+                    obs.ContinuityLabel,
+                    string.IsNullOrWhiteSpace(branch.EvidenceReference) ? "—" : branch.EvidenceReference);
+            }
+        }
+
         if (!string.IsNullOrEmpty(p.Note))
         {
             text += "\n" + p.Note;
@@ -714,6 +795,9 @@ public sealed class CurvePlotControl : Control
 
     private static PolylineGeometry Diamond(Point c, double r)
         => new([new Point(c.X, c.Y - r), new Point(c.X + r, c.Y), new Point(c.X, c.Y + r), new Point(c.X - r, c.Y)], true);
+
+    private static PolylineGeometry DownTriangle(Point c, double r)
+        => new([new Point(c.X - r, c.Y - r * 0.65), new Point(c.X + r, c.Y - r * 0.65), new Point(c.X, c.Y + r)], true);
 
     private static FormattedText MakeText(string text, double size, IBrush brush, bool bold = false)
         => new(text, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight,

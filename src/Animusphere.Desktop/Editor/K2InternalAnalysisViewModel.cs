@@ -48,8 +48,10 @@ public sealed record K2PointSummaryItem(
     FsmBucklingPointStatus? BucklingStatus = null,
     string? PointStatusLabel = null,
     string? CriticalLoadsDisplay = null,
-    string? PointDiagnosticSummary = null)
+    string? PointDiagnosticSummary = null,
+    string? LongWavelengthTag = null)
 {
+    public bool HasLongWavelengthTag => !string.IsNullOrWhiteSpace(LongWavelengthTag);
     public string LengthLabel => LengthKind == LengthParameterKind.HalfWavelength
         ? string.Create(CultureInfo.InvariantCulture, $"#{DisplayLengthOrdinal} · a = {LengthMm:G6} mm")
         : string.Create(CultureInfo.InvariantCulture, $"#{DisplayLengthOrdinal} · L = {LengthMm:G6} mm");
@@ -157,6 +159,9 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
     private string? _activeRunBoundMeshHash;
     private string? _activeRunBackendSummary;
     private TimeSpan? _lastElapsed;
+    private string _currentPointStatusSummary = string.Empty;
+    private string _currentPointLongWaveSummary = string.Empty;
+    private string _longWavelengthEndpointAlertText = string.Empty;
 
     public K2InternalAnalysisViewModel(
         DesktopEditorViewModel editor,
@@ -268,6 +273,17 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
     public bool HasUnappliedLogSweepSettings => _editor.AnalysisMode.HasUnappliedLogSweepSettings;
     public string UnappliedLogSweepNotice => _editor.AnalysisMode.UnappliedLogSweepNotice;
     public string ActiveHalfWavelengthSummary => _editor.AnalysisMode.ActiveHalfWavelengthSummary;
+    public string SignedScanLimitNotice => _editor.AnalysisMode.SignedScanLimitNotice;
+    public string ScanRangeBoundaryNotice => _editor.AnalysisMode.ScanRangeBoundaryNotice;
+    public bool HasScanRangeBoundaryAlert => _editor.AnalysisMode.HasScanRangeBoundaryAlert;
+    public bool HasScanRangeBoundaryNotice => !string.IsNullOrWhiteSpace(ScanRangeBoundaryNotice);
+    public string CurrentPointStatusSummary => string.IsNullOrWhiteSpace(_currentPointStatusSummary)
+        ? _labels.Text(EditorKeys.K2R32CurrentPointStatusNone)
+        : _currentPointStatusSummary;
+    public string CurrentPointLongWaveSummary => _currentPointLongWaveSummary;
+    public bool HasCurrentPointLongWaveSummary => !string.IsNullOrWhiteSpace(_currentPointLongWaveSummary);
+    public string LongWavelengthEndpointAlertText => _longWavelengthEndpointAlertText;
+    public bool HasLongWavelengthEndpointAlert => !string.IsNullOrWhiteSpace(_longWavelengthEndpointAlertText);
     public bool IsLippedChannelPresetActive => _editor.IsOpenPresetMode && _editor.Section.SelectedPreset == PresetSectionKind.LippedChannel;
 
     public bool NeedsUnitStressSync
@@ -1178,6 +1194,11 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
         {
             SyncSameRunSummaryFromWorkspace();
             OnPropertyChanged(nameof(HasSameRunPoints));
+            OnPropertyChanged(nameof(CurrentPointStatusSummary));
+            OnPropertyChanged(nameof(CurrentPointLongWaveSummary));
+            OnPropertyChanged(nameof(HasCurrentPointLongWaveSummary));
+            OnPropertyChanged(nameof(LongWavelengthEndpointAlertText));
+            OnPropertyChanged(nameof(HasLongWavelengthEndpointAlert));
             StateChanged?.Invoke(this, EventArgs.Empty);
         });
     }
@@ -1210,11 +1231,18 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
         if (e.PropertyName is nameof(AnalysisModeEditorViewModel.HasUnappliedLogSweepSettings)
             or nameof(AnalysisModeEditorViewModel.UnappliedLogSweepNotice)
             or nameof(AnalysisModeEditorViewModel.ActiveHalfWavelengthSummary)
+            or nameof(AnalysisModeEditorViewModel.SignedScanLimitNotice)
+            or nameof(AnalysisModeEditorViewModel.ScanRangeBoundaryNotice)
+            or nameof(AnalysisModeEditorViewModel.HasScanRangeBoundaryAlert)
             or nameof(AnalysisModeEditorViewModel.IsSignatureCurveMode))
         {
             OnPropertyChanged(nameof(HasUnappliedLogSweepSettings));
             OnPropertyChanged(nameof(UnappliedLogSweepNotice));
             OnPropertyChanged(nameof(ActiveHalfWavelengthSummary));
+            OnPropertyChanged(nameof(SignedScanLimitNotice));
+            OnPropertyChanged(nameof(ScanRangeBoundaryNotice));
+            OnPropertyChanged(nameof(HasScanRangeBoundaryAlert));
+            OnPropertyChanged(nameof(HasScanRangeBoundaryNotice));
             ApplyLogSweepCommand.RaiseCanExecuteChanged();
             StateChanged?.Invoke(this, EventArgs.Empty);
         }
@@ -1229,9 +1257,18 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
         OnPropertyChanged(nameof(RunIdentitySummaryText));
         OnPropertyChanged(nameof(UnappliedLogSweepNotice));
         OnPropertyChanged(nameof(ActiveHalfWavelengthSummary));
+        OnPropertyChanged(nameof(SignedScanLimitNotice));
+        OnPropertyChanged(nameof(ScanRangeBoundaryNotice));
+        OnPropertyChanged(nameof(HasScanRangeBoundaryAlert));
+        OnPropertyChanged(nameof(HasScanRangeBoundaryNotice));
         OnPropertyChanged(nameof(R2LiveSectionParametersSummary));
         OnPropertyChanged(nameof(UnitStressSyncNotice));
         SyncSameRunSummaryFromWorkspace();
+        OnPropertyChanged(nameof(CurrentPointStatusSummary));
+        OnPropertyChanged(nameof(CurrentPointLongWaveSummary));
+        OnPropertyChanged(nameof(HasCurrentPointLongWaveSummary));
+        OnPropertyChanged(nameof(LongWavelengthEndpointAlertText));
+        OnPropertyChanged(nameof(HasLongWavelengthEndpointAlert));
         StateChanged?.Invoke(this, EventArgs.Empty);
     }
 
@@ -1353,6 +1390,9 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
     private void SyncSameRunSummaryFromWorkspace()
     {
         SameRunPointItems.Clear();
+        _currentPointStatusSummary = string.Empty;
+        _currentPointLongWaveSummary = string.Empty;
+        _longWavelengthEndpointAlertText = string.Empty;
 
         if (_workspace is null ||
             !_workspace.HasCurrentUsableResult ||
@@ -1366,6 +1406,19 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
         ModeSelectionKey? selected = _workspace.ActiveSelection;
         K2ResultLoadContext loadContext = K2StressSummaryHelper.AnalyzeResultLoadContext(ar);
         double? refStressMpa = loadContext.UniformVariableReferenceStressMpa;
+        LongWavelengthSignatureTrace? longWave = ar.SignatureScan?.LongWavelength;
+
+        if (longWave is not null && ar.Points.Count > 0)
+        {
+            var endpointAlerts = new List<string>(2);
+            AppendEndpointAlertIfUndetermined(ar.Points, 0, isUpper: false, endpointAlerts);
+            if (ar.Points.Count > 1)
+            {
+                AppendEndpointAlertIfUndetermined(ar.Points, ar.Points.Count - 1, isUpper: true, endpointAlerts);
+            }
+
+            _longWavelengthEndpointAlertText = string.Join("\n", endpointAlerts);
+        }
 
         for (int i = 0; i < ar.Points.Count; i++)
         {
@@ -1397,6 +1450,9 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
             string? pointDiagSummary = pt.Diagnostics.Count > 0
                 ? string.Join("; ", pt.Diagnostics.Select(d => $"{d.Code}: {d.Reason}"))
                 : (!isSelectable ? statusLabel : null);
+            string? longWaveTag = longWave is not null
+                ? BuildPointLongWavelengthTag(ar, longWave, i, governing?.ModeIndex)
+                : null;
 
             SameRunPointItems.Add(new K2PointSummaryItem(
                 OriginalLengthIndex: i,
@@ -1417,8 +1473,175 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
                 BucklingStatus: pt.BucklingStatus,
                 PointStatusLabel: statusLabel,
                 CriticalLoadsDisplay: criticalLoadsDisplay,
-                PointDiagnosticSummary: pointDiagSummary));
+                PointDiagnosticSummary: pointDiagSummary,
+                LongWavelengthTag: longWaveTag));
         }
+
+        if (selected is not null &&
+            string.Equals(selected.ResultDigestSha256, active.Provenance.ResultDigestSha256, StringComparison.Ordinal) &&
+            selected.OriginalLengthIndex >= 0 &&
+            selected.OriginalLengthIndex < ar.Points.Count)
+        {
+            LengthAnalysisPointResult selPt = ar.Points[selected.OriginalLengthIndex];
+            string lengthSym = selPt.LengthKind == LengthParameterKind.HalfWavelength ? "a" : "L";
+            _currentPointStatusSummary = _labels.Format(
+                EditorKeys.K2R32CurrentPointStatusFormat,
+                selected.OriginalLengthIndex + 1,
+                selected.OriginalLengthIndex,
+                lengthSym,
+                selPt.LengthMm.ToString("G6", CultureInfo.InvariantCulture),
+                selected.OriginalModeNumber,
+                _labels.FormatBucklingPointStatus(selPt.BucklingStatus));
+
+            if (longWave is not null)
+            {
+                _currentPointLongWaveSummary = BuildSelectedPointLongWavelengthSummary(
+                    ar,
+                    longWave,
+                    selected.OriginalLengthIndex,
+                    selected.OriginalModeNumber);
+            }
+        }
+    }
+
+    private void AppendEndpointAlertIfUndetermined(
+        IReadOnlyList<LengthAnalysisPointResult> points,
+        int endpointIndex,
+        bool isUpper,
+        List<string> alerts)
+    {
+        LengthAnalysisPointResult pt = points[endpointIndex];
+        bool certified = K2StressSummaryHelper.IsPointCertified(pt) &&
+                         pt.Modes.Any(m => K2StressSummaryHelper.IsModeSelectable(pt, m));
+        if (certified)
+        {
+            return;
+        }
+
+        string endpointName = _labels.Text(isUpper ? EditorKeys.K2R32LongWaveUpperEndpointName : EditorKeys.K2R32LongWaveLowerEndpointName);
+        alerts.Add(_labels.Format(
+            EditorKeys.K2R32LongWaveEndpointAlertFormat,
+            endpointName,
+            endpointIndex,
+            pt.LengthMm.ToString("G6", CultureInfo.InvariantCulture),
+            _labels.FormatBucklingPointStatus(pt.BucklingStatus)));
+    }
+
+    private string? BuildPointLongWavelengthTag(
+        AnalysisResult ar,
+        LongWavelengthSignatureTrace trace,
+        int lengthIndex,
+        int? governingModeNumber)
+    {
+        var tags = new List<string>(2);
+        foreach (SignatureSampledMinimum m in trace.Minima)
+        {
+            if (m.Mode.OriginalLengthIndex != lengthIndex)
+            {
+                continue;
+            }
+
+            if (m.Location == SignatureMinimumLocation.LowerScanBoundary && lengthIndex == 0 && m.Bracket is null)
+            {
+                tags.Add(_labels.Text(EditorKeys.K2R32LongWaveBoundaryLowerTag));
+            }
+            else if (m.Location == SignatureMinimumLocation.UpperScanBoundary && lengthIndex == ar.Points.Count - 1 && m.Bracket is null)
+            {
+                tags.Add(_labels.Text(EditorKeys.K2R32LongWaveBoundaryUpperTag));
+            }
+            else if (m.Location == SignatureMinimumLocation.Interior &&
+                     m.Bracket is { } b &&
+                     b.LowerLengthIndex >= 0 &&
+                     b.LowerLengthIndex < lengthIndex &&
+                     lengthIndex < b.UpperLengthIndex &&
+                     b.UpperLengthIndex < ar.Points.Count)
+            {
+                tags.Add(_labels.Format(
+                    EditorKeys.K2R32LongWaveInteriorTagFormat,
+                    ar.Points[b.LowerLengthIndex].LengthMm.ToString("G6", CultureInfo.InvariantCulture),
+                    ar.Points[b.UpperLengthIndex].LengthMm.ToString("G6", CultureInfo.InvariantCulture),
+                    _labels.FormatRegionState(b.State)));
+            }
+        }
+
+        foreach (SignatureBranchTrack track in trace.Branches)
+        {
+            SignatureBranchObservation? obs = track.Observations.FirstOrDefault(o =>
+                o.OriginalLengthIndex == lengthIndex &&
+                (governingModeNumber is null || o.OriginalModeNumbers.Contains(governingModeNumber.Value)));
+            if (obs is not null)
+            {
+                string modes = string.Join("/", obs.OriginalModeNumbers.Select(n => $"M{n}"));
+                tags.Add($"{track.TrackId} [{modes}] · {_labels.FormatLongWaveBehavior(track.Behavior)} · {_labels.FormatLongWaveContinuity(obs.Continuity)}");
+            }
+        }
+
+        return tags.Count > 0 ? string.Join(" | ", tags) : null;
+    }
+
+    private string BuildSelectedPointLongWavelengthSummary(
+        AnalysisResult ar,
+        LongWavelengthSignatureTrace trace,
+        int originalLengthIndex,
+        int originalModeNumber)
+    {
+        var lines = new List<string>(3);
+
+        foreach (SignatureSampledMinimum m in trace.Minima)
+        {
+            if (m.Mode.OriginalLengthIndex != originalLengthIndex || m.Mode.OriginalModeNumber != originalModeNumber)
+            {
+                continue;
+            }
+
+            if (m.Location == SignatureMinimumLocation.LowerScanBoundary && originalLengthIndex == 0 && m.Bracket is null)
+            {
+                lines.Add(_labels.Text(EditorKeys.K2R32LongWaveBoundaryLowerTag));
+            }
+            else if (m.Location == SignatureMinimumLocation.UpperScanBoundary && originalLengthIndex == ar.Points.Count - 1 && m.Bracket is null)
+            {
+                lines.Add(_labels.Text(EditorKeys.K2R32LongWaveBoundaryUpperTag));
+            }
+            else if (m.Location == SignatureMinimumLocation.Interior &&
+                     m.Bracket is { } b &&
+                     b.LowerLengthIndex >= 0 &&
+                     b.LowerLengthIndex < originalLengthIndex &&
+                     originalLengthIndex < b.UpperLengthIndex &&
+                     b.UpperLengthIndex < ar.Points.Count)
+            {
+                lines.Add(_labels.Format(
+                    EditorKeys.K2R32LongWaveInteriorTagFormat,
+                    ar.Points[b.LowerLengthIndex].LengthMm.ToString("G6", CultureInfo.InvariantCulture),
+                    ar.Points[b.UpperLengthIndex].LengthMm.ToString("G6", CultureInfo.InvariantCulture),
+                    _labels.FormatRegionState(b.State)));
+            }
+        }
+
+        bool anyBranch = false;
+        foreach (SignatureBranchTrack track in trace.Branches)
+        {
+            foreach (SignatureBranchObservation obs in track.Observations)
+            {
+                if (obs.OriginalLengthIndex == originalLengthIndex && obs.OriginalModeNumbers.Contains(originalModeNumber))
+                {
+                    anyBranch = true;
+                    string evRef = string.IsNullOrWhiteSpace(track.EvidenceReference) ? "—" : track.EvidenceReference.Trim();
+                    lines.Add(_labels.Format(
+                        EditorKeys.K2R32LongWaveBranchTagFormat,
+                        track.TrackId,
+                        _labels.FormatLongWaveBehavior(track.Behavior),
+                        _labels.FormatLongWaveContinuity(obs.Continuity),
+                        evRef));
+                }
+            }
+        }
+
+        if (!anyBranch)
+        {
+            lines.Add(_labels.Text(EditorKeys.K2R32LongWaveBranchUnassigned));
+        }
+
+        return string.Join("\n", lines);
     }
 
     private void SetFailedState(IReadOnlyList<Diagnostic> diagnostics, string detail)
@@ -1468,6 +1691,15 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
         OnPropertyChanged(nameof(HasUnappliedLogSweepSettings));
         OnPropertyChanged(nameof(UnappliedLogSweepNotice));
         OnPropertyChanged(nameof(ActiveHalfWavelengthSummary));
+        OnPropertyChanged(nameof(SignedScanLimitNotice));
+        OnPropertyChanged(nameof(ScanRangeBoundaryNotice));
+        OnPropertyChanged(nameof(HasScanRangeBoundaryAlert));
+        OnPropertyChanged(nameof(HasScanRangeBoundaryNotice));
+        OnPropertyChanged(nameof(CurrentPointStatusSummary));
+        OnPropertyChanged(nameof(CurrentPointLongWaveSummary));
+        OnPropertyChanged(nameof(HasCurrentPointLongWaveSummary));
+        OnPropertyChanged(nameof(LongWavelengthEndpointAlertText));
+        OnPropertyChanged(nameof(HasLongWavelengthEndpointAlert));
         OnPropertyChanged(nameof(IsLippedChannelPresetActive));
         OnPropertyChanged(nameof(NeedsUnitStressSync));
         OnPropertyChanged(nameof(UnitStressSyncNotice));
