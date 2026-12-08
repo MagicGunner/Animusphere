@@ -1,6 +1,17 @@
 # 双线任务分配 · 2026-12-06
 
-## 当前签发 · K2-R1 Windows x64 内部验证
+## 当前签发 · K2-R2 参数化 C 型截面轴压试算
+
+两个任务以共同签发提交 `df426b4fab5aa92f8695998e708ca51272ba62ee` 开工。其父提交是 R1 实际交付代码 `6f818a3c51f987cdc9f21ef0b60ac3ad63fec04a`。沿用现有服务契约，开发范围和验收见 [K2-R2 任务书](agents/K.md#k2-r2--参数化尖角卷边-c-型轴压试算)。
+
+| 任务 | 执行方 | 分支 | 实体工作树 |
+| --- | --- | --- | --- |
+| K2-R2-Core | Codex | `codex/k2-r2-core` | `D:/00-Code/Animusphere-Worktrees/Animusphere-k2-r2-core` |
+| K2-R2-UI | Antigravity | `codex/k2-r2-ui` | `D:/00-Code/Animusphere-Worktrees/Animusphere-k2-r2-ui` |
+
+2026-12-08 用户反馈为「Windows 本机已试用，流程与交付说明一致」。R1 包、验收报告及原来记录的窗口取消待补验、干净客户机/其他平台 NotRun 状态均保留。R2 两条任务完成后由总控集成并交付 Windows x64 内部试算包。普通生产准入和锁定状态沿用现行签署。
+
+## 历史签发 · K2-R1 Windows x64 内部验证
 
 K1 已交付，实际源码为 `273dc711be79668d5885cab5e45880b36ec0bd1d`。2026-12-08 用户反馈为“Windows 本机编辑流程试用无明显阻碍”。K1 包及原验收证据留存。
 
@@ -11,7 +22,7 @@ K2 两任务从公共契约提交 `35b7a74fd2c9310b53936b38508b0263488be4f5`（`
 | K2-Core | 新 Codex 开发会话（Sol High） | `codex/k2-core` | `D:/00-Code/Animusphere-Worktrees/Animusphere-k2-core` |
 | K2-UI | Antigravity Gemini Neon High | `codex/k2-ui` | `D:/00-Code/Animusphere-Worktrees/Animusphere-k2-ui` |
 
-[首轮工况、公共契约、数值门槛和写入范围](agents/K.md#k2-r1--windows-x64-首轮内部验证)。完成后由总控统一集成和签发 Windows x64 可运行内部包。B 的当前主机独立交付验收通过，干净断网客户机 Deferred / NotRun，VCRUNTIME140.dll 仍待干净环境验证。B 完整准入、B-K 与公开生产入口状态沿用现行签署。
+[首轮工况、公共契约、数值门槛和写入范围](agents/K.md#k2-r1--windows-x64-首轮内部验证)。R1 已完成集成并签发 Windows x64 可运行内部包。B 的当前主机独立交付验收通过，干净断网客户机 Deferred / NotRun，VCRUNTIME140.dll 仍待干净环境验证。B 完整准入、B-K 与公开生产入口状态沿用现行签署。
 
 ## 历史状态 · B-PROD-WIN64 最终交付验收
 
@@ -67,7 +78,7 @@ G3-R 定点修复提交 `b4ecf61192b071c847106e5798c4dfd0948f48c8` 已通过交�
 
 Windows x64 是当前唯一主交付平台。G3-R 与 N2 须完成该 RID 的原有强制实测和资源专项。B 仅在 Windows x64 证据齐备后签署该 RID 及获准工况。Linux x64、macOS ARM64 分别如实登记 Blocked / NotRun，后续独立安排实机与原生资源验收。其环境缺口只影响各自准入。[平台决策](adr/ADR-0010-p3.md)
 
-G3-R 和 N2-R4 已结案。当前启动 K2-R1 普通 FSM 内部计算验证。B 生产准入和最终产品签署用于开放正式入口。
+G3-R 和 N2-R4 已结案。当前启动 K2-R2 参数化尖角卷边 C 型轴压内部试算。B 生产准入和最终产品签署用于开放正式入口。
 
 待 K 经审查后另签产品 SHA，按 [Alpha 3 桌面交付任务书](agents/ALPHA3-DELIVERY.md) 验收。首包在已签署开口轴压域内完成自定义截面编辑、自主组装和求解、进度与错误显示、曲线与三维联动、工程往返及导出，含独立 CUFSM 对照。后续按[批次路线](07-roadmap.md)逐项扩域。每个通过独立验收的计算阶段交付 Windows x64 EXE、完整运行目录、启动说明、测试报告及 SHA-256。依赖签署、人工桌面实跑和产品证据齐备后方可交付。
 

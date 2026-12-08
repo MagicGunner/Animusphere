@@ -6,7 +6,9 @@ B Windows x64 现有主机独立交付验收通过。干净、断网 Windows x64
 
 K1 Windows x64 集成试用版已交付，源码 `273dc711be79668d5885cab5e45880b36ec0bd1d`，包及证据位于 `D:/00-Code/Animusphere-Evidence/releases/K1-Integration-273dc71-win-x64` 与 `D:/00-Code/Animusphere-Evidence/K1-INTEGRATION/273dc71-win-x64`。2026-12-08 用户反馈为“Windows 本机编辑流程试用无明显阻碍”，范围为编辑、预览和保存恢复。
 
-K2-R1 开发已签发到 `35b7a74fd2c9310b53936b38508b0263488be4f5`，目标是 Windows x64 开口尖角卷边 C 型、S–S、单半波、均匀轴压的真实组装、求解、曲线及三维模态内部验证。K2 数值和桌面验收当前为 NotRun。Linux x64 和 macOS ARM64 保持 NotRun。公开普通 FSM 和主轴锁继续等待生产签署。[任务分配](NEXT_TASKS.md) · [K 任务书](agents/K.md)
+K2-R1 Windows x64 内部验证已交付，受测集成提交为 `6f818a3c51f987cdc9f21ef0b60ac3ad63fec04a`。运行包为 `D:/00-Code/Animusphere-Evidence/releases/K2-Integration-6f818a3-win-x64.zip`，原验收证据为 `D:/00-Code/Animusphere-Evidence/K2-INTEGRATION/6f818a3-win-x64`。2026-12-08 用户反馈记录为「Windows 本机已试用，流程与交付说明一致」。既有窗口取消待补验、干净断网 Windows 客户机、Linux x64 和 macOS ARM64 NotRun 均沿用原记录。
+
+K2-R2 已从上述 R1 代码签发到共同基线 `df426b4fab5aa92f8695998e708ca51272ba62ee`。目标为 Windows x64 尖角卷边 C 型参数化轴压试算、半波长扫描及同源三维模态。R2 数值、实机及工程往返验收为 NotRun。公开普通 FSM 及主轴锁仍按既定准入处理。[任务分配](NEXT_TASKS.md) · [K 任务书](agents/K.md)
 
 ## B 最终交付验收记录 · 生产准入待离线实证
 

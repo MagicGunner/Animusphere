@@ -56,6 +56,28 @@ K1 必须从打包 EXE 实际操作开口预设、闭口预设、自定义输入
 
 两树从同一 `codex/k2-contract` 提交开工，完整 SHA 按 P3 [NEXT_TASKS](../NEXT_TASKS.md) 登记。公共接口变更由总控统一发新 SHA。两个开发任务各自在其分支本地提交，交付命令、退出码和证据目录。总控接收后另做合入、Windows x64 回归及实机包。项目文件、包锁、CI、冻结 G3-R/ABI、历史证据和其他工作树保持保护，生产准入和安全锁按现有签署要求办理。
 
+## K2-R2 · 参数化尖角卷边 C 型轴压试算
+
+**开发基础。** 已交付 `codex/k2-integration` 的 `6f818a3c51f987cdc9f21ef0b60ac3ad63fec04a`。2026-12-08 用户反馈为「Windows 本机已试用，流程与交付说明一致」。R1 交付、算例、证据和各项原验收状态保留。R2 首包为 Windows x64 限定内部试算；以下范围是开发和验证目标，准入以集成证据为准。
+
+| 项 | 首包拟验证范围 |
+| --- | --- |
+| 截面 | 尖角、等翼缘、等卷边、均匀厚度 `LippedChannel`。外包尺寸 H=100–180、B=50–100、D=12–25、t=0.80–2.00 mm，`B/H=0.30–0.85`、`D/B=0.12–0.35`，均含端点。D 沿卷边从翼缘外表面量至自由端。沿用 K1 转换 `Hm=H−t`、`Bm=B−t`、`Dm=D−t/2`，改厚后按外尺寸重新生成中线。保留几何守卫，含正中线板长、两侧卷边不相遇、单连通无相交开链、角半径为零。|
+| 网格 | 每块直板等分 `n=3–6`，五块板，共 `5n` 条带、`5n+1` 节点，每节点 U/V/W/R 全自由，单纵向项最大 124 个自由度。检查当前预设网格的拓扑、定向板段、材料、尺寸、均匀细分和摘要；继续沿用实际节点及条带顺序。总分段和扫描上限是工作量边界。|
+| 工况 | S–S、`m=1`。钢材 E=210000 MPa、ν=0.30、`G=E/[2(1+ν)]`。形心均匀轴压，压正，`σref=1 MPa`、`Nref=A×1 MPa`，两弯矩为零；以当前中线面积同步并校验，单位和浮点容差说明随对照记录。λ 无量纲，`Ncr=λ Nref`。|
+| 扫描与资源 | 半波长 `a` 为纵向一个半波，单位 mm。40–6000 mm 内严格递增且无重复，每次 2–16 点；对数生成包含起止点，也保留合规的现有显式序列。默认请求最低十根，保留完整边界簇。单隔离 Worker，沿用 G3-R 既有阶数、内存、原生调用及批次时限，不扩大预算。|
+
+**接口与缺口。** `EvaluateAdmission` 仍限制七个长度，`K2VerificationDomain` 对照固定网格。`SectionMeshBuilder`、`DofMap`、`GlobalMatrixAssembler` 和现有求解循环已读取当前输入；Core 须将准入替换成有界的尖角预设网格验证，保留输入与网格哈希、认证、残差、整簇及明确的域外诊断。继续用 `IInternalFsmAnalysisService`、`AnalysisInput.SignatureSweep` 和 `AnalysisResult`，无需新增字段。UI 复用已有起止、点数和列表，对未应用的扫描设置提示生成，避免沿用旧列表；保存、重开验证 `EditorDraftSnapshot` 已有四项及单位。几何、荷载或扫描变化后按既有规则失效，继续按运行、原长度索引和模态号绑定并拒收迟到结果。R1 快捷按钮保留作示例。
+
+**验收。** 保留 R1 三组对照，新增外尺寸 `100×60×12, t=0.80` 与 `180×95×25, t=2.00`，同网格在 40/375/4800 与 75/950/6000 mm 分别作独立普通 FSM 对照。用锁定 MATLAB/CUFSM `ab449cef8d05bb489df591d2e5b4e74571a793f5`，单列同网格根误差 ≤0.1%、原矩阵左右残差 ≤1e−8（更严项从其原约定）、孤立 MAC ≥0.999 或完整簇最大主角 ≤1e−6 rad。对代表短、中、长点作 `n=3/4/6` 加密，独立记录同支根和模态变化，并按变化给出网格使用提示。覆盖最大网格及 16 点真实运行、越界和取消。最终在交付 EXE 手动输入非 R1 尺寸、扫描、查看曲线和同源三维，并验证工程重开及旧结果失效。保留普通生产锁；干净 Windows、Linux 和 macOS 继续后置。
+
+| 分工 | 写入范围 |
+| --- | --- |
+| K2-R2-Core · Codex | `src/Animusphere.Cufsm/Analysis/`、`src/Animusphere.Desktop/Bootstrap/` 内部服务及核验、`tests/Animusphere.Cufsm.Tests/K2Core/`、`docs/tasks/K/K2Core/R2/` 新证据与对照。|
+| K2-R2-UI · Antigravity | `src/Animusphere.Desktop/Editor/`、`Curves/`、`Modes/`、`tests/Animusphere.Cufsm.Tests/K2Ui/`、`docs/tasks/K/K2Ui/R2/`；存储或公共接口确有缺口时由总控协调。|
+
+工作树、共同 SHA 和分支见 [P3 签发登记](../NEXT_TASKS.md)。各自仅本地提交并向总控交接验证证据。
+
 ## K1 可复制启动指令
 
 先阅读总控树 `D:/00-Code/Animusphere-integration-p3/docs/agents/K.md` 及 `docs/NEXT_TASKS.md`，再读任务树 AGENTS.md。以下核验分别从对应工作树执行。
