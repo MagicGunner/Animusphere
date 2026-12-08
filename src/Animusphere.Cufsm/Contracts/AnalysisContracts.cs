@@ -162,7 +162,8 @@ public sealed record AnalysisInput
         MemberAnalysisSpecification? memberAnalysis,
         SolverPrecisionOptions precision,
         string source,
-        string? inputHash)
+        string? inputHash,
+        double? fixedAxialForceN = null)
     {
         SchemaVersion = schemaVersion;
         CaseId = caseId;
@@ -176,6 +177,7 @@ public sealed record AnalysisInput
         Precision = precision;
         Source = source;
         InputHash = inputHash;
+        FixedAxialForceN = fixedAxialForceN;
     }
 
     public string SchemaVersion { get; }
@@ -191,6 +193,12 @@ public sealed record AnalysisInput
     public string Source { get; }
     public string? InputHash { get; }
 
+    /// <summary>
+    /// Held axial preload in N (positive compression), including zero for a fixed loading path.
+    /// Null denotes scaling the existing Loading alone.
+    /// </summary>
+    public double? FixedAxialForceN { get; }
+
     public static AnalysisInput CreateSignatureSweep(
         string caseId,
         CaseOriginKind caseOrigin,
@@ -200,12 +208,15 @@ public sealed record AnalysisInput
         SignatureSweepSpecification signatureSweep,
         SolverPrecisionOptions? precision = null,
         string source = "UserInput",
-        string? inputHash = null)
+        string? inputHash = null,
+        double? fixedAxialForceN = null)
     {
         ValidateCommon(caseId, material, mesh, loading, source);
         if (!Enum.IsDefined(caseOrigin))
             throw new ArgumentOutOfRangeException(nameof(caseOrigin));
         ArgumentNullException.ThrowIfNull(signatureSweep);
+        if (fixedAxialForceN is double preload)
+            UnitConverter.RequireFinite(preload, nameof(fixedAxialForceN));
 
         return new AnalysisInput(
             ContractMetadata.ContractSchemaVersion,
@@ -219,7 +230,8 @@ public sealed record AnalysisInput
             memberAnalysis: null,
             precision ?? SolverPrecisionOptions.Default,
             source,
-            inputHash);
+            inputHash,
+            fixedAxialForceN);
     }
 
     public static AnalysisInput CreateMemberAnalysis(
@@ -529,7 +541,11 @@ public sealed record LengthAnalysisPointResult(
     int RequestedModeCount,
     int ValidPositiveRootCount,
     int MissingRootCount,
-    IReadOnlyList<Diagnostic> Diagnostics);
+    IReadOnlyList<Diagnostic> Diagnostics)
+{
+    /// <summary>Explicit outcome for a K2-R3 point. Null preserves the legacy result contract.</summary>
+    public FsmBucklingPointStatus? BucklingStatus { get; init; }
+}
 
 public sealed record RunManifest(
     string SchemaVersion,
@@ -561,4 +577,8 @@ public sealed record AnalysisResult(
     RunManifest Manifest,
     ReferenceStressResult? ReferenceStress,
     IReadOnlyList<LengthAnalysisPointResult> Points,
-    IReadOnlyList<Diagnostic> Diagnostics);
+    IReadOnlyList<Diagnostic> Diagnostics)
+{
+    /// <summary>Fixed axial stress for a fixed loading path. ReferenceStress contains the variable part.</summary>
+    public ReferenceStressResult? FixedStress { get; init; }
+}
