@@ -2,7 +2,15 @@
 
 2026-12-09 P3 正式签发。执行模型 Codex GPT-6.2 Sol / High。开发分支 `codex/k2-signature`，起始提交 `eae939787c1dc4a29aeb0dca8ec484ffbc2ce92e`，对应已接受的 [R3.3 Windows x64 发布](../reviews/k2-r3.3/ACCEPTANCE.md)。从 `D:/00-Code/Animusphere-Worktrees/Animusphere-k2-signature` 打开。此入口联接到已注册的 `C:/Users/MissBlue/.codex/worktrees/animusphere-k2-signature/Animusphere`。任务书以 P3 调度分支上的本文件为准。
 
-## 签发依据
+## 当前安排
+
+K2-SIGNATURE 已有曲线功能可用，取消独立新增开发；必要交付收尾并入后续集成。核验时分支 `codex/k2-signature` 仍在签发基线 `eae939787c1dc4a29aeb0dca8ec484ffbc2ce92e`，工作区干净，无独立开发提交。保留任务树与原签发记录，独立任务未按原矩阵验收。
+
+用户在 R3.3 Windows x64 实测普通 FSM 对数扫描 40～10000 mm、48 个初始点和 34 个加密点。P3 从当前发布 EXE 的运行窗口另存原输入和求解结果，核对 82 个 CertifiedModes 长度点、82 份原始模态数据、各轮点数 48/8/8/8/8/2，以及结果身份 `g3r-sweep-ed34d27063b044deafc17ea211c22b4a`。工程 SHA-256 `7084e5bc1295c9078dcdae5dcadc677ef70e60339bd49b17bf7a3021a7c04899`。[用户试用回归工程](D:/00-Code/Animusphere-Evidence/K2-CFSM-BASIS/R33-USER-SIGNATURE-82/r33-axial-long-82.animusphere)
+
+P3 在 B 的最终 Windows x64 包中加入上述完整工程，保留 R3.3 原两点站点样例。发布 EXE 一次复核保存重开、CSV/JSON 与实算点和选中模态一致、同一真实普通 FSM 运行的选点/分解/三维同源，以及分解不支持时普通曲线仍可用并显示诊断。保留未收敛、未分类、缺失等原状态。以上收尾不作为 B 开工前置条件。
+
+## 原签发依据
 
 发布包 examples/R33/axial-long.animusphere 的 editor-draft.json 中 HalfWavelengthsText 为 “40, 3000”，input.json 的 HalfWavelengthsMm 为 [40, 3000]，result.json 的 LengthCount 为 2，含两条原始向量文件。交接 docs/tasks/L/R33/README.md 及 K2R33ProductCheck.cs 说明索引 0 的 40 mm 是缺分解参考的见证，索引 1 是目标站点。保留原包、原样例及其预期。R3.1 已接受 48 点起扫、六路径共 482 个曲线对照点。[原验收](../reviews/k2-r3.1/ACCEPTANCE.md)
 
@@ -27,6 +35,6 @@
 
 A 可先独立发布。交 Windows x64 完整运行目录、ZIP、可打开算例、受测 SHA、启动步骤、真实窗口截图、测试退出码、逐点 CSV/JSON、冻结参考身份及 SHA-256 清单。P3 从固定提交独立构建或核对包，再用发布目录 EXE 复核上述矩阵。共享接线、工程格式和公共契约归 P3；同名或越界文件先报 P3。另一任务的分类进度不阻塞本阶段接受。
 
-## 执行会话指令
+## 原执行指令（已撤销，留档）
 
 在 D:/00-Code/Animusphere-Worktrees/Animusphere-k2-signature，以 GPT-6.2 Sol / High 执行 K2-SIGNATURE。核对 codex/k2-signature 和 eae939787c1dc4a29aeb0dca8ec484ffbc2ce92e。依本 P3 任务书先复验手动两点及既有扫描器，交付 40–10000 mm、60 初始点普通曲线工程、独立逐点对照和 Windows x64 可运行包。按表验证显示、失效、工程往返及原模态。仅在白名单内本地提交；遇核心求解缺陷留证交 P3，不改认证基线、不推送、不合并。
