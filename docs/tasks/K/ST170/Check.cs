@@ -20,7 +20,7 @@ internal static class St170Check
     public static int Main(string[] args)
     {
         if (args.FirstOrDefault() == "--worker") return Program.Main(args);
-        if (args.Length < 2 || args[1] is not ("pure" or "mixed" or "initial" or "guards" or "editor" or "reopen"))
+        if (args.Length < 2 || args[1] is not ("pure" or "mixed" or "initial" or "guards" or "editor" or "reopen" or "witness"))
             throw new ArgumentException("Expected output directory and pure, mixed, initial or guards.");
         var output = Directory.CreateDirectory(args[0]).FullName;
         var steel = MaterialDefinition.CreateDefaultSteel();
@@ -57,6 +57,8 @@ internal static class St170Check
                 cases.Add(("fixedZero",new(FsmLoadCase.CompressionBending,FsmLoadingPath.FixedAxialForce,x,1,0,null)));
                 cases.Add(("allTension",new(FsmLoadCase.TensionBending,prop,x,1,-n,mx)));
             }
+            if (args[1] == "witness" && density == 1 && t == 4)
+                ScalingWitness(output,mesh,steel,n,mx);
             if (args[1] == "initial" && density == 1 && t == 2)
             {
                 // Independent CUFSM critical axial resultant at 40 mm (supplied by replay).
@@ -109,6 +111,36 @@ internal static class St170Check
         }
         return 0;
     }
+    private static void ScalingWitness(string output, SectionMesh mesh, MaterialDefinition steel, double n, double mx)
+    {
+        double a = 40*Math.Pow(250,1/16.0);
+        AssembledSystemMatrices Assemble(LoadingDefinition loading) => GlobalMatrixAssembler.Assemble(mesh,steel,loading,
+            LongitudinalExpansionSpec.ForHalfWavelength(a)).Value!;
+        using var session = new WindowsG3Backend().Open();
+        var solver = new G3GeneralizedEigenSolverAdapter(session.Certifier,session.Budget);
+        var preload = Assemble(K2LoadingPreparation.Axial(n));
+        var variable = Assemble(LoadingDefinition.FromCentroidalResultants("bend",new(0,mx,0),"ST170"));
+        var scaled = Assemble(LoadingDefinition.FromCentroidalResultants("scaled",new(0,3*mx,0),"ST170"));
+        var first = K2CertifiedPoint.Solve(variable,a,new(),solver,default,preload).Value!;
+        var second = K2CertifiedPoint.Solve(scaled,a,new(),solver,default,preload).Value!;
+        if(first.Modes.Count<10 || first.Modes.Count!=second.Modes.Count || first.Modes.Zip(second.Modes).Any(pair =>
+            pair.First.CriticalAxialForceN!=n || pair.Second.CriticalAxialForceN!=n ||
+            Math.Abs(pair.First.CriticalMomentXMxNmm / pair.Second.CriticalMomentXMxNmm-1)>1e-6))
+            throw new InvalidDataException("Fixed N0 reference moment scaling failed");
+        // Exact analytical component check, separate from the near-critical ST170 experiment.
+        int order=variable.ReducedSystem.ReducedElasticStiffness.RowCount;
+        var diagonal=new double[order*order];
+        for(int j=0;j<order;j++) diagonal[j*(order+1)]=j+1;
+        var identity=Animusphere.Cufsm.Elements.DenseMatrixBuffer.Create(order,order,diagonal);
+        var exact=variable with {ReducedSystem=variable.ReducedSystem with {ReducedElasticStiffness=identity, ReducedGeometricStiffness=identity}};
+        var critical=K2CertifiedPoint.Solve(exact,a,new(),solver,default,exact).Value!;
+        if(critical.BucklingStatus!=FsmBucklingPointStatus.InitialCritical || critical.Modes.Count!=0)
+            throw new InvalidDataException("Analytical critical state was not preserved");
+        File.WriteAllText(Path.Combine(output,"witness.json"),JsonSerializer.Serialize(new {
+            a,n,mx,scale=3,first=first.Modes.Select(m=>m.CriticalMomentXMxNmm),
+            second=second.Modes.Select(m=>m.CriticalMomentXMxNmm),analytic=critical.BucklingStatus.ToString() }));
+    }
+
     private static int Guards(string output, MaterialDefinition steel)
     {
         var service = new InternalFsmAnalysisService(new WindowsG3Backend());

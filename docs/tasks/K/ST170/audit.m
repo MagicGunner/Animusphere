@@ -1,5 +1,6 @@
 function audit(folder,report)
 files=dir(fullfile(folder,'reference','*.mat'));
+hashes=strings(numel(files),4);
 rows=cell(numel(files),1); fileIndex=0; rootRows=[];
 for f=files'
  [~,id]=fileparts(f.name);
@@ -58,6 +59,8 @@ for f=files'
          assert(row.maxRootError<=.001 && row.maxResidual<=1e-8 && (isnan(row.minMAC)||row.minMAC>=.999) && (isnan(row.maxAngle)||row.maxAngle<=1e-6),'Root or modal tolerance exceeded');
          rootRows=[rootRows;[repmat(string(id),count,1),string((1:count)'),string(stats)]]; %#ok<AGROW>
          row.status="Passed";
+       elseif strcmp(d.status,'InitialUnstable') && strcmp(d.name,'above')
+         assert(min(eig((s.K+s.K'-s.F-s.F')/2))<0 && isempty(d.modes));row.status="VerifiedUnstable";
        elseif strcmp(d.status,'NoPositiveRoot')
          assert(isempty(s.lambda) && isempty(d.modes));row.status="VerifiedNoPositiveRoot";
        else
@@ -69,10 +72,19 @@ for f=files'
    end
  end
  fileIndex=fileIndex+1; rows{fileIndex}=row;
+ hashes(fileIndex,:)=[string(id),matrixHash(s.K),matrixHash(s.F),matrixHash(s.G)];
 end
 if ~isfolder(report),mkdir(report);end
+writetable(array2table(hashes,'VariableNames',{'id','K','KgFixed','KgVariable'}),fullfile(report,'reference-matrix-sha256.csv'));
 writetable(struct2table(vertcat(rows{:})),fullfile(report,'points.csv'));
 if ~isempty(rootRows)
  writetable(array2table(rootRows,'VariableNames',{'id','mode','relativeError','MAC','angle','rightResidual','publishedResidual'}),fullfile(report,'roots.csv'));
 end
+end
+function hash=matrixHash(matrix)
+% MATLAB on the signed Windows x64 platform uses little-endian column-major binary64.
+persistent digest
+if isempty(digest),digest=System.Security.Cryptography.SHA256.Create();end
+bytes=uint8(digest.ComputeHash(typecast(full(matrix(:)),'uint8')));
+hash=string(lower(reshape(dec2hex(bytes,2)',1,[])));
 end

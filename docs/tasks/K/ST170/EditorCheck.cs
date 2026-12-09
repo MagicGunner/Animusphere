@@ -41,6 +41,11 @@ internal static class St170EditorCheck
             var input = editor.ValidateAndFreeze().FrozenSnapshot?.AnalysisInput ?? throw new InvalidDataException("Freeze failed");
             var admission = service.EvaluateAdmission(input);
             Require(admission.IsAllowed, "admission " + string.Join(" ",admission.Diagnostics));
+            using var cancel = new CancellationTokenSource();
+            var interrupted = service.RunSingleAnalysisAsync(input,new CancelAfterFirstPoint(cancel),cancel.Token).GetAwaiter().GetResult();
+            Require(interrupted.ExecutionStatus==ExecutionStatus.Cancelled && interrupted.Result is null,
+                "mid-scan cancellation must discard the partial response");
+            File.WriteAllText(Path.Combine(output,"cancel.json"),JsonSerializer.Serialize(interrupted.Diagnostics));
             var operation=workspace.BeginAsyncOperation("ST170");
             var run=service.RunSingleAnalysisAsync(input).GetAwaiter().GetResult();
             Require(run.Result?.Points.Count==17 && run.Result.Points.All(p=>p.Modes.Count>=10 &&
@@ -63,6 +68,14 @@ internal static class St170EditorCheck
         else Require(workspace.SaveProjectAsync(project,false).GetAwaiter().GetResult().IsSuccess,"save");
         return 0;
     }
+    private sealed class CancelAfterFirstPoint(CancellationTokenSource cancel) : IProgress<AnalysisProgressReport>
+    {
+        public void Report(AnalysisProgressReport progress)
+        {
+            if (progress.Stage==AnalysisStage.Assembly && progress.FractionComplete>0) cancel.Cancel();
+        }
+    }
+
     private static void Require(bool value,string reason)
     {
         if (!value) throw new InvalidDataException(reason);
