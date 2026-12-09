@@ -1,0 +1,70 @@
+using System.Text.Json;
+using Animusphere.Cufsm.Engineering;
+using Animusphere.Cufsm.Contracts;
+using Animusphere.Desktop.Editor;
+using Animusphere.Desktop.Curves;
+using Animusphere.Desktop.Modes;
+using Animusphere.Desktop.Storage;
+using Animusphere.Desktop.Workspace;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Animusphere.Desktop.Bootstrap;
+
+internal static class St170EditorCheck
+{
+    internal static int Run(string output, bool reopen)
+    {
+        var collection = new ServiceCollection();
+        DesktopCompositionRoot.ConfigureServices(collection);
+        collection.AddSingleton(new ProjectStorageOptions { RecentFilesDirectory = Path.Combine(output,"recent") });
+        using var services = collection.BuildServiceProvider();
+        var editor = services.GetRequiredService<DesktopEditorViewModel>();
+        var workspace = services.GetRequiredService<IActiveProjectWorkspace>();
+        var curves = services.GetRequiredService<CurveWorkspaceViewModel>();
+        var modes = services.GetRequiredService<Mode3DViewModel>();
+        var service = services.GetRequiredService<IInternalFsmAnalysisService>();
+        string project = Path.Combine(output,"trial.animusphere");
+        if (reopen)
+        {
+            Require(workspace.OpenProjectAsync(project).GetAwaiter().GetResult().IsSuccess, "fresh-process reopen");
+        }
+        else
+        {
+            K2R3SignatureCheck.ConfigurePreset(editor);
+            editor.SwitchToClosedPresetCommand.Execute(null);
+            Require(editor.Section.ApplyStandardSt170(40,1,2),"closed editor preset");
+            editor.AnalysisMode.RequestedModeCountText="10";
+            editor.AnalysisMode.LogSweepMinText="40";
+            editor.AnalysisMode.LogSweepMaxText="10000";
+            editor.AnalysisMode.LogSweepPointCountText="17";
+            editor.AnalysisMode.GenerateLogHalfWavelengths();
+            var input = editor.ValidateAndFreeze().FrozenSnapshot?.AnalysisInput ?? throw new InvalidDataException("Freeze failed");
+            var admission = service.EvaluateAdmission(input);
+            Require(admission.IsAllowed, "admission " + string.Join(" ",admission.Diagnostics));
+            var operation=workspace.BeginAsyncOperation("ST170");
+            var run=service.RunSingleAnalysisAsync(input).GetAwaiter().GetResult();
+            Require(run.Result?.Points.Count==17 && run.Result.Points.All(p=>p.Modes.Count>=10 &&
+                p.Modes.All(m=>m.Classification.Status==ModeClassificationStatus.Unclassified)),"complete unclassified scan");
+            Require(workspace.TryPublishInternalResult(operation,input,run).IsSuccess,"publication");
+        }
+        Require(curves.TrySelectByOriginalIndices(2,1),"curve selection");
+        Require(modes.ActiveScene is { TriangleCount: > 0 } && workspace.ActiveSelection == modes.ActiveScene.SelectionKey,"3D selection");
+        Require(workspace.ActiveResult?.SummaryClassificationStatus==ModeClassificationStatus.Unclassified,"closed classification");
+        string csv=curves.BuildCsv()!, json=curves.BuildJson()!;
+        Require(csv.Length>0 && JsonDocument.Parse(json).RootElement.ValueKind==JsonValueKind.Object,"exports");
+        string suffix=reopen ? "after" : "before";
+        File.WriteAllText(Path.Combine(output,suffix+".csv"),csv);
+        File.WriteAllText(Path.Combine(output,suffix+".json"),json);
+        if (reopen)
+        {
+            editor.Section.ThicknessText="4.1";
+            Require(!workspace.HasCurrentUsableResult && workspace.ActiveSelection is null,"stale edit");
+        }
+        else Require(workspace.SaveProjectAsync(project,false).GetAwaiter().GetResult().IsSuccess,"save");
+        return 0;
+    }
+    private static void Require(bool value,string reason)
+    {
+        if (!value) throw new InvalidDataException(reason);
+    }
+}

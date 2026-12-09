@@ -15,6 +15,7 @@ namespace Animusphere.Desktop.Bootstrap;
 internal sealed class InternalFsmAnalysisService(WindowsG3Backend backend) : IInternalFsmAnalysisService, IInternalFsmLoadingPreviewService, IInternalFsmSignatureRefinement
 {
     private const string Scope = "K2-R3 Windows x64 internal verification, sharp lipped C, S-S m=1 centroidal loading";
+    private const string ClosedScope = "ST170 R40 fixed 1/2 mesh, sampled +Mx pure bending, internal same-mesh verification only";
     private readonly SemaphoreSlim _workerSlot = new(1, 1);
 
     public OperationResult<FsmLoadingPreview> PrepareLoading(SectionMesh mesh, FsmLoadingRequest request) =>
@@ -35,7 +36,15 @@ internal sealed class InternalFsmAnalysisService(WindowsG3Backend backend) : IIn
             reason = "The verified material requires E=210000 MPa, nu=0.30 and derived G.";
         else if (!input.Precision.IncludeClusterCompletion)
             reason = "Complete boundary clusters are required.";
-        else if (!K2VerificationDomain.MatchesEditorMesh(input.Mesh, m.Id))
+        else if (input.Mesh.TopologyKind == SectionTopologyKind.ClosedSingleLoop && !St170VerificationDomain.Matches(input))
+        {
+            long nominalOrder = 4L * input.Mesh.Nodes.Count;
+            int maxOrder = new G3BudgetV1().MaxOrder;
+            reason = nominalOrder > maxOrder && input.Mesh.Nodes.All(node => node.DofFlags == NodeDofFlags.AllFree)
+                ? $"Closed mesh order {nominalOrder} exceeds the frozen G3-R limit {maxOrder}. Change the mesh explicitly."
+                : "Closed scope requires standard ST170 t=2/4/6 mm, 1 straight and 2 corner subdivisions, normalized +Mx only, default precision and verified half-wavelength samples.";
+        }
+        else if (input.Mesh.TopologyKind != SectionTopologyKind.ClosedSingleLoop && !K2VerificationDomain.MatchesEditorMesh(input.Mesh, m.Id))
             reason = "Mesh is outside the K2-R2 sharp lipped C geometry, subdivision or mesh identity limits.";
         else if (!K2LoadingPreparation.IsNormalized(input.Mesh, input.Loading, input.FixedAxialForceN))
             reason = "Invalid centroidal load or normalization for the selected path.";
@@ -46,7 +55,7 @@ internal sealed class InternalFsmAnalysisService(WindowsG3Backend backend) : IIn
         if (reason is not null) return Decision(input, "K2.NotSupported", reason);
         var (code, detail) = backend.CheckDeployment();
         return code is null
-            ? new(true, AnalysisInvocationOrigin.DirectServiceCall, "K2.Ready", Scope, [])
+            ? new(true, AnalysisInvocationOrigin.DirectServiceCall, "K2.Ready", input.Mesh.TopologyKind == SectionTopologyKind.ClosedSingleLoop ? ClosedScope : Scope, [])
             : Decision(input, "K2.Blocked", $"{code}: {detail}");
     }
 
@@ -69,10 +78,12 @@ internal sealed class InternalFsmAnalysisService(WindowsG3Backend backend) : IIn
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(caller);
         var token = deadline.Token;
         var limits = new G3BudgetV1();
-        bool adaptive = qualification is not null || input.SignatureSweep is { HalfWavelengthsMm.Count: > 0 } submitted &&
-            (focus.HasValue || SignatureScanPlanner.IsExtended(submitted.HalfWavelengthsMm));
+        bool closed = input.Mesh.TopologyKind == SectionTopologyKind.ClosedSingleLoop;
+        string scope = closed ? ClosedScope : Scope;
+        bool adaptive = !closed && (qualification is not null || input.SignatureSweep is { HalfWavelengthsMm.Count: > 0 } submitted &&
+            (focus.HasValue || SignatureScanPlanner.IsExtended(submitted.HalfWavelengthsMm)));
         int timeLimitMs = limits.BatchTimeoutMs;
-        if (adaptive)
+        if (adaptive || closed)
         {
             timeLimitMs = Math.Min(timeLimitMs, (int)SignatureScanPlanner.AdaptiveDeadline.TotalMilliseconds);
             if (desktopDeadline is { } shorter)
@@ -86,6 +97,8 @@ internal sealed class InternalFsmAnalysisService(WindowsG3Backend backend) : IIn
             token.ThrowIfCancellationRequested();
             var admission = EvaluateAdmission(input, qualification is null ? SignatureScanPlanner.MaximumHalfWavelengthMm : K2R32ProductCases.MaximumHalfWavelengthMm);
             if (!admission.IsAllowed) return Response(ExecutionStatus.Failed, null, admission.Diagnostics);
+            if (closed && (focus.HasValue || previous is not null || qualification is not null))
+                return Fail("K2.RefineUnavailable", "ST170 internal verification uses fixed sampled half-wavelengths.");
             var initial = input.SignatureSweep!.HalfWavelengthsMm;
             if (previous is not null && (previous.Manifest.InputHash != input.InputHash ||
                 previous.Manifest.MeshHash != input.Mesh.ContentHash || !SignatureScanPlanner.Matches(previous, initial) ||
@@ -143,7 +156,7 @@ internal sealed class InternalFsmAnalysisService(WindowsG3Backend backend) : IIn
             var manifest = new RunManifest(input.SchemaVersion, input.InputHash!, input.Mesh.ContentHash!, version.Split('+')[0],
                 version.Split('+').Last(), ContractMetadata.PinnedUpstreamCommit, GlobalMatrixAssembler.MethodVersion,
                 input.Precision.ToleranceVersion, RuntimeInformation.OSDescription, RuntimeInformation.ProcessArchitecture.ToString(),
-                solver.BackendName, solver.BackendVersion, 1, runId, qualification is null ? Scope : K2R32ProductCases.Scope);
+                solver.BackendName, solver.BackendVersion, 1, runId, qualification is null ? scope : K2R32ProductCases.Scope);
             var result = new AnalysisResult(input.CaseId, input.CaseOrigin, input.AnalysisType, ExecutionStatus.Completed,
                 ConvergenceStatus.NotEvaluated, VerificationStatus.NotRun, VerificationStatus.NotRun, manifest, reference,
                 Array.AsReadOnly(points.Values.ToArray()), []) { FixedStress = fixedStress, SignatureScan = trace };
@@ -218,7 +231,7 @@ internal sealed class InternalFsmAnalysisService(WindowsG3Backend backend) : IIn
                 RuntimeInformation.ProcessArchitecture.ToString(), opened, false, false, false, opened ? "Internal" : "Unavailable",
                 diagnostics.FirstOrDefault()?.Code ?? "", diagnostics.FirstOrDefault()?.Reason ?? "",
                 result?.Points.All(p => p.BucklingStatus == FsmBucklingPointStatus.CertifiedModes) == true ? VerificationStatus.Passed : VerificationStatus.NotRun, "Per-point frozen G3-R numerical certification",
-                [Scope], [nameof(IInternalFsmAnalysisService)], []);
+                [scope], [nameof(IInternalFsmAnalysisService)], []);
             return new(status, result is null ? ResultSourceKind.None : ResultSourceKind.Autonomous, result, capability, diagnostics)
             {
                 HasPointwiseOutcomes = result is not null
