@@ -1,5 +1,11 @@
 # Animusphere 项目状态
 
+## 当前开发 · 普通 FSM 正常流程与 ST170
+
+cFSM 专项结案，本地标签 `k2-cfsm-basis-win-x64` 指向 `3ab1fd723ef1c8b3f683f3bf9519b799c21bbd64`。保持已验收的预设尖角等翼缘卷边 C 型、默认等向钢、S–S、m=1、40～10000 mm、归一化纯压或正 Mx，支持人工辅助与完整近根簇。普通 FSM 结果与分类的适用范围独立。[冻结接受](reviews/k2-cfsm-basis/ACCEPTANCE.md)
+
+[限域用户流程](agents/K2-FSM-ENTRY.md)和 [ST170 普通 FSM](agents/K2-ST170-CORE.md)已签发并行。ST170 的既有圆角编辑、J 组装、G2/CERT/N2 矩阵证据可以复用，产品半波长、网格收敛、闭口轴弯及窗口接线待验。现有主机 B 通过，干净断网 Windows 与 VCRUNTIME140.dll 待实证，生产入口保持锁定。
+
 ## K1 已签发 · B 干净环境复验 Deferred
 
 B Windows x64 现有主机独立交付验收通过。干净、断网 Windows x64 客户机验证本阶段排期 Deferred，执行仍为 NotRun。系统 VCRUNTIME140.dll 在干净环境上的可用性待验，B 完整生产准入尚未签署。现有 EXE、B 候选源码与交接标签、SHA-256、独立报告和证据保持冻结。G3-R 继续通过既定公共契约使用。

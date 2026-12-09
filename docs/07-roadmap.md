@@ -19,6 +19,9 @@
 |K2-R3.3 cFSM 人工辅助分类|Windows x64 六站点已接受|保留普通 FSM 未分类。见[接受记录](reviews/k2-r3.3/ACCEPTANCE.md)。|
 |K2-SIGNATURE 完整普通曲线|已有曲线功能可用，取消独立新增开发|[用户实测 82 点，交付收尾并入 K2-CFSM-BASIS 集成](agents/K2-SIGNATURE.md)。|
 |K2-CFSM-BASIS 自主构基|Windows x64 限域内部版已接受|[验收与 82 点试用包](reviews/k2-cfsm-basis/ACCEPTANCE.md)。普通 FSM 生产准入独立准备。|
+|K2-FSM-ENTRY 限域单工程用户流程|已签发|[复用真实 K2 入口，B 和 P3 正式签署后方可开放生产](agents/K2-FSM-ENTRY.md)。|
+|K2-ST170-CORE 闭口半波长|已签发，可与用户流程并行|[标准化 ST170×170 外 R40 普通 FSM](agents/K2-ST170-CORE.md)。先纯压及纯弯，再固定/同比例两类轴弯，分类单列。|
+|实际构件长度|待 ST170 后独立签发|区分半波长与实长，覆盖 S–S、C–C、S–C、多纵向项、临界内力和模态。随后扩展 Z 型、几字型、自定义与批量。|
 |Alpha 3.1|等待 K2 及独立产品实机验收。|在实际包及获准模型/工况域完成 B 生产准入与公开计算入口签署。Linux x64、macOS ARM64 另行规划，本轮 NotRun。|
 
 ## 当前产品路线与独立工程门槛 · 2026-12-07
