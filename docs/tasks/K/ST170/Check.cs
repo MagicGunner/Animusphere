@@ -20,7 +20,7 @@ internal static class St170Check
     public static int Main(string[] args)
     {
         if (args.FirstOrDefault() == "--worker") return Program.Main(args);
-        if (args.Length < 2 || args[1] is not ("prefix-replay" or "matrix-trace" or "fixed-thickness" or "stages" or "trace" or "fine" or "pure" or "mixed" or "initial" or "guards" or "editor" or "reopen" or "witness"))
+        if (args.Length < 2 || args[1] is not ("mesh-minimum" or "prefix-replay" or "matrix-trace" or "fixed-thickness" or "stages" or "trace" or "fine" or "pure" or "mixed" or "initial" or "guards" or "editor" or "reopen" or "witness"))
             throw new ArgumentException("Expected output directory and pure, mixed, initial or guards.");
         var output = Directory.CreateDirectory(args[0]).FullName;
         if (args[1] == "prefix-replay") return St170PreloadCheck.ReplayPrefixes(output,args[2],args[3]);
@@ -30,7 +30,7 @@ internal static class St170Check
         if (args[1] is "editor" or "reopen") return St170EditorCheck.Run(output, args[1] == "reopen");
         if (args[1] == "guards") return Guards(output, steel);
         var options = new JsonSerializerOptions { NumberHandling = JsonNumberHandling.AllowNamedFloatingPointLiterals };
-        foreach (int density in args[1] == "fine" ? new[] { 4, 5 } : new[] { 1, 2, 3 })
+        foreach (int density in args[1] switch { "fine" => new[] { 4, 5 }, "mesh-minimum" => new[] { 4 }, _ => new[] { 1, 2, 3 } })
         foreach (int t in new[] { 2, 4, 6 })
         {
             var mesh = SectionMeshBuilder.BuildMesh(SectionDefinition.FromPreset("ST170", "ST170",
@@ -42,6 +42,7 @@ internal static class St170Check
             var mx = K2LoadingPreparation.Prepare(mesh, bend).Value!.VariableStress.ReferenceMomentXMxNmm;
             double n = 10 * properties.AreaMm2;
             var cases = new List<(string Name, FsmLoadingRequest Request)>();
+            if (args[1] == "mesh-minimum") cases.Add(("mx",bend));
             if (args[1] is "pure" or "fine" or "trace")
             {
                 cases.Add(("axial",new(FsmLoadCase.PureCompression,prop,null,0,null,null)));
@@ -84,6 +85,7 @@ internal static class St170Check
                 // Nested logarithmic grids. Start with the short, intermediate and long witnesses.
                 foreach (int i in new[]{0,8,16,4,12,2,6,10,14,1,3,5,7,9,11,13,15})
                 {
+                    if (args[1] == "mesh-minimum" && i != (t == 2 ? 2 : 3)) continue;
                     if (args[1] == "trace" && (t != 4 || density != 1 ||
                         !(name == "axial" && i == 0 || name is ("fixed1" or "fixed-1") && i <= 1))) continue;
                     if (args[1] == "initial" && i != 0) continue;

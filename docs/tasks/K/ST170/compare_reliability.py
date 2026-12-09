@@ -22,7 +22,7 @@ def metrics(values):
 
 with (run / "final" / (phase+"-history.csv")).open("w", newline="") as output:
     writer = csv.writer(output)
-    writer.writerow("id historicalStatus historicalLastStage comparedLoad historicalReason oldVariableG oldK asymK oldLoad asymLoad newStatus newReason newK newLoad modes".split())
+    writer.writerow("id historicalStatus historicalLastStage comparedLoad historicalReason historicalLastAttempt oldVariableG oldK asymK oldLoad asymLoad newStatus newReason newK newLoad modes".split())
     for row in rows:
         axial = row["name"] == "axial" and row["status"] == "Uncertified"
         fixed = row["name"] in {"fixed1","fixed-1"}
@@ -42,4 +42,4 @@ with (run / "final" / (phase+"-history.csv")).open("w", newline="") as output:
             if phase == "baseline":
                 assert original["status"] == d["status"] and all(original[k]==d[k] for k in ("K","G","F"))
         writer.writerow([row["id"],original["status"],"preload" if fixed and row["status"] != "Passed" else "variable",
-                         key, original["env"]["Certification"]["ReasonCode"],metrics(original["G"])[0],*prior,*result])
+                         key, original["env"]["Certification"]["ReasonCode"],original["env"]["Attempts"][-1]["ReasonCode"],metrics(original["G"])[0],*prior,*result])

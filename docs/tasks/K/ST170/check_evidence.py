@@ -11,6 +11,10 @@ folder = Path(sys.argv[1])
 report = folder / "final"
 actual = folder / "actual"
 rows = list(csv.DictReader((report / "points.csv").open(encoding="utf-8-sig")))
+reliability = sys.argv[2:] == ["--reliability"]
+if reliability:
+    rows = [r for r in rows if int(r["density"]) <= 3 and
+            not (r["name"] in {"fixed1", "fixed-1"} and r["t"] != "4")]
 assert len(rows) == 445 and len({r["id"] for r in rows}) == len(rows)
 assert not any(r["status"] in {"Failed", "NotRun", "ScanDeadline"} for r in rows)
 candidate = [r for r in rows if r["name"] == "mx" and r["density"] == "1"]
@@ -19,7 +23,8 @@ assert len(candidate) == 51 and all(r["status"] == "Passed" for r in candidate)
 def digest(values):
     return hashlib.sha256(struct.pack(f"<{len(values)}d", *values)).hexdigest()
 
-with (report / "actual-matrix-sha256.csv").open("w", newline="") as output:
+hash_name = "original-suite-matrix-sha256.csv" if reliability else "actual-matrix-sha256.csv"
+with (report / hash_name).open("w", newline="") as output:
     writer = csv.writer(output)
     writer.writerow(["case", "K_iEEE754_LE_column_major", "KgVariable", "KgFixed"])
     for row in rows:

@@ -1,0 +1,46 @@
+load,t,density,order,statuses,completePassedSweep,minCheckedIndex,observedWallMs
+above,2,1,48,"{""VerifiedUnstable"": 1}",False,,225.2561
+allTension,4,1,48,"{""VerifiedNoPositiveRoot"": 17}",False,,808.1474
+axial,2,1,48,"{""Passed"": 17}",True,16,2307.2077
+axial,2,2,96,"{""Passed"": 17}",True,16,9221.2984
+axial,2,3,144,"{""Passed"": 17}",True,16,29009.3388
+axial,2,4,192,"{""Passed"": 17}",True,16,80725.7637
+axial,2,5,240,"{""Passed"": 15, ""Cancelled"": 1, ""ScanDeadline"": 1}",False,16,180032.6253
+axial,4,1,48,"{""Passed"": 17}",True,16,2084.7627
+axial,4,2,96,"{""Passed"": 17}",True,16,12592.3353
+axial,4,3,144,"{""Passed"": 17}",True,16,28624.35
+axial,4,4,192,"{""Passed"": 17}",True,16,120938.7221
+axial,4,5,240,"{""Passed"": 16, ""Cancelled"": 1}",False,16,180036.511
+axial,6,1,48,"{""Passed"": 17}",True,16,3686.1996
+axial,6,2,96,"{""Passed"": 17}",True,16,15232.6362
+axial,6,3,144,"{""Passed"": 17}",True,16,28642.9176
+axial,6,4,192,"{""Passed"": 17}",True,16,108029.6057
+axial,6,5,240,"{""Passed"": 15, ""Cancelled"": 1, ""ScanDeadline"": 1}",False,16,180047.3231
+below,2,1,48,"{""Passed"": 1}",False,0,307.1358
+fixed-1,2,1,48,"{""Passed"": 17}",True,1,2444.0034
+fixed-1,4,1,48,"{""Passed"": 17}",True,2,1408.2374
+fixed-1,6,1,48,"{""Passed"": 17}",True,3,2337.6212
+fixed1,2,1,48,"{""Passed"": 17}",True,1,2860.5948
+fixed1,4,1,48,"{""Passed"": 17}",True,2,1611.8494
+fixed1,6,1,48,"{""Passed"": 17}",True,3,4529.9665
+fixedZero,4,1,48,"{""Passed"": 17}",True,2,1183.5502
+mx,2,1,48,"{""Passed"": 17}",True,1,927.192
+mx,2,2,96,"{""Passed"": 17}",True,2,89228.3462
+mx,2,3,144,"{""Passed"": 17}",True,2,4509.7681
+mx,2,4,192,"{""Passed"": 2, ""ScanDeadline"": 14, ""Cancelled"": 1}",False,0,180085.0856
+mx,2,5,240,"{""Passed"": 17}",True,2,25902.0518
+mx,4,1,48,"{""Passed"": 17}",True,2,905.0753
+mx,4,2,96,"{""Passed"": 17}",True,3,104796.5059
+mx,4,3,144,"{""Passed"": 17}",True,3,4509.4305
+mx,4,4,192,"{""Passed"": 2, ""ScanDeadline"": 14, ""Cancelled"": 1}",False,0,180058.5856
+mx,4,5,240,"{""Passed"": 17}",True,3,25042.0405
+mx,6,1,48,"{""Passed"": 17}",True,3,898.4631
+mx,6,2,96,"{""Passed"": 17}",True,3,87944.4133
+mx,6,3,144,"{""Passed"": 17}",True,3,4542.21
+mx,6,4,192,"{""Passed"": 2, ""ScanDeadline"": 14, ""Cancelled"": 1}",False,0,180033.706
+mx,6,5,240,"{""Passed"": 17}",True,3,25170.6735
+near,2,1,48,"{""InitialIndeterminate"": 1}",False,,374.9165
+prop-1,4,1,48,"{""Passed"": 17}",True,2,854.344
+prop1,4,1,48,"{""Passed"": 17}",True,16,918.6373
+reverse,4,1,48,"{""Passed"": 17}",True,2,1087.8051
+scaled,4,1,48,"{""Passed"": 17}",True,16,871.1383

@@ -57,6 +57,7 @@ for row in history:
     assert row["status"]=="Passed",case
 save("historical-review.csv",history)
 
+stages=[]
 hashes=[]
 curves={}
 for case,row in points.items():
@@ -69,9 +70,26 @@ for case,row in points.items():
     f=data["F"]
     assert not asymmetry(k,data["order"]) and not asymmetry(g,data["order"])
     if f:assert not asymmetry(f,data["order"])
+    env=data["env"]
+    cert=env["Certification"]
+    limits=data["Budget"]
+    assert limits["MaxOrder"]==240 and limits["MaxWorkCapBytes"]==16*2**20
+    assert limits["MaxExplicitFp64StageBytes"]==32*2**20 and limits["MaxWorkerTreePeakBytes"]==512*2**20
+    assert (limits["SingleFp64TimeoutMs"],limits["FullPairTimeoutMs"],limits["CancelGraceMs"])==(10000,120000,1000)
+    if data["status"]!="CertifiedModes":assert not data.get("modes"),case
+    for attempt in env["Attempts"]:
+        stages.append(dict(id=case,status=data["status"],order=data["order"],tier=attempt["Tier"],
+                           method=attempt["MethodId"],reason=attempt["ReasonCode"],elapsedMs=attempt["ElapsedMilliseconds"],
+                           workspaceB=attempt["WorkspaceBytes"],workerB=attempt["WorkerPeakBytes"],
+                           peakJobB=cert["WorkerPeakJobCommitBytes"],peakWorkingSetB=cert["WorkerPeakWorkingSetBytes"],
+                           pointMs=data["elapsedMs"],scanMs=data["scanElapsedMs"]))
+        assert attempt["WorkspaceBytes"]<=limits["MaxWorkCapBytes"]
+    assert cert["WorkerPeakJobCommitBytes"]<=limits["MaxWorkerTreePeakBytes"]
+
     hashes.append(dict(id=case,inputFileSha=sha256(p.read_bytes()).hexdigest(),
                        K=digest(k),G=digest(g),F=digest(f) if f else ""))
 save("actual-matrix-sha256.csv",hashes)
+save("attempts.csv",stages)
 summaries=[]
 for (name,t,density),group in sorted(curves.items()):
     statuses=Counter(row["status"] for row,_ in group)

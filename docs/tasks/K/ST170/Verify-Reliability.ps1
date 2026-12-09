@@ -46,6 +46,12 @@ try {
     matlab -batch "addpath('$d'); reference('$m/upstream','$m/reference',1:5); reference('$m/upstream','$m/reference',1,2,true); reference('$m/upstream','$m/straight-only',3,4); reference('$m/upstream','$m/corner-only',2,6); allocation_check('$m'); convergence('$m/reference','$m/final',5)"
     foreach($suite in 'mixed','pure','fixed-thickness','fine','guards','witness'){RunHost actual @($suite)}
     RunHost actual @('initial',(Get-Content "$out/reference/critical-N.txt" -Raw).Trim())
+    RunHost minimum/actual @('mesh-minimum')
+    New-Item -ItemType Directory "$out/minimum/reference" | Out-Null
+    Get-ChildItem "$out/minimum/actual/*.json" | ForEach-Object {
+        Copy-Item "$out/reference/$($_.BaseName).mat" "$out/minimum/reference/"
+    }
+    matlab -batch "addpath('$d'); audit('$m/minimum','$m/minimum/final')"
     RunHost prefix-replay @('prefix-replay',"$out/actual","$History/actual")
     RunHost historical-stages @('stages',"$History/actual")
     RunHost stage-vectors @('stages',"$out/actual")
@@ -54,4 +60,5 @@ try {
     matlab -batch "addpath('$d'); audit('$m','$m/final'); raw_reference('$m'); reliability_diagnostics('$m','$h'); prefix_residuals('$m')"
     python "$doc/compare_reliability.py" $History $out actual
     python "$doc/summarize_reliability.py" $out
+    python "$doc/check_evidence.py" $out --reliability
 } finally {Stop-Transcript}
