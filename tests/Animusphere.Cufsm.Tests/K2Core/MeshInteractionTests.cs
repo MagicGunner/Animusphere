@@ -1,4 +1,5 @@
 using Animusphere.Cufsm.Contracts;
+using Animusphere.Cufsm.Engineering;
 using Animusphere.Cufsm.Geometry;
 using Xunit;
 
