@@ -28,7 +28,7 @@ K2-R3.2 Windows x64 已于 2026-12-09 正式接受。发布源和最终基线 `4
 
 ## K2-R3.3 六站点分类证据
 
-K2-R3.3 Windows x64 六站点人工辅助分类已于 2026-12-09 正式接受，最终受测集成 `eae939787c1dc4a29aeb0dca8ec484ffbc2ce92e`，Release 362/362，发布 EXE 六站点 18 个模态选择，实际窗口 7/7。普通 FSM 生产入口保持锁定。见[验收与可运行包](reviews/k2-r3.3/ACCEPTANCE.md)。已登记 [K2-CFSM-BASIS · 自主构基](agents/K2-CFSM-BASIS.md)，待独立签发。普通 FSM 生产准入可独立准备。
+K2-R3.3 Windows x64 六站点人工辅助分类已于 2026-12-09 正式接受，最终受测集成 `eae939787c1dc4a29aeb0dca8ec484ffbc2ce92e`，Release 362/362，发布 EXE 六站点 18 个模态选择，实际窗口 7/7。普通 FSM 生产入口保持锁定。见[验收与可运行包](reviews/k2-r3.3/ACCEPTANCE.md)。P3 已并行签发 [K2-SIGNATURE · 完整普通曲线](agents/K2-SIGNATURE.md)（Sol High）与 [K2-CFSM-BASIS · 自主构基](agents/K2-CFSM-BASIS.md)（Astra Extra High）。两条任务从同一已接受源码独立开发，各自交付 Windows x64 包并独立审查。普通 FSM 生产准入可独立准备。
 
 ## B 最终交付验收记录 · 生产准入待离线实证
 
