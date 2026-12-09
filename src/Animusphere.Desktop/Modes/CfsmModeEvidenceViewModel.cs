@@ -114,8 +114,8 @@ public sealed class CfsmModeEvidenceViewModel : ObservableEditorObject, IDisposa
         _selectedManualJudgmentOption = _manualJudgmentOptions[0];
 
         _localization.LanguageChanged += OnLanguageChanged;
-        if (_evidenceWorkspace is ActiveProjectWorkspace workspace)
-            workspace.CfsmAnnotationChanged += OnCfsmAnnotationChanged;
+        if (_evidenceWorkspace is ActiveProjectWorkspace annotationWorkspace)
+            annotationWorkspace.CfsmAnnotationChanged += OnCfsmAnnotationChanged;
     }
 
     public event Action<CfsmModalGroup?>? ComponentShapeChanged;
@@ -814,8 +814,8 @@ public sealed class CfsmModeEvidenceViewModel : ObservableEditorObject, IDisposa
 
         _disposed = true;
         _localization.LanguageChanged -= OnLanguageChanged;
-        if (_evidenceWorkspace is ActiveProjectWorkspace workspace)
-            workspace.CfsmAnnotationChanged -= OnCfsmAnnotationChanged;
+        if (_evidenceWorkspace is ActiveProjectWorkspace annotationWorkspace)
+            annotationWorkspace.CfsmAnnotationChanged -= OnCfsmAnnotationChanged;
         CancelInFlightAndBumpGeneration();
     }
 
