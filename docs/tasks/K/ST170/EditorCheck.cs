@@ -41,6 +41,9 @@ internal static class St170EditorCheck
             var input = editor.ValidateAndFreeze().FrozenSnapshot?.AnalysisInput ?? throw new InvalidDataException("Freeze failed");
             var admission = service.EvaluateAdmission(input);
             Require(admission.IsAllowed, "admission " + string.Join(" ",admission.Diagnostics));
+            var timed = ((InternalFsmAnalysisService)service).Run(input,null,default,desktopDeadline:TimeSpan.FromMilliseconds(1));
+            Require(timed.Result is null && timed.Diagnostics.Any(d=>d.Code=="K2.BatchTimeout"), "deadline must discard all results");
+            File.WriteAllText(Path.Combine(output,"timeout.json"),JsonSerializer.Serialize(timed.Diagnostics));
             using var cancel = new CancellationTokenSource();
             var interrupted = service.RunSingleAnalysisAsync(input,new CancelAfterFirstPoint(cancel),cancel.Token).GetAwaiter().GetResult();
             Require(interrupted.ExecutionStatus==ExecutionStatus.Cancelled && interrupted.Result is null,

@@ -154,7 +154,8 @@ internal sealed class InternalFsmAnalysisService(WindowsG3Backend backend) : IIn
             if (trace is not null)
                 trace = trace with { LongWavelength = K2R32Tracking.Analyze(input.Mesh, points.Values.ToArray(), trace, runId, token) };
             var manifest = new RunManifest(input.SchemaVersion, input.InputHash!, input.Mesh.ContentHash!, version.Split('+')[0],
-                version.Split('+').Last(), ContractMetadata.PinnedUpstreamCommit, GlobalMatrixAssembler.MethodVersion,
+                version.Split('+').Last(), ContractMetadata.PinnedUpstreamCommit,
+                closed ? GlobalMatrixAssembler.St170MethodVersion : GlobalMatrixAssembler.MethodVersion,
                 input.Precision.ToleranceVersion, RuntimeInformation.OSDescription, RuntimeInformation.ProcessArchitecture.ToString(),
                 solver.BackendName, solver.BackendVersion, 1, runId, qualification is null ? scope : K2R32ProductCases.Scope);
             var result = new AnalysisResult(input.CaseId, input.CaseOrigin, input.AnalysisType, ExecutionStatus.Completed,
@@ -179,7 +180,7 @@ internal sealed class InternalFsmAnalysisService(WindowsG3Backend backend) : IIn
                 token.ThrowIfCancellationRequested();
                 progress?.Report(new(AnalysisStage.Assembly, (double)points.Count / progressBudget, "K2.Assembly", $"a={a} mm"));
                 var assembled = GlobalMatrixAssembler.Assemble(input.Mesh, input.Material, input.Loading,
-                    LongitudinalExpansionSpec.ForHalfWavelength(a), cancellationToken: token);
+                    LongitudinalExpansionSpec.ForHalfWavelength(a), closed ? AssemblyConstraintSpec.St170SingleTerm : null, cancellationToken: token);
                 token.ThrowIfCancellationRequested();
                 if (assembled.Value is not { } system) return Response(assembled.Status, null, assembled.Diagnostics);
                 reference ??= system.ReferenceStress;
@@ -191,7 +192,7 @@ internal sealed class InternalFsmAnalysisService(WindowsG3Backend backend) : IIn
                 if (input.FixedAxialForceN is double n0)
                 {
                     var fixedAssembly = GlobalMatrixAssembler.Assemble(input.Mesh, input.Material,
-                        K2LoadingPreparation.Axial(n0), LongitudinalExpansionSpec.ForHalfWavelength(a), cancellationToken: token);
+                        K2LoadingPreparation.Axial(n0), LongitudinalExpansionSpec.ForHalfWavelength(a), closed ? AssemblyConstraintSpec.St170SingleTerm : null, cancellationToken: token);
                     if (fixedAssembly.Value is null) return Response(fixedAssembly.Status, null, fixedAssembly.Diagnostics);
                     preload = fixedAssembly.Value;
                     fixedStress ??= preload.ReferenceStress;

@@ -20,9 +20,10 @@ internal static class St170Check
     public static int Main(string[] args)
     {
         if (args.FirstOrDefault() == "--worker") return Program.Main(args);
-        if (args.Length < 2 || args[1] is not ("trace" or "fine" or "pure" or "mixed" or "initial" or "guards" or "editor" or "reopen" or "witness"))
+        if (args.Length < 2 || args[1] is not ("stages" or "trace" or "fine" or "pure" or "mixed" or "initial" or "guards" or "editor" or "reopen" or "witness"))
             throw new ArgumentException("Expected output directory and pure, mixed, initial or guards.");
         var output = Directory.CreateDirectory(args[0]).FullName;
+        if (args[1] == "stages") return St170PreloadCheck.Run(output,args[2]);
         var steel = MaterialDefinition.CreateDefaultSteel();
         if (args[1] is "editor" or "reopen") return St170EditorCheck.Run(output, args[1] == "reopen");
         if (args[1] == "guards") return Guards(output, steel);
@@ -91,7 +92,7 @@ internal static class St170Check
                     var snapshots = new List<DebugMatrixSnapshot>();
                     bool trace = args[1] == "trace";
                     AssembledSystemMatrices Assemble(LoadingDefinition loading) => GlobalMatrixAssembler.Assemble(
-                        mesh,steel,loading,LongitudinalExpansionSpec.ForHalfWavelength(a),new(emitElementDebugSnapshots:trace),trace ? snapshots.Add : null,token).Value!;
+                        mesh,steel,loading,LongitudinalExpansionSpec.ForHalfWavelength(a),trace ? new(emitElementDebugSnapshots:true) : AssemblyConstraintSpec.St170SingleTerm,trace ? snapshots.Add : null,token).Value!;
                     try
                     {
                         var system = Assemble(load.VariableLoading);
@@ -122,7 +123,7 @@ internal static class St170Check
     {
         double a = 40*Math.Pow(250,1/16.0);
         AssembledSystemMatrices Assemble(LoadingDefinition loading) => GlobalMatrixAssembler.Assemble(mesh,steel,loading,
-            LongitudinalExpansionSpec.ForHalfWavelength(a)).Value!;
+            LongitudinalExpansionSpec.ForHalfWavelength(a),AssemblyConstraintSpec.St170SingleTerm).Value!;
         using var session = new WindowsG3Backend().Open();
         var solver = new G3GeneralizedEigenSolverAdapter(session.Certifier,session.Budget);
         var preload = Assemble(K2LoadingPreparation.Axial(n));
@@ -152,9 +153,9 @@ internal static class St170Check
     {
         var service = new InternalFsmAnalysisService(new WindowsG3Backend());
         var sweep = new SignatureSweepSpecification([40,100]);
-        foreach (int d in new[]{1,8})
+        foreach (int d in new[]{1,6,8})
         {
-            var template = RoundedCornerSquareTubeParameters.CreateStandardSt170(40,steel.Id,d,d==8 ? 8 : 2);
+            var template = RoundedCornerSquareTubeParameters.CreateStandardSt170(40,steel.Id,d,d==6 ? 12 : d==8 ? 8 : 2);
             var mesh = SectionMeshBuilder.BuildMesh(SectionDefinition.FromPreset("ST170","ST170",template)).Value!;
             var p = new SolverPrecisionOptions();
             var loading = service.PrepareLoading(mesh,new(FsmLoadCase.PureCompression,FsmLoadingPath.Proportional,null,0,null,null)).Value!.VariableLoading;
@@ -163,7 +164,7 @@ internal static class St170Check
             var denied = service.RunSingleAnalysisAsync(input).GetAwaiter().GetResult();
             var cancelled = service.RunSingleAnalysisAsync(input,cancellationToken:new CancellationToken(true)).GetAwaiter().GetResult();
             if (denied.Result is not null || !denied.Diagnostics.Any(diagnostic => diagnostic.Code == "K2.NotSupported" &&
-                diagnostic.Reason.Contains(d==8 ? "256" : "closed", StringComparison.OrdinalIgnoreCase)) ||
+                diagnostic.Reason.Contains(d==8 ? "256" : d==6 ? "288" : "closed", StringComparison.OrdinalIgnoreCase)) ||
                 cancelled.ExecutionStatus != ExecutionStatus.Cancelled || cancelled.Result is not null)
                 throw new InvalidDataException("Unexpected desktop admission or cancellation outcome.");
             File.WriteAllText(Path.Combine(output,$"guard-{d}.json"),JsonSerializer.Serialize(new { mesh.Nodes.Count,denied.Diagnostics,cancelled=cancelled.Diagnostics }));
