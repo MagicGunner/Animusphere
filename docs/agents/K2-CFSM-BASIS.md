@@ -2,6 +2,8 @@
 
 2026-12-09 P3 正式签发。执行模型 Codex GPT-6.2 Astra / Extra High。开发分支 `codex/k2-cfsm-basis`，起始提交 `eae939787c1dc4a29aeb0dca8ec484ffbc2ce92e`，对应已接受的 [R3.3 Windows x64 发布](../reviews/k2-r3.3/ACCEPTANCE.md)。从 `D:/00-Code/Animusphere-Worktrees/Animusphere-k2-cfsm-basis` 打开。此入口联接到已注册的 `C:/Users/MissBlue/.codex/worktrees/animusphere-k2-cfsm-basis/Animusphere`。任务书以 P3 调度分支上的本文件为准。
 
+Windows x64 限域内部试用版已按[接受记录](../reviews/k2-cfsm-basis/ACCEPTANCE.md)交付。
+
 ## 适用域与契约
 
 从已认证普通 FSM 结果读取实际截面中线、网格、材料、应力、边界、半波长、原始 DOF、特征向量及完整簇。在已验证的开口尖角等翼缘卷边 C、S–S、m=1 域内按点生成 G/D/L/O 基。首批以六站点所覆盖的纯压和正向纯 Mx 为起点；签收时明确几何、网格、荷载和波长边界，独立证据覆盖其变化。不得靠枚举长度、最近站点、插值、读取冻结分解或硬编码通过。保留六站点数据作为回归及独立对照。

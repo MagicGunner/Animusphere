@@ -18,7 +18,7 @@
 |K2-R3.2 长波屈曲|Windows x64 限定内部试用已接受|沿现有预算扩展扫描范围，区分区间边界最低与内部谷值，独立验证长波分支。|
 |K2-R3.3 cFSM 人工辅助分类|Windows x64 六站点已接受|保留普通 FSM 未分类。见[接受记录](reviews/k2-r3.3/ACCEPTANCE.md)。|
 |K2-SIGNATURE 完整普通曲线|已有曲线功能可用，取消独立新增开发|[用户实测 82 点，交付收尾并入 K2-CFSM-BASIS 集成](agents/K2-SIGNATURE.md)。|
-|K2-CFSM-BASIS 自主构基|本轮推进，延续原签发|[按真实计算点构基并独立核对](agents/K2-CFSM-BASIS.md)。普通 FSM 生产准入独立准备。|
+|K2-CFSM-BASIS 自主构基|Windows x64 限域内部版已接受|[验收与 82 点试用包](reviews/k2-cfsm-basis/ACCEPTANCE.md)。普通 FSM 生产准入独立准备。|
 |Alpha 3.1|等待 K2 及独立产品实机验收。|在实际包及获准模型/工况域完成 B 生产准入与公开计算入口签署。Linux x64、macOS ARM64 另行规划，本轮 NotRun。|
 
 ## 当前产品路线与独立工程门槛 · 2026-12-07

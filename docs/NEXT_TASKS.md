@@ -32,15 +32,15 @@ K2-R3.1 已通过当前 Windows x64 主机的限定内部试用验收。源码 `
 
 [正式接受与冻结记录](reviews/k2-r3.1/ACCEPTANCE.md)。本地发布标签 `k2-r3.1-win-x64` 对应受测源码。用户反馈已进入人工试用，逐项结果待补录。
 
-## R3.3 Windows 已接受 · 当前推进 cFSM 自主构基
+## R3.3 与自主构基 Windows x64 内部版已接受
 
-K2-R3.3 Windows x64 六站点人工辅助分类已于 2026-12-09 正式接受，最终受测集成 `eae939787c1dc4a29aeb0dca8ec484ffbc2ce92e`，Release 362/362，发布 EXE 六站点 18 个模态选择，实际窗口 7/7。普通 FSM 生产入口保持锁定。见[验收与可运行包](reviews/k2-r3.3/ACCEPTANCE.md)。本轮仅继续 [K2-CFSM-BASIS · 自主构基](agents/K2-CFSM-BASIS.md)（Codex GPT-6.2 Astra / Extra High），沿用其原签发分支、基线和数值验收。必要 UI 补修使用 Codex GPT-6.2 Sol / High。普通 FSM 生产准入可独立准备。
+K2-R3.3 Windows x64 六站点人工辅助分类已于 2026-12-09 正式接受，最终受测集成 `eae939787c1dc4a29aeb0dca8ec484ffbc2ce92e`，Release 362/362，发布 EXE 六站点 18 个模态选择，实际窗口 7/7。普通 FSM 生产入口保持锁定。见[验收与可运行包](reviews/k2-r3.3/ACCEPTANCE.md)。[K2-CFSM-BASIS Windows x64 限域内部试用已接受](reviews/k2-cfsm-basis/ACCEPTANCE.md)，受测源码 `3ab1fd723ef1c8b3f683f3bf9519b799c21bbd64`。82 点回归工程已随包交付。普通 FSM 生产准入可独立准备。
 
 [K2-SIGNATURE](agents/K2-SIGNATURE.md) K2-SIGNATURE 已有曲线功能可用，取消独立新增开发；必要交付收尾并入后续集成。核验时分支 `codex/k2-signature` 仍在签发基线 `eae939787c1dc4a29aeb0dca8ec484ffbc2ce92e`，工作区干净，无独立开发提交。保留任务树与原签发记录，独立任务未按原矩阵验收。
 
 用户在 R3.3 Windows x64 实测普通 FSM 对数扫描 40～10000 mm、48 个初始点和 34 个加密点。P3 从当前发布 EXE 的运行窗口另存原输入和求解结果，核对 82 个 CertifiedModes 长度点、82 份原始模态数据、各轮点数 48/8/8/8/8/2，以及结果身份 `g3r-sweep-ed34d27063b044deafc17ea211c22b4a`。工程 SHA-256 `7084e5bc1295c9078dcdae5dcadc677ef70e60339bd49b17bf7a3021a7c04899`。[用户试用回归工程](D:/00-Code/Animusphere-Evidence/K2-CFSM-BASIS/R33-USER-SIGNATURE-82/r33-axial-long-82.animusphere)
 
-P3 在 B 的最终 Windows x64 包中加入上述完整工程，保留 R3.3 原两点站点样例。发布 EXE 一次复核保存重开、CSV/JSON 与实算点和选中模态一致、同一真实普通 FSM 运行的选点/分解/三维同源，以及分解不支持时普通曲线仍可用并显示诊断。保留未收敛、未分类、缺失等原状态。以上收尾不作为 B 开工前置条件。
+K2-CFSM-BASIS 最终 Windows x64 包已加入完整工程并保留原站点样例。实际 EXE 的保存重开、CSV/JSON、同源选点与三维及域外诊断均已核验。
 
 ## R3.2 Windows 已接受 · R3.3 历史签发
 
