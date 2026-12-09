@@ -4,7 +4,7 @@
 
 cFSM 专项结案，本地标签 `k2-cfsm-basis-win-x64` 指向 `3ab1fd723ef1c8b3f683f3bf9519b799c21bbd64`。保持已验收的预设尖角等翼缘卷边 C 型、默认等向钢、S–S、m=1、40～10000 mm、归一化纯压或正 Mx，支持人工辅助与完整近根簇。普通 FSM 结果与分类的适用范围独立。[冻结接受](reviews/k2-cfsm-basis/ACCEPTANCE.md)
 
-[限域用户流程](agents/K2-FSM-ENTRY.md)和 [ST170 普通 FSM](agents/K2-ST170-CORE.md)已签发并行。ST170 的既有圆角编辑、J 组装、G2/CERT/N2 矩阵证据可以复用，产品半波长、网格收敛、闭口轴弯及窗口接线待验。现有主机 B 通过，干净断网 Windows 与 VCRUNTIME140.dll 待实证，生产入口保持锁定。
+[K2-FSM-ENTRY](reviews/k2-fsm-entry/ACCEPTANCE.md) 已通过当前 Windows x64 主机限域内部试算验收。[ST170 数值可靠性修复](agents/K2-ST170-RELIABILITY.md)已签发。后续使用[新机工具链](DEV_ENVIRONMENT.md)。ST170 的既有圆角编辑、J 组装、G2/CERT/N2 矩阵证据可以复用，产品半波长、网格收敛、闭口轴弯及窗口接线待验。现有主机 B 通过，干净断网 Windows 与 VCRUNTIME140.dll 待实证，生产入口保持锁定。
 
 ## K1 已签发 · B 干净环境复验 Deferred
 

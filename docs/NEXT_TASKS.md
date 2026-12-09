@@ -1,12 +1,16 @@
 # 双线任务分配 · 2026-12-08
 
+## 2026-12-09 · ST170 数值可靠性修复已签发
+
+[修复任务书](agents/K2-ST170-RELIABILITY.md)从 ST170 交付 HEAD 定点处理 61 个纯压拒绝、32 个固定轴力初态不确定、大圆角网格收敛和资源边界。续用现有 Core 工作树。新增验证使用[新机实际工具链](DEV_ENVIRONMENT.md)，保留冻结基准和历史失败证据。
+
 ## 当前签发 · 普通 FSM 用户流程与 ST170 闭口
 
 共同基线为 [cFSM 限域试用冻结版](reviews/k2-cfsm-basis/ACCEPTANCE.md) `3ab1fd723ef1c8b3f683f3bf9519b799c21bbd64`，本地标签 `k2-cfsm-basis-win-x64`。cFSM 专项收尾，现阶段维持已接受的开口 C 型范围、完整簇与人工辅助。255 个包载荷和 84 个 P3 证据文件已逐项复核，393/393、独立数值与 82 点回归留存。
 
 | 任务 | Codex 模型 | 本机开发入口与分支 | 本轮依赖 |
 | --- | --- | --- | --- |
-| [K2-FSM-ENTRY](agents/K2-FSM-ENTRY.md) | GPT-6.2 Sol / High | `D:/00-Code/Animusphere-Worktrees/Animusphere-k2-fsm-entry` · `codex/k2-fsm-entry` | 提升限域内部试算流程可用性。正式入口须 B 干净环境证据及 P3 准入签署。 |
+| [K2-FSM-ENTRY](agents/K2-FSM-ENTRY.md) | GPT-6.2 Sol / High | `D:/00-Code/Animusphere-Worktrees/Animusphere-k2-fsm-entry` · `codex/k2-fsm-entry` | [当前主机限域内部试算已接受](reviews/k2-fsm-entry/ACCEPTANCE.md)。正式入口须 B 干净环境证据及 P3 准入签署。 |
 | [K2-ST170-CORE](agents/K2-ST170-CORE.md) | GPT-6.2 Astra / High | `D:/00-Code/Animusphere-Worktrees/Animusphere-k2-st170-core` · `codex/k2-st170-core` | 独立验证闭口的真实普通 FSM，先纯压及纯弯，再固定轴力和同比例两套轴弯。 |
 
 两线以现有公共契约独立推进。P3 总控和常规集成使用 Sol High，数值 Core 使用 Astra High，UI 使用 Sol High。Extra High 仅用于复杂数学或关键独立验收。每阶段交付 Windows x64 可运行包。下一阶段在 ST170 后单独签发实际构件长度与多纵向项，再扩展 Z 型、几字型、自定义及批量。
