@@ -20,14 +20,14 @@ internal static class St170Check
     public static int Main(string[] args)
     {
         if (args.FirstOrDefault() == "--worker") return Program.Main(args);
-        if (args.Length < 2 || args[1] is not ("pure" or "mixed" or "initial" or "guards" or "editor" or "reopen" or "witness"))
+        if (args.Length < 2 || args[1] is not ("trace" or "fine" or "pure" or "mixed" or "initial" or "guards" or "editor" or "reopen" or "witness"))
             throw new ArgumentException("Expected output directory and pure, mixed, initial or guards.");
         var output = Directory.CreateDirectory(args[0]).FullName;
         var steel = MaterialDefinition.CreateDefaultSteel();
         if (args[1] is "editor" or "reopen") return St170EditorCheck.Run(output, args[1] == "reopen");
         if (args[1] == "guards") return Guards(output, steel);
         var options = new JsonSerializerOptions { NumberHandling = JsonNumberHandling.AllowNamedFloatingPointLiterals };
-        foreach (int density in new[] { 1, 2, 3 })
+        foreach (int density in args[1] == "fine" ? new[] { 4, 5 } : new[] { 1, 2, 3 })
         foreach (int t in new[] { 2, 4, 6 })
         {
             var mesh = SectionMeshBuilder.BuildMesh(SectionDefinition.FromPreset("ST170", "ST170",
@@ -39,12 +39,12 @@ internal static class St170Check
             var mx = K2LoadingPreparation.Prepare(mesh, bend).Value!.VariableStress.ReferenceMomentXMxNmm;
             double n = 10 * properties.AreaMm2;
             var cases = new List<(string Name, FsmLoadingRequest Request)>();
-            if (args[1] == "pure")
+            if (args[1] is "pure" or "fine" or "trace")
             {
                 cases.Add(("axial",new(FsmLoadCase.PureCompression,prop,null,0,null,null)));
                 cases.Add(("mx",bend));
             }
-            else if (args[1] == "mixed" && density == 1 && t == 4)
+            if (args[1] is ("mixed" or "trace") && density == 1 && t == 4)
             {
                 cases.Add(("reverse",new(FsmLoadCase.PureBending,prop,x,-1,null,null)));
                 foreach (int sign in new[] { 1, -1 })
@@ -70,11 +70,14 @@ internal static class St170Check
             {
                 var load = K2LoadingPreparation.Prepare(mesh, request).Value!;
                 using var session = new WindowsG3Backend().Open();
+                var scanTimer = Stopwatch.StartNew();
                 using var deadline = new CancellationTokenSource(SignatureScanPlanner.AdaptiveDeadline);
                 var solver = new G3GeneralizedEigenSolverAdapter(session.Certifier,session.Budget);
                 // Nested logarithmic grids. Start with the short, intermediate and long witnesses.
                 foreach (int i in new[]{0,8,16,4,12,2,6,10,14,1,3,5,7,9,11,13,15})
                 {
+                    if (args[1] == "trace" && (t != 4 || density != 1 ||
+                        !(name == "axial" && i == 0 || name is ("fixed1" or "fixed-1") && i <= 1))) continue;
                     if (args[1] == "initial" && i != 0) continue;
                     double a = i == 16 ? 10000 : 40*Math.Pow(250,i/16.0);
                     var timer = Stopwatch.StartNew();
@@ -85,17 +88,21 @@ internal static class St170Check
                         continue;
                     }
                     var token = deadline.Token;
+                    var snapshots = new List<DebugMatrixSnapshot>();
+                    bool trace = args[1] == "trace";
                     AssembledSystemMatrices Assemble(LoadingDefinition loading) => GlobalMatrixAssembler.Assemble(
-                        mesh,steel,loading,LongitudinalExpansionSpec.ForHalfWavelength(a),cancellationToken:token).Value!;
+                        mesh,steel,loading,LongitudinalExpansionSpec.ForHalfWavelength(a),new(emitElementDebugSnapshots:trace),trace ? snapshots.Add : null,token).Value!;
                     try
                     {
                         var system = Assemble(load.VariableLoading);
                         var fixedSystem = load.FixedAxialForceN is double f ? Assemble(K2LoadingPreparation.Axial(f)) : null;
                         var point = K2CertifiedPoint.Solve(system,a,new SolverPrecisionOptions(),solver,token,fixedSystem);
+                        if (trace)
+                            File.WriteAllText(path + ".trace", JsonSerializer.Serialize(snapshots,options));
                         var r = system.ReducedSystem;
                         var env = solver.LastEnvelope!;
                         File.WriteAllText(path,JsonSerializer.Serialize(new { t,density,name,i,a,mesh.Nodes,mesh.Strips,
-                            properties.AreaMm2,steel,load.FixedAxialForceN,load.FixedStress,load.VariableStress,session.Budget,elapsedMs=timer.Elapsed.TotalMilliseconds,
+                            properties.AreaMm2,steel,load.FixedAxialForceN,load.FixedStress,load.VariableStress,session.Budget,elapsedMs=timer.Elapsed.TotalMilliseconds,scanElapsedMs=scanTimer.Elapsed.TotalMilliseconds,
                             order=r.ReducedElasticStiffness.RowCount,storage=r.ReducedElasticStiffness.StorageOrder.ToString(),
                             K=r.ReducedElasticStiffness.Values,G=r.ReducedGeometricStiffness.Values,
                             F=fixedSystem?.ReducedSystem.ReducedGeometricStiffness.Values,

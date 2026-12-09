@@ -1,8 +1,9 @@
-function convergence(reference,report)
+function convergence(reference,report,levels)
+if nargin<3, levels=3; end
 rows={}; cross={};
 for t=[2 4 6]
  for name=["axial","mx"]
-  for density=1:3
+  for density=1:levels
    first=zeros(1,17); shapes=cell(1,17);
    for i=0:16
     s=load(fullfile(reference,sprintf('%s-t%d-s%d-i%d.mat',name,t,density,i)));

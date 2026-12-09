@@ -1,14 +1,18 @@
-function reference(upstream,out)
+function reference(upstream,out,densities,corners)
+if nargin<3, densities=1:3; end
+if nargin<4, corners=2*densities; end
+assert(numel(corners)==numel(densities));
 % Independent rounded midsurface, signed fields and CUFSM matrix assembly.
 addpath(genpath(upstream));
 addpath(fullfile(upstream,'examples','fcFSM_examples','C_120X80X15X1'),'-begin');
 [prop,~,~,~,BC]=modelData(upstream);
 assert(strcmp(BC,'S-S') && abs(prop(2)-210000)<1e-8);
 if ~isfolder(out), mkdir(out); end
-for d=1:3
+for meshIndex=1:numel(densities)
+ d=densities(meshIndex); cdiv=corners(meshIndex);
  for t=[2,4,6]
     r=40-t/2; h=85-t/2;
-    theta=(-pi/2)+(0:2*d-1)'*pi/(4*d);
+    theta=(-pi/2)+(0:cdiv-1)'*pi/(2*cdiv);
     side=[-45+(0:d-1)'*90/d,-h*ones(d,1);45+r*cos(theta),-45+r*sin(theta)];
     xy=[side;side*rot(1);side*rot(2);side*rot(3)];
     n=size(xy,1); j=[2:n 1]'; id=(1:n)';
