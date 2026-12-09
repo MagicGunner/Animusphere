@@ -148,7 +148,7 @@ public interface IActiveProjectWorkspace : IWorkspaceResultAccessor, IDisposable
 /// read-only reference isolation, copy-to-editable result clearing, selection key integrity,
 /// async cancellation, and stale async result rejection.
 /// </summary>
-public sealed class ActiveProjectWorkspace : IActiveProjectWorkspace
+public sealed partial class ActiveProjectWorkspace : IActiveProjectWorkspace
 {
     public const string DefaultUntitledProjectName = "Untitled";
 
@@ -315,6 +315,7 @@ public sealed class ActiveProjectWorkspace : IActiveProjectWorkspace
         _activeSelection = key;
         if (!Equals(previous, key))
         {
+            _cfsmSelectionRevision++;
             SelectionChanged?.Invoke(this, new ModeSelectionChangedEventArgs(previous, key, "Mode selection updated."));
             NotifyWorkspaceChanged($"Selected length #{key.DisplayLengthOrdinal}, mode #{key.OriginalModeNumber}.");
         }
@@ -648,6 +649,12 @@ public sealed class ActiveProjectWorkspace : IActiveProjectWorkspace
         _savedBaselineInputHash = _editor.ValidationSummary.FrozenSnapshot?.CanonicalInputHash;
         _isDirty = false;
 
+        foreach (var item in loaded.CfsmManualAnnotations)
+        {
+            if (item.Validate(_activeResult, _resultStaleness) is null)
+                _cfsmAnnotations.TryAdd(item.Selection, item);
+        }
+
         if (loaded.RestoredSelection is not null && _activeResult is not null && _resultStaleness == ResultStalenessState.Current)
         {
             ModeSelectionKey s = loaded.RestoredSelection;
@@ -697,6 +704,7 @@ public sealed class ActiveProjectWorkspace : IActiveProjectWorkspace
             return new ProjectTransitionResult(ExecutionStatus.Failed, false, BuildSnapshot(), [err]);
         }
 
+        long annotationRevision = _cfsmAnnotationRevision;
         var request = new SaveProjectRequest(
             ProjectId: _projectId,
             ProjectName: _projectName,
@@ -706,7 +714,10 @@ public sealed class ActiveProjectWorkspace : IActiveProjectWorkspace
             CanonicalInputHash: IsReadOnlyReference ? null : _editor.ValidationSummary.FrozenSnapshot?.CanonicalInputHash,
             AttachedResult: _activeResult,
             ActiveSelection: _activeSelection,
-            OverwriteExisting: overwriteExisting);
+            OverwriteExisting: overwriteExisting)
+        {
+            CfsmManualAnnotations = _cfsmAnnotations.Values.ToArray()
+        };
 
         OperationResult<SavedProjectReceipt> saveResult;
         try
@@ -741,7 +752,7 @@ public sealed class ActiveProjectWorkspace : IActiveProjectWorkspace
 
         _projectFilePath = saveResult.Value.FilePath;
         _savedBaselineInputHash = _editor.ValidationSummary.FrozenSnapshot?.CanonicalInputHash;
-        _isDirty = false;
+        _isDirty = _cfsmAnnotationRevision != annotationRevision;
         NotifyWorkspaceChanged($"Saved project '{_projectName}' to '{_projectFilePath}'.");
         return new ProjectTransitionResult(ExecutionStatus.Completed, false, BuildSnapshot(), saveResult.Diagnostics);
     }
@@ -1178,6 +1189,8 @@ public sealed class ActiveProjectWorkspace : IActiveProjectWorkspace
             if (bumpEditVersion)
             {
                 _editVersion++;
+                _cfsmAnnotations.Clear();
+                _cfsmAnnotationRevision++;
             }
         }
 
@@ -1193,6 +1206,7 @@ public sealed class ActiveProjectWorkspace : IActiveProjectWorkspace
 
         ModeSelectionKey previous = _activeSelection;
         _activeSelection = null;
+        _cfsmSelectionRevision++;
         SelectionChanged?.Invoke(this, new ModeSelectionChangedEventArgs(previous, null, reason));
         return true;
     }

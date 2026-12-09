@@ -57,7 +57,10 @@ public sealed record SaveProjectRequest(
     string? CanonicalInputHash,
     WorkspaceResultDescriptor? AttachedResult,
     ModeSelectionKey? ActiveSelection,
-    bool OverwriteExisting);
+    bool OverwriteExisting)
+{
+    public IReadOnlyList<CfsmBoundManualAnnotation> CfsmManualAnnotations { get; init; } = [];
+}
 
 public sealed record SavedProjectReceipt(
     string FilePath,
@@ -73,7 +76,10 @@ public sealed record LoadedProjectPackage(
     AnalysisInput? AnalysisInput,
     WorkspaceResultDescriptor? LoadedResult,
     ModeSelectionKey? RestoredSelection,
-    IReadOnlyList<Diagnostic> Diagnostics);
+    IReadOnlyList<Diagnostic> Diagnostics)
+{
+    public IReadOnlyList<CfsmBoundManualAnnotation> CfsmManualAnnotations { get; init; } = [];
+}
 
 /// <summary>
 /// Desktop storage port implemented by Task I (project packages: New/Open/Save/SaveAs/Recent).

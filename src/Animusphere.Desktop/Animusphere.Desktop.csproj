@@ -20,6 +20,14 @@
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
     <PackageReference Include="DocumentFormat.OpenXml" />
   </ItemGroup>
+  <ItemGroup>
+    <Content Include="../../docs/tasks/L/R33/reference/*.json"
+             Link="cfsm/r33/%(Filename)%(Extension)"
+             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="../../docs/tasks/L/R33/reference/SHA256SUMS"
+             Link="cfsm/r33/SHA256SUMS"
+             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
   <!-- Build the exact frozen evaluator and worker sources into the desktop host. -->
   <PropertyGroup>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>

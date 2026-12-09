@@ -114,6 +114,8 @@ public sealed class CfsmModeEvidenceViewModel : ObservableEditorObject, IDisposa
         _selectedManualJudgmentOption = _manualJudgmentOptions[0];
 
         _localization.LanguageChanged += OnLanguageChanged;
+        if (_evidenceWorkspace is ActiveProjectWorkspace workspace)
+            workspace.CfsmAnnotationChanged += OnCfsmAnnotationChanged;
     }
 
     public event Action<CfsmModalGroup?>? ComponentShapeChanged;
@@ -812,7 +814,18 @@ public sealed class CfsmModeEvidenceViewModel : ObservableEditorObject, IDisposa
 
         _disposed = true;
         _localization.LanguageChanged -= OnLanguageChanged;
+        if (_evidenceWorkspace is ActiveProjectWorkspace workspace)
+            workspace.CfsmAnnotationChanged -= OnCfsmAnnotationChanged;
         CancelInFlightAndBumpGeneration();
+    }
+
+    private void OnCfsmAnnotationChanged(ModeSelectionKey key, CfsmManualAnnotation annotation)
+    {
+        if (_loadedView is not { } current || current.Selection != key)
+            return;
+        _loadedView = current with { ManualAnnotation = annotation };
+        SyncManualDraftFromSaved(annotation);
+        RaiseAll();
     }
 
     private void ApplyValidatedView(CfsmModeEvidenceView view)

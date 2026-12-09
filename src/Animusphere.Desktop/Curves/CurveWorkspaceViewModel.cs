@@ -711,9 +711,21 @@ public sealed class CurveWorkspaceViewModel : INotifyPropertyChanged, IDisposabl
         NotifyAll();
     }
 
-    public string? BuildCsv() => _build.Dataset is { } d && CanExport ? CurveExporter.ToCsv(d) : null;
+    public string? BuildCsv() => _build.Dataset is { } d && CanExport ? CurveExporter.ToCsv(d, CurrentCfsmExport()) : null;
 
-    public string? BuildJson() => _build.Dataset is { } d && CanExport ? CurveExporter.ToJson(d) : null;
+    public string? BuildJson() => _build.Dataset is { } d && CanExport ? CurveExporter.ToJson(d, CurrentCfsmExport()) : null;
+
+    private CfsmModeEvidenceView? CurrentCfsmExport()
+    {
+        if (!_accessor.HasCurrentUsableResult || _cfsmEvidence.LoadedView is not { } evidence ||
+            !Equals(evidence.Selection, _accessor.ActiveSelection))
+            return null;
+
+        // A judgment may have been entered on the 3D panel after the curve loaded this selection.
+        return _accessor is ActiveProjectWorkspace workspace
+            ? evidence with { ManualAnnotation = workspace.GetCurrentCfsmAnnotation(evidence.Selection) }
+            : evidence;
+    }
 
     public void ResetView()
     {

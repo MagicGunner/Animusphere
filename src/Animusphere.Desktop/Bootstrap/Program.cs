@@ -20,6 +20,8 @@ public static class Program
             return RunStartupSmokeTest();
         }
 
+        if (args is ["--verify-k2-r33-product", var cfsmEvidence])
+            return K2R33ProductCheck.Run(cfsmEvidence);
         if (args is ["--verify-k2-r32-product", var qualificationEvidence])
             return K2R32ProductCheck.Run(qualificationEvidence);
         if (args is ["--verify-k2-r31", var reliabilityEvidence])

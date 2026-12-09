@@ -138,6 +138,8 @@ public sealed class CurveCfsmEvidenceViewModel : INotifyPropertyChanged, IDispos
         _selectedManualJudgmentOption = _manualJudgmentOptions[0];
 
         _labels.PropertyChanged += OnLabelsChanged;
+        if (_evidenceWorkspace is ActiveProjectWorkspace workspace)
+            workspace.CfsmAnnotationChanged += OnCfsmAnnotationChanged;
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -770,7 +772,18 @@ public sealed class CurveCfsmEvidenceViewModel : INotifyPropertyChanged, IDispos
 
         _disposed = true;
         _labels.PropertyChanged -= OnLabelsChanged;
+        if (_evidenceWorkspace is ActiveProjectWorkspace workspace)
+            workspace.CfsmAnnotationChanged -= OnCfsmAnnotationChanged;
         CancelInFlightAndBumpGeneration();
+    }
+
+    private void OnCfsmAnnotationChanged(ModeSelectionKey key, CfsmManualAnnotation annotation)
+    {
+        if (_loadedView is not { } current || current.Selection != key)
+            return;
+        _loadedView = current with { ManualAnnotation = annotation };
+        SyncManualDraftFromSaved(annotation);
+        RaiseAll();
     }
 
     private void ApplyValidatedView(CfsmModeEvidenceView view)

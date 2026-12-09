@@ -1,6 +1,7 @@
 using System.Text;
 using System.Text.Json;
 using Animusphere.Cufsm.Contracts;
+using Animusphere.Desktop.Workspace;
 
 namespace Animusphere.Desktop.Curves.Model;
 
@@ -78,7 +79,7 @@ public static class CurveExporter
         _ => throw new ArgumentOutOfRangeException(nameof(kind))
     };
 
-    public static string ToCsv(CurveDataset dataset)
+    public static string ToCsv(CurveDataset dataset, CfsmModeEvidenceView? cfsm = null)
     {
         ArgumentNullException.ThrowIfNull(dataset);
         var sb = new StringBuilder();
@@ -107,6 +108,8 @@ public static class CurveExporter
             pass.HalfWavelengthsMm.Select(a => (Length: a, Pass: index))).ToDictionary(x => x.Length, x => x.Pass);
         var governing = dataset.SignatureSeries.SelectMany(s => s.Samples).Where(p => p.IsValid)
             .ToDictionary(p => p.OriginalLengthIndex, p => p.OriginalModeNumber);
+        if (cfsm is not null)
+            sb.Append("# cfsm_selection=").Append(JsonSerializer.Serialize(ExportCfsm(cfsm))).Append('\n');
         sb.Append(CsvHeader).Append('\n');
         foreach (CurveSeries series in dataset.Series)
         {
@@ -138,7 +141,7 @@ public static class CurveExporter
         return sb.ToString();
     }
 
-    public static string ToJson(CurveDataset dataset)
+    public static string ToJson(CurveDataset dataset, CfsmModeEvidenceView? cfsm = null)
     {
         ArgumentNullException.ThrowIfNull(dataset);
         var doc = new
@@ -165,6 +168,7 @@ public static class CurveExporter
             projectVersion = dataset.BoundProjectVersion,
             classificationNotice = dataset.ClassificationNotice,
             scan = dataset.Scan,
+            cfsmSelection = cfsm is null ? null : ExportCfsm(cfsm),
             series = dataset.Series.Select(s => new
             {
                 originalModeNumber = s.OriginalModeNumber,
@@ -196,6 +200,27 @@ public static class CurveExporter
 
         return JsonSerializer.Serialize(doc, new JsonSerializerOptions { WriteIndented = true });
     }
+
+    private static object ExportCfsm(CfsmModeEvidenceView view) => new
+    {
+        selection = view.Selection,
+        computedEvidence = new
+        {
+            status = view.Decomposition.Status.ToString(),
+            view.Decomposition.OriginalModeNumbers,
+            view.Decomposition.ClusterId,
+            contributions = view.Decomposition.Contributions.Select(c => new
+            {
+                group = c.Group.ToString(), c.ParticipationPercent, c.BasisRank
+            }),
+            projection = view.Decomposition.Evidence,
+            view.Decomposition.Diagnostics
+        },
+        manualAnnotation = view.ManualAnnotation is { } annotation ? new
+        {
+            judgment = annotation.Judgment.ToString(), annotation.Reason, annotation.RecordedUtc
+        } : null
+    };
 
     private static string Escape(string s)
         => s.IndexOfAny([',', '"', '\n', '\r']) < 0 ? s : "\"" + s.Replace("\"", "\"\"") + "\"";
