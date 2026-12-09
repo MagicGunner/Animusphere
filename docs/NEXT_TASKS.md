@@ -2,7 +2,7 @@
 
 ## 后续任务签发默认分工
 
-自下一个 UI 任务起生效。当前 [K2-R3.3-UI](agents/K2-R3.3.md) 由 Antigravity 在现有工作树完成，按原任务交付本地 Git 提交、完整工作树路径、验证结果和遗留事项。
+当前规则自 K2-R3.3-UI 之后的新任务起生效。[K2-R3.3-UI](agents/K2-R3.3.md) 已由 Antigravity 在原工作树交付。
 
 - **UI** 默认使用 Codex GPT-6.2 Sol，推理等级 High。每项任务使用独立 Codex UI 会话和 P3 指定的 D 盘工作树，统一在 `D:/00-Code/Animusphere-Worktrees/` 下。优先复用现有组件、Core 返回的数据和仍适用的验收证据。复杂跨模块问题可由 P3 单独指定 Astra High，Extra High 不作为 UI 默认。
 - **Core** 默认使用 Codex GPT-6.2 Astra，推理等级 High。负责数学定义、数值求解、cFSM 分解算法及分类指标计算。UI 负责交互、展示及相应验证。
@@ -32,7 +32,11 @@ K2-R3.1 已通过当前 Windows x64 主机的限定内部试用验收。源码 `
 
 [正式接受与冻结记录](reviews/k2-r3.1/ACCEPTANCE.md)。本地发布标签 `k2-r3.1-win-x64` 对应受测源码。用户反馈已进入人工试用，逐项结果待补录。
 
-## R3.2 Windows 已接受 · R3.3 cFSM 已签发
+## R3.3 Windows 已接受 · 自主构基待签发
+
+K2-R3.3 Windows x64 六站点人工辅助分类已于 2026-12-09 正式接受，最终受测集成 `eae939787c1dc4a29aeb0dca8ec484ffbc2ce92e`，Release 362/362，发布 EXE 六站点 18 个模态选择，实际窗口 7/7。普通 FSM 生产入口保持锁定。见[验收与可运行包](reviews/k2-r3.3/ACCEPTANCE.md)。已登记 [K2-CFSM-BASIS · 自主构基](agents/K2-CFSM-BASIS.md)，待独立签发。普通 FSM 生产准入可独立准备。
+
+## R3.2 Windows 已接受 · R3.3 历史签发
 
 | 任务 | 前置 | 交付 |
 | --- | --- | --- |

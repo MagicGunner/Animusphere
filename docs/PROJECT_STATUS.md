@@ -26,6 +26,10 @@ P3 已签发 [K2-R3.2 长波专项](agents/K2-R3.2.md)。共用接口提交 `d88
 
 K2-R3.2 Windows x64 已于 2026-12-09 正式接受。发布源和最终基线 `4a6cf2e296afe11a071c18e263d6305663526608`，锁定 Release 351/351、发布文件 373 个、实际窗口 7/7。普通内部半波长上限 10000 mm，24 段 360 点次保留 300 个认证点和 60 个未认证或初态拒绝点。见[正式接受与交付](reviews/k2-r3.2/ACCEPTANCE.md)。
 
+## K2-R3.3 六站点分类证据
+
+K2-R3.3 Windows x64 六站点人工辅助分类已于 2026-12-09 正式接受，最终受测集成 `eae939787c1dc4a29aeb0dca8ec484ffbc2ce92e`，Release 362/362，发布 EXE 六站点 18 个模态选择，实际窗口 7/7。普通 FSM 生产入口保持锁定。见[验收与可运行包](reviews/k2-r3.3/ACCEPTANCE.md)。已登记 [K2-CFSM-BASIS · 自主构基](agents/K2-CFSM-BASIS.md)，待独立签发。普通 FSM 生产准入可独立准备。
+
 ## B 最终交付验收记录 · 生产准入待离线实证
 
 Windows x64 B 候选源码 `c10f2d15862a145c0f694b69ea7c788f6c4ab6ff` 和交接 `eaac2ac0b20640b577f1b6b241d65942c9dfca5c` 已分别以 `p3-b-win64-review-source`、`p3-b-win64-review-handoff` 冻结。交付包的 339 个文件逐项通过 SHA-256 验证，清单摘要为 `61bd2c08d93a7449d4049689b00517983e609f91f7131c4158b4c5dcd117f0eb`。
