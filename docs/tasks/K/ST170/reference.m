@@ -1,6 +1,7 @@
-function reference(upstream,out,densities,corners)
+function reference(upstream,out,densities,corners,fixedThickness)
 if nargin<3, densities=1:3; end
 if nargin<4, corners=2*densities; end
+if nargin<5, fixedThickness=false; end
 assert(numel(corners)==numel(densities));
 % Independent rounded midsurface, signed fields and CUFSM matrix assembly.
 addpath(genpath(upstream));
@@ -29,6 +30,10 @@ for meshIndex=1:numel(densities)
             'prop1',0,10*A,20*moment;'prop-1',0,-10*A,20*moment;'scaled',0,30*A,60*moment;
             'fixedZero',0,0,moment;'allTension',0,-10*A,moment}];
     end
+    if fixedThickness
+        if t==4 || d~=1,continue;end
+        cases={'fixed1',10*A,0,moment;'fixed-1',-10*A,0,moment};
+    end
     for i=0:16
         a=40*250^(i/16); K=zeros(4*n); axial=K; bending=K;
         for k=1:n
@@ -40,7 +45,7 @@ for meshIndex=1:numel(densities)
             [~,bending]=assemble(zeros(4*n),bending,ke,be,k,j(k),n,1);
         end
         pointCases=cases;
-        if t==2 && d==1 && i==0
+        if ~fixedThickness && t==2 && d==1 && i==0
             R=chol((K+K')/2); S=R'\((axial+axial')/2)/R;
             critical=A/max(eig((S+S')/2));
             writematrix(critical,fullfile(out,'critical-N.txt'));

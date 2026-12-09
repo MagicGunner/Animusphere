@@ -20,9 +20,11 @@ internal static class St170Check
     public static int Main(string[] args)
     {
         if (args.FirstOrDefault() == "--worker") return Program.Main(args);
-        if (args.Length < 2 || args[1] is not ("stages" or "trace" or "fine" or "pure" or "mixed" or "initial" or "guards" or "editor" or "reopen" or "witness"))
+        if (args.Length < 2 || args[1] is not ("prefix-replay" or "matrix-trace" or "fixed-thickness" or "stages" or "trace" or "fine" or "pure" or "mixed" or "initial" or "guards" or "editor" or "reopen" or "witness"))
             throw new ArgumentException("Expected output directory and pure, mixed, initial or guards.");
         var output = Directory.CreateDirectory(args[0]).FullName;
+        if (args[1] == "prefix-replay") return St170PreloadCheck.ReplayPrefixes(output,args[2],args[3]);
+        if (args[1] == "matrix-trace") return St170MatrixTrace.Run(output,args[2]);
         if (args[1] == "stages") return St170PreloadCheck.Run(output,args[2]);
         var steel = MaterialDefinition.CreateDefaultSteel();
         if (args[1] is "editor" or "reopen") return St170EditorCheck.Run(output, args[1] == "reopen");
@@ -57,6 +59,11 @@ internal static class St170Check
                 cases.Add(("scaled",new(FsmLoadCase.CompressionBending,prop,x,1,3*n,60*mx)));
                 cases.Add(("fixedZero",new(FsmLoadCase.CompressionBending,FsmLoadingPath.FixedAxialForce,x,1,0,null)));
                 cases.Add(("allTension",new(FsmLoadCase.TensionBending,prop,x,1,-n,mx)));
+            }
+            if (args[1] == "fixed-thickness" && density == 1 && t != 4)
+            {
+                cases.Add(("fixed1",new(FsmLoadCase.CompressionBending,FsmLoadingPath.FixedAxialForce,x,1,n,null)));
+                cases.Add(("fixed-1",new(FsmLoadCase.TensionBending,FsmLoadingPath.FixedAxialForce,x,1,-n,null)));
             }
             if (args[1] == "witness" && density == 1 && t == 4)
                 ScalingWitness(output,mesh,steel,n,mx);
@@ -107,6 +114,7 @@ internal static class St170Check
                             order=r.ReducedElasticStiffness.RowCount,storage=r.ReducedElasticStiffness.StorageOrder.ToString(),
                             K=r.ReducedElasticStiffness.Values,G=r.ReducedGeometricStiffness.Values,
                             F=fixedSystem?.ReducedSystem.ReducedGeometricStiffness.Values,
+                            publishedLeft=env.Certification.PublishedLeftVectorsColMajor,
                             status=point.Value?.BucklingStatus.ToString() ?? point.Status.ToString(),
                             diagnostics=point.Diagnostics,pointDiagnostics=point.Value?.Diagnostics,modes=point.Value?.Modes.Select(m=>new {m.ClusterId,m.LoadFactorLambda,m.RawEigenvector,m.CriticalAxialForceN,m.CriticalMomentXMxNmm,m.CriticalMomentZMzNmm,m.NormalizedResidual}),env },options));
                     }
@@ -144,6 +152,23 @@ internal static class St170Check
         var critical=K2CertifiedPoint.Solve(exact,a,new(),solver,default,exact).Value!;
         if(critical.BucklingStatus!=FsmBucklingPointStatus.InitialCritical || critical.Modes.Count!=0)
             throw new InvalidDataException("Analytical critical state was not preserved");
+        // K/F on the leading two coordinates has exact multipliers 1 and 3.
+        // Capture the frozen enclosure at 1 on a coupled (non-diagonal) fixture.
+        var coupledK = (double[])diagonal.Clone();
+        coupledK[0] = coupledK[order+1] = 2;
+        coupledK[order] = coupledK[1] = 1;
+        var unitF = new double[order*order];
+        for (int j=0; j<order; j++) unitF[j*(order+1)]=1;
+        var coupled = exact with {ReducedSystem=exact.ReducedSystem with {
+            ReducedElasticStiffness=Animusphere.Cufsm.Elements.DenseMatrixBuffer.Create(order,order,coupledK),
+            ReducedGeometricStiffness=Animusphere.Cufsm.Elements.DenseMatrixBuffer.Create(order,order,unitF)}};
+        var boundary=K2CertifiedPoint.Solve(coupled,a,new(),solver,default,coupled).Value!;
+        if (boundary.Modes.Count!=0 || boundary.BucklingStatus is not
+            (FsmBucklingPointStatus.InitialCritical or FsmBucklingPointStatus.InitialIndeterminate))
+            throw new InvalidDataException("Coupled critical preload must not publish modes");
+        File.WriteAllText(Path.Combine(output,"coupled-boundary.json"),JsonSerializer.Serialize(new {
+            coupledK,unitF,status=boundary.BucklingStatus.ToString(),boundary.Diagnostics,
+            solver.LastEnvelope },new JsonSerializerOptions { NumberHandling=JsonNumberHandling.AllowNamedFloatingPointLiterals }));
         File.WriteAllText(Path.Combine(output,"witness.json"),JsonSerializer.Serialize(new {
             a,n,mx,scale=3,first=first.Modes.Select(m=>m.CriticalMomentXMxNmm),
             second=second.Modes.Select(m=>m.CriticalMomentXMxNmm),analytic=critical.BucklingStatus.ToString() }));

@@ -55,7 +55,7 @@ for f=files'
            assert(all(abs(published-[s.loads(1)+l*s.loads(2),l*s.loads(3),0])<=1e-10*s.A*max(1,norm(l*s.sigma+s.loads(1)/s.A,inf))*[1,170,170]));
          end
          row.count=count;row.maxRootError=max(stats(:,1));row.minMAC=min(stats(:,2),[],'omitnan');
-         row.maxAngle=max(stats(:,3),[],'omitnan');row.maxResidual=max([stats(:,4);stats(:,5);cert.MaxOriginalLeftResidual;cert.MaxOriginalRightResidual]);
+         row.maxAngle=max(stats(:,3),[],'omitnan');row.maxResidual=max([stats(:,4);stats(:,5);cert.MaxOriginalLeftResidual;cert.MaxOriginalRightResidual;cert.MaxPublishedLeftResidual;cert.MaxPublishedResidual]);
          assert(row.maxRootError<=.001 && row.maxResidual<=1e-8 && (isnan(row.minMAC)||row.minMAC>=.999) && (isnan(row.maxAngle)||row.maxAngle<=1e-6),'Root or modal tolerance exceeded');
          rootRows=[rootRows;[repmat(string(id),count,1),string((1:count)'),string(stats)]]; %#ok<AGROW>
          row.status="Passed";
