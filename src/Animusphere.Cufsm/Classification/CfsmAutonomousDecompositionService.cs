@@ -75,6 +75,9 @@ public sealed class CfsmAutonomousDecompositionService : ICfsmDecompositionServi
             result.Points.Select(p => p.LengthMm).Distinct().Count() != result.Points.Count)
             return Reject("Selection", "Original point order does not match the submitted sweep and refinement history.");
 
+        if (!CfsmCertifiedSelection.HasRunIdentity(result))
+            return Reject("RunIdentity", "The stored sweep or final worker receipt does not belong to the manifest run.");
+
         var point = result.Points[index];
         if (point.LengthMm is < 40 or > 10000)
             return Reject("Wavelength", "Supported half-wavelength interval is 40 to 10000 mm.", true);

@@ -53,13 +53,33 @@ internal static class CfsmCertifiedSelection
         return modes[^1].ClusterId == modes[point.RequestedModeCount - 1].ClusterId;
     }
 
+    internal static bool HasRunIdentity(AnalysisResult result)
+    {
+        string? id = result.Manifest.EvidenceId;
+        if (result.SignatureScan is { } trace)
+        {
+            // Adaptive runs have their own ID. The per-point solves each use a distinct worker ID.
+            return id is { Length: 42 } && id.StartsWith("g3r-sweep-", StringComparison.Ordinal) &&
+                Guid.TryParseExact(id.AsSpan(10), "N", out _) &&
+                trace.LongWavelength is { Branches.Count: > 0 } tracking &&
+                tracking.Branches.All(b => b.EvidenceReference == $"{id}/{b.TrackId}");
+        }
+        // The fixed scan manifest retains the final worker envelope, even when an earlier point is selected.
+        if (result.Points.Count == 0 || id == null || !IsWorkerId(id)) return false;
+        var receipts = result.Points[^1].Diagnostics.Where(d => d.Code == "K2.MatrixIdentity").ToArray();
+        return receipts.Length == 1 && receipts[0].Reason.EndsWith(" run=" + id, StringComparison.Ordinal);
+    }
+
+    private static bool IsWorkerId(string id) =>
+        id.Length == 16 && id.StartsWith("g3r-", StringComparison.Ordinal) && id.AsSpan(4).IndexOfAnyExcept("0123456789abcdef") < 0;
+
     internal static bool HasMatrixIdentity(LengthAnalysisPointResult point, AssembledSystemMatrices system)
     {
         var identities = point.Diagnostics.Where(d => d.Code == "K2.MatrixIdentity").ToArray();
         if (identities.Length != 1) return false;
         var reduced = system.ReducedSystem;
         string prefix = $"K={Hash(reduced.ReducedElasticStiffness)} Kg={Hash(reduced.ReducedGeometricStiffness)} run=";
-        return identities[0].Reason.StartsWith(prefix, StringComparison.Ordinal) && identities[0].Reason.Length > prefix.Length;
+        return identities[0].Reason.StartsWith(prefix, StringComparison.Ordinal) && IsWorkerId(identities[0].Reason[prefix.Length..]);
     }
 
     private static string Hash(DenseMatrixBuffer matrix)
