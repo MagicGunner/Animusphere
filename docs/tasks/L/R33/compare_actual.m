@@ -30,11 +30,13 @@ for r=1:numel(runs)
             ((norm(d.elastic,'fro')+lambda*norm(d.geometric,'fro'))*norm(v));
         diff=max(abs(share(:)-obs.percent(:)));
         assert(diff<=1 && angle<=1e-6 && residual<=1e-10 && backward<=1e-8);
-        rows(end+1)=struct('station',d.id,'originalMode',obs.ModeIndex,'cluster',obs.ClusterId,...
+        row=struct('station',d.id,'originalMode',obs.ModeIndex,'cluster',obs.ClusterId,...
             'members',{num2cell(members)},'sameVectorPercent',share,'maxDifferencePP',diff,...
-            'principalAngleRad',angle,'reconstructionResidual',residual,'originalResidual',backward); %#ok<AGROW>
+            'principalAngleRad',angle,'reconstructionResidual',residual,'originalResidual',backward);
+        rows=[rows row]; %#ok<AGROW>
     end
 end
+assert(numel(runs)==6 && numel(rows)==18);
 report=struct('matlab',version,'comparisons',rows,'incompatibleMetricWitness',negatives);
 fid=fopen(out,'w'); assert(fid>=0); fprintf(fid,'%s\n',jsonencode(report)); fclose(fid);
 end
