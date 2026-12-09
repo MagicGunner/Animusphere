@@ -27,24 +27,16 @@ internal static class PresetSectionMeshGenerator
             RectangularTubeSectionParameters rectTube => GenerateClosedTube(
                 outerWidthMm: rectTube.OuterWidthMm,
                 outerHeightMm: rectTube.OuterHeightMm,
-                thicknessMm: rectTube.ThicknessMm,
-                materialId: rectTube.MaterialId,
+                parameters: rectTube,
                 cornerRadiusMm: rectTube.CornerRadiusMm,
                 cornerRadiusBasis: rectTube.CornerRadiusBasis,
-                straightSubdivisions: rectTube.StraightSubdivisions,
-                cornerSubdivisions: rectTube.CornerSubdivisions,
-                templateVersion: rectTube.TemplateVersion,
                 cancellationToken: cancellationToken),
             RoundedCornerSquareTubeParameters roundedSquare => GenerateClosedTube(
                 outerWidthMm: roundedSquare.OuterSideLengthMm,
                 outerHeightMm: roundedSquare.OuterSideLengthMm,
-                thicknessMm: roundedSquare.ThicknessMm,
-                materialId: roundedSquare.MaterialId,
+                parameters: roundedSquare,
                 cornerRadiusMm: roundedSquare.CornerRadiusMm,
                 cornerRadiusBasis: roundedSquare.CornerRadiusBasis,
-                straightSubdivisions: roundedSquare.StraightSubdivisions,
-                cornerSubdivisions: roundedSquare.CornerSubdivisions,
-                templateVersion: roundedSquare.TemplateVersion,
                 cancellationToken: cancellationToken),
             _ => new GeneratedPresetMesh(
                 SectionTopologyKind.Unknown,
@@ -106,8 +98,13 @@ internal static class PresetSectionMeshGenerator
         double webFlat = corner.HasRoundedCorners ? hm - (2.0 * corner.MidlineRadiusMm) : hm;
         double flangeFlat = corner.HasRoundedCorners ? bm - corner.MidlineRadiusMm : bm;
 
-        ValidateFlatLength("web", webFlat, p.StraightSubdivisions, diagnostics);
-        ValidateFlatLength("flange", flangeFlat, p.StraightSubdivisions, diagnostics);
+        var counts = new RegionCounts(p, diagnostics);
+        int flangeBottomCount = counts.Flat("flange-bottom", flangeFlat);
+        int webCount = counts.Flat("web", webFlat);
+        int flangeTopCount = counts.Flat("flange-top", flangeFlat);
+        int cornerBottomWebCount = counts.Corner("corner-bottom-web", corner);
+        int cornerTopWebCount = counts.Corner("corner-top-web", corner);
+        counts.ValidateKeys();
 
         if (HasErrors(diagnostics))
         {
@@ -121,9 +118,9 @@ internal static class PresetSectionMeshGenerator
 
         if (!corner.HasRoundedCorners)
         {
-            acc.AddLinearSegment(0.0, -halfHm, p.StraightSubdivisions, "flange-bottom", SectionRegionKind.Flange, closeToFirstNode: false);
-            acc.AddLinearSegment(0.0, halfHm, p.StraightSubdivisions, "web", SectionRegionKind.Web, closeToFirstNode: false);
-            acc.AddLinearSegment(bm, halfHm, p.StraightSubdivisions, "flange-top", SectionRegionKind.Flange, closeToFirstNode: false);
+            acc.AddLinearSegment(0.0, -halfHm, flangeBottomCount, "flange-bottom", SectionRegionKind.Flange, closeToFirstNode: false);
+            acc.AddLinearSegment(0.0, halfHm, webCount, "web", SectionRegionKind.Web, closeToFirstNode: false);
+            acc.AddLinearSegment(bm, halfHm, flangeTopCount, "flange-top", SectionRegionKind.Flange, closeToFirstNode: false);
         }
         else
         {
@@ -131,7 +128,7 @@ internal static class PresetSectionMeshGenerator
             double webBottomZ = -halfHm + rm;
             double webTopZ = halfHm - rm;
 
-            acc.AddLinearSegment(rm, -halfHm, p.StraightSubdivisions, "flange-bottom", SectionRegionKind.Flange, closeToFirstNode: false);
+            acc.AddLinearSegment(rm, -halfHm, flangeBottomCount, "flange-bottom", SectionRegionKind.Flange, closeToFirstNode: false);
             acc.AddArcSegment(
                 centerX: rm,
                 centerZ: webBottomZ,
@@ -140,11 +137,11 @@ internal static class PresetSectionMeshGenerator
                 endAngleRad: -Math.PI,
                 exactEndX: 0.0,
                 exactEndZ: webBottomZ,
-                subdivisions: p.CornerSubdivisions,
+                subdivisions: cornerBottomWebCount,
                 regionId: "corner-bottom-web",
                 regionKind: SectionRegionKind.Corner,
                 closeToFirstNode: false);
-            acc.AddLinearSegment(0.0, webTopZ, p.StraightSubdivisions, "web", SectionRegionKind.Web, closeToFirstNode: false);
+            acc.AddLinearSegment(0.0, webTopZ, webCount, "web", SectionRegionKind.Web, closeToFirstNode: false);
             acc.AddArcSegment(
                 centerX: rm,
                 centerZ: webTopZ,
@@ -153,11 +150,11 @@ internal static class PresetSectionMeshGenerator
                 endAngleRad: 0.5 * Math.PI,
                 exactEndX: rm,
                 exactEndZ: halfHm,
-                subdivisions: p.CornerSubdivisions,
+                subdivisions: cornerTopWebCount,
                 regionId: "corner-top-web",
                 regionKind: SectionRegionKind.Corner,
                 closeToFirstNode: false);
-            acc.AddLinearSegment(bm, halfHm, p.StraightSubdivisions, "flange-top", SectionRegionKind.Flange, closeToFirstNode: false);
+            acc.AddLinearSegment(bm, halfHm, flangeTopCount, "flange-top", SectionRegionKind.Flange, closeToFirstNode: false);
         }
 
         return new GeneratedPresetMesh(
@@ -238,9 +235,17 @@ internal static class PresetSectionMeshGenerator
         double flangeFlat = corner.HasRoundedCorners ? bm - (2.0 * corner.MidlineRadiusMm) : bm;
         double lipFlat = corner.HasRoundedCorners ? dm - corner.MidlineRadiusMm : dm;
 
-        ValidateFlatLength("web", webFlat, p.StraightSubdivisions, diagnostics);
-        ValidateFlatLength("flange", flangeFlat, p.StraightSubdivisions, diagnostics);
-        ValidateFlatLength("lip", lipFlat, p.StraightSubdivisions, diagnostics);
+        var counts = new RegionCounts(p, diagnostics);
+        int lipBottomCount = counts.Flat("lip-bottom", lipFlat);
+        int flangeBottomCount = counts.Flat("flange-bottom", flangeFlat);
+        int webCount = counts.Flat("web", webFlat);
+        int flangeTopCount = counts.Flat("flange-top", flangeFlat);
+        int lipTopCount = counts.Flat("lip-top", lipFlat);
+        int cornerBottomLipCount = counts.Corner("corner-bottom-lip", corner);
+        int cornerBottomWebCount = counts.Corner("corner-bottom-web", corner);
+        int cornerTopWebCount = counts.Corner("corner-top-web", corner);
+        int cornerTopLipCount = counts.Corner("corner-top-lip", corner);
+        counts.ValidateKeys();
 
         if (HasErrors(diagnostics))
         {
@@ -257,11 +262,11 @@ internal static class PresetSectionMeshGenerator
 
         if (!corner.HasRoundedCorners)
         {
-            acc.AddLinearSegment(bm, -halfHm, p.StraightSubdivisions, "lip-bottom", SectionRegionKind.Lip, closeToFirstNode: false);
-            acc.AddLinearSegment(0.0, -halfHm, p.StraightSubdivisions, "flange-bottom", SectionRegionKind.Flange, closeToFirstNode: false);
-            acc.AddLinearSegment(0.0, halfHm, p.StraightSubdivisions, "web", SectionRegionKind.Web, closeToFirstNode: false);
-            acc.AddLinearSegment(bm, halfHm, p.StraightSubdivisions, "flange-top", SectionRegionKind.Flange, closeToFirstNode: false);
-            acc.AddLinearSegment(bm, topLipTipZ, p.StraightSubdivisions, "lip-top", SectionRegionKind.Lip, closeToFirstNode: false);
+            acc.AddLinearSegment(bm, -halfHm, lipBottomCount, "lip-bottom", SectionRegionKind.Lip, closeToFirstNode: false);
+            acc.AddLinearSegment(0.0, -halfHm, flangeBottomCount, "flange-bottom", SectionRegionKind.Flange, closeToFirstNode: false);
+            acc.AddLinearSegment(0.0, halfHm, webCount, "web", SectionRegionKind.Web, closeToFirstNode: false);
+            acc.AddLinearSegment(bm, halfHm, flangeTopCount, "flange-top", SectionRegionKind.Flange, closeToFirstNode: false);
+            acc.AddLinearSegment(bm, topLipTipZ, lipTopCount, "lip-top", SectionRegionKind.Lip, closeToFirstNode: false);
         }
         else
         {
@@ -270,7 +275,7 @@ internal static class PresetSectionMeshGenerator
             double topCornerCenterZ = halfHm - rm;
             double rightCornerCenterX = bm - rm;
 
-            acc.AddLinearSegment(bm, bottomCornerCenterZ, p.StraightSubdivisions, "lip-bottom", SectionRegionKind.Lip, closeToFirstNode: false);
+            acc.AddLinearSegment(bm, bottomCornerCenterZ, lipBottomCount, "lip-bottom", SectionRegionKind.Lip, closeToFirstNode: false);
             acc.AddArcSegment(
                 centerX: rightCornerCenterX,
                 centerZ: bottomCornerCenterZ,
@@ -279,11 +284,11 @@ internal static class PresetSectionMeshGenerator
                 endAngleRad: -0.5 * Math.PI,
                 exactEndX: rightCornerCenterX,
                 exactEndZ: -halfHm,
-                subdivisions: p.CornerSubdivisions,
+                subdivisions: cornerBottomLipCount,
                 regionId: "corner-bottom-lip",
                 regionKind: SectionRegionKind.Corner,
                 closeToFirstNode: false);
-            acc.AddLinearSegment(rm, -halfHm, p.StraightSubdivisions, "flange-bottom", SectionRegionKind.Flange, closeToFirstNode: false);
+            acc.AddLinearSegment(rm, -halfHm, flangeBottomCount, "flange-bottom", SectionRegionKind.Flange, closeToFirstNode: false);
             acc.AddArcSegment(
                 centerX: rm,
                 centerZ: bottomCornerCenterZ,
@@ -292,11 +297,11 @@ internal static class PresetSectionMeshGenerator
                 endAngleRad: -Math.PI,
                 exactEndX: 0.0,
                 exactEndZ: bottomCornerCenterZ,
-                subdivisions: p.CornerSubdivisions,
+                subdivisions: cornerBottomWebCount,
                 regionId: "corner-bottom-web",
                 regionKind: SectionRegionKind.Corner,
                 closeToFirstNode: false);
-            acc.AddLinearSegment(0.0, topCornerCenterZ, p.StraightSubdivisions, "web", SectionRegionKind.Web, closeToFirstNode: false);
+            acc.AddLinearSegment(0.0, topCornerCenterZ, webCount, "web", SectionRegionKind.Web, closeToFirstNode: false);
             acc.AddArcSegment(
                 centerX: rm,
                 centerZ: topCornerCenterZ,
@@ -305,11 +310,11 @@ internal static class PresetSectionMeshGenerator
                 endAngleRad: 0.5 * Math.PI,
                 exactEndX: rm,
                 exactEndZ: halfHm,
-                subdivisions: p.CornerSubdivisions,
+                subdivisions: cornerTopWebCount,
                 regionId: "corner-top-web",
                 regionKind: SectionRegionKind.Corner,
                 closeToFirstNode: false);
-            acc.AddLinearSegment(rightCornerCenterX, halfHm, p.StraightSubdivisions, "flange-top", SectionRegionKind.Flange, closeToFirstNode: false);
+            acc.AddLinearSegment(rightCornerCenterX, halfHm, flangeTopCount, "flange-top", SectionRegionKind.Flange, closeToFirstNode: false);
             acc.AddArcSegment(
                 centerX: rightCornerCenterX,
                 centerZ: topCornerCenterZ,
@@ -318,11 +323,11 @@ internal static class PresetSectionMeshGenerator
                 endAngleRad: 0.0,
                 exactEndX: bm,
                 exactEndZ: topCornerCenterZ,
-                subdivisions: p.CornerSubdivisions,
+                subdivisions: cornerTopLipCount,
                 regionId: "corner-top-lip",
                 regionKind: SectionRegionKind.Corner,
                 closeToFirstNode: false);
-            acc.AddLinearSegment(bm, topLipTipZ, p.StraightSubdivisions, "lip-top", SectionRegionKind.Lip, closeToFirstNode: false);
+            acc.AddLinearSegment(bm, topLipTipZ, lipTopCount, "lip-top", SectionRegionKind.Lip, closeToFirstNode: false);
         }
 
         return new GeneratedPresetMesh(
@@ -336,19 +341,15 @@ internal static class PresetSectionMeshGenerator
     private static GeneratedPresetMesh GenerateClosedTube(
         double outerWidthMm,
         double outerHeightMm,
-        double thicknessMm,
-        string materialId,
+        PresetSectionParameters parameters,
         double cornerRadiusMm,
         CornerRadiusBasis cornerRadiusBasis,
-        int straightSubdivisions,
-        int cornerSubdivisions,
-        string templateVersion,
         CancellationToken cancellationToken)
     {
         var diagnostics = new List<Diagnostic>();
         double b = outerWidthMm;
         double h = outerHeightMm;
-        double t = thicknessMm;
+        double t = parameters.ThicknessMm;
 
         if (t >= (0.5 * b) - GeometryDiagnosticCodes.GeometricToleranceMm)
         {
@@ -376,7 +377,7 @@ internal static class PresetSectionMeshGenerator
             cornerRadiusMm,
             cornerRadiusBasis,
             t,
-            cornerSubdivisions,
+            parameters.CornerSubdivisions,
             diagnostics);
 
         double bm = b - t;
@@ -387,25 +388,33 @@ internal static class PresetSectionMeshGenerator
         double flatX = corner.HasRoundedCorners ? bm - (2.0 * corner.MidlineRadiusMm) : bm;
         double flatZ = corner.HasRoundedCorners ? hm - (2.0 * corner.MidlineRadiusMm) : hm;
 
-        ValidateFlatLength("horizontal-wall", flatX, straightSubdivisions, diagnostics);
-        ValidateFlatLength("vertical-wall", flatZ, straightSubdivisions, diagnostics);
+        var counts = new RegionCounts(parameters, diagnostics);
+        int flatBottomCount = counts.Flat("flat-bottom", flatX);
+        int flatRightCount = counts.Flat("flat-right", flatZ);
+        int flatTopCount = counts.Flat("flat-top", flatX);
+        int flatLeftCount = counts.Flat("flat-left", flatZ);
+        int cornerBottomRightCount = counts.Corner("corner-bottom-right", corner);
+        int cornerTopRightCount = counts.Corner("corner-top-right", corner);
+        int cornerTopLeftCount = counts.Corner("corner-top-left", corner);
+        int cornerBottomLeftCount = counts.Corner("corner-bottom-left", corner);
+        counts.ValidateKeys();
 
         if (HasErrors(diagnostics))
         {
-            return FailedPreset(templateVersion, diagnostics);
+            return FailedPreset(parameters.TemplateVersion, diagnostics);
         }
 
         cancellationToken.ThrowIfCancellationRequested();
 
-        var acc = new PolylineMeshAccumulator(t, materialId);
+        var acc = new PolylineMeshAccumulator(t, parameters.MaterialId);
 
         if (!corner.HasRoundedCorners)
         {
             acc.StartAt(-hx, -hz);
-            acc.AddLinearSegment(hx, -hz, straightSubdivisions, "flat-bottom", SectionRegionKind.Flat, closeToFirstNode: false);
-            acc.AddLinearSegment(hx, hz, straightSubdivisions, "flat-right", SectionRegionKind.Flat, closeToFirstNode: false);
-            acc.AddLinearSegment(-hx, hz, straightSubdivisions, "flat-top", SectionRegionKind.Flat, closeToFirstNode: false);
-            acc.AddLinearSegment(-hx, -hz, straightSubdivisions, "flat-left", SectionRegionKind.Flat, closeToFirstNode: true);
+            acc.AddLinearSegment(hx, -hz, flatBottomCount, "flat-bottom", SectionRegionKind.Flat, closeToFirstNode: false);
+            acc.AddLinearSegment(hx, hz, flatRightCount, "flat-right", SectionRegionKind.Flat, closeToFirstNode: false);
+            acc.AddLinearSegment(-hx, hz, flatTopCount, "flat-top", SectionRegionKind.Flat, closeToFirstNode: false);
+            acc.AddLinearSegment(-hx, -hz, flatLeftCount, "flat-left", SectionRegionKind.Flat, closeToFirstNode: true);
         }
         else
         {
@@ -415,7 +424,7 @@ internal static class PresetSectionMeshGenerator
 
             // Traverse closed single loop counter-clockwise (CCW) starting at bottom-left flat tangent (-cx, -hz).
             acc.StartAt(-cx, -hz);
-            acc.AddLinearSegment(cx, -hz, straightSubdivisions, "flat-bottom", SectionRegionKind.Flat, closeToFirstNode: false);
+            acc.AddLinearSegment(cx, -hz, flatBottomCount, "flat-bottom", SectionRegionKind.Flat, closeToFirstNode: false);
             acc.AddArcSegment(
                 centerX: cx,
                 centerZ: -cz,
@@ -424,11 +433,11 @@ internal static class PresetSectionMeshGenerator
                 endAngleRad: 0.0,
                 exactEndX: hx,
                 exactEndZ: -cz,
-                subdivisions: cornerSubdivisions,
+                subdivisions: cornerBottomRightCount,
                 regionId: "corner-bottom-right",
                 regionKind: SectionRegionKind.Corner,
                 closeToFirstNode: false);
-            acc.AddLinearSegment(hx, cz, straightSubdivisions, "flat-right", SectionRegionKind.Flat, closeToFirstNode: false);
+            acc.AddLinearSegment(hx, cz, flatRightCount, "flat-right", SectionRegionKind.Flat, closeToFirstNode: false);
             acc.AddArcSegment(
                 centerX: cx,
                 centerZ: cz,
@@ -437,11 +446,11 @@ internal static class PresetSectionMeshGenerator
                 endAngleRad: 0.5 * Math.PI,
                 exactEndX: cx,
                 exactEndZ: hz,
-                subdivisions: cornerSubdivisions,
+                subdivisions: cornerTopRightCount,
                 regionId: "corner-top-right",
                 regionKind: SectionRegionKind.Corner,
                 closeToFirstNode: false);
-            acc.AddLinearSegment(-cx, hz, straightSubdivisions, "flat-top", SectionRegionKind.Flat, closeToFirstNode: false);
+            acc.AddLinearSegment(-cx, hz, flatTopCount, "flat-top", SectionRegionKind.Flat, closeToFirstNode: false);
             acc.AddArcSegment(
                 centerX: -cx,
                 centerZ: cz,
@@ -450,11 +459,11 @@ internal static class PresetSectionMeshGenerator
                 endAngleRad: Math.PI,
                 exactEndX: -hx,
                 exactEndZ: cz,
-                subdivisions: cornerSubdivisions,
+                subdivisions: cornerTopLeftCount,
                 regionId: "corner-top-left",
                 regionKind: SectionRegionKind.Corner,
                 closeToFirstNode: false);
-            acc.AddLinearSegment(-hx, -cz, straightSubdivisions, "flat-left", SectionRegionKind.Flat, closeToFirstNode: false);
+            acc.AddLinearSegment(-hx, -cz, flatLeftCount, "flat-left", SectionRegionKind.Flat, closeToFirstNode: false);
             acc.AddArcSegment(
                 centerX: -cx,
                 centerZ: -cz,
@@ -463,7 +472,7 @@ internal static class PresetSectionMeshGenerator
                 endAngleRad: 1.5 * Math.PI,
                 exactEndX: -cx,
                 exactEndZ: -hz,
-                subdivisions: cornerSubdivisions,
+                subdivisions: cornerBottomLeftCount,
                 regionId: "corner-bottom-left",
                 regionKind: SectionRegionKind.Corner,
                 closeToFirstNode: true);
@@ -473,7 +482,7 @@ internal static class PresetSectionMeshGenerator
             SectionTopologyKind.ClosedSingleLoop,
             acc.BuildNodes(),
             acc.BuildStrips(),
-            templateVersion,
+            parameters.TemplateVersion,
             Array.AsReadOnly(diagnostics.ToArray()));
     }
 
@@ -516,17 +525,6 @@ internal static class PresetSectionMeshGenerator
             return new CornerRadiusResolution(false, 0.0, 0.0, 0.0);
         }
 
-        if (cornerSubdivisions < 1)
-        {
-            diagnostics.Add(Diagnostic.Create(
-                GeometryDiagnosticCodes.CornerSubdivisionsRequired,
-                DiagnosticSeverity.Error,
-                AnalysisStage.Geometry,
-                $"Rounded corners (radius={cornerRadiusMm} mm, basis={basis}) require CornerSubdivisions >= 1.",
-                numericValue: cornerSubdivisions,
-                unit: CanonicalUnits.Dimensionless));
-        }
-
         double outerRadius = basis == CornerRadiusBasis.OuterRadius
             ? cornerRadiusMm
             : cornerRadiusMm + (0.5 * thicknessMm);
@@ -557,22 +555,59 @@ internal static class PresetSectionMeshGenerator
                 unit: CanonicalUnits.Length));
         }
 
-        if (cornerSubdivisions >= 1 && midlineRadius > GeometryDiagnosticCodes.GeometricToleranceMm)
+        return new CornerRadiusResolution(true, outerRadius, midlineRadius, innerRadius);
+    }
+
+    private sealed class RegionCounts(PresetSectionParameters parameters, List<Diagnostic> diagnostics)
+    {
+        private readonly HashSet<string> _regions = new(StringComparer.Ordinal);
+
+        public int Flat(string id, double length)
         {
-            double chordLength = 2.0 * midlineRadius * Math.Sin(Math.PI / (4.0 * cornerSubdivisions));
-            if (chordLength <= GeometryDiagnosticCodes.MinimumStripLengthMm)
-            {
-                diagnostics.Add(Diagnostic.Create(
-                    GeometryDiagnosticCodes.StripTooShort,
-                    DiagnosticSeverity.Error,
-                    AnalysisStage.Geometry,
-                    $"Corner strip chord length ({chordLength:E3} mm) does not exceed minimum strip length ({GeometryDiagnosticCodes.MinimumStripLengthMm:E3} mm).",
-                    numericValue: chordLength,
-                    unit: CanonicalUnits.Length));
-            }
+            int count = Resolve(id, parameters.StraightSubdivisions, "GEOM_INVALID_REGION_SUBDIVISIONS");
+            if (count > 0)
+                ValidateFlatLength(id, length, count, diagnostics);
+            return count;
         }
 
-        return new CornerRadiusResolution(true, outerRadius, midlineRadius, innerRadius);
+        public int Corner(string id, CornerRadiusResolution corner)
+        {
+            if (!corner.HasRoundedCorners)
+                return 0;
+
+            int count = Resolve(id, parameters.CornerSubdivisions, GeometryDiagnosticCodes.CornerSubdivisionsRequired);
+            if (count > 0 && corner.MidlineRadiusMm > GeometryDiagnosticCodes.GeometricToleranceMm)
+            {
+                double chord = 2 * corner.MidlineRadiusMm * Math.Sin(Math.PI / (4.0 * count));
+                if (chord <= GeometryDiagnosticCodes.MinimumStripLengthMm)
+                    diagnostics.Add(Diagnostic.Create(GeometryDiagnosticCodes.StripTooShort, DiagnosticSeverity.Error,
+                        AnalysisStage.Geometry, $"Corner '{id}' chord is too short.", entityId: id,
+                        numericValue: chord, unit: CanonicalUnits.Length));
+            }
+            return count;
+        }
+
+        private int Resolve(string id, int fallback, string diagnosticCode)
+        {
+            _regions.Add(id);
+            int count = parameters.RegionSubdivisions?.GetValueOrDefault(id, fallback) ?? fallback;
+            if (count < 1)
+                diagnostics.Add(Diagnostic.Create(
+                    diagnosticCode,
+                    DiagnosticSeverity.Error, AnalysisStage.Geometry,
+                    $"Region '{id}' requires at least one subdivision.", entityId: id, numericValue: count));
+            return count;
+        }
+
+        public void ValidateKeys()
+        {
+            if (parameters.RegionSubdivisions is null)
+                return;
+            foreach (string id in parameters.RegionSubdivisions.Keys)
+                if (!_regions.Contains(id))
+                    diagnostics.Add(Diagnostic.Create("GEOM_UNKNOWN_PRESET_REGION", DiagnosticSeverity.Error,
+                        AnalysisStage.Geometry, $"Unknown region '{id}' for this geometry.", entityId: id));
+        }
     }
 
     private static void ValidateFlatLength(

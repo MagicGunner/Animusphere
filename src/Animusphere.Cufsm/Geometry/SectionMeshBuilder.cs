@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using System.Text;
 using Animusphere.Cufsm.Contracts;
 using Animusphere.Cufsm.Engineering;
+using Animusphere.Cufsm.MatrixAssembly;
 
 namespace Animusphere.Cufsm.Geometry;
 
@@ -12,6 +13,16 @@ namespace Animusphere.Cufsm.Geometry;
 /// </summary>
 public static class SectionMeshBuilder
 {
+    /// <summary>Counts DOFs for the selected terms using assembly's nodal reduction, without allocating stiffness matrices.</summary>
+    public static (int NodeCount, int TotalDofCount, int ReducedOrder) CountDegreesOfFreedom(
+        SectionMesh mesh, IReadOnlyList<int> longitudinalTerms)
+    {
+        ArgumentNullException.ThrowIfNull(mesh);
+        var dofs = DofMap.Create(mesh.Nodes.Select(node => node.Id).ToArray(), longitudinalTerms);
+        var reduction = DofReductionMap.FromMeshNodalFixities(mesh, dofs);
+        return (mesh.Nodes.Count, reduction.TotalDofCount, reduction.FreeDofCount);
+    }
+
     public static OperationResult<SectionMesh> BuildMesh(
         SectionDefinition definition,
         CancellationToken cancellationToken = default)

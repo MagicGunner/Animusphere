@@ -155,6 +155,19 @@ public abstract record PresetSectionParameters
     public string TemplateVersion { get; }
     public double ThicknessMm { get; }
     public string MaterialId { get; }
+    private readonly IReadOnlyDictionary<string, int>? _regionSubdivisions;
+
+    /// <summary>Overrides keyed by the template's ordinal strip region IDs. Omitted regions use the global counts.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyDictionary<string, int>? RegionSubdivisions
+    {
+        get => _regionSubdivisions;
+        init => _regionSubdivisions = value is { Count: > 0 }
+            ? new System.Collections.ObjectModel.ReadOnlyDictionary<string, int>(
+                new Dictionary<string, int>(value, StringComparer.Ordinal))
+            : null;
+    }
+
     public int StraightSubdivisions { get; }
     public int CornerSubdivisions { get; }
 }
