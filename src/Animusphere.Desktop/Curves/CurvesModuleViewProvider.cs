@@ -42,7 +42,8 @@ public static class CurvesServiceCollectionExtensions
             provider.GetRequiredService<IWorkspaceResultAccessor>(),
             provider.GetRequiredService<CurveLabels>(),
             provider.GetService<IFsmAnalysisService>(),
-            provider.GetService<K2InternalAnalysisViewModel>()));
+            provider.GetService<K2InternalAnalysisViewModel>(),
+            provider.GetService<ICfsmModeEvidenceWorkspace>()));
         services.TryAddTransient<CurvesWorkspaceView>(provider =>
             new CurvesWorkspaceView(provider.GetRequiredService<CurveWorkspaceViewModel>()));
         services.AddSingleton<IShellModuleViewProvider, CurvesModuleViewProvider>();

@@ -56,6 +56,7 @@ public sealed class ModeRenderScene
     public required ModeClassificationStatus ClassificationStatus { get; init; }
     public required string ClassificationNotice { get; init; }
     public required bool IsLongitudinalDisplayReversed { get; init; }
+    public CfsmModalGroup? DisplayedComponentGroup { get; init; }
 
     public required SectionMesh SectionMesh { get; init; }
     public required SampledModeMesh SampledMesh { get; init; }

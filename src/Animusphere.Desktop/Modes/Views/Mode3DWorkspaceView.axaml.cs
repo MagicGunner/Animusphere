@@ -316,4 +316,20 @@ public sealed partial class Mode3DWorkspaceView : UserControl
             // Diagnostic status already recorded on ViewModel.
         }
     }
+
+    private void OnCfsmClusterMemberClicked(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Control { DataContext: ModeCfsmClusterMemberTarget { IsSelectable: true } member })
+        {
+            _ = _viewModel?.CfsmEvidence.TrySelectClusterMember(member.OriginalLengthIndex, member.OriginalModeNumber);
+        }
+    }
+
+    private async void OnSaveCfsmManualAnnotation(object? sender, RoutedEventArgs e)
+    {
+        if (_viewModel is { } vm)
+        {
+            await vm.CfsmEvidence.SaveManualAnnotationAsync();
+        }
+    }
 }

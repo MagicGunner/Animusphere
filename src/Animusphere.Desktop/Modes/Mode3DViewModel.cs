@@ -77,6 +77,7 @@ public sealed class Mode3DViewModel : ObservableEditorObject, IDisposable
 {
     private readonly IWorkspaceResultAccessor _workspace;
     private readonly ILocalizationService _localization;
+    private readonly CfsmModeEvidenceViewModel _cfsmEvidence;
     private readonly string _defaultExportDirectory;
     private readonly Lock _syncGate = new();
 
@@ -138,13 +139,15 @@ public sealed class Mode3DViewModel : ObservableEditorObject, IDisposable
     public Mode3DViewModel(
         IWorkspaceResultAccessor workspace,
         ILocalizationService localization,
-        string? defaultExportDirectory = null)
+        string? defaultExportDirectory = null,
+        ICfsmModeEvidenceWorkspace? cfsmEvidenceWorkspace = null)
     {
         ArgumentNullException.ThrowIfNull(workspace);
         ArgumentNullException.ThrowIfNull(localization);
 
         _workspace = workspace;
         _localization = localization;
+        _cfsmEvidence = new CfsmModeEvidenceViewModel(workspace, localization, cfsmEvidenceWorkspace);
         _defaultExportDirectory = string.IsNullOrWhiteSpace(defaultExportDirectory)
             ? Path.Combine(Environment.CurrentDirectory, "exports")
             : defaultExportDirectory.Trim();
@@ -154,6 +157,7 @@ public sealed class Mode3DViewModel : ObservableEditorObject, IDisposable
         _workspace.WorkspaceChanged += OnWorkspaceChanged;
         _workspace.SelectionChanged += OnSelectionChanged;
         _localization.LanguageChanged += OnLanguageChanged;
+        _cfsmEvidence.ComponentShapeChanged += OnCfsmComponentShapeChanged;
 
         SynchronizeFromWorkspace();
     }
@@ -165,6 +169,7 @@ public sealed class Mode3DViewModel : ObservableEditorObject, IDisposable
 
     public IWorkspaceResultAccessor Workspace => _workspace;
     public ILocalizationService Localization => _localization;
+    public CfsmModeEvidenceViewModel CfsmEvidence => _cfsmEvidence;
     public string DefaultExportDirectory => _defaultExportDirectory;
 
     public ModeRenderScene? ActiveScene => _activeScene;
@@ -699,6 +704,12 @@ public sealed class Mode3DViewModel : ObservableEditorObject, IDisposable
         }
     }
 
+    public bool HasOverlayCfsmShapeLine => _activeScene?.DisplayedComponentGroup is not null;
+
+    public string OverlayCfsmShapeLineText => _activeScene?.DisplayedComponentGroup is { } group
+        ? _localization.Format(ModesKeys.Cfsm.OverlayComponentFormat, _cfsmEvidence.FormatModalGroup(group))
+        : string.Empty;
+
     // Cleared / Error Card Strings
     public string ClearedTitleText => _localization.Get(ModesKeys.Status.ClearedTitle);
     public string ClearedNoFallbackNoteText => _localization.Get(ModesKeys.Status.ClearedNoFallbackNote);
@@ -1003,14 +1014,33 @@ public sealed class Mode3DViewModel : ObservableEditorObject, IDisposable
         OperationResult<ModeRenderScene> sceneResult;
         try
         {
-            sceneResult = ResolvedEigenpairSceneAdapter.ValidateAndSample(
-                resolvedResult.Value,
-                activeResult,
-                selection,
-                _selectedDensityOption.LongitudinalSegmentsPerHalfWave,
-                _selectedDensityOption.TransverseSegmentsPerStrip,
-                _reverseLongitudinalDisplay,
-                ct);
+            if (_cfsmEvidence.SelectedComponentGroup is { } componentGroup &&
+                _cfsmEvidence.Decomposition is { } decomposition &&
+                !_cfsmEvidence.IsClusterSubspace &&
+                Equals(_cfsmEvidence.BoundSelectionKey, selection))
+            {
+                sceneResult = ResolvedEigenpairSceneAdapter.ValidateAndSampleComponent(
+                    resolvedResult.Value,
+                    activeResult,
+                    selection,
+                    decomposition,
+                    componentGroup,
+                    _selectedDensityOption.LongitudinalSegmentsPerHalfWave,
+                    _selectedDensityOption.TransverseSegmentsPerStrip,
+                    _reverseLongitudinalDisplay,
+                    ct);
+            }
+            else
+            {
+                sceneResult = ResolvedEigenpairSceneAdapter.ValidateAndSample(
+                    resolvedResult.Value,
+                    activeResult,
+                    selection,
+                    _selectedDensityOption.LongitudinalSegmentsPerHalfWave,
+                    _selectedDensityOption.TransverseSegmentsPerStrip,
+                    _reverseLongitudinalDisplay,
+                    ct);
+            }
         }
         catch (OperationCanceledException)
         {
@@ -1171,6 +1201,7 @@ public sealed class Mode3DViewModel : ObservableEditorObject, IDisposable
         _lastPick = default;
 
         RaiseAllSceneAndStatusProperties();
+        _cfsmEvidence.SynchronizeForSelection(scene.SelectionKey, scene.Eigenpair.Mode.DofMap.TotalDofCount);
         SceneUpdated?.Invoke(scene, shouldFitCamera);
         return true;
     }
@@ -1194,6 +1225,7 @@ public sealed class Mode3DViewModel : ObservableEditorObject, IDisposable
         }
 
         RaiseAllSceneAndStatusProperties();
+        _cfsmEvidence.SynchronizeForSelection(null, null);
         if (hadScene || !string.IsNullOrWhiteSpace(diagnosticCode))
         {
             SceneCleared?.Invoke(diagnosticCode, ClearedReasonLineText);
@@ -1208,6 +1240,12 @@ public sealed class Mode3DViewModel : ObservableEditorObject, IDisposable
     private void OnSelectionChanged(object? sender, ModeSelectionChangedEventArgs e)
     {
         SynchronizeFromWorkspace(changeReason: e.Reason);
+    }
+
+    private void OnCfsmComponentShapeChanged(CfsmModalGroup? group)
+    {
+        _ = group;
+        SynchronizeFromWorkspace(forceFitCamera: false);
     }
 
     private void SetStickyRejection(string code, string? detail, long editVersion)
@@ -1391,6 +1429,8 @@ public sealed class Mode3DViewModel : ObservableEditorObject, IDisposable
         OnPropertyChanged(nameof(MeshSummaryLineText));
         OnPropertyChanged(nameof(OverlayTitleText));
         OnPropertyChanged(nameof(OverlayMetricsText));
+        OnPropertyChanged(nameof(HasOverlayCfsmShapeLine));
+        OnPropertyChanged(nameof(OverlayCfsmShapeLineText));
         OnPropertyChanged(nameof(SliceRatioText));
         OnPropertyChanged(nameof(TelemetrySummary));
         OnPropertyChanged(nameof(PickSummary));
@@ -1542,6 +1582,8 @@ public sealed class Mode3DViewModel : ObservableEditorObject, IDisposable
         _workspace.WorkspaceChanged -= OnWorkspaceChanged;
         _workspace.SelectionChanged -= OnSelectionChanged;
         _localization.LanguageChanged -= OnLanguageChanged;
+        _cfsmEvidence.ComponentShapeChanged -= OnCfsmComponentShapeChanged;
+        _cfsmEvidence.Dispose();
 
         lock (_syncGate)
         {
