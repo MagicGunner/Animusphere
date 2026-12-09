@@ -32,7 +32,7 @@ K2-R3.1 已通过当前 Windows x64 主机的限定内部试用验收。源码 `
 
 本轮只签发 K2-R3.2-Core 与 K2-R3.2-UI。共同提交 `d887c1cdaa2caba27f63f2b7e5311bdd489e15e4`，开发分支 `codex/k2-r32-core` 和 `codex/k2-r32-ui` 已固定。实际 D 盘检出待登记。见[签发契约及文件边界](agents/K2-R3.2-CONTRACT.md)。K2-R3.3 两线保持待签发，待 R3.2 独立验收和集成基线固定后启动。
 
-K2-R3.2-INTEGRATION 已形成 Windows x64 候选，受测源 `4a6cf2e296afe11a071c18e263d6305663526608`。最终 EXE 已真实复跑 24 段原长波验收与 1 个预算状态见证，发布 25 份工程并完成程序级存储及导出校核，Release 351/351。普通内部上限 10000 mm。候选 `D:/00-Code/Animusphere-Evidence/releases/K2-R3.2-4a6cf2e-win-x64.zip`，报告 `D:/00-Code/Animusphere-Evidence/K2-R3.2/INTEGRATION-4a6cf2e-win-x64/ACCEPTANCE.md`。现有桌面锁屏，窗口交互验收 NotRun；以该项通过作为最终阶段接受和 R3.3 签发的前置。
+K2-R3.2 Windows x64 已于 2026-12-09 正式接受。发布源和最终基线 `4a6cf2e296afe11a071c18e263d6305663526608`，锁定 Release 351/351、发布文件 373 个、实际窗口 7/7。普通内部半波长上限 10000 mm，24 段 360 点次保留 300 个认证点和 60 个未认证或初态拒绝点。见[正式接受与交付](reviews/k2-r3.2/ACCEPTANCE.md)。
 
 ## 已接受 · K2-R2 参数化 C 型截面轴压试算
 
