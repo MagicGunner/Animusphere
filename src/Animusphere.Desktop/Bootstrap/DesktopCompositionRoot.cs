@@ -48,8 +48,7 @@ public static class DesktopCompositionRoot
             RestoreReference = sp.GetRequiredService<OfficialFrozenReferenceDataPort>().RestoreVerifiedAsync,
             CfsmDecompositionService = sp.GetRequiredService<ICfsmDecompositionService>()
         });
-        services.AddSingleton<ICfsmDecompositionService>(_ =>
-            new CfsmPilotDecompositionService(Path.Combine(AppContext.BaseDirectory, "cfsm", "r33")));
+        services.AddSingleton<ICfsmDecompositionService, CfsmAutonomousDecompositionService>();
         services.AddSingleton<ICfsmModeEvidenceWorkspace>(sp => sp.GetRequiredService<ActiveProjectWorkspace>());
         services.AddSingleton<WindowsG3Backend>();
         services.AddSingleton<IInternalFsmAnalysisService, InternalFsmAnalysisService>();

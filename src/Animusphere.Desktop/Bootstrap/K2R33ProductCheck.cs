@@ -8,18 +8,19 @@ using Animusphere.Desktop.Editor;
 using Animusphere.Desktop.Modes;
 using Animusphere.Desktop.Storage;
 using Animusphere.Desktop.Workspace;
+using MathNet.Numerics.LinearAlgebra.Double;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Animusphere.Desktop.Bootstrap;
 
 internal static class K2R33ProductCheck
 {
-    internal static int Run(string output)
+    internal static int Run(string output, string? reference = null)
     {
         Directory.CreateDirectory(output);
         try
         {
-            VerifyAsync(output).GetAwaiter().GetResult();
+            VerifyAsync(output, reference ?? Path.Combine(AppContext.BaseDirectory, "cfsm", "r33")).GetAwaiter().GetResult();
             return 0;
         }
         catch (Exception ex)
@@ -29,13 +30,14 @@ internal static class K2R33ProductCheck
         }
     }
 
-    private static async Task VerifyAsync(string output)
+    private static async Task VerifyAsync(string output, string reference)
     {
         var examples = Path.Combine(output, "examples");
         Directory.CreateDirectory(examples);
-        var reference = Path.Combine(AppContext.BaseDirectory, "cfsm", "r33");
+        var references = Directory.GetFiles(reference, "*.json").Order().ToArray();
+        Require(references.Length > 0, "Independent comparison fixtures are required.");
         var report = new List<object>();
-        foreach (var referencePath in Directory.GetFiles(reference, "*.json").Order())
+        foreach (var referencePath in references)
         {
             using var document = JsonDocument.Parse(File.ReadAllBytes(referencePath));
             var referenceStation = document.RootElement;
@@ -54,14 +56,23 @@ internal static class K2R33ProductCheck
             var port = services.GetRequiredService<ICfsmModeEvidenceWorkspace>();
             var core = services.GetRequiredService<ICfsmDecompositionService>();
             var fsm = services.GetRequiredService<IInternalFsmAnalysisService>();
-            Require(ReferenceEquals(port, workspace) && core is CfsmPilotDecompositionService &&
+            Require(ReferenceEquals(port, workspace) && core is CfsmAutonomousDecompositionService &&
                 services.GetRequiredService<IFsmAnalysisService>() is LockedFsmAnalysisService &&
                 SignatureScanPlanner.MaximumHalfWavelengthMm == 10000, "Release registrations or ordinary limits changed.");
 
             K2R3SignatureCheck.ConfigurePreset(editor);
-            editor.CaseId = "r33-" + name;
+            editor.CaseId = name.StartsWith("p3-", StringComparison.Ordinal) ? name : "r33-" + name;
+            bool bending = name == "bending";
+            if (referenceStation.TryGetProperty("geometry", out var geometry))
+            {
+                editor.Section.PrimaryHeightOrSideText = Format(geometry.GetProperty("h"));
+                editor.Section.SecondaryWidthText = Format(geometry.GetProperty("b"));
+                editor.Section.LipLengthText = Format(geometry.GetProperty("lip"));
+                editor.Section.ThicknessText = Format(geometry.GetProperty("t"));
+                bending = geometry.GetProperty("bending").GetBoolean();
+            }
             editor.Section.StraightSubdivisionsText = stripsPerPlate.ToString(CultureInfo.InvariantCulture);
-            editor.Loading.SelectedLoadCase = name == "bending" ? FsmLoadCase.PureBending : FsmLoadCase.PureCompression;
+            editor.Loading.SelectedLoadCase = bending ? FsmLoadCase.PureBending : FsmLoadCase.PureCompression;
             editor.Loading.SelectedLoadingPath = FsmLoadingPath.Proportional;
             editor.AnalysisMode.HalfWavelengthsText = "40, " + length.ToString("R", CultureInfo.InvariantCulture);
             editor.AnalysisMode.RequestedModeCountText = "3";
@@ -87,8 +98,28 @@ internal static class K2R33ProductCheck
                     : referenceStation.GetProperty("percent")[number - 1];
                 double maxDifference = decomposition.Contributions.Select(g => g.ParticipationPercent)
                     .Zip(expected.EnumerateArray(), (actual, item) => Math.Abs(actual - item.GetDouble())).Max();
+                var pointModes = result.Points[1].Modes;
+                var members = decomposition.OriginalModeNumbers;
+                var expectedMembers = referenceStation.GetProperty("members").EnumerateArray().Select(v => v.GetInt32()).ToArray();
+                Require(members.SequenceEqual(expectedMembers.Contains(number) ? expectedMembers : [number]),
+                    name + " complete reference cluster");
+                var referenceRoots = referenceStation.GetProperty("roots");
+                var referenceVectors = referenceStation.GetProperty("vectors");
+                double rootError = members.Max(member =>
+                    Math.Abs(pointModes[member - 1].LoadFactorLambda / referenceRoots[member - 1].GetDouble() - 1));
+                var originalBlock = DenseMatrix.OfColumnArrays(members
+                    .Select(member => pointModes[member - 1].RawEigenvector.ToArray()).ToArray());
+                var referenceBlock = DenseMatrix.OfColumnArrays(members
+                    .Select(member => referenceVectors[member - 1].EnumerateArray().Select(v => v.GetDouble()).ToArray()).ToArray());
+                var originalQ = originalBlock.QR(MathNet.Numerics.LinearAlgebra.Factorization.QRMethod.Thin).Q;
+                var referenceQ = referenceBlock.QR(MathNet.Numerics.LinearAlgebra.Factorization.QRMethod.Thin).Q;
+                double sine = (originalQ - referenceQ * (referenceQ.TransposeThisAndMultiply(originalQ))).L2Norm();
+                double angle = Math.Asin(Math.Min(1, sine));
                 Require(maxDifference <= 1 && evidence.RelativeReconstructionResidual <= 1e-10 &&
-                    evidence.MaximumSubspaceAngleRadians is <= 1e-6, name + " reference cutoff");
+                    evidence.MaximumSubspaceAngleRadians is null && angle <= 1e-6 && rootError <= 1e-3 &&
+                    decomposition.Contributions.Select(v => v.BasisRank)
+                        .SequenceEqual(referenceStation.GetProperty("ranks").EnumerateArray().Select(v => v.GetInt32())),
+                    name + " reference cutoff");
                 var pair = workspace.TryResolveSelectedEigenpair().Value!;
                 var vector = pair.Mode.RawEigenvector.ToArray();
                 Require(await modes.CfsmEvidence.RefreshEvidenceAsync() &&
@@ -105,28 +136,33 @@ internal static class K2R33ProductCheck
 
                 stationResults.Add(new { number, decomposition.OriginalModeNumbers, decomposition.ClusterId,
                     Groups = decomposition.Contributions.Select(c => new { c.Group, c.ParticipationPercent, c.BasisRank }),
-                    maxDifference, evidence.RelativeReconstructionResidual, evidence.MaximumSubspaceAngleRadians, isolated });
+                    maxDifference, rootError, angle, evidence.RelativeReconstructionResidual, isolated });
             }
 
-            if (name == "axial-cluster")
+            if (referenceStation.GetProperty("members").GetArrayLength() > 1)
             {
                 var point = result.Points[1];
                 var cut = result with { Points = [result.Points[0],
                     point with { Modes = point.Modes.Where(m => m.ModeIndex != 2).ToArray() }] };
                 var rejected = await core.DecomposeAsync(new(input, cut, 1, 1), default);
                 Require(rejected.Status == CfsmDecompositionStatus.Unclassified && rejected.Evidence is null &&
-                    rejected.Contributions.Count == 0 && rejected.Diagnostics.Single().Code == "R33.Cluster", "Truncated cluster refused.");
+                    rejected.Contributions.Count == 0 && rejected.Diagnostics.Single().Code == "CfsmBasis.Cluster", "Truncated cluster refused.");
             }
 
-            Require(curves.TrySelectByOriginalIndices(0, 1), "Select the real unsupported 40 mm point.");
-            var unsupportedKey = workspace.ActiveSelection!;
-            var unsupported = (await port.ReadAsync(unsupportedKey, default)).Value!.Decomposition;
-            Require(unsupported.Status == CfsmDecompositionStatus.NotSupported && unsupported.Evidence is null &&
-                unsupported.Contributions.Count == 0 && unsupported.Diagnostics.Single().Code == "R33.Reference", name + " missing station");
+            Require(curves.TrySelectByOriginalIndices(0, 1), "Select the real 40 mm point.");
+            var previousKey = workspace.ActiveSelection!;
+            Require((await port.ReadAsync(previousKey, default)).Value?.Decomposition.Status == CfsmDecompositionStatus.Available,
+                name + " 40 mm autonomous decomposition");
+            var uncertified = result with { Points =
+                [result.Points[0] with { BucklingStatus = FsmBucklingPointStatus.Uncertified }, result.Points[1]] };
+            var rejectedPoint = await core.DecomposeAsync(new(input, uncertified, 0, 1), default);
+            Require(rejectedPoint.Status == CfsmDecompositionStatus.Unclassified && rejectedPoint.Evidence is null &&
+                rejectedPoint.Contributions.Count == 0 && rejectedPoint.Diagnostics.Single().Code == "CfsmBasis.Point",
+                name + " uncertified point rejection");
 
             Require(curves.TrySelectByOriginalIndices(1, 1), name + " select first supported mode");
             var originalKey = workspace.ActiveSelection!;
-            Require(!(await port.ReadAsync(unsupportedKey, default)).IsSuccess, "An old selection was accepted.");
+            Require(!(await port.ReadAsync(previousKey, default)).IsSuccess, "An old selection was accepted.");
             var exampleFile = Path.Combine(examples, name + ".animusphere");
             Require((await workspace.SaveProjectAsync(exampleFile, false)).IsSuccess, name + " save fixture");
             const string reason = "Window acceptance fixture: observe the signed cFSM contribution.";
@@ -162,12 +198,14 @@ internal static class K2R33ProductCheck
             editor.Section.ThicknessText = "0.81";
             Require(workspace.ActiveSelection is null && !workspace.HasCurrentUsableResult &&
                 !(await port.ReadAsync(reopened, default)).IsSuccess, "Input changed but evidence remained current.");
-            report.Add(new { name, length, stripsPerPlate, Modes = stationResults, MissingStation = unsupported.Diagnostics[0].Code });
+            report.Add(new { name, length, stripsPerPlate, Modes = stationResults, Uncertified = rejectedPoint.Diagnostics[0].Code });
         }
-        Require(report.Count == 6, "Expected six shipped and hash-verified stations.");
+        Require(report.Count == references.Length, "All independent fixtures must be evaluated.");
         File.WriteAllText(Path.Combine(output, "summary.json"), JsonSerializer.Serialize(report,
             new JsonSerializerOptions { WriteIndented = true }));
     }
+
+    private static string Format(JsonElement value) => value.GetDouble().ToString("R", CultureInfo.InvariantCulture);
 
     private static string Describe(IEnumerable<Diagnostic> diagnostics) =>
         string.Join(" | ", diagnostics.Select(diagnostic => diagnostic.Code + ": " + diagnostic.Reason));
