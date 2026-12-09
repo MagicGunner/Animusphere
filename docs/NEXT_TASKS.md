@@ -1,5 +1,9 @@
 # 双线任务分配 · 2026-12-08
 
+## 2026-12-09 · K2-MESH-INTERACTION 已签发
+
+[逐板网格编辑任务](agents/K2-MESH-INTERACTION.md)从 ST170 可靠性交付 HEAD 开工，使用独立 D 盘实体工作树和 `codex/k2-mesh-interaction`。Core 先交付预设逐区分段契约，UI 接续画布交互和工程往返。变网格实算按具体网格、工况与样点独立对照并签收。
+
 ## 2026-12-09 · ST170 数值可靠性修复已签发
 
 [修复任务书](agents/K2-ST170-RELIABILITY.md)从 ST170 交付 HEAD 定点处理 61 个纯压拒绝、32 个固定轴力初态不确定、大圆角网格收敛和资源边界。续用现有 Core 工作树。新增验证使用[新机实际工具链](DEV_ENVIRONMENT.md)，保留冻结基准和历史失败证据。
