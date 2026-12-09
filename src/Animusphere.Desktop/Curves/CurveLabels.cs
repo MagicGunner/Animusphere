@@ -87,6 +87,16 @@ public sealed class CurveLabels : INotifyPropertyChanged, IDisposable
     public string LongWaveInteriorValleysHeading => Text(CurveKeys.LongWaveInteriorValleysHeading);
     public string LongWaveBranchesHeading => Text(CurveKeys.LongWaveBranchesHeading);
     public string LongWaveClassificationDisclaimer => Text(CurveKeys.LongWaveClassificationDisclaimer);
+    public string CfsmComputedHeading => Text(CurveKeys.CfsmComputedHeading);
+    public string CfsmClusterMembersHeading => Text(CurveKeys.CfsmClusterMembersHeading);
+    public string CfsmContributionsHeading => Text(CurveKeys.CfsmContributionsHeading);
+    public string CfsmProjectionHeading => Text(CurveKeys.CfsmProjectionHeading);
+    public string CfsmDiagnosticsHeading => Text(CurveKeys.CfsmDiagnosticsHeading);
+    public string CfsmManualHeading => Text(CurveKeys.CfsmManualHeading);
+    public string CfsmManualJudgmentLabel => Text(CurveKeys.CfsmManualJudgmentLabel);
+    public string CfsmManualReasonLabel => Text(CurveKeys.CfsmManualReasonLabel);
+    public string CfsmManualReasonWatermark => Text(CurveKeys.CfsmManualReasonWatermark);
+    public string CfsmManualSaveButton => Text(CurveKeys.CfsmManualSaveButton);
 
     public string VerticalAxisTitle(CurveVerticalAxisKind axisKind) => Text(axisKind switch
     {

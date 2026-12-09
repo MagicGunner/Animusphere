@@ -25,7 +25,8 @@ public static class ModesServiceCollectionExtensions
         services.TryAddSingleton(sp => new Mode3DViewModel(
             workspace: sp.GetRequiredService<IWorkspaceResultAccessor>(),
             localization: sp.GetRequiredService<ILocalizationService>(),
-            defaultExportDirectory: defaultExportDirectory));
+            defaultExportDirectory: defaultExportDirectory,
+            cfsmEvidenceWorkspace: sp.GetService<ICfsmModeEvidenceWorkspace>()));
 
         services.TryAddTransient(sp => new Mode3DWorkspaceView(sp.GetRequiredService<Mode3DViewModel>()));
         services.TryAddTransient<Func<Mode3DWorkspaceView>>(sp => sp.GetRequiredService<Mode3DWorkspaceView>);

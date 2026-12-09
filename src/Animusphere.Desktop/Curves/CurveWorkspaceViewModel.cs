@@ -81,6 +81,7 @@ public sealed class CurveWorkspaceViewModel : INotifyPropertyChanged, IDisposabl
     private readonly IWorkspaceResultAccessor _accessor;
     private readonly IFsmAnalysisService? _analysis;
     private readonly K2InternalAnalysisViewModel? _internalAnalysis;
+    private readonly CurveCfsmEvidenceViewModel _cfsmEvidence;
     private readonly HashSet<int> _hiddenModes = [];
     private readonly PlotView _view = new();
     private CurveBuildResult _build = new(CurveAvailability.NoResult, null, null);
@@ -107,7 +108,8 @@ public sealed class CurveWorkspaceViewModel : INotifyPropertyChanged, IDisposabl
         IWorkspaceResultAccessor accessor,
         CurveLabels labels,
         IFsmAnalysisService? analysis = null,
-        K2InternalAnalysisViewModel? internalAnalysis = null)
+        K2InternalAnalysisViewModel? internalAnalysis = null,
+        ICfsmModeEvidenceWorkspace? cfsmEvidenceWorkspace = null)
     {
         ArgumentNullException.ThrowIfNull(accessor);
         ArgumentNullException.ThrowIfNull(labels);
@@ -115,6 +117,11 @@ public sealed class CurveWorkspaceViewModel : INotifyPropertyChanged, IDisposabl
         Labels = labels;
         _analysis = analysis;
         _internalAnalysis = internalAnalysis;
+        _cfsmEvidence = new CurveCfsmEvidenceViewModel(
+            accessor,
+            labels,
+            cfsmEvidenceWorkspace,
+            TrySelectByOriginalIndices);
         _accessor.WorkspaceChanged += OnWorkspaceChanged;
         _accessor.SelectionChanged += OnSelectionChanged;
         Labels.PropertyChanged += OnLabelsChanged;
@@ -132,6 +139,8 @@ public sealed class CurveWorkspaceViewModel : INotifyPropertyChanged, IDisposabl
     public event EventHandler? Changed;
 
     public CurveLabels Labels { get; }
+
+    public CurveCfsmEvidenceViewModel CfsmEvidence => _cfsmEvidence;
 
     public PlotView View => _view;
 
@@ -804,6 +813,8 @@ public sealed class CurveWorkspaceViewModel : INotifyPropertyChanged, IDisposabl
         {
             _internalAnalysis.StateChanged -= OnInternalAnalysisStateChanged;
         }
+
+        _cfsmEvidence.Dispose();
     }
 
     private void OnInternalAnalysisStateChanged(object? sender, EventArgs e) => NotifyAll();
@@ -847,6 +858,7 @@ public sealed class CurveWorkspaceViewModel : INotifyPropertyChanged, IDisposabl
             _activeVerticalAxis = CurveVerticalAxisKind.LoadFactor;
             RebuildPointStatusItems();
             RebuildLongWavelengthProjection();
+            _cfsmEvidence.SynchronizeFromWorkspace();
             return;
         }
 
@@ -911,6 +923,7 @@ public sealed class CurveWorkspaceViewModel : INotifyPropertyChanged, IDisposabl
 
         RebuildEigenpairOptions();
         RebuildLongWavelengthProjection();
+        _cfsmEvidence.SynchronizeFromWorkspace();
     }
 
     private void RebuildLongWavelengthProjection()

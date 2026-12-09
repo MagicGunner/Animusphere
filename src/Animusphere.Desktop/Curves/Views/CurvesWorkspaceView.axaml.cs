@@ -26,6 +26,13 @@ public partial class CurvesWorkspaceView : UserControl
         ClearSelectionButton.Click += (_, _) => ViewModel?.ClearSelection();
         CancelInternalRunButton.Click += (_, _) => ViewModel?.CancelInternalRun();
         OpenMode3DButton.Click += async (_, _) => await NavigateToMode3DAsync();
+        SaveCfsmManualAnnotationButton.Click += async (_, _) =>
+        {
+            if (ViewModel is { } model)
+            {
+                await model.CfsmEvidence.SaveManualAnnotationAsync();
+            }
+        };
         ExportCsvButton.Click += async (_, _) => await ExportWithPickerAsync(ExportKind.Csv);
         ExportJsonButton.Click += async (_, _) => await ExportWithPickerAsync(ExportKind.Json);
         ExportPngButton.Click += async (_, _) => await ExportWithPickerAsync(ExportKind.Png);
@@ -174,6 +181,14 @@ public partial class CurvesWorkspaceView : UserControl
         if (sender is Control { DataContext: CurveLongWavelengthModeTarget { IsSelectable: true } target })
         {
             _ = ViewModel?.TrySelectByOriginalIndices(target.OriginalLengthIndex, target.OriginalModeNumber);
+        }
+    }
+
+    private void OnCfsmClusterMemberClicked(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Control { DataContext: CurveCfsmClusterMemberTarget { IsSelectable: true } member })
+        {
+            _ = ViewModel?.CfsmEvidence.TrySelectClusterMember(member.OriginalLengthIndex, member.OriginalModeNumber);
         }
     }
 

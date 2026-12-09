@@ -175,6 +175,71 @@ public static class CurveKeys
     public const string ExportCsvTitle = "curves.export.csv_title";
     public const string ExportJsonTitle = "curves.export.json_title";
     public const string ExportPngTitle = "curves.export.png_title";
+
+    // K2-R3.3 cFSM Decomposition Evidence & Separate Manual Annotation
+    public const string CfsmComputedHeading = "curves.cfsm.computed_heading";
+    public const string CfsmSolverBoundaryNotice = "curves.cfsm.solver_boundary_notice";
+    public const string CfsmComputedDisclaimer = "curves.cfsm.computed_disclaimer";
+    public const string CfsmNoSelectionNotice = "curves.cfsm.no_selection_notice";
+    public const string CfsmSelectionKeyFormat = "curves.cfsm.selection_key_format";
+    public const string CfsmStatusServiceUnavailable = "curves.cfsm.status_service_unavailable";
+    public const string CfsmServiceUnavailableDetail = "curves.cfsm.service_unavailable_detail";
+    public const string CfsmStatusLoading = "curves.cfsm.status_loading";
+    public const string CfsmStatusAvailable = "curves.cfsm.status_available";
+    public const string CfsmStatusUnclassified = "curves.cfsm.status_unclassified";
+    public const string CfsmStatusNotSupported = "curves.cfsm.status_not_supported";
+    public const string CfsmStatusRejected = "curves.cfsm.status_rejected";
+    public const string CfsmStatusFailed = "curves.cfsm.status_failed";
+    public const string CfsmClusterScopeFormat = "curves.cfsm.cluster_scope_format";
+    public const string CfsmSimpleRootScopeFormat = "curves.cfsm.simple_root_scope_format";
+    public const string CfsmClusterNoComponentNotice = "curves.cfsm.cluster_no_component_notice";
+    public const string CfsmClusterMembersHeading = "curves.cfsm.cluster_members_heading";
+    public const string CfsmComponentAvailableShort = "curves.cfsm.component_available_short";
+    public const string CfsmComponentAbsentShort = "curves.cfsm.component_absent_short";
+    public const string CfsmClusterComponentForbiddenShort = "curves.cfsm.cluster_component_forbidden_short";
+    public const string CfsmGroupLocal = "curves.cfsm.group_local";
+    public const string CfsmGroupDistortional = "curves.cfsm.group_distortional";
+    public const string CfsmGroupGlobal = "curves.cfsm.group_global";
+    public const string CfsmGroupOther = "curves.cfsm.group_other";
+    public const string CfsmOtherSubspaceNote = "curves.cfsm.other_subspace_note";
+    public const string CfsmBasisRankFormat = "curves.cfsm.basis_rank_format";
+    public const string CfsmContributionsHeading = "curves.cfsm.contributions_heading";
+    public const string CfsmProjectionHeading = "curves.cfsm.projection_heading";
+    public const string CfsmProjectionMetricFormat = "curves.cfsm.projection_metric_format";
+    public const string CfsmProjectionReferenceFormat = "curves.cfsm.projection_reference_format";
+    public const string CfsmResidualFormat = "curves.cfsm.residual_format";
+    public const string CfsmSubspaceAngleFormat = "curves.cfsm.subspace_angle_format";
+    public const string CfsmSubspaceAngleAbsent = "curves.cfsm.subspace_angle_absent";
+    public const string CfsmReliabilityReasonFormat = "curves.cfsm.reliability_reason_format";
+    public const string CfsmDiagnosticsHeading = "curves.cfsm.diagnostics_heading";
+    public const string CfsmReadFailedFormat = "curves.cfsm.read_failed_format";
+    public const string CfsmRejectedKeyMismatchFormat = "curves.cfsm.rejected_key_mismatch_format";
+    public const string CfsmRejectedLengthMismatchFormat = "curves.cfsm.rejected_length_mismatch_format";
+    public const string CfsmRejectedModeMismatchFormat = "curves.cfsm.rejected_mode_mismatch_format";
+    public const string CfsmRejectedMissingContributions = "curves.cfsm.rejected_missing_contributions";
+    public const string CfsmRejectedUnexpectedContributions = "curves.cfsm.rejected_unexpected_contributions";
+    public const string CfsmRejectedClusterMismatchFormat = "curves.cfsm.rejected_cluster_mismatch_format";
+    public const string CfsmRejectedInvalidNumbers = "curves.cfsm.rejected_invalid_numbers";
+    public const string CfsmManualHeading = "curves.cfsm.manual_heading";
+    public const string CfsmManualDisclaimer = "curves.cfsm.manual_disclaimer";
+    public const string CfsmManualDefaultUnclassified = "curves.cfsm.manual_default_unclassified";
+    public const string CfsmManualSavedJudgmentFormat = "curves.cfsm.manual_saved_judgment_format";
+    public const string CfsmManualSavedReasonFormat = "curves.cfsm.manual_saved_reason_format";
+    public const string CfsmManualSavedTimestampFormat = "curves.cfsm.manual_saved_timestamp_format";
+    public const string CfsmManualJudgmentLabel = "curves.cfsm.manual_judgment_label";
+    public const string CfsmManualReasonLabel = "curves.cfsm.manual_reason_label";
+    public const string CfsmManualReasonWatermark = "curves.cfsm.manual_reason_watermark";
+    public const string CfsmManualReasonRequiredHint = "curves.cfsm.manual_reason_required_hint";
+    public const string CfsmManualSaveButton = "curves.cfsm.manual_save_button";
+    public const string CfsmManualSaveSucceededFormat = "curves.cfsm.manual_save_succeeded_format";
+    public const string CfsmManualSaveFailedFormat = "curves.cfsm.manual_save_failed_format";
+    public const string CfsmManualSaveStaleRejected = "curves.cfsm.manual_save_stale_rejected";
+    public const string CfsmManualJudgmentUnclassified = "curves.cfsm.manual_judgment_unclassified";
+    public const string CfsmManualJudgmentLocal = "curves.cfsm.manual_judgment_local";
+    public const string CfsmManualJudgmentDistortional = "curves.cfsm.manual_judgment_distortional";
+    public const string CfsmManualJudgmentGlobal = "curves.cfsm.manual_judgment_global";
+    public const string CfsmManualJudgmentMixed = "curves.cfsm.manual_judgment_mixed";
+    public const string CfsmManualJudgmentOther = "curves.cfsm.manual_judgment_other";
 }
 
 /// <summary>Bilingual (zh-CN / en) resources of the curves module.</summary>
@@ -350,7 +415,72 @@ public static class CurveCatalog
         (CurveKeys.ExportUnavailable, "没有可导出的有效结果。", "There is no valid result to export."),
         (CurveKeys.ExportCsvTitle, "导出曲线数据 (CSV)", "Export curve data (CSV)"),
         (CurveKeys.ExportJsonTitle, "导出曲线数据 (JSON)", "Export curve data (JSON)"),
-        (CurveKeys.ExportPngTitle, "导出曲线图 (PNG)", "Export curve image (PNG)"));
+        (CurveKeys.ExportPngTitle, "导出曲线图 (PNG)", "Export curve image (PNG)"),
+
+        // K2-R3.3 cFSM Decomposition Evidence & Separate Manual Annotation
+        (CurveKeys.CfsmComputedHeading, "计算证据 · cFSM 模态分解", "Computed Evidence · cFSM Mode Decomposition"),
+        (CurveKeys.CfsmSolverBoundaryNotice, "普通 FSM 模态分类保持“未分类（Unclassified）”，分解与人工标注不改写求解摘要或规范准入。", "Ordinary FSM mode classification remains Unclassified; decomposition and manual annotations never alter solver summaries or design eligibility."),
+        (CurveKeys.CfsmComputedDisclaimer, "以下数值为按原始选点键读取的 cFSM 计算投影证据（非人工结论，非自动规范分类）。", "Values below are computed cFSM projection evidence bound to the exact original selection key (not a manual verdict or automatic design class)."),
+        (CurveKeys.CfsmNoSelectionNotice, "请选择已认证屈曲模态点以查看 cFSM 分解证据。", "Select a certified buckling mode point to inspect cFSM decomposition evidence."),
+        (CurveKeys.CfsmSelectionKeyFormat, "选点键：长度 #{0}（原索引 {1}）· M{2} · 簇 {3} · {4} · {5}/{6} · SHA {7} · v{8}", "Key: Length #{0} (idx {1}) · M{2} · cluster {3} · {4} · {5}/{6} · SHA {7} · v{8}"),
+        (CurveKeys.CfsmStatusServiceUnavailable, "未接线（等待集成）", "Not wired (pending integration)"),
+        (CurveKeys.CfsmServiceUnavailableDetail, "cFSM 证据工作区服务尚未注册；曲线与三维保持常规未分类查看。", "cFSM evidence workspace service is not registered; curves and 3D remain in ordinary unclassified view."),
+        (CurveKeys.CfsmStatusLoading, "正在读取 cFSM 分解证据…", "Loading cFSM decomposition evidence…"),
+        (CurveKeys.CfsmStatusAvailable, "分解证据可用（Available）", "Decomposition Available"),
+        (CurveKeys.CfsmStatusUnclassified, "未分类（Unclassified）", "Unclassified"),
+        (CurveKeys.CfsmStatusNotSupported, "超出支持范围（NotSupported）", "Not Supported"),
+        (CurveKeys.CfsmStatusRejected, "已拒收过期或不匹配结果", "Stale or Mismatched Result Rejected"),
+        (CurveKeys.CfsmStatusFailed, "读取失败", "Read Failed"),
+        (CurveKeys.CfsmClusterScopeFormat, "重根/近根簇子空间（Cluster #{0} · 全部成员：{1}）— 基旋转不变簇贡献", "Repeated/near-root cluster subspace (Cluster #{0} · all members: {1}) — basis-rotation-invariant cluster participation"),
+        (CurveKeys.CfsmSimpleRootScopeFormat, "孤立单根（M{0}）· {1}", "Isolated simple root (M{0}) · {1}"),
+        (CurveKeys.CfsmClusterNoComponentNotice, "重根/近根簇不显示任意基向量的组分振型；点击下方簇成员可在三维查看该有序模态的真实振型。", "Cluster results do not display arbitrary basis component shapes; click any member below to inspect its real ordered 3D mode shape."),
+        (CurveKeys.CfsmClusterMembersHeading, "簇内全部原始模态（点击切换真实三维）", "All cluster original modes (click for real 3D shape)"),
+        (CurveKeys.CfsmComponentAvailableShort, "单根组分向量可用（三维端可视化缩放）", "Component vectors available (3D visual scaling)"),
+        (CurveKeys.CfsmComponentAbsentShort, "未提供单根组分向量（保持缺省）", "Component vectors absent (omitted)"),
+        (CurveKeys.CfsmClusterComponentForbiddenShort, "簇结果禁显组分向量", "Component vector disabled for cluster"),
+        (CurveKeys.CfsmGroupLocal, "局部屈曲 (L)", "Local (L)"),
+        (CurveKeys.CfsmGroupDistortional, "畸变屈曲 (D)", "Distortional (D)"),
+        (CurveKeys.CfsmGroupGlobal, "整体屈曲 (G)", "Global (G)"),
+        (CurveKeys.CfsmGroupOther, "其他子空间 (O)", "Other subspace (O)"),
+        (CurveKeys.CfsmOtherSubspaceNote, "仅对应冻结 CUFSM 同义 Other 子空间，与重构残差分开列示。", "Corresponds strictly to the frozen CUFSM cognate Other subspace; separate from reconstruction residual."),
+        (CurveKeys.CfsmBasisRankFormat, "基秩 rank = {0}", "Basis rank = {0}"),
+        (CurveKeys.CfsmContributionsHeading, "子空间贡献（所签度量百分数）", "Subspace participation (signed metric %)"),
+        (CurveKeys.CfsmProjectionHeading, "投影度量、重构残差与可信依据", "Projection metric, reconstruction residual & reliability"),
+        (CurveKeys.CfsmProjectionMetricFormat, "度量：{0} · 基配置：{1} · 阈值版本：{2}", "Metric: {0} · Basis: {1} · Tolerance: {2}"),
+        (CurveKeys.CfsmProjectionReferenceFormat, "方法版本：{0} · 参考提交：{1}", "Method: {0} · Reference commit: {1}"),
+        (CurveKeys.CfsmResidualFormat, "相对重构残差（独立于贡献与特征残差）：{0}", "Relative reconstruction residual (separate from participation & eigen residual): {0}"),
+        (CurveKeys.CfsmSubspaceAngleFormat, "可信子空间最大主角：{0} rad", "Maximum trusted subspace angle: {0} rad"),
+        (CurveKeys.CfsmSubspaceAngleAbsent, "可信子空间最大主角：—（未提供，禁止以 0 代替缺测）", "Maximum trusted subspace angle: — (absent; never reported as 0)"),
+        (CurveKeys.CfsmReliabilityReasonFormat, "可信依据：{0}", "Reliability reason: {0}"),
+        (CurveKeys.CfsmDiagnosticsHeading, "分解与校验诊断", "Decomposition & validation diagnostics"),
+        (CurveKeys.CfsmReadFailedFormat, "读取 cFSM 证据失败：{0}", "Failed to read cFSM evidence: {0}"),
+        (CurveKeys.CfsmRejectedKeyMismatchFormat, "拒收过期/跨选点响应：返回键 {0} 与当前选点键 {1} 不一致。", "Rejected stale/mismatched response: returned key {0} does not match active key {1}."),
+        (CurveKeys.CfsmRejectedLengthMismatchFormat, "拒收结果：分解原长度索引 {0} 与选点原长度索引 {1} 不一致。", "Rejected result: decomposition length index {0} does not match selection length index {1}."),
+        (CurveKeys.CfsmRejectedModeMismatchFormat, "拒收结果：分解原始模态列表未包含当前选点模态 M{0}。", "Rejected result: decomposition mode list does not include selected mode M{0}."),
+        (CurveKeys.CfsmRejectedMissingContributions, "拒收结果：Available 状态缺少子空间贡献数据。", "Rejected result: Available status has no subspace contributions."),
+        (CurveKeys.CfsmRejectedUnexpectedContributions, "拒收结果：未分类或不支持状态不得携带子空间贡献数值。", "Rejected result: Unclassified or NotSupported status must not carry participation contributions."),
+        (CurveKeys.CfsmRejectedClusterMismatchFormat, "拒收结果：分解簇 ID ({0}) 与选点键簇标识 ({1}) 不一致。", "Rejected result: decomposition cluster ID ({0}) does not match selection key cluster ({1})."),
+        (CurveKeys.CfsmRejectedInvalidNumbers, "拒收结果：分解包含非有限或非法数值。", "Rejected result: decomposition contains non-finite or invalid numerical values."),
+        (CurveKeys.CfsmManualHeading, "人工标注 · 操作者判断（与计算证据分开）", "Manual Annotation · Operator Judgment (Separate from Computed Evidence)"),
+        (CurveKeys.CfsmManualDisclaimer, "人工判断需显式选择并填写依据；证据不足时请保留“未分类”。人工标注单独持久与导出，不改变普通 FSM 分类与规范准入。", "Manual judgment requires explicit selection and rationale; keep Unclassified when evidence is insufficient. Stored/exported separately without altering FSM solver class or design admission."),
+        (CurveKeys.CfsmManualDefaultUnclassified, "已保存人工标注：无（默认保留：未分类 Unclassified）", "Saved manual annotation: None (defaults to Unclassified)"),
+        (CurveKeys.CfsmManualSavedJudgmentFormat, "已保存人工标注：{0}", "Saved manual annotation: {0}"),
+        (CurveKeys.CfsmManualSavedReasonFormat, "人工判断依据：{0}", "Manual rationale: {0}"),
+        (CurveKeys.CfsmManualSavedTimestampFormat, "记录时间：{0}", "Recorded: {0}"),
+        (CurveKeys.CfsmManualJudgmentLabel, "人工判断类别", "Manual judgment"),
+        (CurveKeys.CfsmManualReasonLabel, "判断依据（必填）", "Rationale (required)"),
+        (CurveKeys.CfsmManualReasonWatermark, "输入判断依据，例如子空间贡献、三维形状观测或证据不足原因…", "Enter rationale, e.g. subspace participation, 3D mode inspection, or why evidence is insufficient…"),
+        (CurveKeys.CfsmManualReasonRequiredHint, "请填写非空判断依据后再记录人工判断（允许选择“未分类”并说明证据不足）。", "Enter a non-empty rationale before saving (selecting Unclassified with a reason is permitted)."),
+        (CurveKeys.CfsmManualSaveButton, "记录人工判断", "Save Manual Judgment"),
+        (CurveKeys.CfsmManualSaveSucceededFormat, "已记录人工标注：{0}（计算证据与普通求解分类保持不变）", "Saved manual annotation: {0} (computed evidence and solver class unchanged)"),
+        (CurveKeys.CfsmManualSaveFailedFormat, "保存人工标注失败：{0}", "Failed to save manual annotation: {0}"),
+        (CurveKeys.CfsmManualSaveStaleRejected, "当前选点或工程版本已变更，已拒收过期人工标注提交。", "Selection or project version changed; stale manual annotation submission rejected."),
+        (CurveKeys.CfsmManualJudgmentUnclassified, "未分类 (Unclassified · 默认)", "Unclassified (default)"),
+        (CurveKeys.CfsmManualJudgmentLocal, "局部屈曲 (Local)", "Local"),
+        (CurveKeys.CfsmManualJudgmentDistortional, "畸变屈曲 (Distortional)", "Distortional"),
+        (CurveKeys.CfsmManualJudgmentGlobal, "整体屈曲 (Global)", "Global"),
+        (CurveKeys.CfsmManualJudgmentMixed, "混合屈曲 (Mixed)", "Mixed"),
+        (CurveKeys.CfsmManualJudgmentOther, "其他 (Other)", "Other"));
 
     public static IEnumerable<string> AllKeys =>
         typeof(CurveKeys).GetFields().Where(f => f.IsLiteral).Select(f => (string)f.GetRawConstantValue()!);
