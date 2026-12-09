@@ -36,9 +36,13 @@ internal static class CfsmProjection
     internal static (CfsmGroupContribution[] Groups, double Residual) Decompose(
         Matrix<double> basis, int[] ranks, Matrix<double> vectors)
     {
+        if (ranks.Length != 4 || ranks.Any(r => r <= 0) || ranks.Sum(r => (long)r) != basis.ColumnCount ||
+            basis.RowCount != basis.ColumnCount || vectors.RowCount != basis.RowCount ||
+            vectors.ColumnCount < 1 || vectors.ColumnCount > vectors.RowCount ||
+            basis.Enumerate().Any(v => !double.IsFinite(v)) || vectors.Enumerate().Any(v => !double.IsFinite(v)))
+            throw new InvalidDataException("GDLO basis dimensions, group sizes or displacement metric inputs are invalid.");
         var solver = basis.Svd();
-        if (ranks.Length != 4 || ranks.Any(r => r <= 0) || ranks.Sum() != basis.ColumnCount ||
-            basis.RowCount != basis.ColumnCount || solver.S.Minimum() <= 1e-12 * solver.S.Maximum())
+        if (!(solver.S.Minimum() > 1e-12 * solver.S.Maximum()))
             throw new InvalidDataException("The declared complete GDLO basis has insufficient rank.");
 
         var frame = Frame(vectors);
@@ -67,7 +71,9 @@ internal static class CfsmProjection
             start += ranks[g];
         }
         double total = norms.Sum();
-        return (Groups.Select((group, i) => new CfsmGroupContribution(group, 100 * norms[i] / total,
+        if (!(total > 0 && double.IsFinite(total)))
+            throw new InvalidDataException("The GDLO coefficient metric has no finite positive total.");
+        return (Groups.Select((group, i) => new CfsmGroupContribution(group, 100 * (norms[i] / total),
             ranks[i], components[i])).ToArray(), residual);
     }
 
