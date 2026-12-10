@@ -1,5 +1,9 @@
 # 双线任务分配 · 2026-12-08
 
+## 2026-12-10 · K2-ST170-PARAMETRIC 已签发
+
+[ST170 参数化内部计算](agents/K2-ST170-PARAMETRIC.md)从已接受的网格交互集成 0b35011fa707699d6e430f3645825388deb4856f 开工。分支 codex/k2-st170-parametric，D 盘实体工作树。先独立验证参数化准入、同网格一致性、离散收敛、认证和资源，再分批签收计算域。
+
 ## 2026-12-10 · K2-MESH-INTERACTION 已接受
 
 [Windows x64 限域内部试用](reviews/k2-mesh-interaction/ACCEPTANCE.md)已完成独立验收。集成源码 0b35011fa707699d6e430f3645825388deb4856f，本地标签 k2-mesh-interaction-win-x64。已验证原 1/2 和仅顶板 2 段的网格。生产入口继续锁定。
