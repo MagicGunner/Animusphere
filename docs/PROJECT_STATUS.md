@@ -1,5 +1,9 @@
 # Animusphere 项目状态
 
+## V1.0 Windows x64 集成试用
+
+[集成候选](tasks/K/V1-Integration/ACCEPTANCE.md)已接通通用半波长和受限实长，加入长波导出修复和受控批量内核。局部证据保留 240 阶预算及原认证，公开生产入口保持锁定。批量窗口、容量专项和干净 Windows 部署仍在收尾。
+
 ## 当前开发 · 普通 FSM 正常流程与 ST170
 
 [K2-ST170-PARAMETRIC](reviews/k2-st170-parametric/ACCEPTANCE.md)已接受 Windows x64 限域内部试用，P3 集成基线 `a7af47d26351f944dfb7b425094743eb0a04a2f5`，307/307 点及 3,075 根同网格对照。240 阶偏密方案在已测内部谷通过既定网格门槛，四个中波超差点以对称圆角增密通过 [P3 定点验收](reviews/k2-st170-mesh-convergence/ACCEPTANCE.md)，ST170 专项结案。下一批按 [V1.0 交付](V1-DELIVERY.md) 并行执行。生产入口保持锁定。

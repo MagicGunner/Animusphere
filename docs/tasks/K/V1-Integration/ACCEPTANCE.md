@@ -23,3 +23,15 @@
 复用 General Core 的 53 个认证点、533 根及 414 项开发回归。14 个定长未达标由 10 个细网根差超限、3 个长波固定轴压力点无可比较最低根及 1 个位移 MAC 未达标构成。6 个内部谷在倒数第二轮的谷位变化超限，最后一轮单独达标，仍保留失败状态。8 个实际正根低于请求 10 根的 Z 型同比例拉弯、全拉零正根、预载区间覆盖 1 和 240 阶矩形管超时均保留各自诊断和零模态。当前证据未认定新的通用组装算法缺陷。[逐点及拒绝](D:/00-Code/Animusphere-Evidence/K2-GENERAL-CORE/ba355f9-final/final/points.csv) · [网格](D:/00-Code/Animusphere-Evidence/K2-GENERAL-CORE/ba355f9-final/mesh.csv) · [扫长](D:/00-Code/Animusphere-Evidence/K2-GENERAL-CORE/ba355f9-final/scan.csv)
 
 容量专项复用 Boundary Core 的 67 点证据和 600 mm S–C 192→256 阶、首根下降 19.33% 见证。3000～9000 mm 实长、各端部高阶原生认证与收敛留在隔离任务。K2-BATCH、长波导出与诊断收尾已按依赖启动。窗口取消已有 P3 独立实测。当前包的批量／Excel、R3.2 完整长波回归、干净 Windows 和公开生产准入等待各自的交付及独立签署。[窗口取消](../../../reviews/k2-product-ui/ACCEPTANCE.md) · [收尾任务](../../../agents/K2-V1-FINISH.md) · [实际聊天调度](D:/00-Code/Animusphere-Evidence/K2-V1-INTEGRATION/dispatch.json)
+
+## 第二个集成候选
+
+源码 `f1a57aa2cce08382b4de01d2f8959f2c4af6d628`，继承第一候选的通用与构件数值服务。已合入 Product UI 收尾 `2a543eec61693a43e97ca9e54cc573056bdd7afa` 和 K2-BATCH 内核 `3d4ef786da1e34f251965508523ec670da31aa59`。长波导出保存稳定 cFSM 选择身份，在加载当前选点证据期间等待导出。JSON 顶层继续记录真实工作区版本。两项修复与核心数值范围的变化独立。
+
+批量执行器注册到实际桌面 DI，复用受控单算。独立主机以注册实例实跑 8 项，6 项认证覆盖 10 个站点，2 项按现有构件域拒绝。取消只保留已完成项，同一服务重试成功。混合与取消样本的 Open XML 校验零错误，Excel/CSV 逐字段一致，进度和诊断留存。批量结果示例随包，桌面批量面板和干净无 Office 客户机待验。现有生产公开入口保持锁定。[批量独立运行](D:/00-Code/Animusphere-Evidence/K2-V1-INTEGRATION/registered-batch/results/evidence.json) · [批量验收与复跑](../../../../tests/K2-Batch/README.md)
+
+锁定还原与 421/421 Release 回归、B 后端和产品验证、解包启动均通过。ZIP 含 360 个文件，已读回逐项验真。ZIP SHA-256 `08810841ee0063a7112014f05cc0a9be73246caee67fec135eb567d573394621`。[更新的 Windows x64 ZIP](D:/00-Code/Animusphere-Evidence/K2-V1-INTEGRATION/Animusphere-V1-Integration-f1a57aa-win-x64.zip) · [发布记录](D:/00-Code/Animusphere-Evidence/K2-V1-INTEGRATION/publish-f1a57aa/commands.jsonl) · [解包启动](D:/00-Code/Animusphere-Evidence/K2-V1-INTEGRATION/unpack-f1a57aa-smoke.json) · [收尾 UI 的 25 工况导出](D:/00-Code/Animusphere-Evidence/K2-PRODUCT-UI/v1-finish/verified/checks/r32-export-roundtrip.json)
+
+同一集成 EXE 的 R3.2 试验全部退出 0，25 工况、425 点及 3650 根，重开 CSV 字节一致，JSON 校验除顶层实际工程版本外全部相同。普通半波长上限仍为 10000 mm。当前解包候选的 R3.3 选点与工程往返专项也退出 0。[集成 R3.2](D:/00-Code/Animusphere-Evidence/K2-V1-INTEGRATION/packaged-r32-f1a57aa/summary.json) · [解包 R3.3](D:/00-Code/Animusphere-Evidence/K2-V1-INTEGRATION/packaged-r33-f1a57aa.json)
+
+批量原聊天已切换到同一 D 盘工作树的新阶段，起点 `f1a57aa2cce08382b4de01d2f8959f2c4af6d628`，继续完成受控窗口入口。客户端实际配置为 Sol High。容量工作树与聊天保持单一写入任务，所有高阶实证均在隔离路径，不修改现有上限。Windows 正式准入仍需干净客户机。
