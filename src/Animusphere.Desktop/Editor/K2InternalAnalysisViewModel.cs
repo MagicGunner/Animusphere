@@ -417,6 +417,11 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
         _ => "#CBD5E1"
     };
 
+    public string CompactAdmissionSummaryText =>
+        _editor.AnalysisMode.IsMemberAnalysisMode && _liveAdmission is { IsAllowed: false, Code: NotSupportedCode }
+            ? _labels.Format(EditorKeys.K2MemberAdmissionRejectedFormat, _liveAdmission.Code)
+            : AdmissionSummaryText;
+
     public string AdmissionSummaryText
     {
         get
@@ -694,6 +699,7 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
             OnPropertyChanged(nameof(IsAdmissionAllowed));
             OnPropertyChanged(nameof(AdmissionCode));
             OnPropertyChanged(nameof(AdmissionSummaryText));
+            OnPropertyChanged(nameof(CompactAdmissionSummaryText));
             OnPropertyChanged(nameof(CanRunInternalAnalysis));
             RunInternalAnalysisCommand.RaiseCanExecuteChanged();
         }).ConfigureAwait(false);
@@ -1272,6 +1278,7 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
         // Language switch updates localized labels only; never mutates run state, drafts, or hashes.
         OnPropertyChanged(nameof(RunStateBadgeText));
         OnPropertyChanged(nameof(AdmissionSummaryText));
+        OnPropertyChanged(nameof(CompactAdmissionSummaryText));
         OnPropertyChanged(nameof(ProgressSummaryText));
         OnPropertyChanged(nameof(RunIdentitySummaryText));
         OnPropertyChanged(nameof(UnappliedLogSweepNotice));
@@ -1743,6 +1750,7 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
         OnPropertyChanged(nameof(RunStateBadgeBorder));
         OnPropertyChanged(nameof(RunStateBadgeForeground));
         OnPropertyChanged(nameof(AdmissionSummaryText));
+        OnPropertyChanged(nameof(CompactAdmissionSummaryText));
         OnPropertyChanged(nameof(ProgressSummaryText));
         OnPropertyChanged(nameof(RunIdentitySummaryText));
 

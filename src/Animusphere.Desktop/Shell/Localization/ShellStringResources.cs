@@ -71,8 +71,8 @@ public static class ShellStringResources
             ["shell.toolbar.themeSystem"] = "系统",
 
             // Persistent Safety / Lock / Provenance / Classification Strip
-            ["shell.banner.lockTitle"] = "普通 FSM 自主求解已永久锁定 (Alpha 2)",
-            ["shell.banner.lockDetail"] = "无可执行后端；配置、导入参考、本机 MATLAB 或本地库均无法解锁。仅限输入预览与已验证冻结参考浏览。",
+            ["shell.banner.lockTitle"] = "普通 FSM 公开计算入口已锁定",
+            ["shell.banner.lockDetail"] = "输入编辑器提供受控试算。可用范围见当前工况的计算状态。",
             ["shell.banner.projectFormat"] = "活动工程：{0} · {1} · 版本 v{2} · {3}",
             ["shell.banner.access.editable"] = "可编辑工程",
             ["shell.banner.access.readonlyReference"] = "只读参考算例",
@@ -102,7 +102,7 @@ public static class ShellStringResources
             ["status.availability.available"] = "可用",
             ["status.availability.unavailable"] = "不可用（未接线）",
             ["status.availability.locked"] = "已锁定",
-            ["status.analysis.locked"] = "已锁定：无可执行后端",
+            ["status.analysis.locked"] = "公开计算已锁定",
 
             // Module Host & Unavailable Cards
             ["shell.module.unavailableTitle"] = "模块当前不可用（尚未在组合根接线）",
@@ -218,8 +218,8 @@ public static class ShellStringResources
             ["shell.toolbar.themeSystem"] = "System",
 
             // Persistent Safety / Lock / Provenance / Classification Strip
-            ["shell.banner.lockTitle"] = "Autonomous Ordinary FSM Analysis Permanently Locked (Alpha 2)",
-            ["shell.banner.lockDetail"] = "No runnable backend; settings, reference imports, installed MATLAB, or local libraries cannot unlock execution. Input preview and verified frozen reference browsing only.",
+            ["shell.banner.lockTitle"] = "Public ordinary FSM analysis is locked",
+            ["shell.banner.lockDetail"] = "The input editor provides controlled analysis. See the current case status for availability.",
             ["shell.banner.projectFormat"] = "Active Project: {0} · {1} · Version v{2} · {3}",
             ["shell.banner.access.editable"] = "Editable Project",
             ["shell.banner.access.readonlyReference"] = "Read-Only Reference Case",
@@ -249,7 +249,7 @@ public static class ShellStringResources
             ["status.availability.available"] = "Available",
             ["status.availability.unavailable"] = "Unavailable (Not Wired)",
             ["status.availability.locked"] = "Locked",
-            ["status.analysis.locked"] = "Locked: No Runnable Backend",
+            ["status.analysis.locked"] = "Public analysis locked",
 
             // Module Host & Unavailable Cards
             ["shell.module.unavailableTitle"] = "Module Unavailable (Not Wired in Composition Root)",

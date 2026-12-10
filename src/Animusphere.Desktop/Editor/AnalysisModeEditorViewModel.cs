@@ -553,7 +553,13 @@ public sealed class AnalysisModeEditorViewModel : ObservableEditorObject
             return _labels.Format(
                 EditorKeys.AnalysisCanonicalMember,
                 mem.MemberLengthMm.ToString("G12", CultureInfo.InvariantCulture),
-                mem.EndCondition,
+                mem.EndCondition switch
+                {
+                    EndConditionKind.SimplySupported => "S–S",
+                    EndConditionKind.ClampedClamped => "C–C",
+                    EndConditionKind.SimplySupportedClamped => "S–C",
+                    _ => mem.EndCondition.ToString()
+                },
                 string.Join(", ", mem.LongitudinalTerms),
                 _validatedPrecision!.RequestedModeCount);
         }

@@ -194,7 +194,7 @@
                          Foreground="#CBD5E1"
                          TextWrapping="Wrap" />
               <TextBlock Grid.Column="1"
-                         Text="{Binding InternalAnalysis.AdmissionSummaryText}"
+                         Text="{Binding InternalAnalysis.CompactAdmissionSummaryText}"
                          FontSize="10.5"
                          Foreground="#93C5FD"
                          MaxWidth="440"
@@ -1065,6 +1065,8 @@
                           </StackPanel>
                         </Grid>
                         <TextBlock Text="{Binding AnalysisMode.EndConditionOrientationNote}" FontSize="11" TextWrapping="Wrap" Opacity="0.85" />
+                        <TextBlock Text="{Binding MeshBudgetSummary}" IsVisible="{Binding AnalysisMode.IsValid}"
+                                   FontSize="11" TextWrapping="Wrap" Opacity="0.85" />
                         <TextBlock Text="{Binding MatrixSizeEstimateSummary}" FontSize="11" TextWrapping="Wrap" Opacity="0.85" />
                       </StackPanel>
                     </Border>

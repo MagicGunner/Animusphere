@@ -284,6 +284,7 @@ public static class EditorKeys
     public const string K2InputInvalidNotice = "editor.k2.input_invalid_notice";
     public const string K2AdmissionAllowedFormat = "editor.k2.admission_allowed_format";
     public const string K2AdmissionRejectedFormat = "editor.k2.admission_rejected_format";
+    public const string K2MemberAdmissionRejectedFormat = "editor.k2.member_admission_rejected_format";
     public const string K2StageValidation = "editor.k2.stage_validation";
     public const string K2StageAssembly = "editor.k2.stage_assembly";
     public const string K2StageSolve = "editor.k2.stage_solve";
@@ -789,8 +790,8 @@ public static class EditorCatalog
             "查看三维模态",
             "3D Mode"),
         (EditorKeys.K2ProductionLockNotice,
-            "公开生产入口与 IFsmAnalysisService 保持锁定；此处仅调用 IInternalFsmAnalysisService 进行 K2 限定内部试算（R1/R2/R3），绝不回退参考数据。",
-            "Public production entry and IFsmAnalysisService remain locked; this panel calls IInternalFsmAnalysisService for scoped K2 internal verification (R1/R2/R3) without reference fallback."),
+            "本页使用受控试算服务，按当前输入判定适用范围。公开生产入口保持锁定。",
+            "This panel uses the controlled analysis service and checks admission for the current input. Public production analysis remains locked."),
         (EditorKeys.K2AdmissionHeading,
             "计算可用性",
             "Analysis availability"),
@@ -822,8 +823,8 @@ public static class EditorCatalog
         (EditorKeys.K2StateStale, "已过期", "Stale"),
 
         (EditorKeys.K2ServiceUnavailable,
-            "K2.Blocked：当前构建未注册 IInternalFsmAnalysisService 内部服务（待总控集成 K2-Core）。",
-            "K2.Blocked: IInternalFsmAnalysisService is not registered in this build (awaiting K2-Core integration)."),
+            "当前工作区无法使用受控计算服务（K2.Blocked）。",
+            "The controlled analysis service is unavailable in this workspace (K2.Blocked)."),
         (EditorKeys.K2ReadOnlyBlocked,
             "只读参考数据集禁止运行内部计算。",
             "Read-only reference dataset cannot run internal analysis."),
@@ -836,6 +837,9 @@ public static class EditorCatalog
         (EditorKeys.K2AdmissionRejectedFormat,
             "准入拒绝（{0}）：{1}",
             "Rejected ({0}): {1}"),
+        (EditorKeys.K2MemberAdmissionRejectedFormat,
+            "当前构件实长工况未获准（{0}）。服务诊断见「计算状态」。",
+            "This physical member case is outside the admitted scope ({0}). See Analysis status for the service diagnostic."),
         (EditorKeys.K2StageValidation, "校验输入", "Validating input"),
         (EditorKeys.K2StageAssembly, "组装矩阵", "Assembling matrices"),
         (EditorKeys.K2StageSolve, "求解特征值", "Solving eigenvalues"),
