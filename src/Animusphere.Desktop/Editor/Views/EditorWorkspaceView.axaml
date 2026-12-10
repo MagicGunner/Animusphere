@@ -134,7 +134,6 @@
                 <Button AutomationProperties.AutomationId="K2RunInternalBtn"
                         Content="{Binding Labels.K2RunInternalBtn}"
                         Command="{Binding InternalAnalysis.RunInternalAnalysisCommand}"
-                        IsEnabled="{Binding InternalAnalysis.IsAdmissionAllowed}"
                         Background="#0F4C3A"
                         Foreground="#ECFDF5"
                         BorderBrush="#10B981"
@@ -203,7 +202,7 @@
             </Grid>
 
             <TextBlock AutomationProperties.AutomationId="K2R2ScopeCompactHintText"
-                       Text="{Binding Labels.K2R2ScopeCompactHint}"
+                       Text="{Binding AnalysisMode.CanonicalAnalysisSummary}"
                        FontSize="10.5"
                        Foreground="#94A3B8"
                        TextWrapping="Wrap" />
@@ -1066,6 +1065,7 @@
                           </StackPanel>
                         </Grid>
                         <TextBlock Text="{Binding AnalysisMode.EndConditionOrientationNote}" FontSize="11" TextWrapping="Wrap" Opacity="0.85" />
+                        <TextBlock Text="{Binding MatrixSizeEstimateSummary}" FontSize="11" TextWrapping="Wrap" Opacity="0.85" />
                       </StackPanel>
                     </Border>
 
@@ -1456,9 +1456,8 @@
                   <TextBlock Text="{Binding Labels.K2ProductionLockNotice}" FontSize="11" TextWrapping="Wrap" />
                 </Border>
 
-                <Border AutomationProperties.AutomationId="K2R2ScopeCard" BorderBrush="#0EA5E9" BorderThickness="1" CornerRadius="6" Padding="8">
+                <Expander AutomationProperties.AutomationId="K2R2ScopeCard" Header="{Binding Labels.K2R2ScopeHeading}" HorizontalAlignment="Stretch">
                   <StackPanel Spacing="4">
-                    <TextBlock Text="{Binding Labels.K2R2ScopeHeading}" FontSize="11.5" FontWeight="Bold" TextWrapping="Wrap" />
                     <TextBlock Text="{Binding Labels.K2R2ScopeSectionLine}" FontSize="10.5" TextWrapping="Wrap" />
                     <TextBlock Text="{Binding Labels.K2R2ScopeMeshLine}" FontSize="10.5" TextWrapping="Wrap" />
                     <TextBlock Text="{Binding Labels.K2R2ScopeCaseLine}" FontSize="10.5" TextWrapping="Wrap" />
@@ -1497,7 +1496,7 @@
                       </StackPanel>
                     </Border>
                   </StackPanel>
-                </Border>
+                </Expander>
 
                 <Border BorderBrush="#38BDF8" BorderThickness="1" CornerRadius="6" Padding="8">
                   <StackPanel Spacing="4">
@@ -1510,7 +1509,8 @@
                   <StackPanel Spacing="5">
                     <TextBlock Text="{Binding Labels.K2RunProgressHeading}" FontSize="11.5" FontWeight="Bold" TextWrapping="Wrap" />
                     <TextBlock Text="{Binding InternalAnalysis.ProgressSummaryText}" FontSize="11" TextWrapping="Wrap" />
-                    <ProgressBar Minimum="0" Maximum="100" Value="{Binding InternalAnalysis.ProgressPercent}" Height="6" />
+                    <ProgressBar IsVisible="{Binding InternalAnalysis.ShowProgressBar}" Minimum="0" Maximum="100"
+                                 Value="{Binding InternalAnalysis.ProgressPercent}" Height="6" />
                     <TextBlock Text="{Binding InternalAnalysis.RunIdentitySummaryText}" FontSize="10.5" FontFamily="Consolas, Menlo, monospace" Opacity="0.88" TextWrapping="Wrap" />
                   </StackPanel>
                 </Border>

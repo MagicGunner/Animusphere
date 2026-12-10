@@ -153,12 +153,13 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
     private AnalysisAdmissionDecision? _liveAdmission;
     private int _discardedLateResultCount;
 
+    private Guid _activeResultProjectId;
     private string? _activeRunResultId;
     private string? _activeRunDigestSha256;
     private string? _activeRunBoundInputHash;
     private string? _activeRunBoundMeshHash;
     private string? _activeRunBackendSummary;
-    private TimeSpan? _lastElapsed;
+    private TimeSpan? _activeResultElapsed;
     private string _currentPointStatusSummary = string.Empty;
     private string _currentPointLongWaveSummary = string.Empty;
     private string _longWavelengthEndpointAlertText = string.Empty;
@@ -239,7 +240,7 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
     public bool IsServiceRegistered => _internalAnalysisService is not null;
     public bool IsReadOnlyReference => _workspace?.IsReadOnlyReference == true;
     public bool IsRunning => _runState is K2RunLifecycleState.Running or K2RunLifecycleState.Cancelling;
-    public bool CanRunInternalAnalysis => IsServiceRegistered && _workspace is not null && !IsRunning && _editor.IsInputValid && !IsReadOnlyReference;
+    public bool CanRunInternalAnalysis => IsAdmissionAllowed && !IsRunning && _editor.IsInputValid && !IsReadOnlyReference;
     public bool CanCancelInternalAnalysis => _runState == K2RunLifecycleState.Running;
 
     public K2RunLifecycleState RunState => _runState;
@@ -371,7 +372,7 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
     }
 
     public AnalysisAdmissionDecision? LiveAdmission => _liveAdmission;
-    public bool IsAdmissionAllowed => _liveAdmission?.IsAllowed == true;
+    public bool IsAdmissionAllowed => _workspace is not null && _liveAdmission?.IsAllowed == true;
     public string AdmissionCode => _liveAdmission?.Code ?? (IsServiceRegistered ? string.Empty : BlockedCode);
 
     public string RunStateBadgeText => _runState switch
@@ -420,7 +421,7 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
     {
         get
         {
-            if (!IsServiceRegistered)
+            if (!IsServiceRegistered || _workspace is null)
             {
                 return _labels.Text(EditorKeys.K2ServiceUnavailable);
             }
@@ -450,13 +451,30 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
     {
         get
         {
-            if (IsRunning)
+            if (_runState == K2RunLifecycleState.Running)
             {
+                string stage = _currentStage switch
+                {
+                    AnalysisStage.InputValidation => _labels.Text(EditorKeys.K2StageValidation),
+                    AnalysisStage.Assembly => _labels.Text(EditorKeys.K2StageAssembly),
+                    AnalysisStage.EigenSolve => _labels.Text(EditorKeys.K2StageSolve),
+                    _ => _currentStage.ToString()
+                };
                 return _labels.Format(
                     EditorKeys.K2ProgressRunningFormat,
-                    _currentStage,
+                    stage,
                     ProgressPercent.ToString("F0", CultureInfo.InvariantCulture),
                     string.IsNullOrWhiteSpace(_progressDetail) ? "..." : _progressDetail);
+            }
+
+            if (_runState == K2RunLifecycleState.Completed && _workspace?.ActiveResult is { } attached &&
+                attached.AnalysisResult is { } result && HasCurrentAutonomousResult)
+            {
+                int selectable = result.Points.Count(p => p.Modes.Any(m => K2StressSummaryHelper.IsModeSelectable(p, m)));
+                string key = attached.IsRestoredFromProject
+                    ? EditorKeys.K2StatusRestoredSummaryFormat
+                    : (selectable > 0 ? EditorKeys.K2StatusCompletedSummaryFormat : EditorKeys.K2R3StatusCompletedNoModesFormat);
+                return _labels.Format(key, result.Points.Count, selectable);
             }
 
             if (!string.IsNullOrWhiteSpace(_progressDetail))
@@ -479,7 +497,7 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
     {
         get
         {
-            if (string.IsNullOrWhiteSpace(_activeRunResultId))
+            if (!HasCurrentAutonomousResult || string.IsNullOrWhiteSpace(_activeRunResultId))
             {
                 return _labels.Format(
                     EditorKeys.K2IdentityEmptyFormat,
@@ -487,7 +505,7 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
                     WorkspaceDiscardedStaleCount);
             }
 
-            string elapsed = _lastElapsed is { } ts
+            string elapsed = _activeResultElapsed is { } ts
                 ? string.Create(CultureInfo.InvariantCulture, $"{ts.TotalMilliseconds:F0} ms")
                 : "—";
             return _labels.Format(
@@ -498,7 +516,10 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
                 ShortHash(_activeRunDigestSha256 ?? string.Empty),
                 elapsed,
                 _discardedLateResultCount,
-                WorkspaceDiscardedStaleCount);
+                WorkspaceDiscardedStaleCount,
+                _activeRunResultId,
+                _labels.Text(_workspace?.ActiveResult?.IsRestoredFromProject == true
+                    ? EditorKeys.K2SourceRestored : EditorKeys.K2SourceCalculated));
         }
     }
 
@@ -665,7 +686,7 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
         if (selectedLengthMm.HasValue && (previous is null || _internalAnalysisService is not IInternalFsmSignatureRefinement || IsRunning))
             return ExecutionStatus.Failed;
 
-        AnalysisAdmissionDecision admission = _internalAnalysisService.EvaluateAdmission(input);
+        AnalysisAdmissionDecision admission = EvaluateAdmission(_internalAnalysisService, input);
         await DispatchToUiAsync(() =>
         {
             _liveAdmission = admission;
@@ -673,6 +694,8 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
             OnPropertyChanged(nameof(IsAdmissionAllowed));
             OnPropertyChanged(nameof(AdmissionCode));
             OnPropertyChanged(nameof(AdmissionSummaryText));
+            OnPropertyChanged(nameof(CanRunInternalAnalysis));
+            RunInternalAnalysisCommand.RaiseCanExecuteChanged();
         }).ConfigureAwait(false);
 
         if (!admission.IsAllowed)
@@ -921,7 +944,6 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
 
             if (isLatestRun)
             {
-                _lastElapsed = elapsed;
                 if (!inputStillMatches || (!workspaceTokenStillValid && !localCancelled))
                 {
                     _runState = IsResultStale ? K2RunLifecycleState.Stale : K2RunLifecycleState.Cancelled;
@@ -969,8 +991,6 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
 
             return ExecutionStatus.Cancelled;
         }
-
-        _lastElapsed = elapsed;
 
         // 2. Cancellation thrown or returned by service
         if (threwCancellation || response is { ExecutionStatus: ExecutionStatus.Cancelled })
@@ -1073,6 +1093,8 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
         _lastExecutionStatus = ExecutionStatus.Completed;
         _currentStage = AnalysisStage.EigenSolve;
         _progressFraction = 1.0;
+        _activeResultElapsed = elapsed;
+        _activeResultProjectId = commitToken.ProjectId;
         _activeRunResultId = attachedDescriptor.ResultId;
         _activeRunDigestSha256 = attachedDescriptor.Provenance.ResultDigestSha256;
         _activeRunBoundInputHash = capturedInputHash;
@@ -1121,10 +1143,7 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
         }
 
         SyncSameRunSummaryFromWorkspace();
-        int certifiedPointCount = result.Points.Count(p => K2StressSummaryHelper.IsPointCertified(p) && p.Modes.Any(m => K2StressSummaryHelper.IsModeSelectable(p, m)));
-        _progressDetail = certifiedPointCount > 0
-            ? _labels.Format(EditorKeys.K2StatusCompletedSummaryFormat, result.Points.Count, certifiedPointCount)
-            : _labels.Format(EditorKeys.K2R3StatusCompletedNoModesFormat, result.Points.Count);
+        _progressDetail = string.Empty;
         _ = boundAnyMode;
         RaiseAllProperties();
         return ExecutionStatus.Completed;
@@ -1334,20 +1353,27 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
                  _workspace.ActiveResult is { } reopenedActive &&
                  reopenedActive.Provenance.SourceKind == ResultSourceKind.Autonomous &&
                  reopenedActive.AnalysisResult is { } reopenedResult &&
-                 !IsRunning)
+                 !IsRunning &&
+                 (_workspace.CurrentSnapshot.ProjectId != _activeResultProjectId ||
+                  reopenedActive.ResultId != _activeRunResultId ||
+                  reopenedActive.Provenance.ResultDigestSha256 != _activeRunDigestSha256 ||
+                  _runState == K2RunLifecycleState.Stale))
         {
             _runState = K2RunLifecycleState.Completed;
             _lastExecutionStatus = reopenedResult.ExecutionStatus;
             _progressFraction = 1.0;
+            if (reopenedActive.IsRestoredFromProject)
+            {
+                _activeResultElapsed = null;
+            }
+            ReplaceRunDiagnostics(reopenedResult.Diagnostics);
+            _activeResultProjectId = _workspace.CurrentSnapshot.ProjectId;
             _activeRunResultId = reopenedActive.ResultId;
             _activeRunDigestSha256 = reopenedActive.Provenance.ResultDigestSha256;
             _activeRunBoundInputHash = reopenedActive.BoundInputHash;
             _activeRunBoundMeshHash = reopenedActive.BoundMeshHash;
             _activeRunBackendSummary = $"{reopenedResult.Manifest.SolverBackendName} {reopenedResult.Manifest.SolverBackendVersion}".Trim();
-            _progressDetail = _labels.Format(
-                reopenedActive.IsRestoredFromProject ? EditorKeys.K2StatusRestoredSummaryFormat : EditorKeys.K2StatusCompletedSummaryFormat,
-                reopenedResult.Points.Count,
-                reopenedResult.Points.Count(p => p.ValidPositiveRootCount > 0));
+            _progressDetail = string.Empty;
         }
         else if (_workspace is not null &&
                  (_workspace.ActiveResult is null || _workspace.ActiveResult.Provenance.SourceKind != ResultSourceKind.Autonomous) &&
@@ -1366,19 +1392,24 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
 
     private void RefreshAdmissionPreview()
     {
-        if (_internalAnalysisService is null || IsReadOnlyReference || !_editor.IsInputValid || _editor.ValidationSummary.FrozenSnapshot is not { } snap)
+        if (_internalAnalysisService is null || _workspace is null || IsReadOnlyReference || !_editor.IsInputValid || _editor.ValidationSummary.FrozenSnapshot is not { } snap)
         {
             _liveAdmission = null;
             return;
         }
 
+        _liveAdmission = EvaluateAdmission(_internalAnalysisService, snap.AnalysisInput);
+    }
+
+    private static AnalysisAdmissionDecision EvaluateAdmission(IInternalFsmAnalysisService service, AnalysisInput input)
+    {
         try
         {
-            _liveAdmission = _internalAnalysisService.EvaluateAdmission(snap.AnalysisInput);
+            return service.EvaluateAdmission(input);
         }
         catch (Exception ex)
         {
-            _liveAdmission = new AnalysisAdmissionDecision(
+            return new AnalysisAdmissionDecision(
                 IsAllowed: false,
                 Origin: AnalysisInvocationOrigin.EditorPanelCommand,
                 Code: BlockedCode,
@@ -1858,6 +1889,17 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
                         }
                     }
                 }
+            }
+            else if (submittedInput.MemberAnalysis is { } member &&
+                     (result.SignatureScan is not null || result.Points.Count != 1 ||
+                      firstKind != LengthParameterKind.PhysicalMemberLength ||
+                      result.Points[0].EndCondition != member.EndCondition ||
+                      !double.IsFinite(result.Points[0].LengthMm) ||
+                      Math.Abs(result.Points[0].LengthMm - member.MemberLengthMm) > 1e-9 * Math.Max(1.0, member.MemberLengthMm) ||
+                      !result.Points[0].LongitudinalTerms.SequenceEqual(member.LongitudinalTerms)))
+            {
+                errors.Add(Diagnostic.Create(HashMismatchCode, DiagnosticSeverity.Error, AnalysisStage.InputValidation,
+                    "Result does not match the submitted physical member length and longitudinal term set.", caseId: result.CaseId));
             }
         }
 
