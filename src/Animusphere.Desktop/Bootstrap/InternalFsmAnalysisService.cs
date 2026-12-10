@@ -15,7 +15,19 @@ namespace Animusphere.Desktop.Bootstrap;
 internal sealed class InternalFsmAnalysisService(WindowsG3Backend backend) : IInternalFsmAnalysisService, IInternalFsmLoadingPreviewService, IInternalFsmSignatureRefinement
 {
     private const string Scope = "K2-R3 Windows x64 internal verification, sharp lipped C, S-S m=1 centroidal loading";
+#if ST170_PARAMETRIC_REVIEW
+    private const string ClosedScope = "ST170 R40 parametric internal review, same-mesh results; convergence evaluated separately";
+    private const string ClosedRequirement = "Requires standard ST170 R40, t within [2,6] mm, verified preset mesh, default precision and axial or positive Mx loading.";
+    private static bool MatchesClosed(AnalysisInput input) =>
+        input.AnalysisType == AnalysisType.SignatureCurve && input.Precision == new SolverPrecisionOptions() &&
+        input.Loading.CentroidalLoading is { MomentZMzNmm: 0, MomentXMxNmm: >= 0 } &&
+        (input.FixedAxialForceN is not double fixedForce || double.IsFinite(fixedForce)) &&
+        St170ParametricMesh.Matches(input.Mesh, input.Material.Id, new G3BudgetV1().MaxOrder);
+#else
+    private static bool MatchesClosed(AnalysisInput input) => St170VerificationDomain.Matches(input);
+    private const string ClosedRequirement = "Closed internal analysis requires the ST170 R40 preset at t=2/4/6 mm, one strip per flat (flat-top may have two), two chords per corner, normalized +Mx pure bending, default precision and verified half-wavelength samples.";
     private const string ClosedScope = "ST170 R40, one strip per flat or two on the top flat only, two per corner, sampled +Mx pure bending, internal same-mesh verification only";
+#endif
     private readonly SemaphoreSlim _workerSlot = new(1, 1);
 
     public OperationResult<FsmLoadingPreview> PrepareLoading(SectionMesh mesh, FsmLoadingRequest request) =>
@@ -36,13 +48,13 @@ internal sealed class InternalFsmAnalysisService(WindowsG3Backend backend) : IIn
             reason = "The verified material requires E=210000 MPa, nu=0.30 and derived G.";
         else if (!input.Precision.IncludeClusterCompletion)
             reason = "Complete boundary clusters are required.";
-        else if (input.Mesh.TopologyKind == SectionTopologyKind.ClosedSingleLoop && !St170VerificationDomain.Matches(input))
+        else if (input.Mesh.TopologyKind == SectionTopologyKind.ClosedSingleLoop && !MatchesClosed(input))
         {
             long nominalOrder = 4L * input.Mesh.Nodes.Count;
             int maxOrder = new G3BudgetV1().MaxOrder;
             reason = nominalOrder > maxOrder && input.Mesh.Nodes.All(node => node.DofFlags == NodeDofFlags.AllFree)
                 ? $"Closed mesh order {nominalOrder} exceeds the frozen G3-R limit {maxOrder}. Change the mesh explicitly."
-                : "Closed internal analysis requires the ST170 R40 preset at t=2/4/6 mm, one strip per flat (flat-top may have two), two chords per corner, normalized +Mx pure bending, default precision and verified half-wavelength samples.";
+                : ClosedRequirement;
         }
         else if (input.Mesh.TopologyKind != SectionTopologyKind.ClosedSingleLoop && !K2VerificationDomain.MatchesEditorMesh(input.Mesh, m.Id))
             reason = "Mesh is outside the K2-R2 sharp lipped C geometry, subdivision or mesh identity limits.";
