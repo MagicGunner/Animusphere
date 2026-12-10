@@ -3,6 +3,6 @@
     <StartupObject>Animusphere.Desktop.Bootstrap.MeshInteractionCheck</StartupObject>
   </PropertyGroup>
   <ItemGroup Condition="'$(MSBuildProjectName)' == 'Animusphere.Desktop'">
-    <Compile Include="$(MSBuildThisFileDirectory)MeshInteractionCheck.cs;$(MSBuildThisFileDirectory)MeshAdmissionCheck.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)MeshInteractionCheck.cs;$(MSBuildThisFileDirectory)MeshAdmissionCheck.cs;$(MSBuildThisFileDirectory)MeshEditorCheck.cs" />
   </ItemGroup>
 </Project>
