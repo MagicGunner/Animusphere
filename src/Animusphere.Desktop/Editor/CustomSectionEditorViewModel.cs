@@ -800,6 +800,17 @@ public sealed class CustomSectionEditorViewModel : ObservableEditorObject
     /// Copies an existing validated <see cref="SectionMesh"/> (e.g. from an Open/Closed preset)
     /// into the editable custom node/strip tables so the engineer can customize it directly.
     /// </summary>
+    internal void ApplyMeshSubdivisions(CustomPlateLayout layout, string reason)
+    {
+        var counts = layout.Plates.ToDictionary(plate => plate.Id, plate => plate.Subdivisions);
+        foreach (EditableSectionStripViewModel row in Strips)
+        {
+            row.SetSubdivisions(counts[row.StripId]);
+        }
+
+        Revalidate(notifyParent: true, changeReason: reason);
+    }
+
     internal CustomPlateDraft CaptureDraft() => new(
         true,
         JsonSerializer.Serialize(Nodes.Select(n => new JointDraft(n.NodeId, n.XMmText, n.ZMmText, n.DofFlags))),

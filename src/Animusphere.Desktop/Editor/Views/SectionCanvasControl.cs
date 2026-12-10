@@ -26,6 +26,12 @@ public sealed class SectionCanvasControl : Control
     public static readonly StyledProperty<bool> IsCustomEditableProperty =
         AvaloniaProperty.Register<SectionCanvasControl, bool>(nameof(IsCustomEditable));
 
+    public static readonly StyledProperty<bool> IsMeshEditingProperty =
+        AvaloniaProperty.Register<SectionCanvasControl, bool>(nameof(IsMeshEditing));
+
+    public static readonly StyledProperty<IReadOnlyList<int>?> MeshHighlightStripIdsProperty =
+        AvaloniaProperty.Register<SectionCanvasControl, IReadOnlyList<int>?>(nameof(MeshHighlightStripIds));
+
     public static readonly StyledProperty<SectionCanvasTool> ActiveToolProperty =
         AvaloniaProperty.Register<SectionCanvasControl, SectionCanvasTool>(nameof(ActiveTool), SectionCanvasTool.Select);
 
@@ -80,6 +86,7 @@ public sealed class SectionCanvasControl : Control
     private static readonly IPen AxisXPen = new Pen(new SolidColorBrush(Color.Parse("#EF4444")), 1.2);
     private static readonly IPen AxisZPen = new Pen(new SolidColorBrush(Color.Parse("#22C55E")), 1.2);
     private static readonly IPen DimLinePen = new Pen(new SolidColorBrush(Color.Parse("#64748B")), 1.0, new DashStyle([4, 3], 0));
+    private static readonly IPen MeshHighlightPen = new Pen(Brushes.Gold, 4.0);
     private static readonly IPen RubberBandPen = new Pen(new SolidColorBrush(Color.Parse("#38BDF8")), 1.8, new DashStyle([5, 3], 0));
     private static readonly IBrush GridTextBrush = new SolidColorBrush(Color.Parse("#7B93B2"));
     private static readonly IBrush DimTextBrush = new SolidColorBrush(Color.Parse("#CBD5E1"));
@@ -117,6 +124,8 @@ public sealed class SectionCanvasControl : Control
             DraftStripsProperty,
             IsCustomEditableProperty,
             ActiveToolProperty,
+            IsMeshEditingProperty,
+            MeshHighlightStripIdsProperty,
             ShowNodeIdsProperty,
             ShowStripIdsProperty,
             ShowThicknessProperty,
@@ -138,10 +147,13 @@ public sealed class SectionCanvasControl : Control
     {
         ClipToBounds = true;
         Focusable = true;
+        ContextRequested += (_, args) => args.Handled |= IsMeshEditing;
     }
 
     public event Action<int?>? NodeSelected;
     public event Action<int?>? StripSelected;
+    public event Action<int?>? MeshStripHovered;
+    public event Action<int, int>? MeshSubdivisionRequested;
     public event Action<double, double>? CustomNodeRequested;
     public event Action<int, double, double>? CustomNodeMoved;
     public event Action<int, int>? CustomStripRequested;
@@ -171,6 +183,18 @@ public sealed class SectionCanvasControl : Control
     {
         get => GetValue(IsCustomEditableProperty);
         set => SetValue(IsCustomEditableProperty, value);
+    }
+
+    public bool IsMeshEditing
+    {
+        get => GetValue(IsMeshEditingProperty);
+        set => SetValue(IsMeshEditingProperty, value);
+    }
+
+    public IReadOnlyList<int>? MeshHighlightStripIds
+    {
+        get => GetValue(MeshHighlightStripIdsProperty);
+        set => SetValue(MeshHighlightStripIdsProperty, value);
     }
 
     public SectionCanvasTool ActiveTool
@@ -287,7 +311,8 @@ public sealed class SectionCanvasControl : Control
         {
             FitToView();
         }
-        else if (change.Property == ActiveToolProperty || change.Property == IsCustomEditableProperty)
+        else if (change.Property == ActiveToolProperty || change.Property == IsCustomEditableProperty ||
+            change.Property == IsMeshEditingProperty)
         {
             _pendingStripStartNodeId = null;
             _draggingNodeId = null;
@@ -419,6 +444,10 @@ public sealed class SectionCanvasControl : Control
             }
 
             DrawStripMidline(context, a.Screen, b.Screen, strip);
+            if (IsMeshEditing && MeshHighlightStripIds?.Contains(strip.StripId) == true)
+            {
+                context.DrawLine(MeshHighlightPen, a.Screen, b.Screen);
+            }
         }
 
         // Generated Core mesh nodes are drawn without becoming editable joints.
@@ -865,6 +894,18 @@ public sealed class SectionCanvasControl : Control
         Point pos = e.GetPosition(this);
         PointerPointProperties props = e.GetCurrentPoint(this).Properties;
 
+        if (IsMeshEditing && !props.IsMiddleButtonPressed && (props.IsLeftButtonPressed || props.IsRightButtonPressed))
+        {
+            int? hit = HitTestMeshStrip(pos);
+            MeshStripHovered?.Invoke(hit);
+            if (hit is int stripId)
+            {
+                MeshSubdivisionRequested?.Invoke(stripId, props.IsRightButtonPressed ? -1 : 1);
+            }
+            e.Handled = true;
+            return;
+        }
+
         if (props.IsRightButtonPressed || props.IsMiddleButtonPressed)
         {
             if (props.IsRightButtonPressed && _pendingStripStartNodeId is not null)
@@ -876,6 +917,10 @@ public sealed class SectionCanvasControl : Control
             }
 
             _isPanning = true;
+            if (IsMeshEditing)
+            {
+                MeshStripHovered?.Invoke(null);
+            }
             _lastPointerPos = pos;
             e.Pointer.Capture(this);
             e.Handled = true;
@@ -989,6 +1034,10 @@ public sealed class SectionCanvasControl : Control
             _hasManualCamera = true;
             InvalidateVisual();
         }
+        else if (IsMeshEditing)
+        {
+            MeshStripHovered?.Invoke(HitTestMeshStrip(pos));
+        }
         else if (_draggingNodeId is int dragId && IsCustomEditable)
         {
             (IReadOnlyList<SectionCanvasDraftNode> nodes, _) = GetActiveGeometry();
@@ -1024,10 +1073,21 @@ public sealed class SectionCanvasControl : Control
         base.OnPointerExited(e);
         _hoverScreenPos = null;
         TelemetryUpdated?.Invoke(null, null, _zoom * 100.0);
+        if (IsMeshEditing)
+        {
+            MeshStripHovered?.Invoke(null);
+        }
         if (IsCustomEditable)
         {
             InvalidateVisual();
         }
+    }
+
+    private int? HitTestMeshStrip(Point screenPos)
+    {
+        var (nodes, strips) = GetActiveGeometry();
+        (double scale, double centerX, double centerZ, _, _, _, _) = ComputeTransform(nodes);
+        return HitTestStrip(screenPos, nodes, strips, scale, centerX, centerZ);
     }
 
     private void ReportTelemetry(Point screenPos)

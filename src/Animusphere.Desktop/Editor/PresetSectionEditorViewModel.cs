@@ -58,6 +58,7 @@ public sealed class PresetSectionEditorViewModel : ObservableEditorObject
     // Discretization controls
     private string _straightSubdivisionsText = "8";
     private string _cornerSubdivisionsText = "8";
+    private IReadOnlyDictionary<string, int>? _regionSubdivisions;
 
     // ST170 integer tenth-mm thickness index (20..60 => 2.0..6.0 mm)
     private string _st170ThicknessTenthsText = "40";
@@ -327,6 +328,17 @@ public sealed class PresetSectionEditorViewModel : ObservableEditorObject
 
     public SectionMeshTopologyReport? TopologyReport => _topologyReport;
 
+    internal IReadOnlyDictionary<string, int>? RegionSubdivisions => _regionSubdivisions;
+
+    internal void ApplyRegionSubdivisions(IReadOnlyDictionary<string, int>? subdivisions, string? reason = null)
+    {
+        _regionSubdivisions = subdivisions is { Count: > 0 }
+            ? new System.Collections.ObjectModel.ReadOnlyDictionary<string, int>(
+                new Dictionary<string, int>(subdivisions, StringComparer.Ordinal))
+            : null;
+        Revalidate(notifyParent: true, changeReason: reason);
+    }
+
     public bool IsValid => _builtMesh is not null && _validatedSectionDefinition is not null;
 
     public IReadOnlyList<Diagnostic> Diagnostics => _diagnostics;
@@ -401,6 +413,10 @@ public sealed class PresetSectionEditorViewModel : ObservableEditorObject
         _suppressChangeNotification = true;
         try
         {
+            if (_selectedPreset != PresetSectionKind.RoundedCornerSquareTube || straightSubdivisions.HasValue || cornerSubdivisions.HasValue)
+            {
+                _regionSubdivisions = null;
+            }
             _selectedPreset = PresetSectionKind.RoundedCornerSquareTube;
             _sectionId = $"sec-st170-t{thicknessTenthsMm.ToString(CultureInfo.InvariantCulture)}";
             _sectionName = $"ST170x170x{st170.ThicknessMm.ToString("F1", CultureInfo.InvariantCulture)} R40";
@@ -472,6 +488,7 @@ public sealed class PresetSectionEditorViewModel : ObservableEditorObject
         _suppressChangeNotification = true;
         try
         {
+            _regionSubdivisions = null;
             _straightSubdivisionsText = straightSubdivisions.ToString(CultureInfo.InvariantCulture);
             _cornerSubdivisionsText = effectiveCorner.ToString(CultureInfo.InvariantCulture);
             OnPropertyChanged(nameof(StraightSubdivisionsText));
@@ -490,6 +507,7 @@ public sealed class PresetSectionEditorViewModel : ObservableEditorObject
         _suppressChangeNotification = true;
         try
         {
+            _regionSubdivisions = null;
             switch (preset)
             {
                 case PresetSectionKind.Channel:
@@ -702,7 +720,8 @@ public sealed class PresetSectionEditorViewModel : ObservableEditorObject
                     _ => throw new ArgumentOutOfRangeException(nameof(SelectedPreset), _selectedPreset, "Unsupported preset kind.")
                 };
 
-                definition = SectionDefinition.FromPreset(_sectionId.Trim(), _sectionName.Trim(), parameters);
+                definition = SectionDefinition.FromPreset(_sectionId.Trim(), _sectionName.Trim(),
+                    parameters with { RegionSubdivisions = _regionSubdivisions });
                 OperationResult<SectionMesh> buildResult = SectionMeshBuilder.BuildMesh(definition);
                 diagnostics.AddRange(buildResult.Diagnostics);
 

@@ -39,6 +39,8 @@ public partial class EditorWorkspaceView : UserControl
 
         canvas.NodeSelected += id => ViewModel?.HandleCanvasNodeSelected(id);
         canvas.StripSelected += id => ViewModel?.HandleCanvasStripSelected(id);
+        canvas.MeshStripHovered += id => ViewModel?.UpdateMeshHover(id);
+        canvas.MeshSubdivisionRequested += (id, delta) => ViewModel?.AdjustMeshSubdivision(id, delta);
         canvas.CustomNodeRequested += (x, z) => ViewModel?.HandleCanvasCustomNodeRequested(x, z);
         canvas.CustomNodeMoved += (id, x, z) => ViewModel?.HandleCanvasCustomNodeMoved(id, x, z);
         canvas.CustomStripRequested += (u, v) => ViewModel?.HandleCanvasCustomStripRequested(u, v);

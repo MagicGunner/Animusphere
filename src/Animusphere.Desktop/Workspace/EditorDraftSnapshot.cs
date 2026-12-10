@@ -71,6 +71,9 @@ public sealed record EditorDraftSnapshot(
     public CustomPlateDraft? CustomPlates { get; init; }
 
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyDictionary<string, int>? RegionSubdivisions { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public K2LoadingDraftState? K2Loading { get; init; }
 
 
@@ -188,6 +191,7 @@ public sealed record EditorDraftSnapshot(
             PositiveEigenvalueFloorText: editor.AnalysisMode.PositiveEigenvalueFloorText)
         {
             CustomPlates = editor.CaptureCustomPlateDraft(),
+            RegionSubdivisions = editor.Section.RegionSubdivisions,
             K2Loading = editor.CaptureK2LoadingDraft()
         };
     }
@@ -197,6 +201,7 @@ public sealed record EditorDraftSnapshot(
         ArgumentNullException.ThrowIfNull(editor);
 
         editor.ClearAttachedResult();
+        editor.ResetMeshEditing();
 
         // Material
         editor.Material.ModulusUnit = ModulusUnit;
@@ -223,6 +228,7 @@ public sealed record EditorDraftSnapshot(
         editor.Section.CornerSubdivisionsText = CornerSubdivisionsText;
         editor.Section.St170ThicknessTenthsText = St170ThicknessTenthsText;
 
+        editor.Section.ApplyRegionSubdivisions(RegionSubdivisions);
         editor.RestoreCustomPlateDraft(CustomPlates);
 
         // Loading

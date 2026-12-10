@@ -182,6 +182,21 @@ public static class EditorKeys
     public const string K1ShowGrid = "editor.k1.show_grid";
     public const string K1ShowCentroidDims = "editor.k1.show_centroid_dims";
     public const string K1ShowRestraints = "editor.k1.show_restraints";
+    public const string MeshEditMode = "editor.mesh.edit_mode";
+    public const string MeshUndo = "editor.mesh.undo";
+    public const string MeshRedo = "editor.mesh.redo";
+    public const string MeshRestore = "editor.mesh.restore";
+    public const string MeshEditHint = "editor.mesh.edit_hint";
+    public const string MeshBudget = "editor.mesh.budget";
+    public const string MeshOverBudget = "editor.mesh.over_budget";
+    public const string MeshDefaultOverBudget = "editor.mesh.default_over_budget";
+    public const string MeshMinimum = "editor.mesh.minimum";
+    public const string MeshMaximum = "editor.mesh.maximum";
+    public const string MeshRegionSegments = "editor.mesh.region_segments";
+    public const string MeshRegionChords = "editor.mesh.region_chords";
+    public const string MeshCustomPlate = "editor.mesh.custom_plate";
+    public const string MeshRegionPrefix = "editor.mesh.region.";
+
     public const string K1CanvasHintPreset = "editor.k1.canvas_hint_preset";
     public const string K1CanvasHintCustom = "editor.k1.canvas_hint_custom";
 
@@ -633,6 +648,36 @@ public static class EditorCatalog
         (EditorKeys.K1ShowGrid, "网格坐标", "Grid"),
         (EditorKeys.K1ShowCentroidDims, "形心与尺寸", "Centroid & Dims"),
         (EditorKeys.K1ShowRestraints, "节点约束", "Restraints"),
+        (EditorKeys.MeshEditMode, "网格分段编辑", "Edit Mesh Subdivisions"),
+        (EditorKeys.MeshUndo, "撤销", "Undo"),
+        (EditorKeys.MeshRedo, "重做", "Redo"),
+        (EditorKeys.MeshRestore, "恢复默认", "Restore Defaults"),
+        (EditorKeys.MeshEditHint, "指向板件或圆角 · 左键 +1 · 右键 −1 · 中键平移 · 滚轮缩放", "Point at a plate or corner · Left +1 · Right −1 · Middle drag to pan · Wheel to zoom"),
+        (EditorKeys.MeshBudget, "节点 {0} · 总 DOF {1} · 约化阶数 {2}/{3}（{4} 个纵向项）", "Nodes {0} · Total DOF {1} · Reduced order {2}/{3} ({4} longitudinal terms)"),
+        (EditorKeys.MeshOverBudget, "约化阶数将从 {0} 增至 {1}，超过上限 {2}。", "Reduced order would increase from {0} to {1}, exceeding the limit of {2}."),
+        (EditorKeys.MeshDefaultOverBudget, "恢复默认将把约化阶数从 {0} 增至 {1}，超过上限 {2}。请选择更低的全局网格密度。", "Restoring defaults would increase reduced order from {0} to {1}, exceeding {2}. Select a lower global mesh density."),
+        (EditorKeys.MeshMinimum, "至少保留 1 段。", "At least one segment is required."),
+        (EditorKeys.MeshMaximum, "每板最多 {0} 段。", "Each plate supports up to {0} segments."),
+        (EditorKeys.MeshRegionSegments, "{0} · {1} 段", "{0} · {1} segments"),
+        (EditorKeys.MeshRegionChords, "{0} · {1} 弦", "{0} · {1} chords"),
+        (EditorKeys.MeshCustomPlate, "板件 S{0}", "Plate S{0}"),
+        (EditorKeys.MeshRegionPrefix + "flat-top", "顶板", "Top plate"),
+        (EditorKeys.MeshRegionPrefix + "flat-bottom", "底板", "Bottom plate"),
+        (EditorKeys.MeshRegionPrefix + "flat-left", "左腹板", "Left web"),
+        (EditorKeys.MeshRegionPrefix + "flat-right", "右腹板", "Right web"),
+        (EditorKeys.MeshRegionPrefix + "corner-top-left", "左上圆角", "Top left corner"),
+        (EditorKeys.MeshRegionPrefix + "corner-top-right", "右上圆角", "Top right corner"),
+        (EditorKeys.MeshRegionPrefix + "corner-bottom-left", "左下圆角", "Bottom left corner"),
+        (EditorKeys.MeshRegionPrefix + "corner-bottom-right", "右下圆角", "Bottom right corner"),
+        (EditorKeys.MeshRegionPrefix + "web", "腹板", "Web"),
+        (EditorKeys.MeshRegionPrefix + "flange-top", "上翼缘", "Top flange"),
+        (EditorKeys.MeshRegionPrefix + "flange-bottom", "下翼缘", "Bottom flange"),
+        (EditorKeys.MeshRegionPrefix + "lip-top", "上卷边", "Top lip"),
+        (EditorKeys.MeshRegionPrefix + "lip-bottom", "下卷边", "Bottom lip"),
+        (EditorKeys.MeshRegionPrefix + "corner-top-web", "上腹板圆角", "Top web corner"),
+        (EditorKeys.MeshRegionPrefix + "corner-bottom-web", "下腹板圆角", "Bottom web corner"),
+        (EditorKeys.MeshRegionPrefix + "corner-top-lip", "上卷边圆角", "Top lip corner"),
+        (EditorKeys.MeshRegionPrefix + "corner-bottom-lip", "下卷边圆角", "Bottom lip corner"),
         (EditorKeys.K1CanvasHintPreset,
             "滚轮缩放 · 右键/中键平移 · 左键点选节点或板件 · 双击复位视图",
             "Wheel: zoom · Right/Middle drag: pan · Left click: select node/strip · Double-click: fit"),

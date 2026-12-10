@@ -54,6 +54,12 @@ public sealed class EditorLabels : INotifyPropertyChanged, IDisposable
     private void OnChanged(object? sender, EventArgs e) =>
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(string.Empty));
 
+    public string MeshEditMode => Text(EditorKeys.MeshEditMode);
+    public string MeshUndo => Text(EditorKeys.MeshUndo);
+    public string MeshRedo => Text(EditorKeys.MeshRedo);
+    public string MeshRestore => Text(EditorKeys.MeshRestore);
+    public string MeshRegionName(string regionId) => Text(EditorKeys.MeshRegionPrefix + regionId);
+
     public string ViewTitle => Text(EditorKeys.ViewTitle);
     public string ViewContractSchema => Text(EditorKeys.ViewContractSchema);
     public string ViewSectionPreviewTitle => Text(EditorKeys.ViewSectionPreviewTitle);

@@ -4,6 +4,7 @@ using System.Globalization;
 using Animusphere.Cufsm.Contracts;
 using Animusphere.Cufsm.Engineering;
 using Animusphere.Cufsm.Geometry;
+using Animusphere.Experiments.G3;
 
 namespace Animusphere.Desktop.Editor;
 
@@ -80,6 +81,15 @@ public sealed class DesktopEditorViewModel : ObservableEditorObject, ICustomPlat
     private K2InternalAnalysisViewModel _internalAnalysis;
     private bool _ownsInternalAnalysis;
 
+    private static readonly int MeshOrderLimit = new G3BudgetV1().MaxOrder;
+    private readonly Stack<SectionDefinition> _meshUndo = new();
+    private readonly Stack<SectionDefinition> _meshRedo = new();
+    private bool _isMeshEditing;
+    private bool _applyingMeshEdit;
+    private string? _meshRegionId;
+    private int? _meshPlateId;
+    private string? _meshEditFeedback;
+
     private sealed record SectionPreviewData(
         bool HasProperties,
         double AreaMm2,
@@ -140,6 +150,11 @@ public sealed class DesktopEditorViewModel : ObservableEditorObject, ICustomPlat
         SelectToolAddStripCommand = new EditorRelayCommand(() => ActiveCanvasTool = SectionCanvasTool.AddStrip, () => IsCustomSectionMode);
         SelectToolDeleteCommand = new EditorRelayCommand(() => ActiveCanvasTool = SectionCanvasTool.Delete, () => IsCustomSectionMode);
         FitCanvasCommand = new EditorRelayCommand(RequestCanvasFit);
+        UndoMeshEditCommand = new EditorRelayCommand(() => ReplayMeshEdit(_meshUndo, _meshRedo),
+            () => IsMeshEditing && _meshUndo.Count > 0 && CanEditMesh);
+        RedoMeshEditCommand = new EditorRelayCommand(() => ReplayMeshEdit(_meshRedo, _meshUndo),
+            () => IsMeshEditing && _meshRedo.Count > 0 && CanEditMesh);
+        RestoreMeshDefaultsCommand = new EditorRelayCommand(RestoreMeshDefaults, () => IsMeshEditing && CanEditMesh);
 
         Material.InputChanged += OnMaterialChanged;
         Section.InputChanged += OnSectionChanged;
@@ -221,6 +236,296 @@ public sealed class DesktopEditorViewModel : ObservableEditorObject, ICustomPlat
     public EditorRelayCommand SelectToolAddStripCommand { get; }
     public EditorRelayCommand SelectToolDeleteCommand { get; }
     public EditorRelayCommand FitCanvasCommand { get; }
+
+    public EditorRelayCommand UndoMeshEditCommand { get; }
+    public EditorRelayCommand RedoMeshEditCommand { get; }
+    public EditorRelayCommand RestoreMeshDefaultsCommand { get; }
+
+    public bool CanEditMesh => ActiveSectionDefinition is { PresetParameters: not null } or { PlateLayout: not null };
+
+    public bool IsMeshEditing
+    {
+        get => _isMeshEditing;
+        set
+        {
+            if (SetProperty(ref _isMeshEditing, value && CanEditMesh))
+            {
+                UpdateMeshHover(null);
+                MeshEditFeedback = null;
+                RefreshMeshEditState();
+            }
+        }
+    }
+
+    private IReadOnlyList<int> MeshBudgetTerms => AnalysisMode.SelectedAnalysisType == AnalysisType.GeneralBoundaryMember
+        ? AnalysisMode.ValidatedMemberAnalysis?.LongitudinalTerms ?? [1]
+        : [1];
+
+    public string MeshBudgetSummary
+    {
+        get
+        {
+            if (ActiveBuiltMesh is not { } mesh)
+            {
+                return string.Empty;
+            }
+
+            IReadOnlyList<int> terms = MeshBudgetTerms;
+            var (nodes, total, order) = SectionMeshBuilder.CountDegreesOfFreedom(mesh, terms);
+            return _labels.Format(EditorKeys.MeshBudget, nodes, total, order, MeshOrderLimit, terms.Count);
+        }
+    }
+
+    public string? MeshEditFeedback
+    {
+        get => _meshEditFeedback;
+        private set => SetProperty(ref _meshEditFeedback, value);
+    }
+
+    private SectionRegionGroup? HoveredMeshRegion => _meshRegionId is { } region && ActiveBuiltMesh is { } mesh
+        ? SectionMeshGrouping.FromMesh(mesh).Groups.FirstOrDefault(group => group.RegionId == region)
+        : null;
+
+    public IReadOnlyList<int> MeshHighlightStripIds => _meshPlateId is int plateId
+        ? [plateId]
+        : HoveredMeshRegion?.StripIds ?? [];
+
+    public string MeshRegionSummary
+    {
+        get
+        {
+            if (_meshPlateId is int plateId &&
+                ActiveSectionDefinition?.PlateLayout?.Plates.FirstOrDefault(plate => plate.Id == plateId) is { } plate)
+            {
+                return _labels.Format(EditorKeys.MeshRegionSegments, _labels.Format(EditorKeys.MeshCustomPlate, plate.Id),
+                    plate.Subdivisions);
+            }
+
+            if (HoveredMeshRegion is { } region)
+            {
+                return _labels.Format(region.IsCorner ? EditorKeys.MeshRegionChords : EditorKeys.MeshRegionSegments,
+                    _labels.MeshRegionName(region.RegionId), region.StripIds.Count);
+            }
+
+            return _labels.Text(EditorKeys.MeshEditHint);
+        }
+    }
+
+    internal void UpdateMeshHover(int? stripId)
+    {
+        string? region = null;
+        int? plateId = null;
+        if (IsMeshEditing && stripId is int id)
+        {
+            if (IsCustomSectionMode)
+            {
+                plateId = id;
+            }
+            else
+            {
+                region = ActiveBuiltMesh?.Strips.FirstOrDefault(strip => strip.Id == id)?.RegionId;
+            }
+        }
+
+        if (_meshRegionId == region && _meshPlateId == plateId)
+        {
+            return;
+        }
+
+        _meshRegionId = region;
+        _meshPlateId = plateId;
+        OnPropertyChanged(nameof(MeshHighlightStripIds));
+        OnPropertyChanged(nameof(MeshRegionSummary));
+    }
+
+    internal void AdjustMeshSubdivision(int stripId, int delta)
+    {
+        if (!IsMeshEditing || delta is not (1 or -1) || ActiveSectionDefinition is not { } current)
+        {
+            return;
+        }
+
+        UpdateMeshHover(stripId);
+        if (current.PresetParameters is { } preset && HoveredMeshRegion is { } region)
+        {
+            int count = region.StripIds.Count;
+            if (!CanAdjustMeshCount(count, delta, max: int.MaxValue))
+            {
+                return;
+            }
+
+            var overrides = preset.RegionSubdivisions is { } saved
+                ? new Dictionary<string, int>(saved, StringComparer.Ordinal)
+                : new Dictionary<string, int>(StringComparer.Ordinal);
+            int defaultCount = region.IsCorner ? preset.CornerSubdivisions : preset.StraightSubdivisions;
+            int next = count + delta;
+            if (next == defaultCount)
+            {
+                overrides.Remove(region.RegionId);
+            }
+            else
+            {
+                overrides[region.RegionId] = next;
+            }
+
+            CommitMeshEdit(current, SectionDefinition.FromPreset(current.Id, current.Name,
+                preset with { RegionSubdivisions = overrides }));
+        }
+        else if (current.PlateLayout is { } layout && _meshPlateId is int plateId &&
+            layout.Plates.FirstOrDefault(plate => plate.Id == plateId) is { } plate)
+        {
+            if (CanAdjustMeshCount(plate.Subdivisions, delta, max: 32))
+            {
+                CommitMeshEdit(current, WithPlateCounts(current, layout, row => row.Id == plateId
+                    ? row with { Subdivisions = row.Subdivisions + delta }
+                    : row));
+            }
+        }
+    }
+
+    internal void ResetMeshEditing()
+    {
+        IsMeshEditing = false;
+        ClearMeshHistory();
+    }
+
+    private bool CanAdjustMeshCount(int count, int delta, int max)
+    {
+        if (delta < 0 && count == 1)
+        {
+            MeshEditFeedback = _labels.Text(EditorKeys.MeshMinimum);
+            return false;
+        }
+
+        if (delta > 0 && count == max)
+        {
+            MeshEditFeedback = _labels.Format(EditorKeys.MeshMaximum, max);
+            return false;
+        }
+
+        return true;
+    }
+
+    private void RestoreMeshDefaults()
+    {
+        if (ActiveSectionDefinition is not { } current)
+        {
+            return;
+        }
+
+        if (current.PresetParameters is { RegionSubdivisions: not null } preset)
+        {
+            CommitMeshEdit(current, SectionDefinition.FromPreset(current.Id, current.Name,
+                preset with { RegionSubdivisions = null }), restoringDefaults: true);
+        }
+        else if (current.PlateLayout is { } layout && layout.Plates.Any(plate => plate.Subdivisions != 1))
+        {
+            CommitMeshEdit(current, WithPlateCounts(current, layout, plate => plate with { Subdivisions = 1 }),
+                restoringDefaults: true);
+        }
+        else
+        {
+            MeshEditFeedback = null;
+        }
+    }
+
+    private static SectionDefinition WithPlateCounts(SectionDefinition section, CustomPlateLayout layout,
+        Func<SectionPlate, SectionPlate> change) => SectionDefinition.FromCustomPlates(section.Id, section.Name,
+        new CustomPlateLayout(layout.Joints, layout.Plates.Select(change).ToArray(), layout.DeclaredTopology, layout.Version));
+
+    private void CommitMeshEdit(SectionDefinition current, SectionDefinition candidate, bool restoringDefaults = false)
+    {
+        if (ApplyMeshCandidate(candidate, restoringDefaults))
+        {
+            _meshUndo.Push(current);
+            _meshRedo.Clear();
+            RefreshMeshEditState();
+        }
+    }
+
+    private void ReplayMeshEdit(Stack<SectionDefinition> from, Stack<SectionDefinition> to)
+    {
+        if (ActiveSectionDefinition is { } current && from.TryPeek(out SectionDefinition? candidate) &&
+            ApplyMeshCandidate(candidate, restoringDefaults: false))
+        {
+            from.Pop();
+            to.Push(current);
+            RefreshMeshEditState();
+        }
+    }
+
+    private bool ApplyMeshCandidate(SectionDefinition candidate, bool restoringDefaults)
+    {
+        if (ActiveBuiltMesh is not { } currentMesh)
+        {
+            return false;
+        }
+
+        OperationResult<SectionMesh> built = SectionMeshBuilder.BuildMesh(candidate);
+        if (!built.IsSuccess || built.Value is not { } candidateMesh)
+        {
+            MeshEditFeedback = built.Diagnostics.FirstOrDefault(d => d.Severity == DiagnosticSeverity.Error)?.Reason;
+            return false;
+        }
+
+        IReadOnlyList<int> terms = MeshBudgetTerms;
+        int currentOrder = SectionMeshBuilder.CountDegreesOfFreedom(currentMesh, terms).ReducedOrder;
+        int candidateOrder = SectionMeshBuilder.CountDegreesOfFreedom(candidateMesh, terms).ReducedOrder;
+        if (candidateOrder > MeshOrderLimit && candidateOrder > currentOrder)
+        {
+            MeshEditFeedback = _labels.Format(restoringDefaults ? EditorKeys.MeshDefaultOverBudget : EditorKeys.MeshOverBudget,
+                currentOrder, candidateOrder, MeshOrderLimit);
+            return false;
+        }
+
+        _applyingMeshEdit = true;
+        try
+        {
+            SelectedNodeId = null;
+            SelectedStripId = null;
+            MeshEditFeedback = null;
+            const string change = "Mesh subdivisions changed.";
+            if (candidate.PresetParameters is { } preset)
+            {
+                Section.ApplyRegionSubdivisions(preset.RegionSubdivisions, change);
+            }
+            else if (candidate.PlateLayout is { } plates)
+            {
+                CustomSection.ApplyMeshSubdivisions(plates, change);
+            }
+        }
+        finally
+        {
+            _applyingMeshEdit = false;
+        }
+
+        return true;
+    }
+
+    private void ClearMeshHistory()
+    {
+        if (_applyingMeshEdit)
+        {
+            return;
+        }
+
+        _meshUndo.Clear();
+        _meshRedo.Clear();
+        MeshEditFeedback = null;
+        UpdateMeshHover(null);
+        RefreshMeshEditState();
+    }
+
+    private void RefreshMeshEditState()
+    {
+        OnPropertyChanged(nameof(CanEditMesh));
+        OnPropertyChanged(nameof(MeshBudgetSummary));
+        OnPropertyChanged(nameof(MeshHighlightStripIds));
+        OnPropertyChanged(nameof(MeshRegionSummary));
+        UndoMeshEditCommand.RaiseCanExecuteChanged();
+        RedoMeshEditCommand.RaiseCanExecuteChanged();
+        RestoreMeshDefaultsCommand.RaiseCanExecuteChanged();
+    }
 
     public bool IsSolverExecutionUnlocked => false;
 
@@ -604,6 +909,7 @@ public sealed class DesktopEditorViewModel : ObservableEditorObject, ICustomPlat
             return;
         }
 
+        ResetMeshEditing();
         _isSwitchingSectionMode = true;
         try
         {
@@ -849,6 +1155,7 @@ public sealed class DesktopEditorViewModel : ObservableEditorObject, ICustomPlat
 
     private void OnMaterialChanged(object? sender, string reason)
     {
+        ClearMeshHistory();
         Section.UpdateMaterialId(Material.MaterialId);
         CustomSection.UpdateMaterialId(Material.MaterialId);
         Loading.SyncWithMesh(ActiveBuiltMesh);
@@ -862,6 +1169,8 @@ public sealed class DesktopEditorViewModel : ObservableEditorObject, ICustomPlat
             return;
         }
 
+        ClearMeshHistory();
+
         // Synchronize active Open/Closed preset mode whenever PresetSectionEditorViewModel is edited
         // directly (including via EditorDraftSnapshot.ApplyTo or ProductCheck/ShellCheck).
         if (!_isSwitchingSectionMode)
@@ -871,6 +1180,7 @@ public sealed class DesktopEditorViewModel : ObservableEditorObject, ICustomPlat
                 : SectionEditorMode.OpenPreset;
             if (_activeSectionMode != targetPresetMode)
             {
+                ResetMeshEditing();
                 _activeSectionMode = targetPresetMode;
                 ActiveCanvasTool = SectionCanvasTool.Select;
                 RaiseSectionModeProperties();
@@ -888,6 +1198,7 @@ public sealed class DesktopEditorViewModel : ObservableEditorObject, ICustomPlat
             return;
         }
 
+        ClearMeshHistory();
         Loading.SyncWithMesh(ActiveBuiltMesh);
         EvaluateAll(string.IsNullOrWhiteSpace(reason) ? null : reason);
         NotifyWorkspaceCustomEdit(string.IsNullOrWhiteSpace(reason) ? "Custom section modified." : reason);
@@ -1114,6 +1425,11 @@ public sealed class DesktopEditorViewModel : ObservableEditorObject, ICustomPlat
         OnPropertyChanged(nameof(IsInputValid));
         OnPropertyChanged(nameof(InputValidationBanner));
         OnPropertyChanged(nameof(MatrixSizeEstimateSummary));
+        if (!CanEditMesh)
+        {
+            IsMeshEditing = false;
+        }
+        RefreshMeshEditState();
         FreezeInputCommand.RaiseCanExecuteChanged();
         CopyPresetToCustomCommand.RaiseCanExecuteChanged();
         RunSingleAnalysisCommand.RaiseCanExecuteChanged();
@@ -1229,6 +1545,8 @@ public sealed class DesktopEditorViewModel : ObservableEditorObject, ICustomPlat
     private void OnLabelsChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
         // Language switches refresh display labels only; never re-validate, mutate drafts, or touch dirty/hash state.
+        OnPropertyChanged(nameof(MeshBudgetSummary));
+        OnPropertyChanged(nameof(MeshRegionSummary));
         OnPropertyChanged(nameof(SolverLockNotice));
         OnPropertyChanged(nameof(A01LockNotice));
         OnPropertyChanged(nameof(InputValidationBanner));

@@ -134,6 +134,7 @@
                 <Button AutomationProperties.AutomationId="K2RunInternalBtn"
                         Content="{Binding Labels.K2RunInternalBtn}"
                         Command="{Binding InternalAnalysis.RunInternalAnalysisCommand}"
+                        IsEnabled="{Binding InternalAnalysis.IsAdmissionAllowed}"
                         Background="#0F4C3A"
                         Foreground="#ECFDF5"
                         BorderBrush="#10B981"
@@ -198,7 +199,7 @@
                          FontSize="10.5"
                          Foreground="#93C5FD"
                          MaxWidth="440"
-                         TextTrimming="CharacterEllipsis" />
+                         TextWrapping="Wrap" />
             </Grid>
 
             <TextBlock AutomationProperties.AutomationId="K2R2ScopeCompactHintText"
@@ -1173,6 +1174,19 @@
             </WrapPanel>
 
             <WrapPanel Orientation="Horizontal">
+              <ToggleButton AutomationProperties.AutomationId="MeshEditMode"
+                            Content="{Binding Labels.MeshEditMode}"
+                            IsChecked="{Binding IsMeshEditing, Mode=TwoWay}"
+                            IsEnabled="{Binding CanEditMesh}" Padding="8,3" Margin="0,0,5,2" />
+              <Button AutomationProperties.AutomationId="MeshUndo" Content="{Binding Labels.MeshUndo}"
+                      Command="{Binding UndoMeshEditCommand}" IsVisible="{Binding IsMeshEditing}" Padding="8,3" Margin="0,0,4,2" />
+              <Button AutomationProperties.AutomationId="MeshRedo" Content="{Binding Labels.MeshRedo}"
+                      Command="{Binding RedoMeshEditCommand}" IsVisible="{Binding IsMeshEditing}" Padding="8,3" Margin="0,0,4,2" />
+              <Button AutomationProperties.AutomationId="MeshRestore" Content="{Binding Labels.MeshRestore}"
+                      Command="{Binding RestoreMeshDefaultsCommand}" IsVisible="{Binding IsMeshEditing}" Padding="8,3" Margin="0,0,0,2" />
+            </WrapPanel>
+
+            <WrapPanel Orientation="Horizontal">
               <CheckBox Content="{Binding Labels.K1ShowNodeIds}" IsChecked="{Binding ShowNodeIds}" FontSize="11" Margin="0,0,10,0" />
               <CheckBox Content="{Binding Labels.K1ShowStripIds}" IsChecked="{Binding ShowStripIds}" FontSize="11" Margin="0,0,10,0" />
               <CheckBox Content="{Binding Labels.K1ShowThickness}" IsChecked="{Binding ShowThickness}" FontSize="11" Margin="0,0,10,0" />
@@ -1192,6 +1206,8 @@
                                       DraftStrips="{Binding ActiveDraftStrips}"
                                       IsCustomEditable="{Binding IsCustomSectionMode}"
                                       ActiveTool="{Binding ActiveCanvasTool}"
+                                      IsMeshEditing="{Binding IsMeshEditing}"
+                                      MeshHighlightStripIds="{Binding MeshHighlightStripIds}"
                                       ShowNodeIds="{Binding ShowNodeIds}"
                                       ShowStripIds="{Binding ShowStripIds}"
                                       ShowThickness="{Binding ShowThickness}"
@@ -1219,6 +1235,15 @@
         <!-- Bottom Live Real-Time Properties & Telemetry Strip -->
         <Border Grid.Row="2" Background="#131B29" BorderBrush="#263449" BorderThickness="0,1,0,0" Padding="9,5">
           <StackPanel Spacing="2">
+            <StackPanel IsVisible="{Binding IsMeshEditing}" Spacing="2">
+              <TextBlock AutomationProperties.AutomationId="MeshRegionSummary"
+                         Text="{Binding MeshRegionSummary}" Foreground="#FDE68A" FontWeight="SemiBold" FontSize="11" TextWrapping="Wrap" />
+              <TextBlock AutomationProperties.AutomationId="MeshBudgetSummary"
+                         Text="{Binding MeshBudgetSummary}" Foreground="#93C5FD" FontSize="11" TextWrapping="Wrap" />
+              <TextBlock AutomationProperties.AutomationId="MeshEditFeedback"
+                         Text="{Binding MeshEditFeedback}" IsVisible="{Binding !!MeshEditFeedback}"
+                         Foreground="#FCA5A5" FontSize="11" TextWrapping="Wrap" />
+            </StackPanel>
             <TextBlock Text="{Binding LiveTopologySummary}" FontSize="10.5" Foreground="#93C5FD" TextWrapping="Wrap" />
             <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
               <Border Background="#1E3A5F" BorderBrush="#38BDF8" BorderThickness="1" CornerRadius="3" Padding="6,1" VerticalAlignment="Center">
@@ -1227,7 +1252,7 @@
               <TextBlock Grid.Column="1" Text="{Binding LivePropertiesSummary}" FontSize="11" FontWeight="SemiBold" Foreground="#E2E8F0" TextWrapping="Wrap" />
             </Grid>
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
-              <TextBlock Grid.Column="0" Text="{Binding CanvasHintText}" FontSize="10" Foreground="#94A3B8" TextTrimming="CharacterEllipsis" />
+              <TextBlock Grid.Column="0" Text="{Binding CanvasHintText}" IsVisible="{Binding !IsMeshEditing}" FontSize="10" Foreground="#94A3B8" TextTrimming="CharacterEllipsis" />
               <TextBlock Grid.Column="1" Text="{Binding CanvasCursorText}" FontSize="10" Foreground="#7DD3FC" FontFamily="Consolas, Menlo, monospace" />
             </Grid>
           </StackPanel>
