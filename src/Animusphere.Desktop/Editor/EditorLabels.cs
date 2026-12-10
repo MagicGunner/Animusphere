@@ -58,7 +58,7 @@ public sealed class EditorLabels : INotifyPropertyChanged, IDisposable
     public string MeshUndo => Text(EditorKeys.MeshUndo);
     public string MeshRedo => Text(EditorKeys.MeshRedo);
     public string MeshRestore => Text(EditorKeys.MeshRestore);
-    public string MeshRegionName(string regionId) => Text(EditorKeys.MeshRegionPrefix + regionId);
+    public string MeshRegionName(string regionId) => Text("editor.mesh.region." + regionId);
 
     public string ViewTitle => Text(EditorKeys.ViewTitle);
     public string ViewContractSchema => Text(EditorKeys.ViewContractSchema);

@@ -195,7 +195,23 @@ public static class EditorKeys
     public const string MeshRegionSegments = "editor.mesh.region_segments";
     public const string MeshRegionChords = "editor.mesh.region_chords";
     public const string MeshCustomPlate = "editor.mesh.custom_plate";
-    public const string MeshRegionPrefix = "editor.mesh.region.";
+    public const string MeshRegionFlatTop = "editor.mesh.region.flat-top";
+    public const string MeshRegionFlatBottom = "editor.mesh.region.flat-bottom";
+    public const string MeshRegionFlatLeft = "editor.mesh.region.flat-left";
+    public const string MeshRegionFlatRight = "editor.mesh.region.flat-right";
+    public const string MeshRegionCornerTopLeft = "editor.mesh.region.corner-top-left";
+    public const string MeshRegionCornerTopRight = "editor.mesh.region.corner-top-right";
+    public const string MeshRegionCornerBottomLeft = "editor.mesh.region.corner-bottom-left";
+    public const string MeshRegionCornerBottomRight = "editor.mesh.region.corner-bottom-right";
+    public const string MeshRegionWeb = "editor.mesh.region.web";
+    public const string MeshRegionFlangeTop = "editor.mesh.region.flange-top";
+    public const string MeshRegionFlangeBottom = "editor.mesh.region.flange-bottom";
+    public const string MeshRegionLipTop = "editor.mesh.region.lip-top";
+    public const string MeshRegionLipBottom = "editor.mesh.region.lip-bottom";
+    public const string MeshRegionCornerTopWeb = "editor.mesh.region.corner-top-web";
+    public const string MeshRegionCornerBottomWeb = "editor.mesh.region.corner-bottom-web";
+    public const string MeshRegionCornerTopLip = "editor.mesh.region.corner-top-lip";
+    public const string MeshRegionCornerBottomLip = "editor.mesh.region.corner-bottom-lip";
 
     public const string K1CanvasHintPreset = "editor.k1.canvas_hint_preset";
     public const string K1CanvasHintCustom = "editor.k1.canvas_hint_custom";
@@ -661,23 +677,23 @@ public static class EditorCatalog
         (EditorKeys.MeshRegionSegments, "{0} · {1} 段", "{0} · {1} segments"),
         (EditorKeys.MeshRegionChords, "{0} · {1} 弦", "{0} · {1} chords"),
         (EditorKeys.MeshCustomPlate, "板件 S{0}", "Plate S{0}"),
-        (EditorKeys.MeshRegionPrefix + "flat-top", "顶板", "Top plate"),
-        (EditorKeys.MeshRegionPrefix + "flat-bottom", "底板", "Bottom plate"),
-        (EditorKeys.MeshRegionPrefix + "flat-left", "左腹板", "Left web"),
-        (EditorKeys.MeshRegionPrefix + "flat-right", "右腹板", "Right web"),
-        (EditorKeys.MeshRegionPrefix + "corner-top-left", "左上圆角", "Top left corner"),
-        (EditorKeys.MeshRegionPrefix + "corner-top-right", "右上圆角", "Top right corner"),
-        (EditorKeys.MeshRegionPrefix + "corner-bottom-left", "左下圆角", "Bottom left corner"),
-        (EditorKeys.MeshRegionPrefix + "corner-bottom-right", "右下圆角", "Bottom right corner"),
-        (EditorKeys.MeshRegionPrefix + "web", "腹板", "Web"),
-        (EditorKeys.MeshRegionPrefix + "flange-top", "上翼缘", "Top flange"),
-        (EditorKeys.MeshRegionPrefix + "flange-bottom", "下翼缘", "Bottom flange"),
-        (EditorKeys.MeshRegionPrefix + "lip-top", "上卷边", "Top lip"),
-        (EditorKeys.MeshRegionPrefix + "lip-bottom", "下卷边", "Bottom lip"),
-        (EditorKeys.MeshRegionPrefix + "corner-top-web", "上腹板圆角", "Top web corner"),
-        (EditorKeys.MeshRegionPrefix + "corner-bottom-web", "下腹板圆角", "Bottom web corner"),
-        (EditorKeys.MeshRegionPrefix + "corner-top-lip", "上卷边圆角", "Top lip corner"),
-        (EditorKeys.MeshRegionPrefix + "corner-bottom-lip", "下卷边圆角", "Bottom lip corner"),
+        (EditorKeys.MeshRegionFlatTop, "顶板", "Top plate"),
+        (EditorKeys.MeshRegionFlatBottom, "底板", "Bottom plate"),
+        (EditorKeys.MeshRegionFlatLeft, "左腹板", "Left web"),
+        (EditorKeys.MeshRegionFlatRight, "右腹板", "Right web"),
+        (EditorKeys.MeshRegionCornerTopLeft, "左上圆角", "Top left corner"),
+        (EditorKeys.MeshRegionCornerTopRight, "右上圆角", "Top right corner"),
+        (EditorKeys.MeshRegionCornerBottomLeft, "左下圆角", "Bottom left corner"),
+        (EditorKeys.MeshRegionCornerBottomRight, "右下圆角", "Bottom right corner"),
+        (EditorKeys.MeshRegionWeb, "腹板", "Web"),
+        (EditorKeys.MeshRegionFlangeTop, "上翼缘", "Top flange"),
+        (EditorKeys.MeshRegionFlangeBottom, "下翼缘", "Bottom flange"),
+        (EditorKeys.MeshRegionLipTop, "上卷边", "Top lip"),
+        (EditorKeys.MeshRegionLipBottom, "下卷边", "Bottom lip"),
+        (EditorKeys.MeshRegionCornerTopWeb, "上腹板圆角", "Top web corner"),
+        (EditorKeys.MeshRegionCornerBottomWeb, "下腹板圆角", "Bottom web corner"),
+        (EditorKeys.MeshRegionCornerTopLip, "上卷边圆角", "Top lip corner"),
+        (EditorKeys.MeshRegionCornerBottomLip, "下卷边圆角", "Bottom lip corner"),
         (EditorKeys.K1CanvasHintPreset,
             "滚轮缩放 · 右键/中键平移 · 左键点选节点或板件 · 双击复位视图",
             "Wheel: zoom · Right/Middle drag: pan · Left click: select node/strip · Double-click: fit"),
