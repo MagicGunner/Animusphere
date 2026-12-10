@@ -1,0 +1,5 @@
+shape,divisions,boundary,length,terms,load
+restrained,3,SC,600,123,axial
+open,4,SS,1200,12,fixedZ
+open,4,CC,1200,12,fixedZ
+open,4,SC,1200,12,fixedZ

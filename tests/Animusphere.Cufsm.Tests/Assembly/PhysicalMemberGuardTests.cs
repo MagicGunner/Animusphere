@@ -30,6 +30,17 @@ public sealed class PhysicalMemberGuardTests
         Assert.Contains(result.Diagnostics,d=>d.Code=="K2.MemberOrderBudget");
     }
 
+    [Fact]
+    public void InvalidCertificateProducesFailureWithoutPoint()
+    {
+        var member = new MemberAnalysisSpecification(600,EndConditionKind.ClampedClamped,[1,3]);
+        var result = PhysicalMemberAnalysis.Solve(Angle,Steel,member,K2LoadingPreparation.Axial(1),null,
+            (_,_,_) => throw new InvalidDataException("Incomplete certified cluster"));
+        Assert.Equal(ExecutionStatus.Failed,result.Status);
+        Assert.Null(result.Value);
+        Assert.Contains(result.Diagnostics,d=>d.Code=="K2.MemberSolverFailure");
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]

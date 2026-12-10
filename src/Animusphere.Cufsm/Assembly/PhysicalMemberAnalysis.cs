@@ -91,6 +91,11 @@ public static class PhysicalMemberAnalysis
         {
             return OperationResult<LengthAnalysisPointResult>.Cancelled();
         }
+        catch (Exception error) when (error is IOException or InvalidDataException or InvalidOperationException)
+        {
+            return OperationResult<LengthAnalysisPointResult>.Failed([Diagnostic.Create("K2.MemberSolverFailure",
+                DiagnosticSeverity.Error, AnalysisStage.EigenSolve, error.Message)]);
+        }
     }
 
     private static OperationResult<LengthAnalysisPointResult> OverBudget(string reason) =>
