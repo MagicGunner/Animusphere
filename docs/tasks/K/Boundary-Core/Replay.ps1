@@ -31,4 +31,5 @@ try {
     git -C $UpstreamRepo archive --format=zip "--output=$out/upstream.zip" ab449cef8d05bb489df591d2e5b4e74571a793f5
     Expand-Archive "$out/upstream.zip" "$out/upstream"
     matlab -singleCompThread -batch "addpath('$doc');audit('$out/upstream','$out','$doc/cases.csv');audit('$out/upstream','$out/supplement','$doc/supplement.csv')"
+    & "$doc/IndexEvidence.ps1" -Evidence $out
 } finally {Pop-Location}
