@@ -15,7 +15,7 @@ namespace Animusphere.Desktop.Bootstrap;
 internal sealed class InternalFsmAnalysisService(WindowsG3Backend backend) : IInternalFsmAnalysisService, IInternalFsmLoadingPreviewService, IInternalFsmSignatureRefinement
 {
     private const string Scope = "K2-R3 Windows x64 internal verification, sharp lipped C, S-S m=1 centroidal loading";
-    private const string ClosedScope = "ST170 R40 fixed 1/2 mesh, sampled +Mx pure bending, internal same-mesh verification only";
+    private const string ClosedScope = "ST170 R40, one strip per flat or two on the top flat only, two per corner, sampled +Mx pure bending, internal same-mesh verification only";
     private readonly SemaphoreSlim _workerSlot = new(1, 1);
 
     public OperationResult<FsmLoadingPreview> PrepareLoading(SectionMesh mesh, FsmLoadingRequest request) =>
@@ -42,7 +42,7 @@ internal sealed class InternalFsmAnalysisService(WindowsG3Backend backend) : IIn
             int maxOrder = new G3BudgetV1().MaxOrder;
             reason = nominalOrder > maxOrder && input.Mesh.Nodes.All(node => node.DofFlags == NodeDofFlags.AllFree)
                 ? $"Closed mesh order {nominalOrder} exceeds the frozen G3-R limit {maxOrder}. Change the mesh explicitly."
-                : "Closed scope requires standard ST170 t=2/4/6 mm, 1 straight and 2 corner subdivisions, normalized +Mx only, default precision and verified half-wavelength samples.";
+                : "Closed internal analysis requires the ST170 R40 preset at t=2/4/6 mm, one strip per flat (flat-top may have two), two chords per corner, normalized +Mx pure bending, default precision and verified half-wavelength samples.";
         }
         else if (input.Mesh.TopologyKind != SectionTopologyKind.ClosedSingleLoop && !K2VerificationDomain.MatchesEditorMesh(input.Mesh, m.Id))
             reason = "Mesh is outside the K2-R2 sharp lipped C geometry, subdivision or mesh identity limits.";

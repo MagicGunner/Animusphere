@@ -24,6 +24,7 @@ internal static class MeshInteractionCheck
     {
         if (args[0] == "--worker") return Program.Main(args);
         var output = Directory.CreateDirectory(args[0]).FullName;
+        if (args.Length == 2 && args[1] == "--admission") return MeshAdmissionCheck.Run(output);
         if (args.Length == 2)
         {
             var services = new ServiceCollection();

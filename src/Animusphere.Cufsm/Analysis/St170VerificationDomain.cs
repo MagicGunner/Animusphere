@@ -13,7 +13,8 @@ public static class St170VerificationDomain
     {
         var mesh = input.Mesh;
         if (mesh.SourceKind != SectionGeometrySourceKind.PresetTemplate ||
-            mesh.TopologyKind != SectionTopologyKind.ClosedSingleLoop || mesh.Nodes.Count != 12 || mesh.Strips.Count != 12 ||
+            mesh.TopologyKind != SectionTopologyKind.ClosedSingleLoop ||
+            mesh.Strips.Count is not (12 or 13) || mesh.Nodes.Count != mesh.Strips.Count ||
             input.Precision != new SolverPrecisionOptions() || input.FixedAxialForceN.HasValue ||
             input.AnalysisType != AnalysisType.SignatureCurve || input.SignatureSweep is not { } sweep ||
             input.Loading.CentroidalLoading is not { AxialForceN: 0, MomentXMxNmm: > 0, MomentZMzNmm: 0 } ||
@@ -23,6 +24,9 @@ public static class St170VerificationDomain
         double t = mesh.Strips[0].ThicknessMm;
         if (t is not (2 or 4 or 6)) return false;
         var preset = RoundedCornerSquareTubeParameters.CreateStandardSt170((int)(10 * t), input.Material.Id, 1, 2);
+        if (mesh.Strips.Count == 13)
+            preset = preset with { RegionSubdivisions = new Dictionary<string, int> { ["flat-top"] = 2 } };
+
         var expected = SectionMeshBuilder.BuildMesh(SectionDefinition.FromPreset(mesh.SectionId, "ST170", preset)).Value;
         return expected is not null && mesh.TemplateVersion == expected.TemplateVersion &&
             mesh.ContentHash == expected.ContentHash && mesh.Nodes.SequenceEqual(expected.Nodes) &&
