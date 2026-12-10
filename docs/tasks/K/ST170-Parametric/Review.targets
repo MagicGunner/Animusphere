@@ -1,0 +1,5 @@
+<Project>
+  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'Animusphere.Desktop'">
+    <DefineConstants>$(DefineConstants);ST170_PARAMETRIC_REVIEW</DefineConstants>
+  </PropertyGroup>
+</Project>
