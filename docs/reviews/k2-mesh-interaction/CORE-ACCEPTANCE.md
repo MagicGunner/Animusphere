@@ -14,3 +14,11 @@
 P3 接受逐区分段 Core 契约，并批准将以下同网格验证范围接入既有 ST170 内部试算准入。ST170×170 外 R40 的标准预设，t=2/4/6 mm，默认钢，S–S、m=1，归一化正 Mx 纯弯，默认精度与完整边界簇。仅 `flat-top=2`，其他三块直板各 1 段，每圆角各 2 弦。使用 `40 × 250^(i/16) mm`（i=0…16）的原 17 个离散点或沿用旧样点校验允许的严格递增子集。按同截面 ID 重建预设并核对模板、网格哈希、节点、条带及输入身份。保留原 1/2 网格通路和原有预算，其他网格或工况仍按既有准入拒绝。
 
 由 Core 在原任务分支先提交最小准入接线，并验证原 1/2 网格仍可运行、签收 52 阶网格可运行、其他区域调整或工况继续拒绝。Core 完成后，UI 以该准入提交 SHA 在同一工作树顺序接手。实际 EXE 的编辑、保存退出重开、变网格结果失效与重算、截图及 Windows x64 ZIP 由 UI 阶段交付。网格收敛保持原 0.5% 目标和历史证据，生产锁沿用现有签署。
+
+## 2026-12-10 · 内部准入接线复验与 UI 接手
+
+P3 在 Windows x64 用项目本地 .NET SDK 10.0.116 复跑 `e0331a71d3d61c1fd7e1ecfd7d9e3faff401abb9`。锁定还原、Release 构建及测试、桌面服务检查宿主均退出 0，回归 404/404，零跳过。通过桌面 DI 和冻结 G3-R 原生 DLL 分别实算 4 mm 原 48 阶网格及 2/4/6 mm 的顶板加密 52 阶网格。每组取 40、10000 mm 两点，共 8 个认证点和 80 个模态。四份运行清单的实际输入、网格和提交身份与交付记录一致。12 个域外或身份用例拒绝且无结果，244 阶拒绝诊断明确显示上限 240，四组试算输入对生产服务均返回锁定。原 51 点、510 模态同模型数值签收继续适用。
+
+UI 以 `e0331a71d3d61c1fd7e1ecfd7d9e3faff401abb9` 为正式起始 SHA，模型 GPT-6.2 Sol / High，复用 `codex/k2-mesh-interaction` 的 D 盘实体工作树。试算可用性取冻结输入的 `IInternalFsmAnalysisService.EvaluateAdmission` 判定，域外合法网格的编辑、预览和保存仍可用。最终窗口交互、跨进程草稿恢复、旧结果失效、按新网格实算及 Windows x64 ZIP 进入 UI 验收。
+
+复验 `admission.json` SHA-256 为 `ef7608e82b5b2e82e939eed02b059910127c3d40d52b21ee9ca4cbbc39d136fa`。[P3 准入逐项结果](D:/00-Code/Animusphere-Evidence/K2-MESH-INTERACTION/p3-admission-e0331a7/actual/admission.json) · [Release TRX](D:/00-Code/Animusphere-Evidence/K2-MESH-INTERACTION/p3-admission-e0331a7/admission-release.trx) · [复跑日志](D:/00-Code/Animusphere-Evidence/K2-MESH-INTERACTION/p3-admission-e0331a7/commands.log) · [Core 交接](D:/00-Code/Animusphere-Worktrees/k2-mesh-interaction/Animusphere/docs/tasks/K/MeshInteraction/ADMISSION-HANDOFF.md)

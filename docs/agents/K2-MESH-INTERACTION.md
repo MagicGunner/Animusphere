@@ -2,9 +2,9 @@
 
 P3 于 2026-12-09 签发。独立 D 盘实体工作树为 `D:/00-Code/Animusphere-Worktrees/k2-mesh-interaction/Animusphere`，分支 `codex/k2-mesh-interaction`，完整起始 SHA `cf9f84fc9bf65ad625ca267ef739b098adc1fed3`。基线包含 ST170 可靠性产品提交 `11983a6f5857d846a2e03b4fdd2ddef79e1ecdf1` 及其验证交付。Core 由 GPT-6.2 Astra / High 先行。P3 核验并记录 Core 交付 SHA 后，由 GPT-6.2 Sol / High 在同一任务工作树接手 UI。两阶段依次写入。锁定工具链见[本机开发环境](../DEV_ENVIRONMENT.md)。
 
-## P3 Core 已签收
+## P3 Core 已签收 · UI 已获准接手
 
-Core 交付 HEAD 为 832e35b323b7263aa764f2d3c223542c2b6328a2。[独立签收](../reviews/k2-mesh-interaction/CORE-ACCEPTANCE.md) 限三档厚度、仅顶板两段的 52 阶正 Mx 样点。Core 先完成已批准的内部准入接线。UI 从接线交付 SHA 接手同一工作树。
+Core 几何契约交付 HEAD 为 `832e35b323b7263aa764f2d3c223542c2b6328a2`。P3 于 2026-12-10 独立复验并签收准入接线 `e0331a71d3d61c1fd7e1ecfd7d9e3faff401abb9`，此提交为 Sol / High UI 正式起始 SHA。复用本任务工作树与分支，沿用已签收的原 1/2 和仅顶板 2 段的内部试算范围。[P3 独立签收与实算复验](../reviews/k2-mesh-interaction/CORE-ACCEPTANCE.md)
 
 ## 现状与获准的最小契约
 
