@@ -668,7 +668,7 @@ public static class EditorCatalog
         (EditorKeys.MeshUndo, "撤销", "Undo"),
         (EditorKeys.MeshRedo, "重做", "Redo"),
         (EditorKeys.MeshRestore, "恢复默认", "Restore Defaults"),
-        (EditorKeys.MeshEditHint, "指向板件或圆角 · 左键 +1 · 右键 −1 · 中键平移 · 滚轮缩放", "Point at a plate or corner · Left +1 · Right −1 · Middle drag to pan · Wheel to zoom"),
+        (EditorKeys.MeshEditHint, "指向板件或圆角 · 左键单击 +1 · 右键单击 −1 · 右键或中键拖动平移 · 滚轮缩放", "Point at a plate or corner · Left click +1 · Right click −1 · Right or middle drag to pan · Wheel to zoom"),
         (EditorKeys.MeshBudget, "节点 {0} · 总 DOF {1} · 约化阶数 {2}/{3}（{4} 个纵向项）", "Nodes {0} · Total DOF {1} · Reduced order {2}/{3} ({4} longitudinal terms)"),
         (EditorKeys.MeshOverBudget, "约化阶数将从 {0} 增至 {1}，超过上限 {2}。", "Reduced order would increase from {0} to {1}, exceeding the limit of {2}."),
         (EditorKeys.MeshDefaultOverBudget, "恢复默认将把约化阶数从 {0} 增至 {1}，超过上限 {2}。请选择更低的全局网格密度。", "Restoring defaults would increase reduced order from {0} to {1}, exceeding {2}. Select a lower global mesh density."),

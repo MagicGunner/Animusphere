@@ -20,12 +20,14 @@ internal static class MeshInteractionCheck
 {
     private static readonly JsonSerializerOptions Json = new() { NumberHandling = JsonNumberHandling.AllowNamedFloatingPointLiterals };
 
+    [STAThread]
     public static int Main(string[] args)
     {
         if (args[0] == "--worker") return Program.Main(args);
         var output = Directory.CreateDirectory(args[0]).FullName;
         if (args.Length == 3 && args[1] == "--ui") return MeshEditorCheck.Run(output, args[2]).GetAwaiter().GetResult();
         if (args.Length == 2 && args[1] == "--admission") return MeshAdmissionCheck.Run(output);
+        if (args.Length == 2 && args[1] == "--gestures") return MeshGestureCheck.Run(output);
         if (args.Length == 2)
         {
             var services = new ServiceCollection();

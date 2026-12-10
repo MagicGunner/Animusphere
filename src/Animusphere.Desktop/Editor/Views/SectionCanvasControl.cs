@@ -110,7 +110,9 @@ public sealed class SectionCanvasControl : Control
     private double _panX;
     private double _panY;
     private bool _hasManualCamera;
+    private const double RightDragThreshold = 4.0;
     private bool _isPanning;
+    private (Point Origin, int? StripId)? _meshRightPress;
     private Point _lastPointerPos;
     private Point? _hoverScreenPos;
     private int? _draggingNodeId;
@@ -894,13 +896,24 @@ public sealed class SectionCanvasControl : Control
         Point pos = e.GetPosition(this);
         PointerPointProperties props = e.GetCurrentPoint(this).Properties;
 
-        if (IsMeshEditing && !props.IsMiddleButtonPressed && (props.IsLeftButtonPressed || props.IsRightButtonPressed))
+        if (IsMeshEditing && props.PointerUpdateKind == PointerUpdateKind.RightButtonPressed)
+        {
+            int? hit = HitTestMeshStrip(pos);
+            MeshStripHovered?.Invoke(hit);
+            _meshRightPress = (pos, hit);
+            _lastPointerPos = pos;
+            e.Pointer.Capture(this);
+            e.Handled = true;
+            return;
+        }
+
+        if (IsMeshEditing && props.PointerUpdateKind == PointerUpdateKind.LeftButtonPressed && _meshRightPress is null)
         {
             int? hit = HitTestMeshStrip(pos);
             MeshStripHovered?.Invoke(hit);
             if (hit is int stripId)
             {
-                MeshSubdivisionRequested?.Invoke(stripId, props.IsRightButtonPressed ? -1 : 1);
+                MeshSubdivisionRequested?.Invoke(stripId, 1);
             }
             e.Handled = true;
             return;
@@ -1026,13 +1039,16 @@ public sealed class SectionCanvasControl : Control
         Point pos = e.GetPosition(this);
         _hoverScreenPos = pos;
 
+        if (_meshRightPress is { } press && HasRightDragDistance(press.Origin, pos))
+        {
+            _meshRightPress = null;
+            _isPanning = true;
+            MeshStripHovered?.Invoke(null);
+        }
+
         if (_isPanning)
         {
-            _panX += pos.X - _lastPointerPos.X;
-            _panY += pos.Y - _lastPointerPos.Y;
-            _lastPointerPos = pos;
-            _hasManualCamera = true;
-            InvalidateVisual();
+            PanTo(pos);
         }
         else if (IsMeshEditing)
         {
@@ -1057,7 +1073,32 @@ public sealed class SectionCanvasControl : Control
     protected override void OnPointerReleased(PointerReleasedEventArgs e)
     {
         base.OnPointerReleased(e);
-        if (_isPanning || _draggingNodeId is not null)
+        bool rightReleased = e.GetCurrentPoint(this).Properties.PointerUpdateKind == PointerUpdateKind.RightButtonReleased;
+        if (_meshRightPress is { } press)
+        {
+            if (!rightReleased)
+            {
+                return;
+            }
+
+            _meshRightPress = null;
+            Point pos = e.GetPosition(this);
+            if (HasRightDragDistance(press.Origin, pos))
+            {
+                PanTo(pos);
+            }
+            else if (IsMeshEditing && press.StripId is int stripId)
+            {
+                MeshSubdivisionRequested?.Invoke(stripId, -1);
+            }
+            e.Handled = true;
+        }
+        else if (_isPanning && IsMeshEditing && rightReleased)
+        {
+            e.Handled = true;
+        }
+
+        if (_isPanning || _draggingNodeId is not null || rightReleased && Equals(e.Pointer.Captured, this))
         {
             _isPanning = false;
             _draggingNodeId = null;
@@ -1066,6 +1107,26 @@ public sealed class SectionCanvasControl : Control
                 e.Pointer.Capture(null);
             }
         }
+    }
+
+    protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e)
+    {
+        base.OnPointerCaptureLost(e);
+        _meshRightPress = null;
+        _isPanning = false;
+        _draggingNodeId = null;
+    }
+
+    private static bool HasRightDragDistance(Point origin, Point pos) =>
+        Math.Abs(pos.X - origin.X) >= RightDragThreshold || Math.Abs(pos.Y - origin.Y) >= RightDragThreshold;
+
+    private void PanTo(Point pos)
+    {
+        _panX += pos.X - _lastPointerPos.X;
+        _panY += pos.Y - _lastPointerPos.Y;
+        _lastPointerPos = pos;
+        _hasManualCamera = true;
+        InvalidateVisual();
     }
 
     protected override void OnPointerExited(PointerEventArgs e)
