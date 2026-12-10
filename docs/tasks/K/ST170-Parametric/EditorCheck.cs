@@ -34,6 +34,9 @@ internal static class St170ParametricEditorCheck
             editor.SwitchToClosedPresetCommand.Execute(null);
             Require(editor.Section.ApplyStandardSt170(40,1,2),"closed editor preset");
             editor.AnalysisMode.RequestedModeCountText="10";
+            editor.CaseId="ST170-t3.14159-Mx-60";
+            editor.Section.SectionId="ST170-t3.14159";
+            editor.Section.SectionName="ST170 x 170 x 3.14159 R40";
             editor.Section.ThicknessText="3.14159";
             editor.Section.ApplyRegionSubdivisions(new Dictionary<string,int> { ["corner-top-right"]=3, ["flat-top"]=2 });
             editor.AnalysisMode.LogSweepMinText="40";
@@ -52,7 +55,9 @@ internal static class St170ParametricEditorCheck
                 "mid-scan cancellation must discard the partial response");
             File.WriteAllText(Path.Combine(output,"cancel.json"),JsonSerializer.Serialize(interrupted.Diagnostics));
             var operation=workspace.BeginAsyncOperation("ST170");
+            var scanClock=System.Diagnostics.Stopwatch.StartNew();
             var run=service.RunSingleAnalysisAsync(input).GetAwaiter().GetResult();
+            File.WriteAllText(Path.Combine(output,"scan.json"),JsonSerializer.Serialize(new {wallMs=scanClock.Elapsed.TotalMilliseconds,input.InputHash,run.ExecutionStatus}));
             Require(run.Result?.Points.Count==60 && run.Result.Points.All(p=>p.Modes.Count>=10 &&
                 p.Modes.All(m=>m.Classification.Status==ModeClassificationStatus.Unclassified)),"complete unclassified scan");
             Require(workspace.TryPublishInternalResult(operation,input,run).IsSuccess,"publication");

@@ -25,7 +25,16 @@ internal static class St170ParametricCheck
     public static int Main(string[] args)
     {
         if (args.Length == 0 || args[0].StartsWith("--", StringComparison.Ordinal)) return Program.Main(args);
-        if (args[0] == "stages") return St170PreloadCheck.Run(args[1],args[2]);
+        if (args[0] == "service")
+        {
+            St170ParametricServiceChecks.Run(args[1],double.Parse(args[2],CultureInfo.InvariantCulture));
+            return 0;
+        }
+        if (args[0] == "stages")
+        {
+            St170ParametricStageCheck.Run(args[1],args[2]);
+            return 0;
+        }
         if (args[0] is "editor" or "reopen") return St170ParametricEditorCheck.Run(args[1], args[0]=="reopen");
         var options = new JsonSerializerOptions { NumberHandling = JsonNumberHandling.AllowNamedFloatingPointLiterals };
         var steel = MaterialDefinition.CreateDefaultSteel();

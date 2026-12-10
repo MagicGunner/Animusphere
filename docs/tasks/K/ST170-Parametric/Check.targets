@@ -4,6 +4,6 @@
     <StartupObject>Animusphere.Desktop.Bootstrap.St170ParametricCheck</StartupObject>
   </PropertyGroup>
   <ItemGroup Condition="'$(MSBuildProjectName)' == 'Animusphere.Desktop'">
-    <Compile Include="$(MSBuildThisFileDirectory)Check.cs;$(MSBuildThisFileDirectory)EditorCheck.cs;$(MSBuildThisFileDirectory)../ST170/PreloadCheck.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Check.cs;$(MSBuildThisFileDirectory)EditorCheck.cs;$(MSBuildThisFileDirectory)ServiceChecks.cs;$(MSBuildThisFileDirectory)StageCheck.cs" />
   </ItemGroup>
 </Project>
