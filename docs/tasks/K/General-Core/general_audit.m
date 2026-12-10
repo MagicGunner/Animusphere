@@ -21,6 +21,7 @@ for f=files'
        assert(isequal([d.Strips.StartNodeId]',s.external(s.elem(:,2))) && isequal([d.Strips.EndNodeId]',s.external(s.elem(:,3))));
        assert(abs(d.AreaMm2/s.A-1)<1e-12 && max(abs([d.VariableStress.NodalStresses.LongitudinalStressMpa]'-s.sigma))<1e-10);
        assert(isequal([d.Nodes.Id]',s.external));
+       assert(max(abs([d.Strips.ThicknessMm]'-s.elem(:,4)))<1e-12);
        loads=[d.VariableStress.BackCalculatedAxialForceN d.VariableStress.BackCalculatedMomentXMxNmm d.VariableStress.BackCalculatedMomentZMzNmm];
        assert(all(abs(loads-[s.loads(2:3),0])<1e-10*max(1,max(abs(s.sigma)))*s.A*[1,170,170]));
        if ~isempty(d.FixedAxialForceN)
@@ -71,6 +72,16 @@ for f=files'
        elseif strcmp(d.status,'Uncertified') && numel(s.lambda)==cert.PositiveCount && ...
            cert.PositiveCount<cert.RequestedCount && isempty(d.modes) && contains(cert.ReasonCode,'InsufficientRoots')
          row.status="VerifiedInsufficient";
+       elseif strcmp(d.status,'InitialIndeterminate') && strcmp(d.name,'near')
+         [R,flag]=chol((s.K+s.K')/2); assert(flag==0);
+         shifted=R'\s.F/R; initial=1/max(eig((shifted+shifted')/2));
+         pos=cert.Components(strcmp({cert.Components.Kind},'pos'));
+         [~,idx]=min([pos.LambdaLo]); first=pos(idx);
+         assert(abs(initial-1)<1e-9 && first.LambdaLo<=1 && first.LambdaHi>=1 && isempty(d.modes));
+         row.status="VerifiedIndeterminate";
+       elseif strcmp(d.status,'Failed') && strcmp(cert.ReasonCode,'Timeout')
+         assert(isempty(d.modes) && any(strcmp({d.Diagnostics.Code},'G3.RefusedTimeout')));
+         row.status="VerifiedTimeout";
        elseif strcmp(d.status,'InitialUnstable') && strcmp(d.name,'above')
          assert(min(eig((s.K+s.K'-s.F-s.F')/2))<0 && isempty(d.modes));row.status="VerifiedUnstable";
        elseif strcmp(d.status,'NoPositiveRoot')
@@ -102,7 +113,8 @@ end
 [~,order]=ismember(results.id,expected.id);
 wanted=expected.expected(order);
 wanted(wanted=="Solve")="Passed";
-assert(all(results.status==wanted),'See points.csv for rejected points or discrepancies');
+optionalTimeout=wanted=="SolveOrTimeout" & (results.status=="VerifiedTimeout" | results.status=="Passed");
+assert(all(results.status==wanted | optionalTimeout),'See points.csv for rejected points or discrepancies');
 end
 function hash=matrixHash(matrix)
 % MATLAB on the signed Windows x64 platform uses little-endian column-major binary64.

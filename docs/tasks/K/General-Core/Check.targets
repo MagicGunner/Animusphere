@@ -3,6 +3,6 @@
     <StartupObject>Animusphere.Desktop.Bootstrap.GeneralCheck</StartupObject>
   </PropertyGroup>
   <ItemGroup Condition="'$(MSBuildProjectName)' == 'Animusphere.Desktop'">
-    <Compile Include="$(MSBuildThisFileDirectory)Check.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Check.cs;$(MSBuildThisFileDirectory)Examples.cs" />
   </ItemGroup>
 </Project>

@@ -23,6 +23,8 @@ internal static class GeneralCheck
     {
         if (args.Length == 0 || args[0].StartsWith("--", StringComparison.Ordinal)) return Program.Main(args);
         CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
+        if (args[0] is "examples" or "reopen")
+            return GeneralExamples.Run(args[1], args[2], args[0] == "reopen");
         var options = new JsonSerializerOptions { NumberHandling = JsonNumberHandling.AllowNamedFloatingPointLiterals };
         var steel = MaterialDefinition.CreateDefaultSteel();
         foreach (var line in File.ReadLines(args[0]).Skip(1))
@@ -50,6 +52,8 @@ internal static class GeneralCheck
             {
                 "mx" => bend,
                 "axial" => new(FsmLoadCase.PureCompression,prop,null,0,null,null),
+                "near" => new(FsmLoadCase.CompressionBending,FsmLoadingPath.FixedAxialForce,x,1,double.Parse(cells[13]),null),
+                "allTension" => new(FsmLoadCase.TensionBending,prop,x,1,-10*area,mx),
                 "fixedPlus" or "fixedMinus" => new(kind,FsmLoadingPath.FixedAxialForce,x,1,sign*10*area,null),
                 "propPlus" or "propMinus" => new(kind,prop,x,1,sign*10*area,20*mx),
                 _ => throw new InvalidDataException(name)
@@ -67,6 +71,10 @@ internal static class GeneralCheck
             AssembledSystemMatrices Assemble(LoadingDefinition loading) => GlobalMatrixAssembler.Assemble(mesh,steel,loading,
                 LongitudinalExpansionSpec.ForHalfWavelength(a),mesh.TopologyKind == SectionTopologyKind.ClosedSingleLoop ? AssemblyConstraintSpec.St170SingleTerm : null,cancellationToken:deadline.Token).Value!;
             var system = Assemble(load.VariableLoading);
+            var reduced = system.ReducedSystem;
+            if (Math.Max(reduced.ReducedElasticSymmetry.RelativeFrobeniusAsymmetry,
+                    reduced.ReducedGeometricSymmetry.RelativeFrobeniusAsymmetry) > input.Precision.SymmetryTolerance)
+                throw new InvalidDataException("Original pencil symmetry: " + id);
             var preload = load.FixedAxialForceN is double n ? Assemble(K2LoadingPreparation.Axial(n)) : null;
             var point = K2CertifiedPoint.Solve(system,a,new(),solver,deadline.Token,preload);
             var r = system.ReducedSystem;
@@ -75,7 +83,7 @@ internal static class GeneralCheck
                 load.FixedAxialForceN,load.FixedStress,load.VariableStress,session.Budget,elapsedMs=timer.Elapsed.TotalMilliseconds,
                 order=r.ReducedElasticStiffness.RowCount,storage=r.ReducedElasticStiffness.StorageOrder.ToString(),
                 K=r.ReducedElasticStiffness.Values,G=r.ReducedGeometricStiffness.Values,F=preload?.ReducedSystem.ReducedGeometricStiffness.Values,
-                publishedLeft=env.Certification.PublishedLeftVectorsColMajor, status=point.Value?.BucklingStatus.ToString() ?? point.Status.ToString(),point.Diagnostics,env,
+                publishedLeft=env.Certification.PublishedLeftVectorsColMajor, status=point.Value?.BucklingStatus.ToString() ?? point.Status.ToString(),Diagnostics=point.Value?.Diagnostics ?? point.Diagnostics,env,
                 modes=point.Value?.Modes.Select(m=> new {m.ClusterId,m.LoadFactorLambda,m.RawEigenvector,m.CriticalAxialForceN,
                     m.CriticalMomentXMxNmm,m.CriticalMomentZMzNmm,m.NormalizedResidual}) },options));
         }
@@ -95,7 +103,7 @@ internal static class GeneralCheck
                 : [(-b/2-lip,0),(-b/2,0),(-b/3,h),(b/3,h),(b/2,0),(b/2+lip,0)];
             var nodes = vertices.Select((p,i) => new SectionNode(1+i*flat,p.x,p.z)).ToArray();
             var plates = Enumerable.Range(0,nodes.Length-1).Select(i =>
-                new SectionPlate(i+1,nodes[i].Id,nodes[i+1].Id,t,material,flat)).ToArray();
+                new SectionPlate(i+1,nodes[i].Id,nodes[i+1].Id,t+i*double.Parse(cells[14]),material,flat)).ToArray();
             return SectionDefinition.FromCustomPlates(id,shape,new(nodes,plates,SectionTopologyKind.Open));
         }
         PresetSectionParameters preset = shape switch
@@ -106,6 +114,9 @@ internal static class GeneralCheck
             "Rect" => new RectangularTubeSectionParameters(b,h,t,material,radius,straightSubdivisions:flat,cornerSubdivisions:corner),
             _ => throw new InvalidDataException(shape)
         };
+        int extra = int.Parse(cells[12]);
+        if (extra > 0)
+            preset = preset with { RegionSubdivisions = new Dictionary<string,int> { ["flat-top"] = flat + extra } };
         var section = SectionDefinition.FromPreset(id,shape,preset);
         if (shape is not ("CustomC" or "CustomST")) return section;
         var equivalent = SectionMeshBuilder.BuildMesh(section).Value!;
