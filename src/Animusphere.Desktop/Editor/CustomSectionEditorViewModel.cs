@@ -803,9 +803,21 @@ public sealed class CustomSectionEditorViewModel : ObservableEditorObject
     internal void ApplyMeshSubdivisions(CustomPlateLayout layout, string reason)
     {
         var counts = layout.Plates.ToDictionary(plate => plate.Id, plate => plate.Subdivisions);
-        foreach (EditableSectionStripViewModel row in Strips)
+        _suppressRevalidate = true;
+        try
         {
-            row.SetSubdivisions(counts[row.StripId]);
+            foreach (EditableSectionStripViewModel row in Strips)
+            {
+                int count = counts[row.StripId];
+                if (count != row.Subdivisions)
+                {
+                    row.SetSubdivisions(count);
+                }
+            }
+        }
+        finally
+        {
+            _suppressRevalidate = false;
         }
 
         Revalidate(notifyParent: true, changeReason: reason);
