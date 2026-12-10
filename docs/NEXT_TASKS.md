@@ -1,5 +1,9 @@
 # 双线任务分配 · 2026-12-08
 
+## 2026-12-10 · 后续计算任务按计算域签发
+
+采用[计算域与批量验证策略](COMPUTATION_DOMAINS.md)。后续任务以有共同数学条件的计算域及受影响代码为单位。参数组合纳入同一批量验证清单。K2-ST170-PARAMETRIC 在原工作树继续执行，优先完成连续厚度、合法独立网格、可配置半波长扫描和网格收敛。
+
 ## 2026-12-10 · K2-ST170-PARAMETRIC 已签发
 
 [ST170 参数化内部计算](agents/K2-ST170-PARAMETRIC.md)从已接受的网格交互集成 0b35011fa707699d6e430f3645825388deb4856f 开工。分支 codex/k2-st170-parametric，D 盘实体工作树。先独立验证参数化准入、同网格一致性、离散收敛、认证和资源，再分批签收计算域。
@@ -25,7 +29,7 @@
 | [K2-FSM-ENTRY](agents/K2-FSM-ENTRY.md) | GPT-6.2 Sol / High | `D:/00-Code/Animusphere-Worktrees/Animusphere-k2-fsm-entry` · `codex/k2-fsm-entry` | [当前主机限域内部试算已接受](reviews/k2-fsm-entry/ACCEPTANCE.md)。正式入口须 B 干净环境证据及 P3 准入签署。 |
 | [K2-ST170-CORE](agents/K2-ST170-CORE.md) | GPT-6.2 Astra / High | `D:/00-Code/Animusphere-Worktrees/Animusphere-k2-st170-core` · `codex/k2-st170-core` | 独立验证闭口的真实普通 FSM，先纯压及纯弯，再固定轴力和同比例两套轴弯。 |
 
-两线以现有公共契约独立推进。P3 总控和常规集成使用 Sol High，数值 Core 使用 Astra High，UI 使用 Sol High。Extra High 仅用于复杂数学或关键独立验收。每阶段交付 Windows x64 可运行包。下一阶段在 ST170 后单独签发实际构件长度与多纵向项，再扩展 Z 型、几字型、自定义及批量。
+两线以现有公共契约独立推进。P3 总控和常规集成使用 Sol High，数值 Core 使用 Astra High，UI 使用 Sol High。Extra High 仅用于复杂数学或关键独立验收。每阶段交付 Windows x64 可运行包。后续能力按计算域及数学模型变化签发。实际构件长度与多纵向项按相应范围验证。
 
 ## 后续任务签发默认分工
 

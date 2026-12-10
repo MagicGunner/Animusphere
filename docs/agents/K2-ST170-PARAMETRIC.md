@@ -2,6 +2,10 @@
 
 P3 于 2026-12-10 签发。基线为 [K2-MESH-INTERACTION 已接受集成提交](../reviews/k2-mesh-interaction/ACCEPTANCE.md) `0b35011fa707699d6e430f3645825388deb4856f`，标签 `k2-mesh-interaction-win-x64`。独立 D 盘实体工作树 `D:/00-Code/Animusphere-Worktrees/k2-st170-parametric/Animusphere`，分支 `codex/k2-st170-parametric`。Core 使用 GPT-6.2 Astra / High，复杂数学按需升级 Extra High。P3 和必要的 UI 状态或提示接线使用 GPT-6.2 Sol / High。[本机工具链](../DEV_ENVIRONMENT.md)
 
+## 计算域策略补充 · 2026-12-10
+
+本任务继续沿用原分支、起始 SHA、白名单和验收顺序，作为[单室闭口计算域](../COMPUTATION_DOMAINS.md)的首个参数化案例。先将现有 ST170 参考生成、实际端批算、逐点审计及汇总整理为可按参数清单复跑的验证流程，在任务证据目录内记录可复用入口。清单涵盖域参数边界、代表性内部值、负例及资源边界，保留独立参考与实际端独立输入。已有工况按关联改动定向回归，验证证据覆盖的范围与运行时认证分别记录。沿用下文的数值、收敛、资源及发布要求。
+
 ## 基线与目标
 
 直接复用 ST170 成对组装 `11983a6f5857d846a2e03b4fdd2ddef79e1ecdf1` 及原 61/61 个纯压、32/32 个固定轴力拒绝点的修复证据。保留现有网格、曲线、三维和工程管理。旧 1/2 和顶板 2 段等已签收输入继续回归。[可靠性结果](../tasks/K/ST170/RELIABILITY-RESULTS.md) · [历史逐点证据](D:/00-Code/Animusphere-Evidence/K2-ST170/reliability-d4a9dc4-run1/final/points.csv)
