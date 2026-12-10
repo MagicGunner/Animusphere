@@ -29,6 +29,7 @@ namespace Animusphere.Cufsm.MatrixAssembly;
 public static class GlobalMatrixAssembler
 {
     public const string MethodVersion = "1.0.0";
+    public const string PhysicalMemberMethodVersion = "1.2.0-member";
     public const string St170MethodVersion = "1.1.0-st170";
     public const string UpstreamReference =
         "cufsm-git@ab449cef8d05bb489df591d2e5b4e74571a793f5 (analysis/stripmain.m:164-325, analysis/assemble.m, analysis/constr_BCFlag.m, analysis/cFSM/constr_user.m)";
@@ -529,18 +530,23 @@ public static class GlobalMatrixAssembler
 
             for (int rowSlot = 0; rowSlot < termCount; rowSlot++)
             {
-                int m = expansion.Terms[rowSlot];
                 int rowDofBase = rowSlot * StripLocalStiffnessCalculator.LocalDofsPerTerm;
 
                 for (int colSlot = 0; colSlot < termCount; colSlot++)
                 {
-                    LongitudinalIntegralSet integrals = integralTable.GetBySlot(rowSlot, colSlot);
+                    // Trial and virtual terms exchange by transpose. Evaluate both orientations
+                    // from the same ordered term pair before rotation and scatter.
+                    bool reverse = constraintSpec.PairMemberTerms && rowSlot > colSlot;
+                    int rowTerm = reverse ? colSlot : rowSlot;
+                    int colTerm = reverse ? rowSlot : colSlot;
+                    int m = expansion.Terms[rowTerm];
+                    LongitudinalIntegralSet integrals = integralTable.GetBySlot(rowTerm, colTerm);
                     if (!integrals.IsCoupled)
                     {
                         continue;
                     }
 
-                    int p = expansion.Terms[colSlot];
+                    int p = expansion.Terms[colTerm];
                     int colDofBase = colSlot * StripLocalStiffnessCalculator.LocalDofsPerTerm;
 
                     // Elastic stiffness block: local -> global -> scatter-add
@@ -557,7 +563,12 @@ public static class GlobalMatrixAssembler
                         kLocalBlock,
                         geom.CosAlpha,
                         geom.SinAlpha,
-                        kGlobalBlock, constraintSpec.PairSingleTermEnergy);
+                        kGlobalBlock, constraintSpec.PairSingleTermEnergy || (constraintSpec.PairMemberTerms && rowSlot == colSlot));
+                    if (reverse)
+                    {
+                        TransposeBlock(kGlobalBlock);
+                        TransposeBlock(kLocalBlock);
+                    }
 
                     ScatterAddBlock8x8(
                         globalK,
@@ -591,7 +602,12 @@ public static class GlobalMatrixAssembler
                             kgLocalBlock,
                             geom.CosAlpha,
                             geom.SinAlpha,
-                            kgGlobalBlock, constraintSpec.PairSingleTermEnergy);
+                            kgGlobalBlock, constraintSpec.PairSingleTermEnergy || (constraintSpec.PairMemberTerms && rowSlot == colSlot));
+                        if (reverse)
+                        {
+                            TransposeBlock(kgGlobalBlock);
+                            TransposeBlock(kgLocalBlock);
+                        }
 
                         ScatterAddBlock8x8(
                             globalKg,
@@ -702,11 +718,18 @@ public static class GlobalMatrixAssembler
             GlobalElasticSymmetry: kSym,
             GlobalGeometricSymmetry: kgSym,
             ReducedSystem: reduceResult.Value,
-            MethodVersion: constraintSpec.PairSingleTermEnergy ? St170MethodVersion : MethodVersion,
+            MethodVersion: constraintSpec.PairMemberTerms ? PhysicalMemberMethodVersion : constraintSpec.PairSingleTermEnergy ? St170MethodVersion : MethodVersion,
             UpstreamReference: UpstreamReference,
             Diagnostics: Array.AsReadOnly(diagnostics.ToArray()));
 
         return OperationResult<AssembledSystemMatrices>.Succeeded(assembled, assembled.Diagnostics);
+    }
+
+    private static void TransposeBlock(Span<double> block)
+    {
+        for (int j = 1; j < 8; j++)
+        for (int i = 0; i < j; i++)
+            (block[8*j+i], block[8*i+j]) = (block[8*i+j], block[8*j+i]);
     }
 
     private static void TransformElementEnergy(ReadOnlySpan<double> local, double c, double s,
