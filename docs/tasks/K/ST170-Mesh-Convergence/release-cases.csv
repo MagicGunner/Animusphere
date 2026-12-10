@@ -1,0 +1,5 @@
+id,batch,load,thickness,halfWave,bottom,br,right,tr,top,tl,left,bl
+axial-t1-s1-i0,M,axial,2,632.4555320336759,3,12,3,12,3,12,3,12
+axial-t2-s1-i0,M,axial,3.14159,632.4555320336759,3,12,3,12,3,12,3,12
+axial-t3-s1-i0,M,axial,4,632.4555320336759,3,12,3,12,3,12,3,12
+propPlus-t1-s1-i0,M,propPlus,2,632.4555320336759,3,12,3,12,3,12,3,12
