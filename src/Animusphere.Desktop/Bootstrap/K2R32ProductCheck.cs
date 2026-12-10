@@ -113,6 +113,9 @@ internal static class K2R32ProductCheck
             chosen ??= last >= 0 ? new(last, result.Points[last].Modes[0].ModeIndex) : null;
             double[]? vector = chosen is { } key ? SelectScene(key.OriginalLengthIndex, key.OriginalModeNumber) : null;
 
+            if (chosen is not null)
+                Require(curves.CfsmEvidence.RefreshEvidenceAsync().GetAwaiter().GetResult(), sample.Id + " cFSM evidence before export.");
+
             long exportVersion = workspace.EditVersion;
             string csv = curves.BuildCsv() ?? throw new InvalidDataException("CSV unavailable: " + sample.Id);
             string json = curves.BuildJson() ?? throw new InvalidDataException("JSON unavailable: " + sample.Id);
@@ -131,6 +134,9 @@ internal static class K2R32ProductCheck
                     published.Value!.Provenance.ResultDigestSha256 &&
                 restored.AnalysisResult?.SignatureScan?.LongWavelength is not null,
                 sample.Id + " reopen identity: " + Describe(opened.Diagnostics));
+            if (chosen is not null)
+                Require(curves.CfsmEvidence.RefreshEvidenceAsync().GetAwaiter().GetResult(), sample.Id + " cFSM evidence after reopen.");
+
             string restoredCsv = curves.BuildCsv() ?? throw new InvalidDataException("Restored CSV unavailable: " + sample.Id);
             string restoredJson = curves.BuildJson() ?? throw new InvalidDataException("Restored JSON unavailable: " + sample.Id);
             File.WriteAllText(Path.Combine(folder, "reopened-curve.csv"), restoredCsv);

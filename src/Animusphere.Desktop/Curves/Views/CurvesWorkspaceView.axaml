@@ -59,8 +59,8 @@
         <RadioButton GroupName="CurveVerticalAxis" Content="{Binding Labels.PlotLoadFactor}" IsChecked="{Binding PlotLoadFactorAxis}" IsEnabled="{Binding CanSelect}" Margin="0,0,8,4" />
         <RadioButton GroupName="CurveVerticalAxis" Content="{Binding Labels.PlotStress}" IsChecked="{Binding PlotCriticalStressAxis}" IsVisible="{Binding CanPlotCriticalStress}" Margin="0,0,8,4" />
         <RadioButton GroupName="CurveVerticalAxis" AutomationProperties.AutomationId="CurvesPlotMomentCheck" Content="{Binding Labels.PlotMoment}" IsChecked="{Binding PlotCriticalMomentAxis}" IsVisible="{Binding CanToggleVerticalAxis}" Margin="0,0,12,4" />
-        <Button x:Name="ExportCsvButton" Content="{Binding Labels.ExportCsv}" Margin="0,0,6,4" IsEnabled="{Binding CanExport}" />
-        <Button x:Name="ExportJsonButton" Content="{Binding Labels.ExportJson}" Margin="0,0,6,4" IsEnabled="{Binding CanExport}" />
+        <Button x:Name="ExportCsvButton" Content="{Binding Labels.ExportCsv}" Margin="0,0,6,4" IsEnabled="{Binding CanExportWithSelectionEvidence}" />
+        <Button x:Name="ExportJsonButton" Content="{Binding Labels.ExportJson}" Margin="0,0,6,4" IsEnabled="{Binding CanExportWithSelectionEvidence}" />
         <Button x:Name="ExportPngButton" Content="{Binding Labels.ExportPng}" Margin="0,0,0,4" IsEnabled="{Binding IsReady}" />
       </WrapPanel>
 

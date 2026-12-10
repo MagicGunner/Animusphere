@@ -58,9 +58,9 @@ public partial class CurvesWorkspaceView : UserControl
     public Plot.CurvePlotControl Plot => PlotControl;
 
     /// <summary>Writes the current dataset as CSV (UTF-8, no BOM). Returns false when nothing valid can be exported.</summary>
-    public bool ExportCsvTo(string path) => ExportText(path, ViewModel?.BuildCsv());
+    public bool ExportCsvTo(string path) => ExportText(path, ViewModel is { CanExportWithSelectionEvidence: true } model ? model.BuildCsv() : null);
 
-    public bool ExportJsonTo(string path) => ExportText(path, ViewModel?.BuildJson());
+    public bool ExportJsonTo(string path) => ExportText(path, ViewModel is { CanExportWithSelectionEvidence: true } model ? model.BuildJson() : null);
 
     public bool ExportPngTo(string path)
     {
@@ -116,7 +116,7 @@ public partial class CurvesWorkspaceView : UserControl
             return;
         }
 
-        if (kind == ExportKind.Png ? !vm.IsReady : !vm.CanExport)
+        if (kind == ExportKind.Png ? !vm.IsReady : !vm.CanExportWithSelectionEvidence)
         {
             vm.ReportExportUnavailable();
             return;
