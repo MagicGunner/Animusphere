@@ -35,3 +35,9 @@
 同一集成 EXE 的 R3.2 试验全部退出 0，25 工况、425 点及 3650 根，重开 CSV 字节一致，JSON 校验除顶层实际工程版本外全部相同。普通半波长上限仍为 10000 mm。当前解包候选的 R3.3 选点与工程往返专项也退出 0。[集成 R3.2](D:/00-Code/Animusphere-Evidence/K2-V1-INTEGRATION/packaged-r32-f1a57aa/summary.json) · [解包 R3.3](D:/00-Code/Animusphere-Evidence/K2-V1-INTEGRATION/packaged-r33-f1a57aa.json)
 
 批量原聊天已切换到同一 D 盘工作树的新阶段，起点 `f1a57aa2cce08382b4de01d2f8959f2c4af6d628`，继续完成受控窗口入口。客户端实际配置为 Sol High。容量工作树与聊天保持单一写入任务，所有高阶实证均在隔离路径，不修改现有上限。Windows 正式准入仍需干净客户机。
+
+## 容量专项复核
+
+`codex/k2-matrix-capacity` 交付 `88419d8f9676644a2ae650f576566ee80ec423a5`。P3 逐项复核了 422 份原始证据及白名单。81 次试验中 65 次取得全谱证书，另有 8 次超时、5 次阶段资源拒绝、2 次阶数拒绝和 1 次预载失稳。生产源码和冻结 DLL 无变化。
+
+600 mm 开口 S–C 的独立首根从三项 192 阶到四项 256 阶下降 19.33%。扩大隔离预算后，512 阶试验通过，原对认证使用冻结规则，候选来自托管 G1，耗时 31.96 s、峰值提交内存 204.3 MiB。9000 mm 的 S–C 同截面 384、512 阶均达到 120 s 截止，未发布结果。3000 mm 的 S–S 有代表性反例，独立谐波窗口内第 30 项控制，前四项会高估最低值 10.93%，冻结原生在稀疏 192 阶项集中复现该根。当前 P3 接受容量评估与反例，生产仍使用 240 阶；原生后端高于 240 阶和更高容量尚未签署，适用域不得由试验托管证书外推。[隔离交付](D:/00-Code/Animusphere-Worktrees/k2-matrix-capacity/Animusphere/docs/tasks/K/Matrix-Capacity/HANDOFF.md) · [P3 散列复核](D:/00-Code/Animusphere-Evidence/K2-V1-INTEGRATION/capacity-audit.json)
