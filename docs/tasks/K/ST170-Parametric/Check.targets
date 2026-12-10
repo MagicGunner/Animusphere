@@ -1,0 +1,9 @@
+<Project>
+  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'Animusphere.Desktop'">
+    <DefineConstants>$(DefineConstants);ST170_PARAMETRIC_REVIEW</DefineConstants>
+    <StartupObject>Animusphere.Desktop.Bootstrap.St170ParametricCheck</StartupObject>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'Animusphere.Desktop'">
+    <Compile Include="$(MSBuildThisFileDirectory)Check.cs;$(MSBuildThisFileDirectory)EditorCheck.cs;$(MSBuildThisFileDirectory)../ST170/PreloadCheck.cs" />
+  </ItemGroup>
+</Project>
