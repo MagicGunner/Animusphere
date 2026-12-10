@@ -31,7 +31,7 @@ internal static class BatchVerification
         var editor = services.GetRequiredService<DesktopEditorViewModel>();
         var service = services.GetRequiredService<IInternalFsmAnalysisService>();
         var publicService = services.GetRequiredService<IFsmAnalysisService>();
-        var runner = new InternalBatchRunner(service);
+        var runner = services.GetRequiredService<InternalBatchRunner>();
         var thicknesses = BatchInputRange.LinearMillimeters(1, 1.25, 2);
         var signatures = thicknesses.Select(t => Freeze(editor, "C", t, null)).ToArray();
         var lengths = BatchInputRange.LinearMillimeters(600, 1800, 3);
