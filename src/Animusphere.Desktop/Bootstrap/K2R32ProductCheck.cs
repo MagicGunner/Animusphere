@@ -113,6 +113,10 @@ internal static class K2R32ProductCheck
             chosen ??= last >= 0 ? new(last, result.Points[last].Modes[0].ModeIndex) : null;
             double[]? vector = chosen is { } key ? SelectScene(key.OriginalLengthIndex, key.OriginalModeNumber) : null;
 
+            if (chosen is not null)
+                Require(curves.CfsmEvidence.RefreshEvidenceAsync().GetAwaiter().GetResult(), sample.Id + " cFSM evidence before export.");
+
+            long exportVersion = workspace.EditVersion;
             string csv = curves.BuildCsv() ?? throw new InvalidDataException("CSV unavailable: " + sample.Id);
             string json = curves.BuildJson() ?? throw new InvalidDataException("JSON unavailable: " + sample.Id);
             File.WriteAllText(Path.Combine(folder, "curve.csv"), csv);
@@ -130,10 +134,31 @@ internal static class K2R32ProductCheck
                     published.Value!.Provenance.ResultDigestSha256 &&
                 restored.AnalysisResult?.SignatureScan?.LongWavelength is not null,
                 sample.Id + " reopen identity: " + Describe(opened.Diagnostics));
-            Require(curves.BuildCsv() == csv, sample.Id + " reopened CSV differs.");
+            if (chosen is not null)
+                Require(curves.CfsmEvidence.RefreshEvidenceAsync().GetAwaiter().GetResult(), sample.Id + " cFSM evidence after reopen.");
+
+            string restoredCsv = curves.BuildCsv() ?? throw new InvalidDataException("Restored CSV unavailable: " + sample.Id);
+            string restoredJson = curves.BuildJson() ?? throw new InvalidDataException("Restored JSON unavailable: " + sample.Id);
+            File.WriteAllText(Path.Combine(folder, "reopened-curve.csv"), restoredCsv);
+            File.WriteAllText(Path.Combine(folder, "reopened-curve.json"), restoredJson);
+            Require(restoredCsv == csv, sample.Id + " reopened CSV differs.");
+
             var previousJson = JsonNode.Parse(json)!.AsObject();
-            var reopenedJson = JsonNode.Parse(curves.BuildJson()!)!.AsObject();
-            // The workspace assigns a current edit version when opening a saved project.
+            var reopenedJson = JsonNode.Parse(restoredJson)!.AsObject();
+            Require(previousJson["projectVersion"]?.GetValue<long>() == exportVersion &&
+                reopenedJson["projectVersion"]?.GetValue<long>() == workspace.EditVersion &&
+                workspace.EditVersion != exportVersion, sample.Id + " export workspace versions");
+            if (sample.Id == "axial-20k")
+            {
+                var selection = previousJson["cfsmSelection"]?["selection"]?.AsObject();
+                Require(selection is not null && !selection.ContainsKey("ProjectVersion") &&
+                    selection["ResultDigestSha256"]?.GetValue<string>() == restored!.Provenance.ResultDigestSha256 &&
+                    selection["OriginalLengthIndex"]?.GetValue<int>() == chosen?.OriginalLengthIndex &&
+                    selection["OriginalModeNumber"]?.GetValue<int>() == chosen?.OriginalModeNumber &&
+                    csv.Contains("# cfsm_selection=", StringComparison.Ordinal),
+                    sample.Id + " persisted cFSM selection identity");
+            }
+
             previousJson.Remove("projectVersion");
             reopenedJson.Remove("projectVersion");
             Require(JsonNode.DeepEquals(previousJson, reopenedJson), sample.Id + " reopened data differs.");

@@ -122,6 +122,7 @@ public sealed class CurveWorkspaceViewModel : INotifyPropertyChanged, IDisposabl
             labels,
             cfsmEvidenceWorkspace,
             TrySelectByOriginalIndices);
+        _cfsmEvidence.PropertyChanged += OnCfsmEvidencePropertyChanged;
         _accessor.WorkspaceChanged += OnWorkspaceChanged;
         _accessor.SelectionChanged += OnSelectionChanged;
         Labels.PropertyChanged += OnLabelsChanged;
@@ -680,6 +681,8 @@ public sealed class CurveWorkspaceViewModel : INotifyPropertyChanged, IDisposabl
         (_build.Availability == CurveAvailability.NoPlottableSamples &&
          _build.Dataset?.Scan?.LongWavelength is not null);
 
+    public bool CanExportWithSelectionEvidence => CanExport && !_cfsmEvidence.IsLoading;
+
     public string SelectionText
     {
         get
@@ -826,7 +829,14 @@ public sealed class CurveWorkspaceViewModel : INotifyPropertyChanged, IDisposabl
             _internalAnalysis.StateChanged -= OnInternalAnalysisStateChanged;
         }
 
+        _cfsmEvidence.PropertyChanged -= OnCfsmEvidencePropertyChanged;
         _cfsmEvidence.Dispose();
+    }
+
+    private void OnCfsmEvidencePropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (string.IsNullOrEmpty(e.PropertyName) || e.PropertyName == nameof(CurveCfsmEvidenceViewModel.IsLoading))
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(CanExportWithSelectionEvidence)));
     }
 
     private void OnInternalAnalysisStateChanged(object? sender, EventArgs e) => NotifyAll();
