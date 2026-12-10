@@ -4,7 +4,7 @@
 
 [K2-R3.1 Windows x64](reviews/k2-r3.1/ACCEPTANCE.md) 已接受六条工况曲线、半波长及网格验证。[K2-R3.2 长波扩展](reviews/k2-r3.2/ACCEPTANCE.md) 已接受，后续 [K2-R3.3 cFSM 人工辅助分类](agents/K2-R3.3.md) 已签发。自动分类在人工辅助的独立验收后另签。
 
-后续计算能力按[薄壁截面计算域](COMPUTATION_DOMAINS.md)扩展。当前 [K2-ST170-PARAMETRIC](agents/K2-ST170-PARAMETRIC.md) 继续在既有分支验证单室闭口参数化准入，并沉淀可复用的批量对照。实际构件长度和多项耦合仍按对应模型验证。
+后续计算能力按[薄壁截面计算域](COMPUTATION_DOMAINS.md)扩展。[ST170 四点专项](reviews/k2-st170-mesh-convergence/ACCEPTANCE.md)已结案。[V1.0 Windows x64 交付](V1-DELIVERY.md)由通用截面 Core、构件边界 Core 和产品 UI 并行推进，统一集成真实作业与批量导出。
 
 ## Windows x64 版本与签发依赖
 

@@ -1,5 +1,11 @@
 # 双线任务分配 · 2026-12-08
 
+## 2026-12-10 · V1.0 三任务并行开工
+
+[通用数值 Core](agents/K2-GENERAL-CORE.md)、[构件边界 Core](agents/K2-BOUNDARY-CORE.md)和[产品 UI](agents/K2-PRODUCT-UI.md)已签发。使用各自 D 盘实体工作树和共同签发标签。矩阵文件由构件边界 Core 独占，公共契约与公开服务由 P3/B 集中维护。[共享契约及交付门槛](V1-DELIVERY.md)
+
+[ST170 四点独立审定](reviews/k2-st170-mesh-convergence/ACCEPTANCE.md)完成，专项结案。原阶段试用包继续使用。K2-BATCH 待公共计算服务接线稳定后集中交付。
+
 ## 2026-12-10 · K2-ST170-PARAMETRIC 已接受
 
 [ST170 独立审定](reviews/k2-st170-parametric/ACCEPTANCE.md)接受标准 R40 的限域参数化内部试用，交付 Windows x64。集成基线 `a7af47d26351f944dfb7b425094743eb0a04a2f5`。已签发唯一的 [K2-ST170-MESH-CONVERGENCE](agents/K2-ST170-MESH-CONVERGENCE.md)，优先解决 240 阶约 632.46 mm 的四个剩余网格见证。独立资源评估保留为条件项。
