@@ -480,7 +480,15 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
             if (_runState == K2RunLifecycleState.Completed && _workspace?.ActiveResult is { } attached &&
                 attached.AnalysisResult is { } result && HasCurrentAutonomousResult)
             {
-                int selectable = result.Points.Count(p => p.Modes.Any(m => K2StressSummaryHelper.IsModeSelectable(p, m)));
+                var unavailable = result.Points.Where(p => !p.Modes.Any(m => K2StressSummaryHelper.IsModeSelectable(p, m))).ToArray();
+                int selectable = result.Points.Count - unavailable.Length;
+                if (selectable > 0 && unavailable.Length > 0)
+                {
+                    string lengths = string.Join(", ", unavailable.Take(6).Select(p =>
+                        p.LengthMm.ToString("G8", CultureInfo.InvariantCulture)));
+                    return _labels.Format(EditorKeys.K2StatusPartialSummary, selectable, result.Points.Count,
+                        lengths + (unavailable.Length > 6 ? "…" : string.Empty));
+                }
                 string key = attached.IsRestoredFromProject
                     ? EditorKeys.K2StatusRestoredSummaryFormat
                     : (selectable > 0 ? EditorKeys.K2StatusCompletedSummaryFormat : EditorKeys.K2R3StatusCompletedNoModesFormat);
@@ -1419,6 +1427,21 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
     {
         try
         {
+            if (input.AnalysisType == AnalysisType.SignatureCurve)
+            {
+                bool coveredPrecision = input.Precision == SolverPrecisionOptions.Default ||
+                    input.Precision == new SolverPrecisionOptions(requestedModeCount: 3) &&
+                    Animusphere.Cufsm.Analysis.K2VerificationDomain.MatchesEditorMesh(input.Mesh, input.Material.Id);
+                if (!coveredPrecision ||
+                    input.Loading.CentroidalLoading is not { MomentZMzNmm: 0, MomentXMxNmm: >= 0 })
+                {
+                    const string reason = "V1 半波长分析使用归一化纯压或正 Mx 工况及默认认证设置。卷边 C 型已验证子域可请求 3 个模态。";
+                    const string english = "V1 signature analysis requires normalized axial compression or positive Mx and default certification settings. The verified lipped C domain also supports three requested modes.";
+                    return new(false, AnalysisInvocationOrigin.EditorPanelCommand, NotSupportedCode, $"{reason} {english}",
+                        [Diagnostic.Create(NotSupportedCode, DiagnosticSeverity.Error, AnalysisStage.InputValidation,
+                            $"{reason} {english}", input.CaseId)]);
+                }
+            }
             return service.EvaluateAdmission(input);
         }
         catch (Exception ex)

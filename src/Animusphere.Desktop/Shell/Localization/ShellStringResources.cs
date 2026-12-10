@@ -42,8 +42,8 @@ public static class ShellStringResources
             ["shell.menu.view.diagnostics"] = "分析锁与能力诊断",
 
             ["shell.menu.analysis"] = "分析(_A)",
-            ["shell.menu.analysis.runSingle"] = "运行单工况 FSM 分析（已锁定）",
-            ["shell.menu.analysis.runBatch"] = "运行批量 FSM 分析（已锁定）",
+            ["shell.menu.analysis.runSingle"] = "计算当前工况",
+            ["shell.menu.analysis.runBatch"] = "批量计算…",
             ["shell.menu.analysis.capabilities"] = "查看后端能力与准入锁",
 
             ["shell.menu.preferences"] = "设置(_P)",
@@ -62,7 +62,7 @@ public static class ShellStringResources
             ["shell.toolbar.close"] = "关闭",
             ["shell.toolbar.importRef"] = "导入参考",
             ["shell.toolbar.copyEditable"] = "复制可编辑",
-            ["shell.toolbar.runSingleLocked"] = "单工况求解 [已锁定]",
+            ["shell.toolbar.runSingleLocked"] = "计算",
             ["shell.toolbar.runBatchLocked"] = "批量求解 [已锁定]",
             ["shell.toolbar.cancelOp"] = "取消异步",
             ["shell.toolbar.toggleLanguage"] = "中文 / EN",
@@ -71,8 +71,8 @@ public static class ShellStringResources
             ["shell.toolbar.themeSystem"] = "系统",
 
             // Persistent Safety / Lock / Provenance / Classification Strip
-            ["shell.banner.lockTitle"] = "普通 FSM 公开计算入口已锁定",
-            ["shell.banner.lockDetail"] = "输入编辑器提供受控试算。可用范围见当前工况的计算状态。",
+            ["shell.banner.lockTitle"] = "Animusphere V1.0 · 有限范围弹性屈曲",
+            ["shell.banner.lockDetail"] = "计算前核对当前工况的适用范围。结果用于弹性屈曲分析，不作设计合格判定。",
             ["shell.banner.projectFormat"] = "活动工程：{0} · {1} · 版本 v{2} · {3}",
             ["shell.banner.access.editable"] = "可编辑工程",
             ["shell.banner.access.readonlyReference"] = "只读参考算例",
@@ -189,8 +189,8 @@ public static class ShellStringResources
             ["shell.menu.view.diagnostics"] = "Analysis Lock & Diagnostics",
 
             ["shell.menu.analysis"] = "_Analysis",
-            ["shell.menu.analysis.runSingle"] = "Run Single FSM Analysis (Locked)",
-            ["shell.menu.analysis.runBatch"] = "Run Batch FSM Analysis (Locked)",
+            ["shell.menu.analysis.runSingle"] = "Calculate Current Case",
+            ["shell.menu.analysis.runBatch"] = "Batch Analysis…",
             ["shell.menu.analysis.capabilities"] = "Inspect Backend Capabilities & Lock",
 
             ["shell.menu.preferences"] = "_Preferences",
@@ -209,7 +209,7 @@ public static class ShellStringResources
             ["shell.toolbar.close"] = "Close",
             ["shell.toolbar.importRef"] = "Import Ref",
             ["shell.toolbar.copyEditable"] = "Copy Editable",
-            ["shell.toolbar.runSingleLocked"] = "Run Single [Locked]",
+            ["shell.toolbar.runSingleLocked"] = "Calculate",
             ["shell.toolbar.runBatchLocked"] = "Run Batch [Locked]",
             ["shell.toolbar.cancelOp"] = "Cancel Async",
             ["shell.toolbar.toggleLanguage"] = "中文 / EN",
@@ -218,8 +218,8 @@ public static class ShellStringResources
             ["shell.toolbar.themeSystem"] = "System",
 
             // Persistent Safety / Lock / Provenance / Classification Strip
-            ["shell.banner.lockTitle"] = "Public ordinary FSM analysis is locked",
-            ["shell.banner.lockDetail"] = "The input editor provides controlled analysis. See the current case status for availability.",
+            ["shell.banner.lockTitle"] = "Animusphere V1.0 · Limited-scope elastic buckling",
+            ["shell.banner.lockDetail"] = "Check case eligibility before calculating. Results describe elastic buckling and do not establish design compliance.",
             ["shell.banner.projectFormat"] = "Active Project: {0} · {1} · Version v{2} · {3}",
             ["shell.banner.access.editable"] = "Editable Project",
             ["shell.banner.access.readonlyReference"] = "Read-Only Reference Case",

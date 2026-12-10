@@ -1129,8 +1129,7 @@
                     </ItemsControl>
                     <WrapPanel Orientation="Horizontal">
                       <Button Content="{Binding Labels.CaseFreeze}" Command="{Binding FreezeInputCommand}" Padding="7,4" Margin="0,0,5,4" />
-                      <Button Content="{Binding Labels.CaseRunSingle}" Command="{Binding RunSingleAnalysisCommand}" IsEnabled="{Binding IsSolverExecutionUnlocked}" Padding="7,4" Margin="0,0,5,4" />
-                      <Button Content="{Binding Labels.CaseRunBatch}" Command="{Binding RunBatchAnalysisCommand}" IsEnabled="{Binding IsSolverExecutionUnlocked}" Padding="7,4" Margin="0,0,5,4" />
+                      <Button Content="{Binding Labels.K2RunInternalBtn}" Command="{Binding InternalAnalysis.RunInternalAnalysisCommand}" Padding="7,4" Margin="0,0,5,4" />
                       <Button Content="{Binding Labels.CaseClearResult}" Command="{Binding ClearAttachedResultCommand}" Padding="7,4" Margin="0,0,0,4" />
                     </WrapPanel>
                     <TextBlock Text="{Binding LastFrozenSummary}" FontSize="11" TextWrapping="Wrap" Opacity="0.85" />

@@ -105,6 +105,13 @@ public static class CurveKeys
     public const string K2SelectedModesHeading = "curves.k2.selected_modes_heading";
     public const string K2LengthPointsHeading = "curves.k2.length_points_heading";
     public const string K2EigenpairDetailFormat = "curves.k2.eigenpair_detail_format";
+    public const string SelectedBucklingSummaryHeading = "curves.buckling.summary_heading";
+    public const string SelectedBucklingContextFormat = "curves.buckling.context_format";
+    public const string SelectedBucklingConvergenceFormat = "curves.buckling.convergence_format";
+    public const string SelectedBucklingConvergenceNotEvaluated = "curves.buckling.convergence_not_evaluated";
+    public const string SelectedBucklingFamilyUnidentifiedFormat = "curves.buckling.family_unidentified_format";
+    public const string SelectedBucklingGlobalNeedsMemberLengthFormat = "curves.buckling.global_needs_member_length_format";
+    public const string SelectedBucklingFamilyCriticalBasis = "curves.buckling.family_critical_basis";
     public const string K2PointDiagnosticsHeading = "curves.k2.point_diagnostics_heading";
     public const string K2LoadPathFixedFormat = "curves.k2.load_path_fixed_format";
     public const string K2LoadPathProportionalFormat = "curves.k2.load_path_proportional_format";
@@ -346,6 +353,13 @@ public static class CurveCatalog
         (CurveKeys.K2SelectedModesHeading, "当前长度点的全部模态（含簇内特征对）", "Modes at Selected Length (Incl. Cluster)"),
         (CurveKeys.K2LengthPointsHeading, "同一次运行各长度点（最小正根）", "Same-Run Length Points (Min Positive Root)"),
         (CurveKeys.K2EigenpairDetailFormat, "{0} = {1} mm · 模态 #{2} · λ = {3} · Ncr = {4} N{5} · 残差 = {6} · 簇 = {7}", "{0} = {1} mm · Mode #{2} · λ = {3} · Ncr = {4} N{5} · res = {6} · cluster = {7}"),
+        (CurveKeys.SelectedBucklingSummaryHeading, "所选普通 FSM 临界值与屈曲类型", "Selected ordinary FSM critical values and buckling families"),
+        (CurveKeys.SelectedBucklingContextFormat, "{0} · 端部 {1} · 纵向项 {2}", "{0} · Ends {1} · Longitudinal terms {2}"),
+        (CurveKeys.SelectedBucklingConvergenceFormat, "分析收敛状态 · {0}", "Analysis convergence · {0}"),
+        (CurveKeys.SelectedBucklingConvergenceNotEvaluated, "未评估", "Not evaluated"),
+        (CurveKeys.SelectedBucklingFamilyUnidentifiedFormat, "{0} · 未识别", "{0} · Unidentified"),
+        (CurveKeys.SelectedBucklingGlobalNeedsMemberLengthFormat, "{0} · 未识别（需要构件实长与端部条件）", "{0} · Unidentified (requires physical member length and end conditions)"),
+        (CurveKeys.SelectedBucklingFamilyCriticalBasis, "各类型的临界值需要独立验证。cFSM 参与度与人工标注见下方各自的面板。", "Family-specific critical values require independent verification. See the cFSM participation and manual annotation panels below when available."),
         (CurveKeys.K2PointDiagnosticsHeading, "逐半波长状态与诊断（无有效点留空且不可选）", "Per-Half-Wavelength Status & Diagnostics (Blank Points Unselectable)"),
         (CurveKeys.K2LoadPathFixedFormat, "加载路径：固定轴力（N0 = {0}；可变参考 {1}）", "Loading path: Fixed axial force (N0 = {0}; variable ref {1})"),
         (CurveKeys.K2LoadPathProportionalFormat, "加载路径：同比例加载（参考 {0}）", "Loading path: Proportional (reference {0})"),

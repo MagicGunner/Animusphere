@@ -297,6 +297,7 @@ public static class EditorKeys
     public const string K2StatusCompletedDefault = "editor.k2.status_completed_default";
     public const string K2StatusRestoredSummaryFormat = "editor.k2.status_restored_summary_format";
     public const string K2StatusCompletedSummaryFormat = "editor.k2.status_completed_summary_format";
+    public const string K2StatusPartialSummary = "editor.k2.status_partial_summary";
     public const string K2StatusCancelledDefault = "editor.k2.status_cancelled_default";
     public const string K2StatusFailedDefault = "editor.k2.status_failed_default";
     public const string K2StatusStaleDefault = "editor.k2.status_stale_default";
@@ -758,18 +759,18 @@ public static class EditorCatalog
             "当前无几何或输入诊断错误。",
             "No active geometry or input diagnostics."),
         (EditorKeys.K1CoreContractBanner,
-            "K1 截面建模 · Core 网格、拓扑与截面属性 · FSM 求解入口锁定",
-            "K1 Section Modeling · Core mesh, topology and section properties · FSM solver locked"),
+            "截面建模 · 网格、拓扑和截面属性",
+            "Section modeling · Mesh, topology and section properties"),
 
         // K2-UI Scoped Internal FSM Verification
         (EditorKeys.K2BarLabel,
-            "K2 内部试算",
-            "K2 Internal"),
+            "计算状态",
+            "Analysis"),
         (EditorKeys.K2TabRunStatus,
             "计算状态",
             "Analysis status"),
         (EditorKeys.K2RunInternalBtn,
-            "运行试算",
+            "计算",
             "Run analysis"),
         (EditorKeys.K2CancelInternalBtn,
             "取消计算",
@@ -790,8 +791,8 @@ public static class EditorCatalog
             "查看三维模态",
             "3D Mode"),
         (EditorKeys.K2ProductionLockNotice,
-            "本页使用受控试算服务，按当前输入判定适用范围。公开生产入口保持锁定。",
-            "This panel uses the controlled analysis service and checks admission for the current input. Public production analysis remains locked."),
+            "按当前输入判定适用范围。计算前核对荷载、边界及预计矩阵阶数。",
+            "Eligibility is based on the current input. Check the loads, end conditions and estimated matrix order before running."),
         (EditorKeys.K2AdmissionHeading,
             "计算可用性",
             "Analysis availability"),
@@ -866,6 +867,9 @@ public static class EditorCatalog
         (EditorKeys.K2StatusCompletedSummaryFormat,
             "计算完成。共 {0} 个长度点，{1} 个可查看模态。",
             "Analysis complete. {1} of {0} length points have a viewable mode."),
+        (EditorKeys.K2StatusPartialSummary,
+            "部分完成。{0}/{1} 个长度点有认证模态；无可用模态的长度（mm）：{2}。逐点原因见结果表。",
+            "Partially completed. {0}/{1} stations have certified modes; unavailable lengths (mm): {2}. See the results table for each status."),
         (EditorKeys.K2StatusCancelledDefault,
             "计算已取消，未绑定任何结果，未回退参考数据。",
             "Analysis cancelled; no result was bound and no reference fallback occurred."),

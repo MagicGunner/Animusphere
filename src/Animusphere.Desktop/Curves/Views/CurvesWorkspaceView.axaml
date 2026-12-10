@@ -74,8 +74,15 @@
       <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Spacing="10">
           <StackPanel Spacing="4">
+            <TextBlock Text="{Binding SelectedBucklingSummaryHeading}"
+                       IsVisible="{Binding HasSelectedBucklingSummary}"
+                       FontSize="12" FontWeight="Bold" TextWrapping="Wrap" />
             <TextBlock Text="{Binding SelectionText}" FontWeight="SemiBold" TextWrapping="Wrap" />
             <TextBlock Text="{Binding SelectedEigenpairDetailsText}" IsVisible="{Binding HasSelectedEigenpairDetails}" FontSize="11.5" FontFamily="Consolas, Menlo, monospace" TextWrapping="Wrap" />
+            <StackPanel Spacing="2" IsVisible="{Binding HasSelectedBucklingSummary}">
+              <TextBlock Text="{Binding SelectedBucklingContextText}" FontSize="11" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding SelectedBucklingConvergenceText}" FontSize="11" TextWrapping="Wrap" />
+            </StackPanel>
             <Border BorderBrush="#38BDF8" BorderThickness="1" CornerRadius="4" Padding="6" IsVisible="{Binding HasSelectedStressBreakdown}">
               <StackPanel Spacing="2">
                 <TextBlock Text="{Binding SelectedLoadPathText}" FontSize="10.5" FontWeight="SemiBold" TextWrapping="Wrap" />
@@ -93,6 +100,14 @@
               <StackPanel Spacing="2">
                 <TextBlock Text="{Binding SelectedLongWavelengthStatusText}" FontSize="10.5" FontWeight="SemiBold" TextWrapping="Wrap" />
                 <TextBlock Text="{Binding SelectedLongWavelengthBranchText}" FontSize="10.5" Opacity="0.9" TextWrapping="Wrap" />
+              </StackPanel>
+            </Border>
+            <Border AutomationProperties.AutomationId="CurvesBucklingFamilySummary"
+                    BorderBrush="Gray" BorderThickness="1" CornerRadius="4" Padding="6"
+                    IsVisible="{Binding HasSelectedBucklingSummary}">
+              <StackPanel Spacing="3">
+                <TextBlock Text="{Binding SelectedBucklingFamiliesText}" FontSize="11" FontWeight="SemiBold" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding SelectedBucklingFamilyCriticalBasis}" FontSize="10.5" Opacity="0.8" TextWrapping="Wrap" />
               </StackPanel>
             </Border>
             <Button x:Name="OpenMode3DButton"

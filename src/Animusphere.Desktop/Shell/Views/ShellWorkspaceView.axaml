@@ -34,11 +34,9 @@
 
         <MenuItem Header="{Binding MenuAnalysisHeader}">
           <MenuItem Header="{Binding MenuAnalysisRunSingleText}"
-                    Command="{Binding MenuRunSingleAnalysisCommand}"
-                    IsEnabled="{Binding IsAnalysisUnlocked}" />
-          <MenuItem Header="{Binding MenuAnalysisRunBatchText}"
-                    Command="{Binding MenuRunBatchAnalysisCommand}"
-                    IsEnabled="{Binding IsAnalysisUnlocked}" />
+                    Click="OnRunProductAnalysis" />
+          <MenuItem Name="ControlledBatchMenu" Header="{Binding MenuAnalysisRunBatchText}"
+                    Click="OnControlledBatch" IsVisible="False" />
           <Separator />
           <MenuItem Header="{Binding MenuAnalysisCapabilitiesText}" Command="{Binding InspectCapabilitiesCommand}" />
         </MenuItem>
@@ -68,14 +66,8 @@
         <Button Content="{Binding ToolbarImportRefText}" Click="OnFileAction" Tag="Import" Margin="0,0,6,4" />
         <Button Content="{Binding ToolbarCopyEditableText}" Command="{Binding ReferenceCopyToEditableCommand}" Margin="0,0,12,4" />
 
-        <Button Content="{Binding ToolbarRunSingleLockedText}"
-                Command="{Binding ToolbarRunSingleAnalysisCommand}"
-                IsEnabled="{Binding IsAnalysisUnlocked}"
-                Margin="0,0,6,4" />
-        <Button Content="{Binding ToolbarRunBatchLockedText}"
-                Command="{Binding ToolbarRunBatchAnalysisCommand}"
-                IsEnabled="{Binding IsAnalysisUnlocked}"
-                Margin="0,0,6,4" />
+        <Button Content="{Binding ToolbarRunSingleLockedText}" Click="OnRunProductAnalysis"
+                AutomationProperties.AutomationId="ProductRunAnalysis" Margin="0,0,6,4" />
         <Button Name="ControlledBatchButton" Click="OnControlledBatch"
                 IsVisible="False" Margin="0,0,6,4"
                 AutomationProperties.AutomationId="ControlledBatchEntry" />

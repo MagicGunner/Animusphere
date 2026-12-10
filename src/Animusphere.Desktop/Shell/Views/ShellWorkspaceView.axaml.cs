@@ -14,6 +14,16 @@ public partial class ShellWorkspaceView : UserControl
     private ILocalizationService? _batchLocalization;
     private BatchWorkspaceWindow? _batchWindow;
 
+    private async void OnRunProductAnalysis(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is not ShellViewModel shell)
+            return;
+        await shell.ShowEditorCommand.ExecuteAsync();
+        var analysis = shell.Editor.InternalAnalysis;
+        if (analysis.CanRunInternalAnalysis)
+            await analysis.RunInternalAnalysisAsync();
+    }
+
     private void OnControlledBatch(object? sender, RoutedEventArgs e)
     {
         if (_batchRunner is not { } runner || DataContext is not ShellViewModel shell ||
@@ -38,7 +48,7 @@ public partial class ShellWorkspaceView : UserControl
     private void OnBatchLanguageChanged(object? sender, LanguageChangedEventArgs e) => SetBatchEntryText();
 
     private void SetBatchEntryText() => ControlledBatchButton.Content =
-        _batchLocalization?.CurrentLanguage == AppLanguage.ZhCn ? "内部受控批算…" : "Controlled Batch…";
+        _batchLocalization?.CurrentLanguage == AppLanguage.ZhCn ? "批量计算…" : "Batch Analysis…";
 
     private static readonly FilePickerFileType ProjectFile = new("Animusphere")
     {
@@ -100,6 +110,7 @@ public partial class ShellWorkspaceView : UserControl
         _batchLoadingPreview = internalService as IInternalFsmLoadingPreviewService;
         _batchLocalization = localization;
         ControlledBatchButton.IsVisible = batchRunner is not null;
+        ControlledBatchMenu.IsVisible = batchRunner is not null;
         SetBatchEntryText();
         if (localization is not null)
         {

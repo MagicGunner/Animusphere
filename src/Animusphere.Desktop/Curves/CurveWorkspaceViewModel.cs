@@ -479,6 +479,75 @@ public sealed class CurveWorkspaceViewModel : INotifyPropertyChanged, IDisposabl
 
     public bool HasGoverningLengthPoints => _governingLengthPoints.Count > 0;
 
+    public bool HasSelectedBucklingSummary => IsAutonomousBannerVisible &&
+        _selected is { IsValid: true, PointBucklingStatus: FsmBucklingPointStatus.CertifiedModes };
+
+    public string SelectedBucklingSummaryHeading => Labels.Text(CurveKeys.SelectedBucklingSummaryHeading);
+
+    public string SelectedBucklingContextText
+    {
+        get
+        {
+            if (!HasSelectedBucklingSummary ||
+                !TryGetSelectedMode(out _, out LengthAnalysisPointResult? point, out _))
+            {
+                return string.Empty;
+            }
+
+            string ends = point!.EndCondition switch
+            {
+                EndConditionKind.SimplySupported => "S–S",
+                EndConditionKind.ClampedClamped => "C–C",
+                EndConditionKind.SimplySupportedClamped => "S–C",
+                _ => "—"
+            };
+            return Labels.Format(
+                CurveKeys.SelectedBucklingContextFormat,
+                Labels.LengthKindName(point.LengthKind),
+                ends,
+                string.Join(", ", point.LongitudinalTerms));
+        }
+    }
+
+    public string SelectedBucklingConvergenceText
+    {
+        get
+        {
+            if (!HasSelectedBucklingSummary ||
+                _accessor.ActiveResult?.AnalysisResult is not { } result)
+            {
+                return string.Empty;
+            }
+
+            string convergenceKey = result.ConvergenceStatus switch
+            {
+                ConvergenceStatus.Converged => CurveKeys.SignatureConverged,
+                ConvergenceStatus.NotConverged => CurveKeys.StatusNotConverged,
+                ConvergenceStatus.BudgetExhausted => CurveKeys.SignatureBudgetLimited,
+                _ => CurveKeys.SelectedBucklingConvergenceNotEvaluated
+            };
+            return Labels.Format(CurveKeys.SelectedBucklingConvergenceFormat, Labels.Text(convergenceKey));
+        }
+    }
+
+    public string SelectedBucklingFamiliesText
+    {
+        get
+        {
+            const string unidentified = CurveKeys.SelectedBucklingFamilyUnidentifiedFormat;
+            string globalFormat = _build.Dataset?.LengthKind == LengthParameterKind.PhysicalMemberLength
+                ? unidentified
+                : CurveKeys.SelectedBucklingGlobalNeedsMemberLengthFormat;
+
+            return string.Join("\n",
+                Labels.Format(unidentified, Labels.Text(CurveKeys.CfsmGroupLocal)),
+                Labels.Format(unidentified, Labels.Text(CurveKeys.CfsmGroupDistortional)),
+                Labels.Format(globalFormat, Labels.Text(CurveKeys.CfsmGroupGlobal)));
+        }
+    }
+
+    public string SelectedBucklingFamilyCriticalBasis => Labels.Text(CurveKeys.SelectedBucklingFamilyCriticalBasis);
+
     public bool HasSelectedEigenpairDetails => _selected is not null && !string.IsNullOrWhiteSpace(SelectedEigenpairDetailsText);
 
     public string SelectedEigenpairDetailsText
