@@ -1,3 +1,6 @@
+using Animusphere.Desktop.Batch;
+using Animusphere.Desktop.Localization;
+using Animusphere.Desktop.Workspace;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
@@ -6,6 +9,37 @@ namespace Animusphere.Desktop.Shell.Views;
 
 public partial class ShellWorkspaceView : UserControl
 {
+    private InternalBatchRunner? _batchRunner;
+    private IInternalFsmLoadingPreviewService? _batchLoadingPreview;
+    private ILocalizationService? _batchLocalization;
+    private BatchWorkspaceWindow? _batchWindow;
+
+    private void OnControlledBatch(object? sender, RoutedEventArgs e)
+    {
+        if (_batchRunner is not { } runner || DataContext is not ShellViewModel shell ||
+            TopLevel.GetTopLevel(this) is not Window owner)
+            return;
+
+        if (_batchWindow is { } existing)
+        {
+            if (existing.WindowState == WindowState.Minimized)
+                existing.WindowState = WindowState.Normal;
+            existing.Activate();
+            return;
+        }
+
+        var window = new BatchWorkspaceWindow(shell.Workspace, runner, _batchLoadingPreview,
+            _batchLocalization?.CurrentLanguage == AppLanguage.ZhCn);
+        _batchWindow = window;
+        window.Closed += (_, _) => _batchWindow = null;
+        window.Show(owner);
+    }
+
+    private void OnBatchLanguageChanged(object? sender, LanguageChangedEventArgs e) => SetBatchEntryText();
+
+    private void SetBatchEntryText() => ControlledBatchButton.Content =
+        _batchLocalization?.CurrentLanguage == AppLanguage.ZhCn ? "内部受控批算…" : "Controlled Batch…";
+
     private static readonly FilePickerFileType ProjectFile = new("Animusphere")
     {
         Patterns = ["*.animusphere"]
@@ -56,10 +90,25 @@ public partial class ShellWorkspaceView : UserControl
         InitializeComponent();
     }
 
-    public ShellWorkspaceView(ShellViewModel viewModel)
+    public ShellWorkspaceView(ShellViewModel viewModel, InternalBatchRunner? batchRunner = null,
+        IInternalFsmAnalysisService? internalService = null, ILocalizationService? localization = null)
         : this()
     {
         ArgumentNullException.ThrowIfNull(viewModel);
         DataContext = viewModel;
+        _batchRunner = batchRunner;
+        _batchLoadingPreview = internalService as IInternalFsmLoadingPreviewService;
+        _batchLocalization = localization;
+        ControlledBatchButton.IsVisible = batchRunner is not null;
+        SetBatchEntryText();
+        if (localization is not null)
+        {
+            AttachedToVisualTree += (_, _) =>
+            {
+                SetBatchEntryText();
+                localization.LanguageChanged += OnBatchLanguageChanged;
+            };
+            DetachedFromVisualTree += (_, _) => localization.LanguageChanged -= OnBatchLanguageChanged;
+        }
     }
 }

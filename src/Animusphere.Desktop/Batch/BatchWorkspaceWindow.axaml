@@ -1,0 +1,53 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Animusphere.Desktop.Batch.BatchWorkspaceWindow"
+        Width="920" Height="720" MinWidth="660" MinHeight="550"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+  <Grid Margin="22,16" RowDefinitions="Auto,Auto,*,Auto" RowSpacing="12">
+    <TextBlock Name="Instructions" TextWrapping="Wrap" />
+    <Border Grid.Row="1" Padding="12" BorderThickness="1" CornerRadius="5"
+            BorderBrush="{DynamicResource SystemControlForegroundBaseMediumLowBrush}">
+      <StackPanel Name="QueueControls" Spacing="8">
+        <Grid ColumnDefinitions="210,*,*,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="4">
+          <TextBlock Name="StartLabel" Grid.Column="1" />
+          <TextBlock Name="EndLabel" Grid.Column="2" />
+          <TextBlock Name="CountLabel" Grid.Column="3" />
+          <TextBlock Name="ThicknessLabel" Grid.Row="1" VerticalAlignment="Center" />
+          <TextBox Name="ThicknessStart" Grid.Row="1" Grid.Column="1" AutomationProperties.AutomationId="BatchThicknessStart" />
+          <TextBox Name="ThicknessEnd" Grid.Row="1" Grid.Column="2" AutomationProperties.AutomationId="BatchThicknessEnd" />
+          <TextBox Name="ThicknessCount" Grid.Row="1" Grid.Column="3" Text="1" AutomationProperties.AutomationId="BatchThicknessCount" />
+          <TextBlock Name="LengthLabel" Grid.Row="2" VerticalAlignment="Center" />
+          <TextBox Name="LengthStart" Grid.Row="2" Grid.Column="1" AutomationProperties.AutomationId="BatchLengthStart" />
+          <TextBox Name="LengthEnd" Grid.Row="2" Grid.Column="2" AutomationProperties.AutomationId="BatchLengthEnd" />
+          <TextBox Name="LengthCount" Grid.Row="2" Grid.Column="3" Text="1" AutomationProperties.AutomationId="BatchLengthCount" />
+        </Grid>
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <Button Name="CaptureButton" Click="OnCapture" AutomationProperties.AutomationId="BatchCapture" />
+          <Button Name="SampleButton" Click="OnSample" AutomationProperties.AutomationId="BatchSample" />
+          <Button Name="RemoveButton" Click="OnRemove" AutomationProperties.AutomationId="BatchRemove" />
+        </StackPanel>
+        <TextBlock Name="QueueSummary" FontWeight="SemiBold" />
+        <ListBox Name="QueueList" Height="84" ScrollViewer.HorizontalScrollBarVisibility="Auto" SelectionChanged="OnQueueSelection"
+                 AutomationProperties.AutomationId="BatchQueueList" />
+      </StackPanel>
+    </Border>
+    <Grid Grid.Row="2" RowDefinitions="Auto,*,Auto" RowSpacing="6">
+      <TextBlock Name="ResultsHeading" FontWeight="SemiBold" />
+      <ListBox Name="ResultList" Grid.Row="1" ScrollViewer.HorizontalScrollBarVisibility="Auto" SelectionChanged="OnResultSelection"
+               AutomationProperties.AutomationId="BatchResultList" />
+      <ScrollViewer Name="DetailsScroll" Grid.Row="2" MaxHeight="100" IsVisible="False">
+        <SelectableTextBlock Name="ResultDetails" TextWrapping="Wrap" />
+      </ScrollViewer>
+    </Grid>
+    <StackPanel Grid.Row="3" Spacing="6">
+      <TextBlock Name="StatusText" TextWrapping="Wrap" AutomationProperties.AutomationId="BatchStatus" />
+      <ProgressBar Name="Progress" Minimum="0" Maximum="1" Height="6" />
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <Button Name="RunButton" Click="OnRun" AutomationProperties.AutomationId="BatchRun" />
+        <Button Name="CancelButton" Click="OnCancel" AutomationProperties.AutomationId="BatchCancel" />
+        <Button Name="CsvButton" Click="OnExport" Tag=".csv" AutomationProperties.AutomationId="BatchExportCsv" />
+        <Button Name="ExcelButton" Click="OnExport" Tag=".xlsx" AutomationProperties.AutomationId="BatchExportExcel" />
+      </StackPanel>
+    </StackPanel>
+  </Grid>
+</Window>

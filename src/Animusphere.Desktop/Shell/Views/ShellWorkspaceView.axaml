@@ -76,6 +76,9 @@
                 Command="{Binding ToolbarRunBatchAnalysisCommand}"
                 IsEnabled="{Binding IsAnalysisUnlocked}"
                 Margin="0,0,6,4" />
+        <Button Name="ControlledBatchButton" Click="OnControlledBatch"
+                IsVisible="False" Margin="0,0,6,4"
+                AutomationProperties.AutomationId="ControlledBatchEntry" />
         <Button Content="{Binding ToolbarCancelOpText}"
                 Command="{Binding CancelActiveOperationsCommand}"
                 Margin="0,0,12,4" />
