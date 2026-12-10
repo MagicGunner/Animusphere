@@ -41,6 +41,10 @@ public sealed record AssemblyConstraintSpec
         CaseIdForDebugSnapshots = caseIdForDebugSnapshots;
     }
 
+    // The qualified ST170 single-term path assembles the reciprocal element energy in pairs.
+    public static AssemblyConstraintSpec St170SingleTerm { get; } = new() { PairSingleTermEnergy = true };
+    internal bool PairSingleTermEnergy { get; init; }
+
     public bool HasExternalSprings { get; }
     public bool HasMasterSlaveConstraints { get; }
     public bool HasModalConstraints { get; }

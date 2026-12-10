@@ -20,4 +20,22 @@
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
     <PackageReference Include="DocumentFormat.OpenXml" />
   </ItemGroup>
+  <ItemGroup>
+    <Content Include="../../docs/tasks/L/R33/reference/*.json"
+             Link="cfsm/r33/%(Filename)%(Extension)"
+             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="../../docs/tasks/L/R33/reference/SHA256SUMS"
+             Link="cfsm/r33/SHA256SUMS"
+             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+  <!-- Build the exact frozen evaluator and worker sources into the desktop host. -->
+  <PropertyGroup>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <StartupObject>Animusphere.Desktop.Bootstrap.Program</StartupObject>
+    <NoWarn>$(NoWarn);CA1814;CA1510;CA1031;CA1848;CA1305;CA1307;CA1310;CA1859;CA1861;CA2000;CA5394;CA1822;CA1062;CA1001;CA1707;CA1819</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\..\experiments\G3\src\Animusphere.Experiments.G3\*.cs"
+             Link="FrozenG3\%(Filename)%(Extension)" />
+  </ItemGroup>
 </Project>

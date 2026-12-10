@@ -1,5 +1,11 @@
 using System.Text;
+using Animusphere.Desktop.Curves.Model;
+using Animusphere.Desktop.Shell;
+using Animusphere.Desktop.Shell.Views;
 using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.LogicalTree;
 using Avalonia.Platform.Storage;
 
 namespace Animusphere.Desktop.Curves.Views;
@@ -10,7 +16,23 @@ public partial class CurvesWorkspaceView : UserControl
     {
         InitializeComponent();
         ResetViewButton.Click += (_, _) => ViewModel?.ResetView();
+        FullSignatureButton.Click += (_, _) => ViewModel?.ResetView();
+        ZoomValleyButton.Click += (_, _) => ViewModel?.ZoomValley();
+        RefineValleyButton.Click += async (_, _) =>
+        {
+            if (ViewModel is { } model)
+                await model.RefineValleyAsync();
+        };
         ClearSelectionButton.Click += (_, _) => ViewModel?.ClearSelection();
+        CancelInternalRunButton.Click += (_, _) => ViewModel?.CancelInternalRun();
+        OpenMode3DButton.Click += async (_, _) => await NavigateToMode3DAsync();
+        SaveCfsmManualAnnotationButton.Click += async (_, _) =>
+        {
+            if (ViewModel is { } model)
+            {
+                await model.CfsmEvidence.SaveManualAnnotationAsync();
+            }
+        };
         ExportCsvButton.Click += async (_, _) => await ExportWithPickerAsync(ExportKind.Csv);
         ExportJsonButton.Click += async (_, _) => await ExportWithPickerAsync(ExportKind.Json);
         ExportPngButton.Click += async (_, _) => await ExportWithPickerAsync(ExportKind.Png);
@@ -42,7 +64,7 @@ public partial class CurvesWorkspaceView : UserControl
 
     public bool ExportPngTo(string path)
     {
-        if (ViewModel is not { CanExport: true } vm)
+        if (ViewModel is not { IsReady: true } vm)
         {
             ViewModel?.ReportExportUnavailable();
             return false;
@@ -94,7 +116,7 @@ public partial class CurvesWorkspaceView : UserControl
             return;
         }
 
-        if (!vm.CanExport)
+        if (kind == ExportKind.Png ? !vm.IsReady : !vm.CanExport)
         {
             vm.ReportExportUnavailable();
             return;
@@ -136,5 +158,46 @@ public partial class CurvesWorkspaceView : UserControl
             ExportKind.Json => ExportJsonTo(path),
             _ => ExportPngTo(path)
         };
+    }
+
+    private void OnEigenpairOptionPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (sender is Control { DataContext: CurveEigenpairOption option })
+        {
+            _ = ViewModel?.TrySelectByOriginalIndices(option.OriginalLengthIndex, option.OriginalModeNumber);
+        }
+    }
+
+    private void OnLongWavelengthMinimumPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (sender is Control { DataContext: CurveLongWavelengthMinimumItem { IsSelectable: true } item })
+        {
+            _ = ViewModel?.TrySelectByOriginalIndices(item.OriginalLengthIndex, item.OriginalModeNumber);
+        }
+    }
+
+    private void OnLongWavelengthModeTargetClicked(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Control { DataContext: CurveLongWavelengthModeTarget { IsSelectable: true } target })
+        {
+            _ = ViewModel?.TrySelectByOriginalIndices(target.OriginalLengthIndex, target.OriginalModeNumber);
+        }
+    }
+
+    private void OnCfsmClusterMemberClicked(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Control { DataContext: CurveCfsmClusterMemberTarget { IsSelectable: true } member })
+        {
+            _ = ViewModel?.CfsmEvidence.TrySelectClusterMember(member.OriginalLengthIndex, member.OriginalModeNumber);
+        }
+    }
+
+    private async Task NavigateToMode3DAsync()
+    {
+        ShellWorkspaceView? shellView = this.FindLogicalAncestorOfType<ShellWorkspaceView>();
+        if (shellView?.DataContext is ShellViewModel shellVm)
+        {
+            await shellVm.ShowMode3DCommand.ExecuteAsync();
+        }
     }
 }

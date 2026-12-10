@@ -2,6 +2,7 @@ using System.Numerics;
 using Animusphere.Cufsm.Contracts;
 using Animusphere.Cufsm.Engineering;
 using Animusphere.Cufsm.Reconstruction;
+using Animusphere.Desktop.Editor;
 using Animusphere.Desktop.Workspace;
 
 namespace Animusphere.Desktop.Modes.Scene;
@@ -92,7 +93,8 @@ public static class ResolvedEigenpairSceneAdapter
                 sampled,
                 effectiveStatus,
                 classificationNotice,
-                applyReverse);
+                applyReverse,
+                displayedComponentGroup: null);
 
             return OperationResult<ModeRenderScene>.Succeeded(scene);
         }
@@ -108,6 +110,223 @@ public static class ResolvedEigenpairSceneAdapter
                     DiagnosticSeverity.Error,
                     AnalysisStage.ModeReconstruction,
                     $"Task F 3D mode reconstruction failed: {ex.Message}")
+            ]);
+        }
+    }
+
+    /// <summary>
+    /// Samples an optional single-root cFSM component vector in raw <see cref="DofMap"/> order,
+    /// preserving its projection scale during Task F reconstruction and applying visual normalization
+    /// only in the 3D display layer. Strictly forbids cluster component display and never mutates
+    /// the original <see cref="BucklingMode.RawEigenvector"/> or ordinary FSM Unclassified status.
+    /// </summary>
+    public static OperationResult<ModeRenderScene> ValidateAndSampleComponent(
+        ResolvedEigenpair resolved,
+        WorkspaceResultDescriptor activeResult,
+        ModeSelectionKey expectedKey,
+        CfsmDecompositionResult decomposition,
+        CfsmModalGroup componentGroup,
+        int longitudinalSegmentsPerHalfWave,
+        int transverseSegmentsPerStrip,
+        bool reverseLongitudinalDisplay,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(resolved);
+        ArgumentNullException.ThrowIfNull(activeResult);
+        ArgumentNullException.ThrowIfNull(expectedKey);
+        ArgumentNullException.ThrowIfNull(decomposition);
+
+        Diagnostic? validationFailure = ValidatePairingInvariants(resolved, activeResult, expectedKey);
+        if (validationFailure is not null)
+        {
+            return OperationResult<ModeRenderScene>.Failed([validationFailure]);
+        }
+
+        if (decomposition.Status != CfsmDecompositionStatus.Available)
+        {
+            return OperationResult<ModeRenderScene>.Failed([
+                Diagnostic.Create(
+                    ModesDiagnosticCodes.SamplingFailed,
+                    DiagnosticSeverity.Error,
+                    AnalysisStage.ModeReconstruction,
+                    $"Component shape display requires Available cFSM decomposition status (actual: {decomposition.Status}).")
+            ]);
+        }
+
+        if (decomposition.OriginalLengthIndex != expectedKey.OriginalLengthIndex)
+        {
+            return OperationResult<ModeRenderScene>.Failed([
+                Diagnostic.Create(
+                    ModesDiagnosticCodes.CrossSourceMismatch,
+                    DiagnosticSeverity.Error,
+                    AnalysisStage.ModeReconstruction,
+                    $"Decomposition length index {decomposition.OriginalLengthIndex} does not match selection key length index {expectedKey.OriginalLengthIndex}.")
+            ]);
+        }
+
+        if (decomposition.OriginalModeNumbers.Count != 1 ||
+            decomposition.OriginalModeNumbers[0] != expectedKey.OriginalModeNumber)
+        {
+            return OperationResult<ModeRenderScene>.Failed([
+                Diagnostic.Create(
+                    ModesDiagnosticCodes.SamplingFailed,
+                    DiagnosticSeverity.Error,
+                    AnalysisStage.ModeReconstruction,
+                    "Cluster cFSM results do not expose arbitrary basis component shapes; inspect the real ordered eigenmode shape instead.")
+            ]);
+        }
+
+        CfsmGroupContribution? contribution = decomposition.Contributions.FirstOrDefault(c => c.Group == componentGroup);
+        if (contribution?.ComponentVector is not { } componentMemory || componentMemory.IsEmpty)
+        {
+            return OperationResult<ModeRenderScene>.Failed([
+                Diagnostic.Create(
+                    ModesDiagnosticCodes.MissingEigenvector,
+                    DiagnosticSeverity.Error,
+                    AnalysisStage.ModeReconstruction,
+                    $"cFSM component vector for group '{componentGroup}' is absent.")
+            ]);
+        }
+
+        ReadOnlySpan<double> compSpan = componentMemory.Span;
+        if (compSpan.Length != resolved.Mode.DofMap.TotalDofCount)
+        {
+            return OperationResult<ModeRenderScene>.Failed([
+                Diagnostic.Create(
+                    ModesDiagnosticCodes.InvalidEigenvector,
+                    DiagnosticSeverity.Error,
+                    AnalysisStage.ModeReconstruction,
+                    $"cFSM component vector length {compSpan.Length} does not match DofMap.TotalDofCount {resolved.Mode.DofMap.TotalDofCount}.")
+            ]);
+        }
+
+        double maxAbs = 0.0;
+        for (int i = 0; i < compSpan.Length; i++)
+        {
+            double v = compSpan[i];
+            if (!double.IsFinite(v))
+            {
+                return OperationResult<ModeRenderScene>.Failed([
+                    Diagnostic.Create(
+                        ModesDiagnosticCodes.InvalidEigenvector,
+                        DiagnosticSeverity.Error,
+                        AnalysisStage.ModeReconstruction,
+                        $"cFSM component vector contains non-finite entry at DOF index {i}.")
+                ]);
+            }
+
+            double a = Math.Abs(v);
+            if (a > maxAbs)
+            {
+                maxAbs = a;
+            }
+        }
+
+        if (maxAbs <= 1e-15)
+        {
+            return OperationResult<ModeRenderScene>.Failed([
+                Diagnostic.Create(
+                    ModesDiagnosticCodes.MissingEigenvector,
+                    DiagnosticSeverity.Error,
+                    AnalysisStage.ModeReconstruction,
+                    $"cFSM component vector for group '{componentGroup}' has zero norm and cannot be displayed.")
+            ]);
+        }
+
+        if (longitudinalSegmentsPerHalfWave < 2 || transverseSegmentsPerStrip < 1)
+        {
+            return OperationResult<ModeRenderScene>.Failed([
+                Diagnostic.Create(
+                    ModesDiagnosticCodes.SamplingFailed,
+                    DiagnosticSeverity.Error,
+                    AnalysisStage.ModeReconstruction,
+                    $"Invalid Task F sampling density (long={longitudinalSegmentsPerHalfWave}, trans={transverseSegmentsPerStrip}).")
+            ]);
+        }
+
+        try
+        {
+            // Keep raw DofMap-ordered component vector at its original projection scale;
+            // visual scaling occurs strictly inside BuildFromSampledMesh / renderer.
+            BucklingMode originalMode = resolved.Mode;
+            var componentMode = new BucklingMode(
+                modeIndex: originalMode.ModeIndex,
+                loadFactorLambda: originalMode.LoadFactorLambda,
+                criticalAxialForceN: originalMode.CriticalAxialForceN,
+                criticalMomentXMxNmm: originalMode.CriticalMomentXMxNmm,
+                criticalMomentZMzNmm: originalMode.CriticalMomentZMzNmm,
+                rawEigenvector: compSpan.ToArray(),
+                dofMap: originalMode.DofMap,
+                normalizationRule: originalMode.NormalizationRule,
+                preNormalizationScale: originalMode.PreNormalizationScale,
+                normalizedResidual: originalMode.NormalizedResidual,
+                clusterId: originalMode.ClusterId,
+                classification: ModeClassificationResult.CreateUnclassified(
+                    originalMode.Classification.UnclassifiedReason ?? activeResult.ClassificationNotice));
+
+            string caseId = $"{resolved.Provenance.DatasetId}/{resolved.Provenance.ModelId}/len_{expectedKey.DisplayLengthOrdinal:D3}/m{expectedKey.OriginalModeNumber}/cfsm_{componentGroup}";
+            var request = new ModeSamplingRequest(
+                caseId: caseId,
+                mesh: resolved.Mesh,
+                mode: componentMode,
+                lengthKind: resolved.LengthKind,
+                lengthMm: resolved.LengthMm,
+                endCondition: resolved.EndCondition,
+                longitudinalSegmentsPerHalfWave: longitudinalSegmentsPerHalfWave,
+                transverseSegmentsPerStrip: transverseSegmentsPerStrip,
+                crossSectionSlicePositionsXi: [0.5]);
+
+            SampledModeMesh sampled = ModeShapeSampler.SampleMode(request, cancellationToken);
+            if (!sampled.IsValid || sampled.Vertices.Count == 0 || sampled.Triangles.Count == 0)
+            {
+                return OperationResult<ModeRenderScene>.Failed([
+                    Diagnostic.Create(
+                        ModesDiagnosticCodes.SamplingFailed,
+                        DiagnosticSeverity.Error,
+                        AnalysisStage.ModeReconstruction,
+                        "Task F ModeShapeSampler returned an invalid or empty sampled mesh for cFSM component.")
+                ]);
+            }
+
+            bool applyReverse = reverseLongitudinalDisplay
+                && resolved.EndCondition == EndConditionKind.SimplySupportedClamped
+                && resolved.LengthKind == LengthParameterKind.PhysicalMemberLength;
+
+            if (applyReverse)
+            {
+                sampled = ModeShapeSampler.ReverseLongitudinalDisplay(sampled);
+            }
+
+            ModeClassificationStatus effectiveStatus = originalMode.Classification.Status == ModeClassificationStatus.Unclassified
+                ? ModeClassificationStatus.Unclassified
+                : activeResult.SummaryClassificationStatus;
+
+            string classificationNotice = !string.IsNullOrWhiteSpace(originalMode.Classification.UnclassifiedReason)
+                ? originalMode.Classification.UnclassifiedReason
+                : activeResult.ClassificationNotice;
+
+            ModeRenderScene scene = BuildFromSampledMesh(
+                resolved,
+                sampled,
+                effectiveStatus,
+                classificationNotice,
+                applyReverse,
+                displayedComponentGroup: componentGroup);
+
+            return OperationResult<ModeRenderScene>.Succeeded(scene);
+        }
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            return OperationResult<ModeRenderScene>.Failed([
+                Diagnostic.Create(
+                    ModesDiagnosticCodes.SamplingFailed,
+                    DiagnosticSeverity.Error,
+                    AnalysisStage.ModeReconstruction,
+                    $"Task F 3D cFSM component reconstruction failed: {ex.Message}")
             ]);
         }
     }
@@ -160,6 +379,63 @@ public static class ResolvedEigenpairSceneAdapter
                 DiagnosticSeverity.Error,
                 AnalysisStage.ModeReconstruction,
                 $"Resolved mode number #{resolved.Mode.ModeIndex} does not match requested original mode #{expectedKey.OriginalModeNumber}.");
+        }
+
+        if (!string.IsNullOrWhiteSpace(activeResult.BoundMeshHash) &&
+            !string.Equals(resolved.Mesh.ContentHash, activeResult.BoundMeshHash, StringComparison.Ordinal))
+        {
+            return Diagnostic.Create(
+                ModesDiagnosticCodes.CrossSourceMismatch,
+                DiagnosticSeverity.Error,
+                AnalysisStage.ModeReconstruction,
+                "Resolved SectionMesh content hash does not match the active result's bound mesh hash.");
+        }
+
+        if (activeResult.AnalysisResult is { } activeAnalysis)
+        {
+            if (expectedKey.OriginalLengthIndex < 0 || expectedKey.OriginalLengthIndex >= activeAnalysis.Points.Count)
+            {
+                return Diagnostic.Create(
+                    ModesDiagnosticCodes.SelectionIndexOutOfRange,
+                    DiagnosticSeverity.Error,
+                    AnalysisStage.ModeReconstruction,
+                    $"Original length index {expectedKey.OriginalLengthIndex} is out of range for active run ({activeAnalysis.Points.Count} points).");
+            }
+
+            LengthAnalysisPointResult runPoint = activeAnalysis.Points[expectedKey.OriginalLengthIndex];
+            if (!K2StressSummaryHelper.IsPointCertified(runPoint))
+            {
+                return Diagnostic.Create(
+                    ModesDiagnosticCodes.MissingEigenvector,
+                    DiagnosticSeverity.Error,
+                    AnalysisStage.ModeReconstruction,
+                    $"Length point #{expectedKey.DisplayLengthOrdinal} has non-certified status '{runPoint.BucklingStatus}'; only certified positive modes may bind to 3D.");
+            }
+
+            if (runPoint.LengthKind != resolved.LengthKind ||
+                Math.Abs(runPoint.LengthMm - resolved.LengthMm) > 1e-9 * Math.Max(1.0, Math.Abs(runPoint.LengthMm)) ||
+                runPoint.EndCondition != resolved.EndCondition ||
+                !runPoint.LongitudinalTerms.SequenceEqual(resolved.LongitudinalTerms))
+            {
+                return Diagnostic.Create(
+                    ModesDiagnosticCodes.CrossSourceMismatch,
+                    DiagnosticSeverity.Error,
+                    AnalysisStage.ModeReconstruction,
+                    "Resolved half-wavelength or boundary metadata does not match the exact point of the active run.");
+            }
+
+            BucklingMode? runMode = runPoint.Modes.FirstOrDefault(m => m.ModeIndex == expectedKey.OriginalModeNumber);
+            if (runMode is null ||
+                runMode.ClusterId != resolved.Mode.ClusterId ||
+                BitConverter.DoubleToInt64Bits(runMode.LoadFactorLambda) != BitConverter.DoubleToInt64Bits(resolved.Mode.LoadFactorLambda) ||
+                !runMode.RawEigenvector.Span.SequenceEqual(resolved.Mode.RawEigenvector.Span))
+            {
+                return Diagnostic.Create(
+                    ModesDiagnosticCodes.CrossSourceMismatch,
+                    DiagnosticSeverity.Error,
+                    AnalysisStage.ModeReconstruction,
+                    "Resolved eigenpair does not match the exact mode stored at this length index in the active run.");
+            }
         }
 
         ReadOnlySpan<double> raw = resolved.Mode.RawEigenvector.Span;
@@ -254,7 +530,8 @@ public static class ResolvedEigenpairSceneAdapter
         SampledModeMesh sampledMesh,
         ModeClassificationStatus classificationStatus,
         string classificationNotice,
-        bool isReversed)
+        bool isReversed,
+        CfsmModalGroup? displayedComponentGroup)
     {
         SectionMesh sectionMesh = eigenpair.Mesh;
         int stripCount = sectionMesh.Strips.Count;
@@ -545,6 +822,7 @@ public static class ResolvedEigenpairSceneAdapter
             ClassificationStatus = classificationStatus,
             ClassificationNotice = classificationNotice,
             IsLongitudinalDisplayReversed = isReversed,
+            DisplayedComponentGroup = displayedComponentGroup,
             SectionMesh = sectionMesh,
             SampledMesh = sampledMesh,
             ReferencePositions = refPositions,

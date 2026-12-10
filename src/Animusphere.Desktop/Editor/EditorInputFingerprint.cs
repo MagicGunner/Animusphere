@@ -23,7 +23,8 @@ public static class EditorInputFingerprint
         SignatureSweepSpecification? signatureSweep,
         MemberAnalysisSpecification? memberAnalysis,
         SolverPrecisionOptions precision,
-        string source)
+        string source,
+        double? fixedAxialForceN = null)
     {
         ArgumentNullException.ThrowIfNull(material);
         ArgumentNullException.ThrowIfNull(mesh);
@@ -72,6 +73,11 @@ public static class EditorInputFingerprint
                 sb.Append(';').Append(entry.NodeId.ToString(CultureInfo.InvariantCulture))
                   .Append('=').Append(DoubleBitsHex(entry.LongitudinalStressMpa));
             }
+        }
+
+        if (fixedAxialForceN is double preload)
+        {
+            sb.Append("|FIXED-N:").Append(DoubleBitsHex(preload));
         }
 
         sb.Append('\n');

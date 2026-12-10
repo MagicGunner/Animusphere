@@ -148,7 +148,7 @@ public interface IActiveProjectWorkspace : IWorkspaceResultAccessor, IDisposable
 /// read-only reference isolation, copy-to-editable result clearing, selection key integrity,
 /// async cancellation, and stale async result rejection.
 /// </summary>
-public sealed class ActiveProjectWorkspace : IActiveProjectWorkspace
+public sealed partial class ActiveProjectWorkspace : IActiveProjectWorkspace
 {
     public const string DefaultUntitledProjectName = "Untitled";
 
@@ -315,6 +315,7 @@ public sealed class ActiveProjectWorkspace : IActiveProjectWorkspace
         _activeSelection = key;
         if (!Equals(previous, key))
         {
+            _cfsmSelectionRevision++;
             SelectionChanged?.Invoke(this, new ModeSelectionChangedEventArgs(previous, key, "Mode selection updated."));
             NotifyWorkspaceChanged($"Selected length #{key.DisplayLengthOrdinal}, mode #{key.OriginalModeNumber}.");
         }
@@ -401,6 +402,11 @@ public sealed class ActiveProjectWorkspace : IActiveProjectWorkspace
                     WorkspaceDiagnosticCodes.SelectionMissingEigenvector,
                     $"Original mode #{key.OriginalModeNumber} has no eigenvector at length index {key.OriginalLengthIndex}; interpolation or synthetic substitution is forbidden.");
             }
+
+            if (result.Provenance.SourceKind == ResultSourceKind.Autonomous &&
+                key.ClusterOrBasisId != exactMode.ClusterId.ToString(System.Globalization.CultureInfo.InvariantCulture))
+                return RejectResolution(WorkspaceDiagnosticCodes.SelectionCrossSourceMismatch,
+                    "Selection cluster does not match the certified eigenpair.");
 
             string? clusterNote = key.ClusterOrBasisId is null
                 ? "Cluster/basis identity not declared for this mode; adjacent indices do not imply the same physical branch."
@@ -539,13 +545,15 @@ public sealed class ActiveProjectWorkspace : IActiveProjectWorkspace
         }
 
         LoadedProjectPackage loaded = openResult.Value;
-        string? restoredDirectory = null;
-        if (RestoreReference is { } restore && loaded.LoadedResult is { } stored)
+        if (loaded.EditorDraft?.CustomPlates is { } plates && !CustomSectionEditorViewModel.CanRestoreDraft(plates))
         {
-            if (!stored.IsReadOnlyReference)
-                return new ProjectTransitionResult(ExecutionStatus.Failed, false, BuildSnapshot(),
-                    [Diagnostic.Create(WorkspaceDiagnosticCodes.TransitionFailedPreserved, DiagnosticSeverity.Error,
-                        AnalysisStage.Storage, "Stored result source is outside the supported reference scope.")]);
+            return new ProjectTransitionResult(ExecutionStatus.Failed, false, BuildSnapshot(),
+                [Diagnostic.Create(WorkspaceDiagnosticCodes.TransitionFailedPreserved, DiagnosticSeverity.Error,
+                    AnalysisStage.Storage, "The saved custom section draft is invalid or uses an unsupported editor format.")]);
+        }
+        string? restoredDirectory = null;
+        if (RestoreReference is { } restore && loaded.LoadedResult is { IsReadOnlyReference: true } stored)
+        {
             var fresh = await restore(stored.Provenance, cancellationToken);
             if (!CanApplyAsyncResult(asyncToken) || !fresh.IsSuccess || fresh.Value is null)
                 return new ProjectTransitionResult(ExecutionStatus.Failed, false, BuildSnapshot(), fresh.Diagnostics);
@@ -579,6 +587,12 @@ public sealed class ActiveProjectWorkspace : IActiveProjectWorkspace
             if (loaded.EditorDraft is not null)
             {
                 loaded.EditorDraft.ApplyTo(_editor);
+                if (loaded.EditorDraft.CustomPlates is null &&
+                    loaded.AnalysisInput?.Mesh is { SourceKind: SectionGeometrySourceKind.CustomManualMesh } legacyMesh)
+                {
+                    _editor.CustomSection.LoadFromMesh(legacyMesh);
+                    _editor.SetSectionMode(SectionEditorMode.CustomSection);
+                }
             }
             else
             {
@@ -599,10 +613,27 @@ public sealed class ActiveProjectWorkspace : IActiveProjectWorkspace
             : ProjectAccessMode.Editable;
         _invalidationReasons.Clear();
 
-        if (loaded.LoadedResult is not null)
+        bool savedResultNeedsRecompute = false;
+        if (loaded.LoadedResult is { } restoredResult)
         {
-            _activeResult = RebindDescriptorToCurrentVersion(loaded.LoadedResult, loaded.Manifest.StalenessState);
-            _resultStaleness = loaded.Manifest.StalenessState;
+            bool savedAutonomous = restoredResult.Provenance.SourceKind == ResultSourceKind.Autonomous;
+            ResultStalenessState freshness = loaded.Manifest.StalenessState;
+            if (savedAutonomous && (freshness != ResultStalenessState.Current ||
+                !InternalFsmPublication.MatchesSavedIdentity(restoredResult,
+                    _editor.ValidationSummary.FrozenSnapshot?.CanonicalInputHash, _editor.ActiveBuiltMesh?.ContentHash)))
+            {
+                savedResultNeedsRecompute = true;
+                freshness = ResultStalenessState.StaleRequiresRecompute;
+                diagnostics.Add(Diagnostic.Create(WorkspaceDiagnosticCodes.StoredAutonomousResultRequiresRecompute,
+                    DiagnosticSeverity.Warning, AnalysisStage.Storage,
+                    "The saved calculation no longer matches the restored input or result digest. Recalculate to display a current result."));
+            }
+
+            _activeResult = RebindDescriptorToCurrentVersion(restoredResult, freshness) with
+            {
+                IsRestoredFromProject = savedAutonomous
+            };
+            _resultStaleness = freshness;
             if (_activeResult.AnalysisResult is not null && !string.IsNullOrWhiteSpace(_activeResult.BoundInputHash))
             {
                 _editor.AttachResult(_activeResult.AnalysisResult, _activeResult.BoundInputHash);
@@ -612,10 +643,17 @@ public sealed class ActiveProjectWorkspace : IActiveProjectWorkspace
         {
             _activeResult = null;
             _resultStaleness = ResultStalenessState.Current;
+            _editor.ClearAttachedResult();
         }
 
         _savedBaselineInputHash = _editor.ValidationSummary.FrozenSnapshot?.CanonicalInputHash;
         _isDirty = false;
+
+        foreach (var item in loaded.CfsmManualAnnotations)
+        {
+            if (item.Validate(_activeResult, _resultStaleness) is null)
+                _cfsmAnnotations.TryAdd(item.Selection, item);
+        }
 
         if (loaded.RestoredSelection is not null && _activeResult is not null && _resultStaleness == ResultStalenessState.Current)
         {
@@ -633,7 +671,9 @@ public sealed class ActiveProjectWorkspace : IActiveProjectWorkspace
             _ = TrySelectMode(reboundKey);
         }
 
-        NotifyWorkspaceChanged($"Opened project '{_projectName}'.");
+        NotifyWorkspaceChanged(savedResultNeedsRecompute
+            ? $"Opened project '{_projectName}'. The saved result requires recalculation."
+            : $"Opened project '{_projectName}'.");
         return new ProjectTransitionResult(ExecutionStatus.Completed, false, BuildSnapshot(), Array.AsReadOnly(diagnostics.ToArray()));
     }
 
@@ -664,6 +704,7 @@ public sealed class ActiveProjectWorkspace : IActiveProjectWorkspace
             return new ProjectTransitionResult(ExecutionStatus.Failed, false, BuildSnapshot(), [err]);
         }
 
+        long annotationRevision = _cfsmAnnotationRevision;
         var request = new SaveProjectRequest(
             ProjectId: _projectId,
             ProjectName: _projectName,
@@ -673,7 +714,10 @@ public sealed class ActiveProjectWorkspace : IActiveProjectWorkspace
             CanonicalInputHash: IsReadOnlyReference ? null : _editor.ValidationSummary.FrozenSnapshot?.CanonicalInputHash,
             AttachedResult: _activeResult,
             ActiveSelection: _activeSelection,
-            OverwriteExisting: overwriteExisting);
+            OverwriteExisting: overwriteExisting)
+        {
+            CfsmManualAnnotations = _cfsmAnnotations.Values.ToArray()
+        };
 
         OperationResult<SavedProjectReceipt> saveResult;
         try
@@ -708,7 +752,7 @@ public sealed class ActiveProjectWorkspace : IActiveProjectWorkspace
 
         _projectFilePath = saveResult.Value.FilePath;
         _savedBaselineInputHash = _editor.ValidationSummary.FrozenSnapshot?.CanonicalInputHash;
-        _isDirty = false;
+        _isDirty = _cfsmAnnotationRevision != annotationRevision;
         NotifyWorkspaceChanged($"Saved project '{_projectName}' to '{_projectFilePath}'.");
         return new ProjectTransitionResult(ExecutionStatus.Completed, false, BuildSnapshot(), saveResult.Diagnostics);
     }
@@ -1145,6 +1189,8 @@ public sealed class ActiveProjectWorkspace : IActiveProjectWorkspace
             if (bumpEditVersion)
             {
                 _editVersion++;
+                _cfsmAnnotations.Clear();
+                _cfsmAnnotationRevision++;
             }
         }
 
@@ -1160,6 +1206,7 @@ public sealed class ActiveProjectWorkspace : IActiveProjectWorkspace
 
         ModeSelectionKey previous = _activeSelection;
         _activeSelection = null;
+        _cfsmSelectionRevision++;
         SelectionChanged?.Invoke(this, new ModeSelectionChangedEventArgs(previous, null, reason));
         return true;
     }
@@ -1303,7 +1350,10 @@ public sealed class ActiveProjectWorkspace : IActiveProjectWorkspace
             resultSectionMesh: descriptor.ResultSectionMesh,
             analysisResult: descriptor.AnalysisResult,
             lengthCount: descriptor.LengthCount,
-            modeCountPerLength: descriptor.ModeCountPerLength);
+            modeCountPerLength: descriptor.ModeCountPerLength)
+        {
+            IsRestoredFromProject = descriptor.IsRestoredFromProject
+        };
     }
 
     private WorkspaceSnapshot BuildSnapshot()
@@ -1318,7 +1368,7 @@ public sealed class ActiveProjectWorkspace : IActiveProjectWorkspace
             EditVersion: _editVersion,
             OperationGeneration: _operationGeneration,
             CurrentInputHash: _editor.ValidationSummary.FrozenSnapshot?.CanonicalInputHash,
-            CurrentMeshHash: _editor.Section.BuiltMesh?.ContentHash,
+            CurrentMeshHash: _editor.ActiveBuiltMesh?.ContentHash,
             IsInputValid: _editor.IsInputValid,
             ActiveResult: _activeResult,
             ActiveSelection: _activeSelection,

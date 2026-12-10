@@ -1,0 +1,12 @@
+{"command":"git","arguments":["rev-parse","HEAD"],"exitCode":0}
+{"command":"dotnet","arguments":["--version"],"exitCode":0}
+{"command":"dotnet","arguments":["restore","Animusphere.slnx","--locked-mode"],"exitCode":0}
+{"command":"dotnet","arguments":["build","Animusphere.slnx","-c","Release","--no-restore"],"exitCode":0}
+{"command":"dotnet","arguments":["test","Animusphere.slnx","-c","Release","--no-build","--logger","trx;LogFileName=R2.trx","--results-directory","C:\\Users\\MissBlue\\AppData\\Local\\Temp\\Animusphere-K2R2-4c4b9af-final"],"exitCode":0}
+{"command":"Animusphere.Desktop.exe","arguments":["--verify-b-production","C:\\Users\\MissBlue\\AppData\\Local\\Temp\\Animusphere-K2R2-4c4b9af-final\\verify-b-production"],"exitCode":0}
+{"command":"Animusphere.Desktop.exe","arguments":["--verify-k2-core","C:\\Users\\MissBlue\\AppData\\Local\\Temp\\Animusphere-K2R2-4c4b9af-final\\verify-k2-core"],"exitCode":0}
+{"command":"Animusphere.Desktop.exe","arguments":["--verify-k2-r2-core","C:\\Users\\MissBlue\\AppData\\Local\\Temp\\Animusphere-K2R2-4c4b9af-final\\verify-k2-r2-core"],"exitCode":0}
+{"command":"git","arguments":["-C","D:/00-Code/cufsm-git","archive","--format=zip","--output=C:\\Users\\MissBlue\\AppData\\Local\\Temp\\Animusphere-K2R2-4c4b9af-final\\upstream.zip","ab449cef8d05bb489df591d2e5b4e74571a793f5"],"exitCode":0}
+{"command":"matlab","arguments":["-batch","addpath('D:/00-Code/Animusphere-Worktrees/Animusphere-k2-r2-core/docs/tasks/K/K2Core/R2/..'); compare_reference('C:/Users/MissBlue/AppData/Local/Temp/Animusphere-K2R2-4c4b9af-final/verify-k2-core','C:/Users/MissBlue/AppData/Local/Temp/Animusphere-K2R2-4c4b9af-final/R1')"],"exitCode":0}
+{"command":"matlab","arguments":["-batch","addpath('D:/00-Code/Animusphere-Worktrees/Animusphere-k2-r2-core/docs/tasks/K/K2Core/R2'); export_r2('C:/Users/MissBlue/AppData/Local/Temp/Animusphere-K2R2-4c4b9af-final/upstream','C:/Users/MissBlue/AppData/Local/Temp/Animusphere-K2R2-4c4b9af-final/reference')"],"exitCode":0}
+{"command":"matlab","arguments":["-batch","addpath('D:/00-Code/Animusphere-Worktrees/Animusphere-k2-r2-core/docs/tasks/K/K2Core/R2'); compare_r2('C:/Users/MissBlue/AppData/Local/Temp/Animusphere-K2R2-4c4b9af-final/reference','C:/Users/MissBlue/AppData/Local/Temp/Animusphere-K2R2-4c4b9af-final/verify-k2-r2-core','C:/Users/MissBlue/AppData/Local/Temp/Animusphere-K2R2-4c4b9af-final/R2'); refinement_r2('C:/Users/MissBlue/AppData/Local/Temp/Animusphere-K2R2-4c4b9af-final/reference','C:/Users/MissBlue/AppData/Local/Temp/Animusphere-K2R2-4c4b9af-final/R2')"],"exitCode":0}

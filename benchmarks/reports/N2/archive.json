@@ -1,0 +1,120 @@
+{
+  "archive": "D:/00-Code/Animusphere-Evidence/N2/c615d53-win-x64-c13f5c76",
+  "temporary": "C:/Users/MissBlue/AppData/Local/Temp/Animusphere-N2-c13f5c76e8ac467c84c58fa367f42c88",
+  "files": 1104,
+  "bytes": 130854136,
+  "manifest": "all-files.csv",
+  "manifestSHA256": "b8bcbb1fa7ff2ba48fd26e3227a9fcaf4ea0b49c1dcbe65411489274297084d7",
+  "keyFiles": [
+    {
+      "path": "cli-commands.json",
+      "bytes": "6519",
+      "sha256": "a255d2ea4a54180f671bfd170c803a63cccef827bf7aa75873c00531c70f2d29"
+    },
+    {
+      "path": "compare-final.log",
+      "bytes": "26",
+      "sha256": "1824c7db277cabe9586d45109caeaf3d127731eb6e02096eed55acb995286cab"
+    },
+    {
+      "path": "g2-roots.log",
+      "bytes": "3316",
+      "sha256": "769ba7dca0b741b857e5907bd9d3b5615e15ec5a3341ad0de5a82f116d344dd6"
+    },
+    {
+      "path": "layers.log",
+      "bytes": "19837",
+      "sha256": "7eeeee16da2556be9ab0cc44df350e33613cdc9a06007fd2abf05de73434b532"
+    },
+    {
+      "path": "pairs.json",
+      "bytes": "232462",
+      "sha256": "950ade7fd356d9a23317636e56c35e9be52571cf6ff480e4e17c30e6de767bdc"
+    },
+    {
+      "path": "preflight.json",
+      "bytes": "6660",
+      "sha256": "1328079a08c3063e76b7766a3d09670e177b8012fb8edf83acdd6cae8a0302fb"
+    },
+    {
+      "path": "reproduce.log",
+      "bytes": "29537",
+      "sha256": "54b4a0d8f88aa87ec374a0d00bd4fe0c4833d72535f7a8f9b0d1937b9cd195a8"
+    },
+    {
+      "path": "resources.json",
+      "bytes": "284",
+      "sha256": "e6ffb38f2905f85e3fe1d7ac6954c2e5c0ac0b3f13ce434f1f868a1d4972eb95"
+    },
+    {
+      "path": "run/developer/g3r_independent_audit.json",
+      "bytes": "2226",
+      "sha256": "81b305dcfe538d2a9dc792390390d8ce2b1513a91ac185a292dfa184f47b141f"
+    },
+    {
+      "path": "separate/abi/abi_and_counterexamples.json",
+      "bytes": "9583",
+      "sha256": "040a2b1727acbdc62b6d12af6e160d25fd200c86e038ec0845d25da227152dce"
+    },
+    {
+      "path": "separate/gaps/g3r_boundary_suite.json",
+      "bytes": "2751",
+      "sha256": "74302a607dca3c086e109233aa734f7c98f6425f6543e644a076f6b444644993"
+    },
+    {
+      "path": "separate/trx/n2.trx",
+      "bytes": "478925",
+      "sha256": "7ee78d80097884f23dabdcbfac9fb0e81802e5b104d2d77ae5197419ed9fe9a8"
+    },
+    {
+      "path": "tool-files.json",
+      "bytes": "1307",
+      "sha256": "9085a8d8009ea4c8e51cd21b3eab9e104615a9190970f35b61ab03e8ca8214e6"
+    },
+    {
+      "path": "witness.json",
+      "bytes": "7466",
+      "sha256": "128c4b1e975b56738af9c38bf85c62eea015c5a45b473c814946c937b0a3e006"
+    },
+    {
+      "path": "payload.csv",
+      "bytes": 107092,
+      "sha256": "caa19a9c61dea4de938be18d334964e330fefecd64743a27b04259bdf895f8d7"
+    },
+    {
+      "path": "qz.log",
+      "bytes": 35,
+      "sha256": "8c0c4d4127cf8b088640374de2f977de07f9665447171ea9b983fca7a0a888f4"
+    },
+    {
+      "path": "qz/summary.json",
+      "bytes": 28179,
+      "sha256": "34663699a8e02f46c39a680f3d0298a9b9c149237626327f318c71bda4358e4b"
+    },
+    {
+      "path": "final/accepted-compare.log",
+      "bytes": 26,
+      "sha256": "1824c7db277cabe9586d45109caeaf3d127731eb6e02096eed55acb995286cab"
+    },
+    {
+      "path": "final/accepted-replay.log",
+      "bytes": 26,
+      "sha256": "1824c7db277cabe9586d45109caeaf3d127731eb6e02096eed55acb995286cab"
+    },
+    {
+      "path": "final/archive-witness.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "final/checks.json",
+      "bytes": 118,
+      "sha256": "1a60f7df6ca87d78ba47cd9243cdc12e2d5f7d37f0fac114dc0fdcd20ad2b9f7"
+    },
+    {
+      "path": "final/pairs.json",
+      "bytes": 232466,
+      "sha256": "126a47df89b9870b10402efdd2bebc68f618e46355f0a928a9877e3b68baeea6"
+    }
+  ]
+}

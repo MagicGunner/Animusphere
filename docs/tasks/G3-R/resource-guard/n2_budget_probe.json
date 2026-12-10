@@ -1,0 +1,680 @@
+{
+  "roundTripped": 44164,
+  "slowStage": {
+    "fixtureMode": 31,
+    "SingleFp64TimeoutMs": 100,
+    "FullPairTimeoutMs": 18000,
+    "wallMs": 220.9473,
+    "status": "RefusedTimeout",
+    "PublishedCount": 0,
+    "ReasonCode": "SingleNativeStageTimeout(op=Dsygvd,n=8,timeoutMs=100,calls=1)",
+    "Attempts": [
+      {
+        "SequenceIndex": 1,
+        "BlockId": 0,
+        "BlockOrder": 8,
+        "Tier": 1,
+        "MethodId": "DSYGVD",
+        "OptionsDescription": "timeoutMs=100",
+        "SelectionRuleVersion": "ADR0007-CERTR-Tiered-v2",
+        "Outcome": "Timeout",
+        "ReasonCode": "SingleNativeStageTimeout(op=Dsygvd,n=8,timeoutMs=100,calls=1)",
+        "ElapsedMilliseconds": 110.67329999999998,
+        "WorkspaceBytes": 0,
+        "WorkerPeakBytes": 0,
+        "AbiReturnCode": null,
+        "LapackInfo": null,
+        "NextStepBasis": "AbortedOnSingleNativeTimeout"
+      }
+    ]
+  },
+  "query": {
+    "ReturnCode": 0,
+    "LapackInfo": 0,
+    "WorkBytes": 1664,
+    "ElapsedMilliseconds": 10.562,
+    "WorkerPeakWorkingSetBytes": 43094016,
+    "WorkerPeakJobCommitBytes": 150069248
+  },
+  "nativeBase": 3536,
+  "nativeTemporaryOutputBytes": 1488,
+  "cases": [
+    {
+      "label": "warm scalar",
+      "order": 1,
+      "request": 1,
+      "status": "CertifiedFullSpectrum",
+      "ReasonCode": "Certified(ExactScalar1x1)",
+      "PublishedCount": 1,
+      "dimensions": [
+        1
+      ],
+      "WorkerPeakJobCommitBytes": 0,
+      "WorkerPeakWorkingSetBytes": 0,
+      "parentPeakWS": 39206912,
+      "mainThreadAllocated": 35864,
+      "elapsedMs": 67.5578,
+      "MaxExplicitFp64StageBytes": 33554432,
+      "MaxWorkerTreePeakBytes": 536870912,
+      "SingleFp64TimeoutMs": 10000,
+      "job": {
+        "flags": 8704,
+        "jobBytes": 536870912,
+        "peakCommit": 9474048
+      },
+      "attempts": [
+        {
+          "MethodId": "ExactScalar1x1",
+          "Outcome": "Certified",
+          "WorkspaceBytes": 0,
+          "ElapsedMilliseconds": 2.8068,
+          "AbiReturnCode": null,
+          "LapackInfo": null
+        }
+      ]
+    },
+    {
+      "label": "scalar stage 119",
+      "order": 1,
+      "request": 1,
+      "status": "RefusedResourceBudget",
+      "ReasonCode": "BudgetExceeded(StageBytes:120\u003E119;fixed=120,minWork=0)",
+      "PublishedCount": 0,
+      "dimensions": [],
+      "WorkerPeakJobCommitBytes": 0,
+      "WorkerPeakWorkingSetBytes": 0,
+      "parentPeakWS": 39276544,
+      "mainThreadAllocated": 1280,
+      "elapsedMs": 0.3111,
+      "MaxExplicitFp64StageBytes": 119,
+      "MaxWorkerTreePeakBytes": 536870912,
+      "SingleFp64TimeoutMs": 10000,
+      "job": {
+        "flags": 8704,
+        "jobBytes": 536870912,
+        "peakCommit": 9474048
+      },
+      "attempts": []
+    },
+    {
+      "label": "scalar stage 120 tree 120",
+      "order": 1,
+      "request": 1,
+      "status": "RefusedResourceBudget",
+      "ReasonCode": "BudgetExceeded(ProcessMemory:observed=39292928B,planned=120B,ws=39292928B,priv=12099584B,peakWs=39292928B,managed=463000B,cap=120B)",
+      "PublishedCount": 0,
+      "dimensions": [],
+      "WorkerPeakJobCommitBytes": 0,
+      "WorkerPeakWorkingSetBytes": 0,
+      "parentPeakWS": 39297024,
+      "mainThreadAllocated": 4752,
+      "elapsedMs": 6.3068,
+      "MaxExplicitFp64StageBytes": 120,
+      "MaxWorkerTreePeakBytes": 120,
+      "SingleFp64TimeoutMs": 10000,
+      "job": {
+        "flags": 8704,
+        "jobBytes": 536870912,
+        "peakCommit": 9474048
+      },
+      "attempts": []
+    },
+    {
+      "label": "128 order stage 64",
+      "order": 128,
+      "request": 1,
+      "status": "RefusedResourceBudget",
+      "ReasonCode": "BudgetExceeded(StageBytes:2120928\u003E64;fixed=1849376,minWork=271552)",
+      "PublishedCount": 0,
+      "dimensions": [],
+      "WorkerPeakJobCommitBytes": 0,
+      "WorkerPeakWorkingSetBytes": 0,
+      "parentPeakWS": 39346176,
+      "mainThreadAllocated": 1904,
+      "elapsedMs": 1.0932,
+      "MaxExplicitFp64StageBytes": 64,
+      "MaxWorkerTreePeakBytes": 536870912,
+      "SingleFp64TimeoutMs": 10000,
+      "job": {
+        "flags": 8704,
+        "jobBytes": 536870912,
+        "peakCommit": 9474048
+      },
+      "attempts": []
+    },
+    {
+      "label": "invalid shape",
+      "order": 2,
+      "request": 1,
+      "status": "RefusedGuard",
+      "ReasonCode": "InvalidInput",
+      "PublishedCount": 0,
+      "dimensions": [],
+      "WorkerPeakJobCommitBytes": 0,
+      "WorkerPeakWorkingSetBytes": 0,
+      "parentPeakWS": 39354368,
+      "mainThreadAllocated": 872,
+      "elapsedMs": 0.0124,
+      "MaxExplicitFp64StageBytes": 33554432,
+      "MaxWorkerTreePeakBytes": 536870912,
+      "SingleFp64TimeoutMs": 10000,
+      "job": {
+        "flags": 8704,
+        "jobBytes": 536870912,
+        "peakCommit": 9474048
+      },
+      "attempts": []
+    },
+    {
+      "label": "gap d=999999999999 k=1",
+      "order": 2,
+      "request": 1,
+      "status": "CertifiedFullSpectrum",
+      "ReasonCode": "Certified(ExactInvolution\u002BBall288)",
+      "PublishedCount": 1,
+      "dimensions": [
+        1
+      ],
+      "WorkerPeakJobCommitBytes": 148545536,
+      "WorkerPeakWorkingSetBytes": 41443328,
+      "parentPeakWS": 42168320,
+      "mainThreadAllocated": 1278168,
+      "elapsedMs": 222.6074,
+      "MaxExplicitFp64StageBytes": 33554432,
+      "MaxWorkerTreePeakBytes": 536870912,
+      "SingleFp64TimeoutMs": 10000,
+      "job": {
+        "flags": 8704,
+        "jobBytes": 536870912,
+        "peakCommit": 148545536
+      },
+      "attempts": [
+        {
+          "MethodId": "DSYGVD\u002BGershgorin\u002BVerifiedLDL",
+          "Outcome": "Certified",
+          "WorkspaceBytes": 256,
+          "ElapsedMilliseconds": 29.4452,
+          "AbiReturnCode": 0,
+          "LapackInfo": 0
+        },
+        {
+          "MethodId": "ExactInvolution\u002BBall288",
+          "Outcome": "Certified",
+          "WorkspaceBytes": 0,
+          "ElapsedMilliseconds": 29.6811,
+          "AbiReturnCode": null,
+          "LapackInfo": null
+        }
+      ]
+    },
+    {
+      "label": "gap d=999999999999 k=2",
+      "order": 2,
+      "request": 2,
+      "status": "CertifiedFullSpectrum",
+      "ReasonCode": "Certified(ExactInvolution\u002BBall288)",
+      "PublishedCount": 2,
+      "dimensions": [
+        1,
+        1
+      ],
+      "WorkerPeakJobCommitBytes": 149622784,
+      "WorkerPeakWorkingSetBytes": 42614784,
+      "parentPeakWS": 42209280,
+      "mainThreadAllocated": 40992,
+      "elapsedMs": 42.3781,
+      "MaxExplicitFp64StageBytes": 33554432,
+      "MaxWorkerTreePeakBytes": 536870912,
+      "SingleFp64TimeoutMs": 10000,
+      "job": {
+        "flags": 8704,
+        "jobBytes": 536870912,
+        "peakCommit": 149622784
+      },
+      "attempts": [
+        {
+          "MethodId": "DSYGVD\u002BGershgorin\u002BVerifiedLDL",
+          "Outcome": "Certified",
+          "WorkspaceBytes": 256,
+          "ElapsedMilliseconds": 5.1739,
+          "AbiReturnCode": 0,
+          "LapackInfo": 0
+        },
+        {
+          "MethodId": "ExactInvolution\u002BBall288",
+          "Outcome": "Certified",
+          "WorkspaceBytes": 0,
+          "ElapsedMilliseconds": 10.186,
+          "AbiReturnCode": null,
+          "LapackInfo": null
+        }
+      ]
+    },
+    {
+      "label": "gap d=1000000000000 k=1",
+      "order": 2,
+      "request": 1,
+      "status": "CertifiedFullSpectrum",
+      "ReasonCode": "Certified(ExactInvolution\u002BBall288)",
+      "PublishedCount": 2,
+      "dimensions": [
+        2
+      ],
+      "WorkerPeakJobCommitBytes": 149725184,
+      "WorkerPeakWorkingSetBytes": 42758144,
+      "parentPeakWS": 42258432,
+      "mainThreadAllocated": 39352,
+      "elapsedMs": 41.6768,
+      "MaxExplicitFp64StageBytes": 33554432,
+      "MaxWorkerTreePeakBytes": 536870912,
+      "SingleFp64TimeoutMs": 10000,
+      "job": {
+        "flags": 8704,
+        "jobBytes": 536870912,
+        "peakCommit": 149725184
+      },
+      "attempts": [
+        {
+          "MethodId": "DSYGVD\u002BGershgorin\u002BVerifiedLDL",
+          "Outcome": "Certified",
+          "WorkspaceBytes": 256,
+          "ElapsedMilliseconds": 5.323,
+          "AbiReturnCode": 0,
+          "LapackInfo": 0
+        },
+        {
+          "MethodId": "ExactInvolution\u002BBall288",
+          "Outcome": "Certified",
+          "WorkspaceBytes": 0,
+          "ElapsedMilliseconds": 10.2407,
+          "AbiReturnCode": null,
+          "LapackInfo": null
+        }
+      ]
+    },
+    {
+      "label": "gap d=1000000000000 k=2",
+      "order": 2,
+      "request": 2,
+      "status": "CertifiedFullSpectrum",
+      "ReasonCode": "Certified(ExactInvolution\u002BBall288)",
+      "PublishedCount": 2,
+      "dimensions": [
+        2
+      ],
+      "WorkerPeakJobCommitBytes": 149823488,
+      "WorkerPeakWorkingSetBytes": 42860544,
+      "parentPeakWS": 42295296,
+      "mainThreadAllocated": 39352,
+      "elapsedMs": 38.545,
+      "MaxExplicitFp64StageBytes": 33554432,
+      "MaxWorkerTreePeakBytes": 536870912,
+      "SingleFp64TimeoutMs": 10000,
+      "job": {
+        "flags": 8704,
+        "jobBytes": 536870912,
+        "peakCommit": 149823488
+      },
+      "attempts": [
+        {
+          "MethodId": "DSYGVD\u002BGershgorin\u002BVerifiedLDL",
+          "Outcome": "Certified",
+          "WorkspaceBytes": 256,
+          "ElapsedMilliseconds": 5.5135,
+          "AbiReturnCode": 0,
+          "LapackInfo": 0
+        },
+        {
+          "MethodId": "ExactInvolution\u002BBall288",
+          "Outcome": "Certified",
+          "WorkspaceBytes": 0,
+          "ElapsedMilliseconds": 9.4718,
+          "AbiReturnCode": null,
+          "LapackInfo": null
+        }
+      ]
+    },
+    {
+      "label": "gap d=1000000000001 k=1",
+      "order": 2,
+      "request": 1,
+      "status": "CertifiedFullSpectrum",
+      "ReasonCode": "Certified(ExactInvolution\u002BBall288)",
+      "PublishedCount": 2,
+      "dimensions": [
+        2
+      ],
+      "WorkerPeakJobCommitBytes": 149942272,
+      "WorkerPeakWorkingSetBytes": 42975232,
+      "parentPeakWS": 42803200,
+      "mainThreadAllocated": 39688,
+      "elapsedMs": 43.97,
+      "MaxExplicitFp64StageBytes": 33554432,
+      "MaxWorkerTreePeakBytes": 536870912,
+      "SingleFp64TimeoutMs": 10000,
+      "job": {
+        "flags": 8704,
+        "jobBytes": 536870912,
+        "peakCommit": 149942272
+      },
+      "attempts": [
+        {
+          "MethodId": "DSYGVD\u002BGershgorin\u002BVerifiedLDL",
+          "Outcome": "Certified",
+          "WorkspaceBytes": 256,
+          "ElapsedMilliseconds": 5.3471,
+          "AbiReturnCode": 0,
+          "LapackInfo": 0
+        },
+        {
+          "MethodId": "ExactInvolution\u002BBall288",
+          "Outcome": "Certified",
+          "WorkspaceBytes": 0,
+          "ElapsedMilliseconds": 11.3092,
+          "AbiReturnCode": null,
+          "LapackInfo": null
+        }
+      ]
+    },
+    {
+      "label": "gap d=1000000000001 k=2",
+      "order": 2,
+      "request": 2,
+      "status": "CertifiedFullSpectrum",
+      "ReasonCode": "Certified(ExactInvolution\u002BBall288)",
+      "PublishedCount": 2,
+      "dimensions": [
+        2
+      ],
+      "WorkerPeakJobCommitBytes": 150011904,
+      "WorkerPeakWorkingSetBytes": 43081728,
+      "parentPeakWS": 43462656,
+      "mainThreadAllocated": 39688,
+      "elapsedMs": 45.6956,
+      "MaxExplicitFp64StageBytes": 33554432,
+      "MaxWorkerTreePeakBytes": 536870912,
+      "SingleFp64TimeoutMs": 10000,
+      "job": {
+        "flags": 8704,
+        "jobBytes": 536870912,
+        "peakCommit": 150011904
+      },
+      "attempts": [
+        {
+          "MethodId": "DSYGVD\u002BGershgorin\u002BVerifiedLDL",
+          "Outcome": "Certified",
+          "WorkspaceBytes": 256,
+          "ElapsedMilliseconds": 5.8042,
+          "AbiReturnCode": 0,
+          "LapackInfo": 0
+        },
+        {
+          "MethodId": "ExactInvolution\u002BBall288",
+          "Outcome": "Certified",
+          "WorkspaceBytes": 0,
+          "ElapsedMilliseconds": 10.7597,
+          "AbiReturnCode": null,
+          "LapackInfo": null
+        }
+      ]
+    },
+    {
+      "label": "connected DSYGVD exact stage cap",
+      "order": 8,
+      "request": 1,
+      "status": "RefusedResourceBudget",
+      "ReasonCode": "BudgetExceeded(StageBytes:9824\u003E5200;fixed=8160,minWork=1664)",
+      "PublishedCount": 0,
+      "dimensions": [],
+      "WorkerPeakJobCommitBytes": 0,
+      "WorkerPeakWorkingSetBytes": 0,
+      "parentPeakWS": 43495424,
+      "mainThreadAllocated": 1464,
+      "elapsedMs": 0.0266,
+      "MaxExplicitFp64StageBytes": 5200,
+      "MaxWorkerTreePeakBytes": 536870912,
+      "SingleFp64TimeoutMs": 10000,
+      "job": {
+        "flags": 8704,
+        "jobBytes": 536870912,
+        "peakCommit": 150069248
+      },
+      "attempts": []
+    },
+    {
+      "label": "eight reduced job cap",
+      "order": 8,
+      "request": 1,
+      "status": "CertifiedFullSpectrum",
+      "ReasonCode": "Certified(DSYGVD\u002BGershgorin\u002BVerifiedLDL)",
+      "PublishedCount": 1,
+      "dimensions": [
+        1
+      ],
+      "WorkerPeakJobCommitBytes": 148721664,
+      "WorkerPeakWorkingSetBytes": 41394176,
+      "parentPeakWS": 44294144,
+      "mainThreadAllocated": 197496,
+      "elapsedMs": 252.5398,
+      "MaxExplicitFp64StageBytes": 33554432,
+      "MaxWorkerTreePeakBytes": 268435456,
+      "SingleFp64TimeoutMs": 10000,
+      "job": {
+        "flags": 8704,
+        "jobBytes": 268435456,
+        "peakCommit": 148721664
+      },
+      "attempts": [
+        {
+          "MethodId": "DSYGVD\u002BGershgorin\u002BVerifiedLDL",
+          "Outcome": "Certified",
+          "WorkspaceBytes": 1664,
+          "ElapsedMilliseconds": 29.619,
+          "AbiReturnCode": 0,
+          "LapackInfo": 0
+        }
+      ]
+    },
+    {
+      "label": "eight impossible job cap",
+      "order": 8,
+      "request": 1,
+      "status": "RefusedResourceBudget",
+      "ReasonCode": "PreLaunchWorkerCommitFloorExceeded(floor=9483872,cap=32768)",
+      "PublishedCount": 0,
+      "dimensions": [],
+      "WorkerPeakJobCommitBytes": 0,
+      "WorkerPeakWorkingSetBytes": 0,
+      "parentPeakWS": 44359680,
+      "mainThreadAllocated": 2864,
+      "elapsedMs": 7.2587,
+      "MaxExplicitFp64StageBytes": 33554432,
+      "MaxWorkerTreePeakBytes": 32768,
+      "SingleFp64TimeoutMs": 10000,
+      "job": null,
+      "attempts": []
+    },
+    {
+      "label": "pre-cancelled",
+      "order": 8,
+      "request": 1,
+      "status": "Cancelled",
+      "ReasonCode": "Cancelled",
+      "PublishedCount": 0,
+      "dimensions": [],
+      "WorkerPeakJobCommitBytes": 0,
+      "WorkerPeakWorkingSetBytes": 0,
+      "parentPeakWS": 44367872,
+      "mainThreadAllocated": 864,
+      "elapsedMs": 0.0087,
+      "MaxExplicitFp64StageBytes": 33554432,
+      "MaxWorkerTreePeakBytes": 536870912,
+      "SingleFp64TimeoutMs": 10000,
+      "job": null,
+      "attempts": []
+    },
+    {
+      "label": "expired batch",
+      "order": 8,
+      "request": 1,
+      "status": "RefusedTimeout",
+      "ReasonCode": "BatchTimeout",
+      "PublishedCount": 0,
+      "dimensions": [],
+      "WorkerPeakJobCommitBytes": 0,
+      "WorkerPeakWorkingSetBytes": 0,
+      "parentPeakWS": 44367872,
+      "mainThreadAllocated": 872,
+      "elapsedMs": 0.0126,
+      "MaxExplicitFp64StageBytes": 33554432,
+      "MaxWorkerTreePeakBytes": 536870912,
+      "SingleFp64TimeoutMs": 10000,
+      "job": null,
+      "attempts": []
+    },
+    {
+      "label": "in-flight cancellation",
+      "order": 96,
+      "request": 6,
+      "status": "Cancelled",
+      "ReasonCode": "Cancelled",
+      "PublishedCount": 0,
+      "dimensions": [],
+      "WorkerPeakJobCommitBytes": 153698304,
+      "WorkerPeakWorkingSetBytes": 0,
+      "parentPeakWS": 47697920,
+      "mainThreadAllocated": 403536,
+      "elapsedMs": 276.2568,
+      "MaxExplicitFp64StageBytes": 33554432,
+      "MaxWorkerTreePeakBytes": 536870912,
+      "SingleFp64TimeoutMs": 10000,
+      "job": null,
+      "attempts": []
+    },
+    {
+      "label": "in-flight batch cutoff",
+      "order": 96,
+      "request": 6,
+      "status": "RefusedTimeout",
+      "ReasonCode": "BatchTimeout",
+      "PublishedCount": 0,
+      "dimensions": [],
+      "WorkerPeakJobCommitBytes": 151900160,
+      "WorkerPeakWorkingSetBytes": 0,
+      "parentPeakWS": 49364992,
+      "mainThreadAllocated": 393088,
+      "elapsedMs": 274.3025,
+      "MaxExplicitFp64StageBytes": 33554432,
+      "MaxWorkerTreePeakBytes": 536870912,
+      "SingleFp64TimeoutMs": 10000,
+      "job": null,
+      "attempts": []
+    },
+    {
+      "label": "recovery",
+      "order": 8,
+      "request": 1,
+      "status": "CertifiedFullSpectrum",
+      "ReasonCode": "Certified(DSYGVD\u002BGershgorin\u002BVerifiedLDL)",
+      "PublishedCount": 1,
+      "dimensions": [
+        1
+      ],
+      "WorkerPeakJobCommitBytes": 148643840,
+      "WorkerPeakWorkingSetBytes": 41213952,
+      "parentPeakWS": 50180096,
+      "mainThreadAllocated": 164296,
+      "elapsedMs": 303.0508,
+      "MaxExplicitFp64StageBytes": 33554432,
+      "MaxWorkerTreePeakBytes": 536870912,
+      "SingleFp64TimeoutMs": 10000,
+      "job": {
+        "flags": 8704,
+        "jobBytes": 536870912,
+        "peakCommit": 148643840
+      },
+      "attempts": [
+        {
+          "MethodId": "DSYGVD\u002BGershgorin\u002BVerifiedLDL",
+          "Outcome": "Certified",
+          "WorkspaceBytes": 1664,
+          "ElapsedMilliseconds": 34.8578,
+          "AbiReturnCode": 0,
+          "LapackInfo": 0
+        }
+      ]
+    },
+    {
+      "label": "single native stage zero ms",
+      "order": 76,
+      "request": 10,
+      "status": "RefusedTimeout",
+      "ReasonCode": "Block0Failed(TimeoutInTier1)",
+      "PublishedCount": 0,
+      "dimensions": [],
+      "WorkerPeakJobCommitBytes": 150831104,
+      "WorkerPeakWorkingSetBytes": 43483136,
+      "parentPeakWS": 50610176,
+      "mainThreadAllocated": 217256,
+      "elapsedMs": 26.9219,
+      "MaxExplicitFp64StageBytes": 33554432,
+      "MaxWorkerTreePeakBytes": 536870912,
+      "SingleFp64TimeoutMs": 0,
+      "job": {
+        "flags": 8704,
+        "jobBytes": 536870912,
+        "peakCommit": 150831104
+      },
+      "attempts": [
+        {
+          "MethodId": "DSYGVD",
+          "Outcome": "Timeout",
+          "WorkspaceBytes": 0,
+          "ElapsedMilliseconds": 0.2251,
+          "AbiReturnCode": null,
+          "LapackInfo": null
+        }
+      ]
+    },
+    {
+      "label": "single native stage one ms",
+      "order": 76,
+      "request": 10,
+      "status": "RefusedTimeout",
+      "ReasonCode": "Block0Failed(TimeoutInTier2)",
+      "PublishedCount": 0,
+      "dimensions": [],
+      "WorkerPeakJobCommitBytes": 159547392,
+      "WorkerPeakWorkingSetBytes": 52957184,
+      "parentPeakWS": 50839552,
+      "mainThreadAllocated": 219696,
+      "elapsedMs": 79.6471,
+      "MaxExplicitFp64StageBytes": 33554432,
+      "MaxWorkerTreePeakBytes": 536870912,
+      "SingleFp64TimeoutMs": 1,
+      "job": {
+        "flags": 8704,
+        "jobBytes": 536870912,
+        "peakCommit": 159547392
+      },
+      "attempts": [
+        {
+          "MethodId": "DSYGVD",
+          "Outcome": "Escalated",
+          "WorkspaceBytes": 97664,
+          "ElapsedMilliseconds": 24.5909,
+          "AbiReturnCode": 0,
+          "LapackInfo": 0
+        },
+        {
+          "MethodId": "DGGEVX-N",
+          "Outcome": "Timeout",
+          "WorkspaceBytes": 0,
+          "ElapsedMilliseconds": 7.7089,
+          "AbiReturnCode": null,
+          "LapackInfo": null
+        }
+      ]
+    }
+  ]
+}

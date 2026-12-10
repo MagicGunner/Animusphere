@@ -58,6 +58,13 @@ public sealed class CurveLabels : INotifyPropertyChanged, IDisposable
     public string LogY => Text(CurveKeys.ToolbarLogY);
     public string ShowMarkers => Text(CurveKeys.ToolbarShowMarkers);
     public string ShowMinima => Text(CurveKeys.ToolbarShowMinima);
+    public string SignatureFull => Text(CurveKeys.SignatureFull);
+    public string SignatureLocal => Text(CurveKeys.SignatureLocal);
+    public string SignatureRefine => Text(CurveKeys.SignatureRefine);
+    public string SignatureOnly => Text(CurveKeys.SignatureOnly);
+    public string PlotStress => Text(CurveKeys.AxisCriticalStress);
+    public string PlotLoadFactor => "λ";
+    public string PlotMoment => Text(CurveKeys.ToolbarPlotMoment);
     public string ExportCsv => Text(CurveKeys.ToolbarExportCsv);
     public string ExportJson => Text(CurveKeys.ToolbarExportJson);
     public string ExportPng => Text(CurveKeys.ToolbarExportPng);
@@ -70,6 +77,33 @@ public sealed class CurveLabels : INotifyPropertyChanged, IDisposable
     public string ProvenanceLengthKind => Text(CurveKeys.ProvenanceLengthKind);
     public string ProvenanceVersion => Text(CurveKeys.ProvenanceVersion);
     public string SelectionHint => Text(CurveKeys.SelectionHint);
+    public string K2OpenMode3D => Text(CurveKeys.K2OpenMode3D);
+    public string K2CancelRun => Text(CurveKeys.K2CancelRun);
+    public string K2SelectedModesHeading => Text(CurveKeys.K2SelectedModesHeading);
+    public string K2LengthPointsHeading => Text(CurveKeys.K2LengthPointsHeading);
+    public string K2PointDiagnosticsHeading => Text(CurveKeys.K2PointDiagnosticsHeading);
+    public string LongWaveMinimaHeading => Text(CurveKeys.LongWaveMinimaHeading);
+    public string LongWaveBoundaryMinimaHeading => Text(CurveKeys.LongWaveBoundaryMinimaHeading);
+    public string LongWaveInteriorValleysHeading => Text(CurveKeys.LongWaveInteriorValleysHeading);
+    public string LongWaveBranchesHeading => Text(CurveKeys.LongWaveBranchesHeading);
+    public string LongWaveClassificationDisclaimer => Text(CurveKeys.LongWaveClassificationDisclaimer);
+    public string CfsmComputedHeading => Text(CurveKeys.CfsmComputedHeading);
+    public string CfsmClusterMembersHeading => Text(CurveKeys.CfsmClusterMembersHeading);
+    public string CfsmContributionsHeading => Text(CurveKeys.CfsmContributionsHeading);
+    public string CfsmProjectionHeading => Text(CurveKeys.CfsmProjectionHeading);
+    public string CfsmDiagnosticsHeading => Text(CurveKeys.CfsmDiagnosticsHeading);
+    public string CfsmManualHeading => Text(CurveKeys.CfsmManualHeading);
+    public string CfsmManualJudgmentLabel => Text(CurveKeys.CfsmManualJudgmentLabel);
+    public string CfsmManualReasonLabel => Text(CurveKeys.CfsmManualReasonLabel);
+    public string CfsmManualReasonWatermark => Text(CurveKeys.CfsmManualReasonWatermark);
+    public string CfsmManualSaveButton => Text(CurveKeys.CfsmManualSaveButton);
+
+    public string VerticalAxisTitle(CurveVerticalAxisKind axisKind) => Text(axisKind switch
+    {
+        CurveVerticalAxisKind.CriticalMomentMagnitudeKnm => CurveKeys.AxisCriticalMomentMag,
+        CurveVerticalAxisKind.CriticalCompressiveStressMpa => CurveKeys.AxisCriticalStress,
+        _ => CurveKeys.AxisLoadFactor
+    });
 
     public string AxisTitle(LengthParameterKind kind) => Text(kind == LengthParameterKind.HalfWavelength
         ? CurveKeys.AxisHalfWavelength
@@ -95,6 +129,43 @@ public sealed class CurveLabels : INotifyPropertyChanged, IDisposable
         CurveSampleStatus.Failed => CurveKeys.StatusFailed,
         CurveSampleStatus.NotConverged => CurveKeys.StatusNotConverged,
         _ => CurveKeys.StatusMissing
+    });
+
+    public string PointBucklingStatusName(FsmBucklingPointStatus status) => Text(status switch
+    {
+        FsmBucklingPointStatus.CertifiedModes => CurveKeys.StatusValid,
+        FsmBucklingPointStatus.InitialCritical => CurveKeys.StatusInitialCritical,
+        FsmBucklingPointStatus.InitialUnstable => CurveKeys.StatusInitialUnstable,
+        FsmBucklingPointStatus.InitialIndeterminate => CurveKeys.StatusInitialIndeterminate,
+        FsmBucklingPointStatus.NoPositiveRoot => CurveKeys.StatusNoPositiveRoot,
+        FsmBucklingPointStatus.Uncertified => CurveKeys.StatusUncertified,
+        _ => CurveKeys.StatusFailed
+    });
+
+    public string SampleStatusName(CurveSample sample) =>
+        sample.PointBucklingStatus is { } pbs && pbs != FsmBucklingPointStatus.CertifiedModes
+            ? PointBucklingStatusName(pbs)
+            : StatusName(sample.Status);
+
+    public string RegionStateName(SignatureRegionState state) => Text(state switch
+    {
+        SignatureRegionState.Converged => CurveKeys.SignatureConverged,
+        SignatureRegionState.Incomplete => CurveKeys.SignatureIncomplete,
+        _ => CurveKeys.SignatureBudgetLimited
+    });
+
+    public string BranchBehaviorName(LongWavelengthBranchBehavior behavior) => Text(behavior switch
+    {
+        LongWavelengthBranchBehavior.Flexural => CurveKeys.LongWaveBehaviorFlexural,
+        LongWavelengthBranchBehavior.Torsional => CurveKeys.LongWaveBehaviorTorsional,
+        LongWavelengthBranchBehavior.FlexuralTorsional => CurveKeys.LongWaveBehaviorFlexuralTorsional,
+        _ => CurveKeys.LongWaveBehaviorUndetermined
+    });
+
+    public string BranchContinuityName(SignatureBranchContinuity continuity) => Text(continuity switch
+    {
+        SignatureBranchContinuity.Matched => CurveKeys.LongWaveContinuityMatched,
+        _ => CurveKeys.LongWaveContinuityAmbiguous
     });
 
     public string AvailabilityText(CurveAvailability availability) => availability switch

@@ -78,6 +78,9 @@ public sealed record AnalysisExecutionResponse(
     AnalysisCapabilityReport CapabilitySnapshot,
     IReadOnlyList<Diagnostic> Diagnostics)
 {
+    /// <summary>True when the internal service completed the sweep and verified each point's reported outcome.</summary>
+    public bool HasPointwiseOutcomes { get; init; }
+
     public bool IsSuccess => ExecutionStatus == ExecutionStatus.Completed && Result is not null;
 }
 
@@ -134,6 +137,13 @@ public sealed class LockedFsmAnalysisService : IFsmAnalysisService
     private static readonly IReadOnlyList<string> AllEntryPoints = Array.AsReadOnly(
         Enum.GetNames<AnalysisInvocationOrigin>());
 
+    private readonly Func<string>? _describeDeployment;
+
+    public LockedFsmAnalysisService() { }
+
+    internal LockedFsmAnalysisService(Func<string> describeDeployment) =>
+        _describeDeployment = describeDeployment;
+
     private readonly object _gate = new();
     private readonly List<AnalysisAttemptRecord> _attempts = [];
     private int _attemptCounter;
@@ -158,11 +168,12 @@ public sealed class LockedFsmAnalysisService : IFsmAnalysisService
             CanBeUnlockedBySettings: CanUnlockViaSettings,
             CanBeUnlockedByReferenceImport: false,
             CanBeUnlockedByEnvironmentDetection: false,
-            AvailabilityStatus: "Locked (No Runnable Backend)",
+            AvailabilityStatus: _describeDeployment is null ? "Locked (No Runnable Backend)" : "Locked (Production admission pending)",
             LockCode: WorkspaceDiagnosticCodes.AnalysisServiceLocked,
             LockReason: BuildLockReason(),
             CertificationStatus: VerificationStatus.Blocked,
-            CertificationSummary: "Blocked pending independent P2 numerical certification (B2/J-R/A-01-R/CERT/G3/N2) and Task K production admission.",
+            CertificationSummary: _describeDeployment?.Invoke() ??
+                "Blocked pending independent P2 numerical certification (B2/J-R/A-01-R/CERT/G3/N2) and Task K production admission.",
             InputConstraints: LockedInputConstraints,
             CheckedEntryPoints: AllEntryPoints,
             AttemptChain: Array.AsReadOnly(chainSnapshot));

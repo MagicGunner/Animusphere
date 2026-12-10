@@ -1,3 +1,5 @@
+using Animusphere.Cufsm.Classification;
+using Animusphere.Cufsm.Contracts;
 using Animusphere.Desktop.Editor;
 using Animusphere.Desktop.Storage;
 using Animusphere.Desktop.ReferenceData;
@@ -43,8 +45,19 @@ public static class DesktopCompositionRoot
             sp.GetRequiredService<IProjectStoragePort>(), sp.GetRequiredService<IReferenceDataPort>(),
             sp.GetRequiredService<IDirtyProjectPrompt>())
         {
-            RestoreReference = sp.GetRequiredService<OfficialFrozenReferenceDataPort>().RestoreVerifiedAsync
+            RestoreReference = sp.GetRequiredService<OfficialFrozenReferenceDataPort>().RestoreVerifiedAsync,
+            CfsmDecompositionService = sp.GetRequiredService<ICfsmDecompositionService>()
         });
+        services.AddSingleton<ICfsmDecompositionService, CfsmAutonomousDecompositionService>();
+        services.AddSingleton<ICfsmModeEvidenceWorkspace>(sp => sp.GetRequiredService<ActiveProjectWorkspace>());
+        services.AddSingleton<WindowsG3Backend>();
+        services.AddSingleton<IInternalFsmAnalysisService, InternalFsmAnalysisService>();
+        services.AddSingleton<IFsmAnalysisService>(sp =>
+        {
+            var deployment = new Lazy<string>(sp.GetRequiredService<WindowsG3Backend>().Describe);
+            return new LockedFsmAnalysisService(() => deployment.Value);
+        });
+
         services.AddDesktopShell();
         services.AddDesktopCurves();
         services.AddDesktopModes();

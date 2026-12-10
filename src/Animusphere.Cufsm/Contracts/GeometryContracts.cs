@@ -10,7 +10,10 @@ public enum SectionGeometrySourceKind
     /// Arbitrary ordered nodes and strips supplied directly to the core.
     /// Preserved in v1 core contracts even though v1 desktop exposes only preset section editors.
     /// </summary>
-    CustomManualMesh = 1
+    CustomManualMesh = 1,
+
+    /// <summary>Editable plate layout with mesh subdivisions specified per plate.</summary>
+    CustomPlateLayout = 2
 }
 
 public enum PresetSectionKind
@@ -152,6 +155,19 @@ public abstract record PresetSectionParameters
     public string TemplateVersion { get; }
     public double ThicknessMm { get; }
     public string MaterialId { get; }
+    private readonly IReadOnlyDictionary<string, int>? _regionSubdivisions;
+
+    /// <summary>Overrides keyed by the template's ordinal strip region IDs. Omitted regions use the global counts.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyDictionary<string, int>? RegionSubdivisions
+    {
+        get => _regionSubdivisions;
+        init => _regionSubdivisions = value is { Count: > 0 }
+            ? new System.Collections.ObjectModel.ReadOnlyDictionary<string, int>(
+                new Dictionary<string, int>(value, StringComparer.Ordinal))
+            : null;
+    }
+
     public int StraightSubdivisions { get; }
     public int CornerSubdivisions { get; }
 }
@@ -359,8 +375,10 @@ public sealed record SectionDefinition
         PresetSectionParameters? presetParameters,
         CustomSectionDefinition? customDefinition,
         string schemaVersion,
-        string? notes)
+        string? notes,
+        CustomPlateLayout? plateLayout = null)
     {
+        PlateLayout = plateLayout;
         Id = id;
         Name = name;
         SourceKind = sourceKind;
@@ -375,6 +393,7 @@ public sealed record SectionDefinition
     public SectionGeometrySourceKind SourceKind { get; }
     public PresetSectionParameters? PresetParameters { get; }
     public CustomSectionDefinition? CustomDefinition { get; }
+    public CustomPlateLayout? PlateLayout { get; }
     public string SchemaVersion { get; }
     public string? Notes { get; }
 
@@ -416,6 +435,21 @@ public sealed record SectionDefinition
             customDefinition,
             ContractMetadata.ContractSchemaVersion,
             notes);
+    }
+
+    public static SectionDefinition FromCustomPlates(
+        string id,
+        string name,
+        CustomPlateLayout plateLayout,
+        string? notes = null)
+    {
+        RequireNonEmpty(id, nameof(id));
+        RequireNonEmpty(name, nameof(name));
+        ArgumentNullException.ThrowIfNull(plateLayout);
+
+        return new SectionDefinition(
+            id, name, SectionGeometrySourceKind.CustomPlateLayout, presetParameters: null,
+            customDefinition: null, ContractMetadata.ContractSchemaVersion, notes, plateLayout);
     }
 
     private static void RequireNonEmpty(string value, string paramName)

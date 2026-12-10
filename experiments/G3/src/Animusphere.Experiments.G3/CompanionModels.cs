@@ -30,7 +30,8 @@ public enum SpectrumCertificationStatus
     RefusedMathematical = 4,
     RefusedResourceBudget = 5,
     RefusedTimeout = 6,
-    Cancelled = 7
+    Cancelled = 7,
+    RefusedNativeAllocation = 8
 }
 
 public enum InputSymmetryClassification
@@ -55,7 +56,8 @@ public enum CertificationTier
     Tier2HomogeneousQzOnline = 2,
     Tier3AExactRational = 3,
     Tier3BHighPrecisionBall = 4,
-    Tier3CStrictSymCluster = 5
+    Tier3CStrictSymCluster = 5,
+    Tier3IExactInvolution = 6
 }
 
 /// <summary>
@@ -74,7 +76,11 @@ public sealed record G3BudgetV1(
     int MaxExactBlockOrder = 32,
     bool AllowTier3 = true,
     bool AllowAsymmetric = false,
-    bool VerifyLdlInertia = true);
+    bool VerifyLdlInertia = true,
+    bool AllowInvolutionDecomp = true,
+    int MaxInvolutionGenerators = 4,
+    int MaxInvolutionNodes = 50_000,
+    double MaxInvolutionSearchMs = 500.0);
 
 public sealed record NativeManifestRecord(
     [property: JsonPropertyName("schemaVersion")] string SchemaVersion,
@@ -150,7 +156,15 @@ public sealed record SolverAttemptRecord(
     long WorkerPeakBytes,
     int? AbiReturnCode,
     int? LapackInfo,
-    string? NextStepBasis);
+    string? NextStepBasis)
+{
+    public NativeFailureDiagnostic? NativeFailure { get; init; }
+}
+
+public sealed record NativeFailureDiagnostic(
+    string Stage, NativeOp Operation, int Order, ulong StageBudgetBytes,
+    ulong WorkspaceBudgetBytes, ulong ProcessBudgetBytes, ulong QueriedWorkspaceBytes,
+    ulong? FailedAllocationGrantedBytes, ulong? FailedAllocationRequestedBytes);
 
 public sealed record LdlInertiaCheckRecord(
     int BlockId,
@@ -176,6 +190,21 @@ public sealed record CertifiedComponentRecord(
     double RelativeBound,
     string ExactLambdaLoRational,
     string ExactLambdaHiRational);
+
+public sealed record PublishedClusterRecord(
+    int ClusterIndex,
+    int[] ModeIndices1Based,
+    int Multiplicity,
+    double LambdaLoDown,
+    double LambdaHiUp,
+    double[] LambdaMidValues,
+    string ExactIntervalStr,
+    double MaxRightResidual,
+    double MaxLeftResidual,
+    double[] SvdSingularValues,
+    double SvdRankRatio,
+    int NumericRank,
+    string SubspaceProjectorSha256);
 
 /// <summary>ADR-0007 Group 4: Spectrum Certification Record.</summary>
 public sealed record SpectrumCertificationRecord(
@@ -209,7 +238,12 @@ public sealed record SpectrumCertificationRecord(
     double[]? PublishedVectorsColMajor,
     double[]? FullLambdas,
     IReadOnlyList<CertifiedComponentRecord> Components,
-    IReadOnlyList<LdlInertiaCheckRecord> LdlInertiaChecks);
+    IReadOnlyList<LdlInertiaCheckRecord> LdlInertiaChecks,
+    double MaxPublishedLeftResidual = double.NaN,
+    IReadOnlyList<PublishedClusterRecord>? PublishedClusters = null,
+    [property: JsonIgnore] double[]? PublishedLeftVectorsColMajor = null,
+    [property: JsonIgnore] double[]? FullRightVectorsColMajor = null,
+    [property: JsonIgnore] double[]? FullLeftVectorsColMajor = null);
 
 /// <summary>ADR-0007 Group 5: Explicit Release & Engineering Permissions.</summary>
 public sealed record ReleasePermissionRecord(

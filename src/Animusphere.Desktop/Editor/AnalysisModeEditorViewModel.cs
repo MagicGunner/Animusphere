@@ -2,6 +2,7 @@ using System.Globalization;
 using Animusphere.Cufsm.Contracts;
 using Animusphere.Cufsm.Engineering;
 using Animusphere.Cufsm.Longitudinal;
+using Animusphere.Desktop.Workspace;
 
 namespace Animusphere.Desktop.Editor;
 
@@ -39,9 +40,9 @@ public sealed class AnalysisModeEditorViewModel : ObservableEditorObject
     // Signature Curve (Half-Wavelength a, locked S-S, m = [1]) — completely isolated from Member Length L
     private LengthDisplayUnit _halfWavelengthUnit = LengthDisplayUnit.Millimeter;
     private string _halfWavelengthsText = "50, 100, 200, 500, 1000, 2000, 5000";
-    private string _logSweepMinText = "50";
+    private string _logSweepMinText = "40";
     private string _logSweepMaxText = "10000";
-    private string _logSweepPointCountText = "30";
+    private string _logSweepPointCountText = "48";
 
     // General Boundary Member Analysis (Physical Length L, S-S / C-C / S-C, m-set)
     private LengthDisplayUnit _memberLengthUnit = LengthDisplayUnit.Millimeter;
@@ -61,6 +62,8 @@ public sealed class AnalysisModeEditorViewModel : ObservableEditorObject
     private SolverPrecisionOptions? _validatedPrecision;
     private IReadOnlyList<Diagnostic> _diagnostics = [];
     private bool _suppressChangeNotification;
+    private bool _hasPendingLogSweepEdits;
+    private string _logSweepErrorNotice = string.Empty;
 
     public AnalysisModeEditorViewModel(EditorLabels? labels = null)
     {
@@ -87,6 +90,91 @@ public sealed class AnalysisModeEditorViewModel : ObservableEditorObject
 
     public string HalfWavelengthSeparationNotice => _labels.Text(EditorKeys.NoticeHalfWavelength);
 
+    public string HalfWavelengthMeaningNotice => _labels.Text(EditorKeys.AnalysisHalfWavelengthMeaning);
+
+    public double SignedScanMinHalfWavelengthMm => 40.0;
+
+    public double SignedScanMaxHalfWavelengthMm => SignatureScanPlanner.MaximumHalfWavelengthMm;
+
+    public string SignedScanLimitNotice => _labels.Format(
+        EditorKeys.K2R32SignedScanLimitFormat,
+        SignatureScanPlanner.MaximumHalfWavelengthMm,
+        SignatureScanPlanner.MaximumInitialPoints,
+        SignatureScanPlanner.MaximumPoints,
+        SignatureScanPlanner.MaximumRefinementPasses);
+
+    public bool HasScanRangeBoundaryAlert
+    {
+        get
+        {
+            if (!IsSignatureCurveMode)
+            {
+                return false;
+            }
+
+            if (_validatedSignatureSweep is not { HalfWavelengthsMm: { Count: > 0 } values })
+            {
+                return true;
+            }
+
+            return !SignatureScanPlanner.CheckInitialLengths(values);
+        }
+    }
+
+    public string ScanRangeBoundaryNotice
+    {
+        get
+        {
+            if (!IsSignatureCurveMode)
+            {
+                return string.Empty;
+            }
+
+            if (_validatedSignatureSweep is not { HalfWavelengthsMm: { Count: > 0 } values })
+            {
+                return _labels.Format(
+                    EditorKeys.K2R32RangeBoundaryCountOrOrderFormat,
+                    SignatureScanPlanner.MaximumInitialPoints,
+                    0);
+            }
+
+            double minA = values.Min();
+            double maxA = values.Max();
+            double signedMax = SignedScanMaxHalfWavelengthMm;
+            double signedMin = SignedScanMinHalfWavelengthMm;
+
+            if (maxA > signedMax)
+            {
+                return _labels.Format(
+                    EditorKeys.K2R32RangeBoundaryExceedsUpperFormat,
+                    maxA.ToString("G12", CultureInfo.InvariantCulture),
+                    signedMax.ToString("G12", CultureInfo.InvariantCulture));
+            }
+
+            if (minA < signedMin)
+            {
+                return _labels.Format(
+                    EditorKeys.K2R32RangeBoundaryBelowLowerFormat,
+                    minA.ToString("G12", CultureInfo.InvariantCulture));
+            }
+
+            if (!SignatureScanPlanner.CheckInitialLengths(values))
+            {
+                return _labels.Format(
+                    EditorKeys.K2R32RangeBoundaryCountOrOrderFormat,
+                    SignatureScanPlanner.MaximumInitialPoints,
+                    values.Count);
+            }
+
+            bool atUpper = Math.Abs(maxA - signedMax) <= 1e-9 * Math.Max(1.0, signedMax);
+            return _labels.Format(
+                atUpper ? EditorKeys.K2R32RangeBoundaryAtUpperFormat : EditorKeys.K2R32RangeBoundaryWithinSignedFormat,
+                minA.ToString("G12", CultureInfo.InvariantCulture),
+                maxA.ToString("G12", CultureInfo.InvariantCulture),
+                signedMax.ToString("G12", CultureInfo.InvariantCulture));
+        }
+    }
+
     public string PhysicalMemberSeparationNotice => _labels.Text(EditorKeys.NoticePhysicalMember);
 
     public string SignatureLockedEndConditionLabel => _labels.Text(EditorKeys.AnalysisSigLockedEnd);
@@ -104,6 +192,7 @@ public sealed class AnalysisModeEditorViewModel : ObservableEditorObject
                 OnPropertyChanged(nameof(IsMemberAnalysisMode));
                 OnPropertyChanged(nameof(ActiveLengthParameterKind));
                 Revalidate(notifyParent: true, changeReason: $"Analysis mode switched to {value}.");
+                RaiseLogSweepStateProperties();
             }
         }
     }
@@ -152,6 +241,7 @@ public sealed class AnalysisModeEditorViewModel : ObservableEditorObject
             }
 
             Revalidate(notifyParent: true, changeReason: null);
+            RaiseLogSweepStateProperties();
         }
     }
 
@@ -164,7 +254,10 @@ public sealed class AnalysisModeEditorViewModel : ObservableEditorObject
         {
             if (SetProperty(ref _halfWavelengthsText, value ?? string.Empty))
             {
+                _hasPendingLogSweepEdits = false;
+                _logSweepErrorNotice = string.Empty;
                 Revalidate(notifyParent: true, changeReason: "Signature Curve half-wavelength list changed.");
+                RaiseLogSweepStateProperties();
             }
         }
     }
@@ -172,19 +265,113 @@ public sealed class AnalysisModeEditorViewModel : ObservableEditorObject
     public string LogSweepMinText
     {
         get => _logSweepMinText;
-        set => SetProperty(ref _logSweepMinText, value ?? string.Empty);
+        set
+        {
+            if (SetProperty(ref _logSweepMinText, value ?? string.Empty))
+            {
+                OnLogSweepSettingEdited();
+            }
+        }
     }
 
     public string LogSweepMaxText
     {
         get => _logSweepMaxText;
-        set => SetProperty(ref _logSweepMaxText, value ?? string.Empty);
+        set
+        {
+            if (SetProperty(ref _logSweepMaxText, value ?? string.Empty))
+            {
+                OnLogSweepSettingEdited();
+            }
+        }
     }
 
     public string LogSweepPointCountText
     {
         get => _logSweepPointCountText;
-        set => SetProperty(ref _logSweepPointCountText, value ?? string.Empty);
+        set
+        {
+            if (SetProperty(ref _logSweepPointCountText, value ?? string.Empty))
+            {
+                OnLogSweepSettingEdited();
+            }
+        }
+    }
+
+    public bool DoesLogSweepMatchActiveList
+    {
+        get
+        {
+            if (_validatedSignatureSweep is not { HalfWavelengthsMm: { Count: >= 2 } activeList })
+            {
+                return false;
+            }
+
+            if (!TryParseLogSweepParametersMm(out double minMm, out double maxMm, out int count) ||
+                count != activeList.Count)
+            {
+                return false;
+            }
+
+            if (!EditorInputParsing.TryGenerateLogHalfWavelengthsMm(minMm, maxMm, count, out IReadOnlyList<double> expectedMm, out _) ||
+                expectedMm.Count != activeList.Count)
+            {
+                return false;
+            }
+
+            for (int i = 0; i < count; i++)
+            {
+                double tol = 1e-6 * Math.Max(1.0, Math.Abs(expectedMm[i]));
+                if (Math.Abs(activeList[i] - expectedMm[i]) > tol)
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+    }
+
+    public bool HasUnappliedLogSweepSettings =>
+        IsSignatureCurveMode &&
+        _hasPendingLogSweepEdits &&
+        !DoesLogSweepMatchActiveList;
+
+    public string UnappliedLogSweepNotice => HasUnappliedLogSweepSettings
+        ? _labels.Format(
+            EditorKeys.AnalysisUnappliedLogSweepFormat,
+            string.IsNullOrWhiteSpace(_logSweepMinText) ? "—" : _logSweepMinText.Trim(),
+            string.IsNullOrWhiteSpace(_logSweepMaxText) ? "—" : _logSweepMaxText.Trim(),
+            HalfWavelengthUnitSymbol,
+            string.IsNullOrWhiteSpace(_logSweepPointCountText) ? "—" : _logSweepPointCountText.Trim(),
+            _validatedSignatureSweep?.HalfWavelengthsMm.Count ?? 0)
+        : string.Empty;
+
+    public bool HasLogSweepError => IsSignatureCurveMode && !string.IsNullOrWhiteSpace(_logSweepErrorNotice);
+
+    public string LogSweepErrorNotice => _logSweepErrorNotice;
+
+    public string ActiveHalfWavelengthSummary
+    {
+        get
+        {
+            if (_validatedSignatureSweep is not { HalfWavelengthsMm: { Count: > 0 } values })
+            {
+                return _labels.Text(EditorKeys.AnalysisCanonicalInvalid);
+            }
+
+            double minA = values.Min();
+            double maxA = values.Max();
+            string kind = _labels.Text(DoesLogSweepMatchActiveList
+                ? EditorKeys.AnalysisActiveSweepKindLog
+                : EditorKeys.AnalysisActiveSweepKindExplicit);
+            return _labels.Format(
+                EditorKeys.AnalysisActiveSweepListFormat,
+                values.Count,
+                minA.ToString("G12", CultureInfo.InvariantCulture),
+                maxA.ToString("G12", CultureInfo.InvariantCulture),
+                kind);
+        }
     }
 
     public LengthDisplayUnit MemberLengthUnit
@@ -380,6 +567,35 @@ public sealed class AnalysisModeEditorViewModel : ObservableEditorObject
         Revalidate(notifyParent: true, changeReason: $"Physical member length set to {lengthMm.ToString("G12", CultureInfo.InvariantCulture)} mm.");
     }
 
+    /// <summary>
+    /// Applies an explicit half-wavelength sequence (in canonical mm) and aligns the generator display fields
+    /// to its endpoints and count without triggering an unapplied-generator warning.
+    /// </summary>
+    public void ApplyExplicitHalfWavelengthListMm(IReadOnlyList<double> halfWavelengthsMm, string? changeReason = null)
+    {
+        ArgumentNullException.ThrowIfNull(halfWavelengthsMm);
+        if (halfWavelengthsMm.Count == 0)
+        {
+            throw new ArgumentException("At least one half-wavelength is required.", nameof(halfWavelengthsMm));
+        }
+
+        _halfWavelengthsText = string.Join(
+            ", ",
+            halfWavelengthsMm.Select(mm => EditorInputParsing.FormatNumber(EditorUnitConverter.FromCanonicalLengthMm(mm, _halfWavelengthUnit))));
+        _logSweepMinText = EditorInputParsing.FormatNumber(EditorUnitConverter.FromCanonicalLengthMm(halfWavelengthsMm.Min(), _halfWavelengthUnit));
+        _logSweepMaxText = EditorInputParsing.FormatNumber(EditorUnitConverter.FromCanonicalLengthMm(halfWavelengthsMm.Max(), _halfWavelengthUnit));
+        _logSweepPointCountText = halfWavelengthsMm.Count.ToString(CultureInfo.InvariantCulture);
+        _hasPendingLogSweepEdits = false;
+        _logSweepErrorNotice = string.Empty;
+
+        OnPropertyChanged(nameof(HalfWavelengthsText));
+        OnPropertyChanged(nameof(LogSweepMinText));
+        OnPropertyChanged(nameof(LogSweepMaxText));
+        OnPropertyChanged(nameof(LogSweepPointCountText));
+        Revalidate(notifyParent: true, changeReason: changeReason ?? "Signature Curve explicit half-wavelength list applied.");
+        RaiseLogSweepStateProperties();
+    }
+
     public void GenerateLogHalfWavelengths()
     {
         var errors = new List<Diagnostic>();
@@ -403,8 +619,11 @@ public sealed class AnalysisModeEditorViewModel : ObservableEditorObject
                 _halfWavelengthsText = string.Join(
                     ", ",
                     generatedMm.Select(mm => EditorInputParsing.FormatNumber(EditorUnitConverter.FromCanonicalLengthMm(mm, _halfWavelengthUnit))));
+                _hasPendingLogSweepEdits = false;
+                _logSweepErrorNotice = string.Empty;
                 OnPropertyChanged(nameof(HalfWavelengthsText));
                 Revalidate(notifyParent: true, changeReason: $"Generated {count} log-spaced half-wavelengths.");
+                RaiseLogSweepStateProperties();
                 return;
             }
 
@@ -415,8 +634,11 @@ public sealed class AnalysisModeEditorViewModel : ObservableEditorObject
         }
 
         _diagnostics = Array.AsReadOnly(errors.ToArray());
+        _logSweepErrorNotice = string.Join(" ", errors.Select(e => e.Reason));
+        _hasPendingLogSweepEdits = !DoesLogSweepMatchActiveList;
         ReplaceErrors(fieldErrors);
         OnPropertyChanged(nameof(Diagnostics));
+        RaiseLogSweepStateProperties();
     }
 
     /// <summary>
@@ -501,11 +723,61 @@ public sealed class AnalysisModeEditorViewModel : ObservableEditorObject
     private void OnLabelsChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
         OnPropertyChanged(nameof(HalfWavelengthSeparationNotice));
+        OnPropertyChanged(nameof(HalfWavelengthMeaningNotice));
+        OnPropertyChanged(nameof(SignedScanLimitNotice));
+        OnPropertyChanged(nameof(ScanRangeBoundaryNotice));
         OnPropertyChanged(nameof(PhysicalMemberSeparationNotice));
         OnPropertyChanged(nameof(SignatureLockedEndConditionLabel));
         OnPropertyChanged(nameof(SignatureLockedTermsLabel));
         OnPropertyChanged(nameof(EndConditionOrientationNote));
         OnPropertyChanged(nameof(CanonicalAnalysisSummary));
+        RaiseLogSweepStateProperties();
+    }
+
+    private void OnLogSweepSettingEdited()
+    {
+        _logSweepErrorNotice = string.Empty;
+        _hasPendingLogSweepEdits = !DoesLogSweepMatchActiveList;
+        RaiseLogSweepStateProperties();
+    }
+
+    private bool TryParseLogSweepParametersMm(out double minMm, out double maxMm, out int count)
+    {
+        minMm = 0.0;
+        maxMm = 0.0;
+        count = 0;
+
+        if (!EditorInputParsing.TryParsePositiveDouble(_logSweepMinText, "Log sweep a_min", HalfWavelengthUnitSymbol, out double rawMin, out _) ||
+            !EditorInputParsing.TryParsePositiveDouble(_logSweepMaxText, "Log sweep a_max", HalfWavelengthUnitSymbol, out double rawMax, out _) ||
+            !EditorInputParsing.TryParseIntInRange(_logSweepPointCountText, "Log sweep points", 2, 2000, out int parsedCount, out _))
+        {
+            return false;
+        }
+
+        double canonicalMin = EditorUnitConverter.ToCanonicalLengthMm(rawMin, _halfWavelengthUnit);
+        double canonicalMax = EditorUnitConverter.ToCanonicalLengthMm(rawMax, _halfWavelengthUnit);
+        if (!double.IsFinite(canonicalMin) || !double.IsFinite(canonicalMax) || canonicalMin <= 0.0 || canonicalMax <= canonicalMin)
+        {
+            return false;
+        }
+
+        minMm = canonicalMin;
+        maxMm = canonicalMax;
+        count = parsedCount;
+        return true;
+    }
+
+    private void RaiseLogSweepStateProperties()
+    {
+        OnPropertyChanged(nameof(DoesLogSweepMatchActiveList));
+        OnPropertyChanged(nameof(HasUnappliedLogSweepSettings));
+        OnPropertyChanged(nameof(UnappliedLogSweepNotice));
+        OnPropertyChanged(nameof(HasLogSweepError));
+        OnPropertyChanged(nameof(LogSweepErrorNotice));
+        OnPropertyChanged(nameof(ActiveHalfWavelengthSummary));
+        OnPropertyChanged(nameof(SignedScanLimitNotice));
+        OnPropertyChanged(nameof(HasScanRangeBoundaryAlert));
+        OnPropertyChanged(nameof(ScanRangeBoundaryNotice));
     }
 
     private void Revalidate(bool notifyParent, string? changeReason)
@@ -603,6 +875,7 @@ public sealed class AnalysisModeEditorViewModel : ObservableEditorObject
         OnPropertyChanged(nameof(IsValid));
         OnPropertyChanged(nameof(Diagnostics));
         OnPropertyChanged(nameof(CanonicalAnalysisSummary));
+        RaiseLogSweepStateProperties();
 
         if (notifyParent && !_suppressChangeNotification)
         {

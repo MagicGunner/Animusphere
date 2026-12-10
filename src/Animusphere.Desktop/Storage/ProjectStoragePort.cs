@@ -68,7 +68,8 @@ public sealed class ProjectStoragePort : IProjectStoragePort
             return OperationResult<LoadedProjectPackage>.Succeeded(
                 new LoadedProjectPackage(
                     path, package.ProjectName, package.Manifest, package.Draft, package.Input,
-                    package.Result, package.Selection, diagnostics),
+                    package.Result, package.Selection, diagnostics)
+                { CfsmManualAnnotations = package.CfsmManualAnnotations },
                 diagnostics);
         });
 

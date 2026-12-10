@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:curves="using:Animusphere.Desktop.Curves"
+             xmlns:model="using:Animusphere.Desktop.Curves.Model"
              xmlns:plot="using:Animusphere.Desktop.Curves.Plot"
              x:Class="Animusphere.Desktop.Curves.Views.CurvesWorkspaceView"
              x:DataType="curves:CurveWorkspaceViewModel">
@@ -10,11 +11,25 @@
       <StackPanel Grid.Row="0" Spacing="1">
         <TextBlock Text="{Binding Labels.Title}" FontSize="18" FontWeight="SemiBold" />
         <TextBlock Text="{Binding Labels.Hint}" FontSize="12" Opacity="0.75" TextWrapping="Wrap" />
+        <TextBlock Text="{Binding SignatureSweepSummary}" IsVisible="{Binding CanShowSignature}" FontSize="12" TextWrapping="Wrap" />
+        <TextBlock Text="{Binding SignaturePassSummary}" IsVisible="{Binding CanShowSignature}" FontSize="12" TextWrapping="Wrap" />
       </StackPanel>
 
       <StackPanel Grid.Row="1" Spacing="4">
         <Border IsVisible="{Binding IsSyntheticBannerVisible}" Background="Firebrick" CornerRadius="4" Padding="8,4">
           <TextBlock Text="{Binding SyntheticBanner}" Foreground="White" FontWeight="Bold" FontSize="12" TextWrapping="Wrap" />
+        </Border>
+        <Border IsVisible="{Binding IsAutonomousBannerVisible}" Background="#064E3B" BorderBrush="#10B981" BorderThickness="1" CornerRadius="4" Padding="8,4">
+          <TextBlock Text="{Binding AutonomousBanner}" Foreground="#A7F3D0" FontWeight="SemiBold" FontSize="12" TextWrapping="Wrap" />
+        </Border>
+        <Border IsVisible="{Binding IsInternalRunBannerVisible}" Background="#172554" BorderBrush="#38BDF8" BorderThickness="1" CornerRadius="4" Padding="8,4">
+          <StackPanel Spacing="4">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+              <TextBlock Grid.Column="0" Text="{Binding InternalRunBannerText}" Foreground="#E0F2FE" FontSize="12" TextWrapping="Wrap" VerticalAlignment="Center" />
+              <Button Grid.Column="1" x:Name="CancelInternalRunButton" Content="{Binding Labels.K2CancelRun}" IsVisible="{Binding IsInternalRunRunning}" Padding="8,3" FontSize="11" />
+            </Grid>
+            <ProgressBar IsVisible="{Binding IsInternalRunRunning}" Minimum="0" Maximum="100" Value="{Binding InternalRunProgressPercent}" Height="5" />
+          </StackPanel>
         </Border>
         <Border IsVisible="{Binding IsSolverLockedBannerVisible}" BorderBrush="DarkGoldenrod" BorderThickness="1" CornerRadius="4" Padding="8,3">
           <TextBlock Text="{Binding SolverLockedBanner}" FontSize="12" TextWrapping="Wrap" />
@@ -32,14 +47,21 @@
 
       <WrapPanel Grid.Row="2" Orientation="Horizontal">
         <Button x:Name="ResetViewButton" Content="{Binding Labels.ResetView}" Margin="0,0,6,4" IsEnabled="{Binding CanSelect}" />
+        <Button x:Name="FullSignatureButton" Content="{Binding Labels.SignatureFull}" IsVisible="{Binding IsLocalView}" Margin="0,0,6,4" />
+        <Button x:Name="ZoomValleyButton" Content="{Binding Labels.SignatureLocal}" IsVisible="{Binding CanShowSignature}" IsEnabled="{Binding CanZoomValley}" Margin="0,0,6,4" />
+        <Button x:Name="RefineValleyButton" Content="{Binding Labels.SignatureRefine}" IsVisible="{Binding CanShowSignature}" IsEnabled="{Binding CanRefineValley}" Margin="0,0,6,4" />
         <Button x:Name="ClearSelectionButton" Content="{Binding Labels.ClearSelection}" Margin="0,0,10,4" IsEnabled="{Binding HasSelection}" />
         <CheckBox Content="{Binding Labels.LogX}" IsChecked="{Binding LogX}" IsEnabled="{Binding CanSelect}" Margin="0,0,8,4" />
-        <CheckBox Content="{Binding Labels.LogY}" IsChecked="{Binding LogY}" IsEnabled="{Binding CanSelect}" Margin="0,0,8,4" />
+        <CheckBox IsVisible="{Binding CanChangeVerticalScale}" Content="{Binding Labels.LogY}" IsChecked="{Binding LogY}" IsEnabled="{Binding CanSelect}" Margin="0,0,8,4" />
         <CheckBox Content="{Binding Labels.ShowMarkers}" IsChecked="{Binding ShowMarkers}" IsEnabled="{Binding CanSelect}" Margin="0,0,8,4" />
-        <CheckBox Content="{Binding Labels.ShowMinima}" IsChecked="{Binding ShowMinima}" IsEnabled="{Binding CanSelect}" Margin="0,0,12,4" />
+        <CheckBox Content="{Binding Labels.ShowMinima}" IsChecked="{Binding ShowMinima}" IsEnabled="{Binding CanSelect}" Margin="0,0,8,4" />
+        <CheckBox Content="{Binding Labels.SignatureOnly}" IsChecked="{Binding SignatureOnly}" IsVisible="{Binding CanShowSignature}" Margin="0,0,8,4" />
+        <RadioButton GroupName="CurveVerticalAxis" Content="{Binding Labels.PlotLoadFactor}" IsChecked="{Binding PlotLoadFactorAxis}" IsEnabled="{Binding CanSelect}" Margin="0,0,8,4" />
+        <RadioButton GroupName="CurveVerticalAxis" Content="{Binding Labels.PlotStress}" IsChecked="{Binding PlotCriticalStressAxis}" IsVisible="{Binding CanPlotCriticalStress}" Margin="0,0,8,4" />
+        <RadioButton GroupName="CurveVerticalAxis" AutomationProperties.AutomationId="CurvesPlotMomentCheck" Content="{Binding Labels.PlotMoment}" IsChecked="{Binding PlotCriticalMomentAxis}" IsVisible="{Binding CanToggleVerticalAxis}" Margin="0,0,12,4" />
         <Button x:Name="ExportCsvButton" Content="{Binding Labels.ExportCsv}" Margin="0,0,6,4" IsEnabled="{Binding CanExport}" />
         <Button x:Name="ExportJsonButton" Content="{Binding Labels.ExportJson}" Margin="0,0,6,4" IsEnabled="{Binding CanExport}" />
-        <Button x:Name="ExportPngButton" Content="{Binding Labels.ExportPng}" Margin="0,0,0,4" IsEnabled="{Binding CanExport}" />
+        <Button x:Name="ExportPngButton" Content="{Binding Labels.ExportPng}" Margin="0,0,0,4" IsEnabled="{Binding IsReady}" />
       </WrapPanel>
 
       <Border Grid.Row="3" BorderBrush="Gray" BorderThickness="1" CornerRadius="4" ClipToBounds="True">
@@ -53,9 +75,414 @@
         <StackPanel Spacing="10">
           <StackPanel Spacing="4">
             <TextBlock Text="{Binding SelectionText}" FontWeight="SemiBold" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding SelectedEigenpairDetailsText}" IsVisible="{Binding HasSelectedEigenpairDetails}" FontSize="11.5" FontFamily="Consolas, Menlo, monospace" TextWrapping="Wrap" />
+            <Border BorderBrush="#38BDF8" BorderThickness="1" CornerRadius="4" Padding="6" IsVisible="{Binding HasSelectedStressBreakdown}">
+              <StackPanel Spacing="2">
+                <TextBlock Text="{Binding SelectedLoadPathText}" FontSize="10.5" FontWeight="SemiBold" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding SelectedFixedStressText}" FontSize="10.5" FontFamily="Consolas, Menlo, monospace" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding SelectedVariableStressText}" FontSize="10.5" FontFamily="Consolas, Menlo, monospace" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding SelectedTotalCriticalStressText}" FontSize="10.5" FontWeight="SemiBold" FontFamily="Consolas, Menlo, monospace" TextWrapping="Wrap" />
+              </StackPanel>
+            </Border>
+            <Border AutomationProperties.AutomationId="CurvesSelectedLongWavePanel"
+                    BorderBrush="#0D9488"
+                    BorderThickness="1"
+                    CornerRadius="4"
+                    Padding="6"
+                    IsVisible="{Binding HasSelectedLongWavelengthStatus}">
+              <StackPanel Spacing="2">
+                <TextBlock Text="{Binding SelectedLongWavelengthStatusText}" FontSize="10.5" FontWeight="SemiBold" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding SelectedLongWavelengthBranchText}" FontSize="10.5" Opacity="0.9" TextWrapping="Wrap" />
+              </StackPanel>
+            </Border>
+            <Button x:Name="OpenMode3DButton"
+                    AutomationProperties.AutomationId="CurvesOpenMode3DBtn"
+                    Content="{Binding Labels.K2OpenMode3D}"
+                    IsEnabled="{Binding HasSelection}"
+                    HorizontalAlignment="Stretch"
+                    Padding="8,4"
+                    FontSize="11.5" />
             <TextBlock Text="{Binding Labels.SelectionHint}" FontSize="12" Opacity="0.75" TextWrapping="Wrap" />
             <TextBlock Text="{Binding ExportStatusText}" FontSize="12" TextWrapping="Wrap" />
+            <ItemsControl ItemsSource="{Binding SignatureRegionSummaries}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="x:String"><TextBlock Text="{Binding}" FontSize="11" TextWrapping="Wrap" /></DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
           </StackPanel>
+
+          <!-- K2-R3.3 Computed cFSM Decomposition Evidence (Strictly Separate from Manual Annotation) -->
+          <Border AutomationProperties.AutomationId="CurvesCfsmComputedEvidencePanel"
+                  BorderBrush="#2563EB"
+                  BorderThickness="1"
+                  CornerRadius="5"
+                  Padding="8,7"
+                  IsVisible="{Binding CfsmEvidence.IsPanelVisible}">
+            <StackPanel Spacing="5">
+              <TextBlock Text="{Binding Labels.CfsmComputedHeading}" FontWeight="Bold" FontSize="12" Foreground="#38BDF8" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding CfsmEvidence.SolverClassificationBoundaryText}" FontSize="10" Foreground="DarkOrange" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding CfsmEvidence.ComputedEvidenceDisclaimerText}" FontSize="10" Opacity="0.82" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding CfsmEvidence.SelectionKeySummaryText}" FontSize="10" FontFamily="Consolas, Menlo, monospace" Opacity="0.9" TextWrapping="Wrap" />
+
+              <Border BorderBrush="#38BDF8" BorderThickness="1" CornerRadius="4" Padding="6,3">
+                <TextBlock AutomationProperties.AutomationId="CurvesCfsmStatusBadge"
+                           Text="{Binding CfsmEvidence.DecompositionStatusBadgeText}"
+                           FontSize="11"
+                           FontWeight="SemiBold"
+                           TextWrapping="Wrap" />
+              </Border>
+
+              <TextBlock Text="{Binding CfsmEvidence.StatusMessage}"
+                         IsVisible="{Binding CfsmEvidence.HasStatusMessage}"
+                         FontSize="10.5"
+                         Foreground="DarkOrange"
+                         TextWrapping="Wrap" />
+
+              <TextBlock Text="{Binding CfsmEvidence.RootScopeSummaryText}"
+                         IsVisible="{Binding CfsmEvidence.HasLoadedEvidence}"
+                         FontSize="10.5"
+                         FontWeight="SemiBold"
+                         TextWrapping="Wrap" />
+
+              <Border AutomationProperties.AutomationId="CurvesCfsmClusterPanel"
+                      BorderBrush="#F59E0B"
+                      BorderThickness="1"
+                      CornerRadius="4"
+                      Padding="6,4"
+                      IsVisible="{Binding CfsmEvidence.IsClusterSubspace}">
+                <StackPanel Spacing="3">
+                  <TextBlock Text="{Binding CfsmEvidence.ClusterComponentNoticeText}" FontSize="10" Foreground="DarkOrange" TextWrapping="Wrap" />
+                  <TextBlock Text="{Binding Labels.CfsmClusterMembersHeading}" FontSize="10" FontWeight="SemiBold" TextWrapping="Wrap" />
+                  <ItemsControl ItemsSource="{Binding CfsmEvidence.ClusterMembers}">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <WrapPanel Orientation="Horizontal" />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="model:CurveCfsmClusterMemberTarget">
+                        <Button Content="{Binding Label}"
+                                IsEnabled="{Binding IsSelectable}"
+                                Click="OnCfsmClusterMemberClicked"
+                                Padding="6,2"
+                                Margin="0,2,4,0"
+                                FontSize="10.5"
+                                FontFamily="Consolas, Menlo, monospace" />
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </Border>
+
+              <StackPanel Spacing="3" IsVisible="{Binding CfsmEvidence.HasContributions}" AutomationProperties.AutomationId="CurvesCfsmContributionsSection">
+                <TextBlock Text="{Binding Labels.CfsmContributionsHeading}" FontSize="10.5" FontWeight="SemiBold" TextWrapping="Wrap" />
+                <ItemsControl ItemsSource="{Binding CfsmEvidence.Contributions}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="model:CurveCfsmContributionItem">
+                      <Border BorderBrush="Gray" BorderThickness="0,0,0,1" Padding="0,3,0,4">
+                        <StackPanel Spacing="2">
+                          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                            <TextBlock Grid.Column="0" Text="{Binding GroupLabel}" FontSize="10.5" FontWeight="SemiBold" TextWrapping="Wrap" />
+                            <TextBlock Grid.Column="1" Text="{Binding ParticipationText}" FontSize="10.5" FontWeight="Bold" FontFamily="Consolas, Menlo, monospace" />
+                          </Grid>
+                          <ProgressBar Minimum="0" Maximum="100" Value="{Binding ParticipationPercent}" Height="5" />
+                          <TextBlock Text="{Binding RankText}" FontSize="9.5" FontFamily="Consolas, Menlo, monospace" Opacity="0.85" TextWrapping="Wrap" />
+                          <TextBlock Text="{Binding ComponentAvailabilityText}" FontSize="9.5" Opacity="0.8" TextWrapping="Wrap" />
+                          <TextBlock Text="{Binding GroupNote}"
+                                     IsVisible="{Binding GroupNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                     FontSize="9.5"
+                                     Opacity="0.8"
+                                     TextWrapping="Wrap" />
+                        </StackPanel>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+
+              <StackPanel Spacing="2" IsVisible="{Binding CfsmEvidence.HasProjectionEvidence}" AutomationProperties.AutomationId="CurvesCfsmProjectionSection">
+                <TextBlock Text="{Binding Labels.CfsmProjectionHeading}" FontSize="10.5" FontWeight="SemiBold" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding CfsmEvidence.ProjectionMetricLineText}" FontSize="9.5" FontFamily="Consolas, Menlo, monospace" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding CfsmEvidence.ProjectionReferenceLineText}" FontSize="9.5" FontFamily="Consolas, Menlo, monospace" Opacity="0.85" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding CfsmEvidence.ReconstructionResidualText}" FontSize="10" FontWeight="SemiBold" FontFamily="Consolas, Menlo, monospace" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding CfsmEvidence.SubspaceAngleText}" FontSize="10" FontFamily="Consolas, Menlo, monospace" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding CfsmEvidence.ReliabilityReasonText}" FontSize="10" Opacity="0.9" TextWrapping="Wrap" />
+              </StackPanel>
+
+              <StackPanel Spacing="2" IsVisible="{Binding CfsmEvidence.HasDiagnostics}" AutomationProperties.AutomationId="CurvesCfsmDiagnosticsSection">
+                <TextBlock Text="{Binding Labels.CfsmDiagnosticsHeading}" FontSize="10.5" FontWeight="SemiBold" Foreground="DarkOrange" TextWrapping="Wrap" />
+                <ItemsControl ItemsSource="{Binding CfsmEvidence.Diagnostics}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="model:CurveCfsmDiagnosticItem">
+                      <TextBlock Text="{Binding SummaryLine}" FontSize="9.5" FontFamily="Consolas, Menlo, monospace" Foreground="DarkOrange" TextWrapping="Wrap" Margin="0,1,0,1" />
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </StackPanel>
+          </Border>
+
+          <!-- K2-R3.3 Separate Operator Manual Annotation (Explicit Action & Rationale; Never Modifies Solver Class) -->
+          <Border AutomationProperties.AutomationId="CurvesCfsmManualAnnotationPanel"
+                  BorderBrush="#A855F7"
+                  BorderThickness="1"
+                  CornerRadius="5"
+                  Padding="8,7"
+                  IsVisible="{Binding CfsmEvidence.IsPanelVisible}">
+            <StackPanel Spacing="5">
+              <TextBlock Text="{Binding Labels.CfsmManualHeading}" FontWeight="Bold" FontSize="12" Foreground="#C084FC" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding CfsmEvidence.ManualAnnotationDisclaimerText}" FontSize="10" Opacity="0.82" TextWrapping="Wrap" />
+
+              <Border BorderBrush="#A855F7" BorderThickness="1" CornerRadius="4" Padding="6,4">
+                <StackPanel Spacing="2">
+                  <TextBlock AutomationProperties.AutomationId="CurvesCfsmSavedManualBadge"
+                             Text="{Binding CfsmEvidence.SavedManualJudgmentBadgeText}"
+                             FontSize="10.5"
+                             FontWeight="SemiBold"
+                             TextWrapping="Wrap" />
+                  <TextBlock Text="{Binding CfsmEvidence.SavedManualReasonText}"
+                             IsVisible="{Binding CfsmEvidence.HasSavedManualAnnotation}"
+                             FontSize="10"
+                             TextWrapping="Wrap" />
+                  <TextBlock Text="{Binding CfsmEvidence.SavedManualRecordedUtcText}"
+                             IsVisible="{Binding CfsmEvidence.HasSavedManualAnnotation}"
+                             FontSize="9.5"
+                             FontFamily="Consolas, Menlo, monospace"
+                             Opacity="0.8"
+                             TextWrapping="Wrap" />
+                </StackPanel>
+              </Border>
+
+              <StackPanel Spacing="3">
+                <TextBlock Text="{Binding Labels.CfsmManualJudgmentLabel}" FontSize="10.5" FontWeight="SemiBold" />
+                <ComboBox AutomationProperties.AutomationId="CurvesCfsmManualJudgmentCombo"
+                          ItemsSource="{Binding CfsmEvidence.ManualJudgmentOptions}"
+                          SelectedItem="{Binding CfsmEvidence.SelectedManualJudgmentOption}"
+                          IsEnabled="{Binding CfsmEvidence.CanEditManualAnnotation}"
+                          HorizontalAlignment="Stretch">
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="model:CurveCfsmManualJudgmentOption">
+                      <TextBlock Text="{Binding Label}" />
+                    </DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+              </StackPanel>
+
+              <StackPanel Spacing="3">
+                <TextBlock Text="{Binding Labels.CfsmManualReasonLabel}" FontSize="10.5" FontWeight="SemiBold" />
+                <TextBox AutomationProperties.AutomationId="CurvesCfsmManualReasonBox"
+                         Text="{Binding CfsmEvidence.ManualReasonText}"
+                         PlaceholderText="{Binding Labels.CfsmManualReasonWatermark}"
+                         IsEnabled="{Binding CfsmEvidence.CanEditManualAnnotation}"
+                         AcceptsReturn="True"
+                         TextWrapping="Wrap"
+                         MinHeight="54"
+                         FontSize="11" />
+                <TextBlock Text="{Binding CfsmEvidence.ManualReasonValidationHint}"
+                           IsVisible="{Binding CfsmEvidence.HasManualReasonValidationHint}"
+                           FontSize="9.5"
+                           Foreground="DarkOrange"
+                           TextWrapping="Wrap" />
+              </StackPanel>
+
+              <Button x:Name="SaveCfsmManualAnnotationButton"
+                      AutomationProperties.AutomationId="CurvesCfsmSaveManualBtn"
+                      Content="{Binding Labels.CfsmManualSaveButton}"
+                      IsEnabled="{Binding CfsmEvidence.CanSaveManualAnnotation}"
+                      HorizontalAlignment="Stretch"
+                      Padding="8,4"
+                      FontSize="11.5" />
+
+              <TextBlock AutomationProperties.AutomationId="CurvesCfsmManualSaveStatusText"
+                         Text="{Binding CfsmEvidence.ManualSaveStatusText}"
+                         IsVisible="{Binding CfsmEvidence.HasManualSaveStatus}"
+                         FontSize="10"
+                         TextWrapping="Wrap" />
+            </StackPanel>
+          </Border>
+
+          <!-- K2-R3.2 Long-Wavelength Scan Boundary Minima & Interior Valleys -->
+          <Border AutomationProperties.AutomationId="CurvesLongWavelengthMinimaPanel"
+                  BorderBrush="#0D9488"
+                  BorderThickness="0,1,0,0"
+                  Padding="0,8,0,0"
+                  IsVisible="{Binding HasLongWavelengthTrace}">
+            <StackPanel Spacing="6">
+              <TextBlock Text="{Binding Labels.LongWaveMinimaHeading}" FontWeight="SemiBold" FontSize="12" TextWrapping="Wrap" />
+
+              <!-- Failed / Undetermined Scan Endpoints -->
+              <ItemsControl ItemsSource="{Binding LongWavelengthEndpointNotices}" IsVisible="{Binding HasLongWavelengthEndpointNotices}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="model:CurveLongWavelengthEndpointStatusItem">
+                    <Border Background="#451A03" BorderBrush="#F59E0B" BorderThickness="1" CornerRadius="4" Padding="6,4" Margin="0,0,0,4">
+                      <StackPanel Spacing="2">
+                        <TextBlock Text="{Binding Message}" FontSize="10.5" Foreground="#FEF3C7" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding DiagnosticSummary}" FontSize="10" Foreground="#FDE68A" TextWrapping="Wrap" IsVisible="{Binding DiagnosticSummary, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                      </StackPanel>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+
+              <!-- Scan Boundary Minima (Strictly separate from Interior Valleys; no interior convergence status) -->
+              <StackPanel Spacing="3" IsVisible="{Binding HasLongWavelengthBoundaryMinima}" AutomationProperties.AutomationId="CurvesBoundaryMinimaSection">
+                <TextBlock Text="{Binding Labels.LongWaveBoundaryMinimaHeading}" FontSize="11" FontWeight="SemiBold" Foreground="#0D9488" TextWrapping="Wrap" />
+                <ItemsControl ItemsSource="{Binding LongWavelengthBoundaryMinima}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="model:CurveLongWavelengthMinimumItem">
+                      <Border BorderBrush="#0D9488" BorderThickness="1" CornerRadius="4" Padding="5,4" Margin="0,0,0,3" Cursor="Hand" PointerPressed="OnLongWavelengthMinimumPressed">
+                        <StackPanel Spacing="1">
+                          <TextBlock Text="{Binding PrimaryLine}" FontSize="10.5" FontWeight="SemiBold" FontFamily="Consolas, Menlo, monospace" TextWrapping="Wrap" />
+                          <TextBlock Text="{Binding StatusLabel}" FontSize="10" FontWeight="Medium" TextWrapping="Wrap" />
+                          <TextBlock Text="{Binding DetailLine}" FontSize="10" Opacity="0.82" TextWrapping="Wrap" />
+                        </StackPanel>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+
+              <!-- Interior Valleys (Certified Bracket & State) -->
+              <StackPanel Spacing="3" AutomationProperties.AutomationId="CurvesInteriorValleysSection">
+                <TextBlock Text="{Binding Labels.LongWaveInteriorValleysHeading}" FontSize="11" FontWeight="SemiBold" Foreground="DarkOrange" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding LongWavelengthNoInteriorValleyNotice}"
+                           IsVisible="{Binding HasLongWavelengthNoInteriorValleyNotice}"
+                           FontSize="10.5"
+                           Opacity="0.82"
+                           TextWrapping="Wrap" />
+                <ItemsControl ItemsSource="{Binding LongWavelengthInteriorMinima}" IsVisible="{Binding HasLongWavelengthInteriorMinima}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="model:CurveLongWavelengthMinimumItem">
+                      <Border BorderBrush="DarkOrange" BorderThickness="1" CornerRadius="4" Padding="5,4" Margin="0,0,0,3" Cursor="Hand" PointerPressed="OnLongWavelengthMinimumPressed">
+                        <StackPanel Spacing="1">
+                          <TextBlock Text="{Binding PrimaryLine}" FontSize="10.5" FontWeight="SemiBold" FontFamily="Consolas, Menlo, monospace" TextWrapping="Wrap" />
+                          <TextBlock Text="{Binding DetailLine}" FontSize="10" Opacity="0.88" TextWrapping="Wrap" />
+                        </StackPanel>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </StackPanel>
+          </Border>
+
+          <!-- K2-R3.2 Long-Wavelength Branch Tracking & Evidence (Unclassified Preserved) -->
+          <Border AutomationProperties.AutomationId="CurvesLongWavelengthBranchesPanel"
+                  BorderBrush="#38BDF8"
+                  BorderThickness="0,1,0,0"
+                  Padding="0,8,0,0"
+                  IsVisible="{Binding HasLongWavelengthBranches}">
+            <StackPanel Spacing="5">
+              <TextBlock Text="{Binding Labels.LongWaveBranchesHeading}" FontWeight="SemiBold" FontSize="12" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding Labels.LongWaveClassificationDisclaimer}" FontSize="10" Opacity="0.8" TextWrapping="Wrap" />
+              <ScrollViewer MaxHeight="260" VerticalScrollBarVisibility="Auto">
+                <ItemsControl ItemsSource="{Binding LongWavelengthBranches}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="model:CurveLongWavelengthBranchItem">
+                      <Border BorderBrush="Gray" BorderThickness="1" CornerRadius="4" Padding="6,5" Margin="0,0,0,6">
+                        <StackPanel Spacing="3">
+                          <TextBlock Text="{Binding TrackId}" FontSize="11" FontWeight="Bold" FontFamily="Consolas, Menlo, monospace" TextWrapping="Wrap" />
+                          <TextBlock Text="{Binding BehaviorLabel}" FontSize="10.5" FontWeight="SemiBold" TextWrapping="Wrap" />
+                          <TextBlock Text="{Binding EvidenceLine}" FontSize="10" FontFamily="Consolas, Menlo, monospace" Opacity="0.85" TextWrapping="Wrap" />
+                          <TextBlock Text="{Binding SummaryLine}" FontSize="10" Opacity="0.8" TextWrapping="Wrap" />
+                          <TextBlock Text="{Binding ContractWarningText}" FontSize="10" Foreground="DarkOrange" FontWeight="SemiBold" TextWrapping="Wrap" IsVisible="{Binding HasContractWarning}" />
+                          <ItemsControl ItemsSource="{Binding Observations}">
+                            <ItemsControl.ItemTemplate>
+                              <DataTemplate x:DataType="model:CurveLongWavelengthObservationItem">
+                                <Border BorderBrush="Gray" BorderThickness="0,1,0,0" Padding="0,3,0,2" Margin="0,2,0,0">
+                                  <StackPanel Spacing="2">
+                                    <TextBlock Text="{Binding PrimaryLine}" FontSize="10" FontWeight="SemiBold" FontFamily="Consolas, Menlo, monospace" TextWrapping="Wrap" />
+                                    <TextBlock Text="{Binding MetricLine}" FontSize="9.5" FontFamily="Consolas, Menlo, monospace" Opacity="0.85" TextWrapping="Wrap" />
+                                    <TextBlock Text="{Binding RootKindTag}" FontSize="9.5" Opacity="0.75" TextWrapping="Wrap" />
+                                    <ItemsControl ItemsSource="{Binding ModeTargets}">
+                                      <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                          <WrapPanel Orientation="Horizontal" />
+                                        </ItemsPanelTemplate>
+                                      </ItemsControl.ItemsPanel>
+                                      <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="model:CurveLongWavelengthModeTarget">
+                                          <Button Content="{Binding Label}"
+                                                  IsEnabled="{Binding IsSelectable}"
+                                                  Click="OnLongWavelengthModeTargetClicked"
+                                                  Padding="5,2"
+                                                  Margin="0,2,4,0"
+                                                  FontSize="10"
+                                                  FontFamily="Consolas, Menlo, monospace" />
+                                        </DataTemplate>
+                                      </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                  </StackPanel>
+                                </Border>
+                              </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                          </ItemsControl>
+                        </StackPanel>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </ScrollViewer>
+            </StackPanel>
+          </Border>
+
+          <Border BorderBrush="Gray" BorderThickness="0,1,0,0" Padding="0,8,0,0" IsVisible="{Binding HasSelectedLengthModes}">
+            <StackPanel Spacing="4">
+              <TextBlock Text="{Binding Labels.K2SelectedModesHeading}" FontWeight="SemiBold" FontSize="12" TextWrapping="Wrap" />
+              <ItemsControl ItemsSource="{Binding SelectedLengthModes}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="curves:CurveEigenpairOption">
+                    <Border BorderBrush="Gray" BorderThickness="0,0,0,1" Padding="3,4" Cursor="Hand" PointerPressed="OnEigenpairOptionPressed">
+                      <StackPanel Spacing="1">
+                        <TextBlock Text="{Binding PrimaryLine}" FontSize="11" FontWeight="SemiBold" FontFamily="Consolas, Menlo, monospace" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding SecondaryLine}" FontSize="10" Opacity="0.8" FontFamily="Consolas, Menlo, monospace" TextWrapping="Wrap" />
+                      </StackPanel>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </Border>
+
+          <Border BorderBrush="Gray" BorderThickness="0,1,0,0" Padding="0,8,0,0" IsVisible="{Binding HasGoverningLengthPoints}">
+            <StackPanel Spacing="4">
+              <TextBlock Text="{Binding Labels.K2LengthPointsHeading}" FontWeight="SemiBold" FontSize="12" TextWrapping="Wrap" />
+              <ScrollViewer MaxHeight="180" VerticalScrollBarVisibility="Auto">
+                <ItemsControl ItemsSource="{Binding GoverningLengthPoints}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="curves:CurveEigenpairOption">
+                      <Border BorderBrush="Gray" BorderThickness="0,0,0,1" Padding="3,4" Cursor="Hand" PointerPressed="OnEigenpairOptionPressed">
+                        <StackPanel Spacing="1">
+                          <TextBlock Text="{Binding PrimaryLine}" FontSize="11" FontWeight="SemiBold" FontFamily="Consolas, Menlo, monospace" TextWrapping="Wrap" />
+                          <TextBlock Text="{Binding SecondaryLine}" FontSize="10" Opacity="0.8" FontFamily="Consolas, Menlo, monospace" TextWrapping="Wrap" />
+                        </StackPanel>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </ScrollViewer>
+            </StackPanel>
+          </Border>
+
+          <Border BorderBrush="DarkOrange" BorderThickness="0,1,0,0" Padding="0,8,0,0" IsVisible="{Binding HasPointStatusItems}" AutomationProperties.AutomationId="CurvesPointDiagnosticsPanel">
+            <StackPanel Spacing="4">
+              <TextBlock Text="{Binding Labels.K2PointDiagnosticsHeading}" FontWeight="SemiBold" FontSize="12" TextWrapping="Wrap" />
+              <ScrollViewer MaxHeight="160" VerticalScrollBarVisibility="Auto">
+                <ItemsControl ItemsSource="{Binding PointStatusItems}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="curves:CurvePointStatusRow">
+                      <Border BorderBrush="Gray" BorderThickness="0,0,0,1" Padding="3,4">
+                        <StackPanel Spacing="1">
+                          <TextBlock Text="{Binding PrimaryLine}" FontSize="10.5" FontWeight="SemiBold" FontFamily="Consolas, Menlo, monospace" TextWrapping="Wrap" />
+                          <TextBlock Text="{Binding SecondaryLine}" FontSize="10" Opacity="0.82" TextWrapping="Wrap" />
+                        </StackPanel>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </ScrollViewer>
+            </StackPanel>
+          </Border>
 
           <Border BorderBrush="Gray" BorderThickness="0,1,0,0" Padding="0,8,0,0" IsVisible="{Binding HasResultNotice}">
             <StackPanel Spacing="3">

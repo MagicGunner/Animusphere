@@ -1,0 +1,102 @@
+{
+  "sourceCommit": "ec7a2d888d9056b08aa6cd8b8b6dc78ee84c8276",
+  "baseline": "5412415d9065f7b61f33220d223cc949dc568446",
+  "upstream": "ab449cef8d05bb489df591d2e5b4e74571a793f5",
+  "platform": "Windows x64 build 26300",
+  "sdk": "10.0.116",
+  "matlab": "26.2.0.3386108 (R2026b)",
+  "testCounters": {
+    "total": "358",
+    "executed": "358",
+    "passed": "358",
+    "failed": "0",
+    "error": "0",
+    "timeout": "0",
+    "aborted": "0",
+    "inconclusive": "0",
+    "passedButRunAborted": "0",
+    "notRunnable": "0",
+    "notExecuted": "0",
+    "disconnected": "0",
+    "warning": "0",
+    "completed": "0",
+    "inProgress": "0",
+    "pending": "0"
+  },
+  "selections": 18,
+  "subspaces": 17,
+  "refusalWitnesses": 44,
+  "constrainedRoots": 6,
+  "maxima": {
+    "relativeRootError": 3.3822207257117043e-09,
+    "originalResidual": 7.41342321145384e-17,
+    "MaximumSubspaceAngleRadians": 4.589457438394161e-10,
+    "RelativeReconstructionResidual": 2.8050314177218998e-15,
+    "maxPercentagePointError": 6.9047345618855616e-09,
+    "sameVectorDifferencePP": 9.805489753489383e-13,
+    "constrainedRelativeError": 2.77804890203015e-10,
+    "constrainedResidual": 5.526099024671513e-14,
+    "constrainedAngle": 6.768612009937677e-11,
+    "constrainedRawImbalance": 0.003640403595412747
+  },
+  "commands": [
+    {
+      "step": "git rev-parse HEAD",
+      "exitCode": 0
+    },
+    {
+      "step": "dotnet --version",
+      "exitCode": 0
+    },
+    {
+      "step": "locked restore",
+      "exitCode": 0
+    },
+    {
+      "step": "Release build",
+      "exitCode": 0
+    },
+    {
+      "step": "Release test",
+      "exitCode": 0
+    },
+    {
+      "step": "git archive frozen CUFSM",
+      "exitCode": 0
+    },
+    {
+      "step": "MATLAB export_reference",
+      "exitCode": 0
+    },
+    {
+      "step": "build verification host",
+      "exitCode": 0
+    },
+    {
+      "step": "G3-R verification host",
+      "exitCode": 0
+    },
+    {
+      "step": "MATLAB compare_actual",
+      "exitCode": 0
+    }
+  ],
+  "regeneratedReferenceFilesIdentical": 6,
+  "artifactSha256": {
+    "reference/axial-cluster.json": "cc502ce2f862d667f8458ded2bc7c03915daac16817b7ac87a75961726c59acc",
+    "reference/axial-intermediate.json": "8ac353ba736dbaa20b1360b6701f3eeebc5debf74edc0fb1448ce3f1521533af",
+    "reference/axial-long.json": "7e00b7279d558864530f85739b4a936f831956413beacefcf50374c5d1494c7d",
+    "reference/axial-short.json": "4b0fb22871fc30e4cae06f0c2de9c671f53f7e328c54b1b8fca8ba401c9809df",
+    "reference/bending.json": "b17b8db21af7ac5dac8d342b161285b7f265ce30c08225b6f432757f5ee3b998",
+    "reference/mesh-variant.json": "4ad1a2cf3f6050861bc9ed9a992f1d2ae867c4d1dfff38da130d75289df0d16f",
+    "evidence/actual.json": "ca1afbd6b36ab4eda5848a38b42218f69b3f0e7007a5c805521e5c1b7b128d0c",
+    "evidence/same-vector.json": "56fe14276922e8e34f97d0ebd03a2ea3232731dcc71ad30855714a4989a82658"
+  },
+  "localRunSha256": {
+    "R33.trx": "4602cacc12dad22f3b696ef8be454de7cbd83a26202779346a0183899935da1c",
+    "host/Animusphere.Cufsm.dll": "4410272f8d1be15178804ad2932e3cc8be90ce209517cd206dfc73442f1d8a82",
+    "host/Animusphere.Desktop.dll": "4f0a0f4900ebe04a6922ab43ddc9febf3a37411a746b85f4ff868d94bad3d4f2",
+    "host/native/win-x64/animusphere_g3_abi_v1.dll": "c77ed74d1dba7be55c6f51ecf8dffb6156a9c3f9792ab4422a3efdbbf3793c50",
+    "host/native/win-x64/native-manifest.json": "01576af2556212cb42acfc3b3e64e2d7c54f2f5f504df312c4562d3f67f4c1f5"
+  }
+}

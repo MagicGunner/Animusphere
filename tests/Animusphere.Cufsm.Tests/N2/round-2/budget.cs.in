@@ -1,0 +1,131 @@
+using System.Diagnostics;
+using System.Reflection;
+using System.Runtime.InteropServices;
+using System.Text.Json;
+using Animusphere.Experiments.G3;
+
+if (args[0] == "--worker")
+    return IsolatedNativeWorkerClient.RunWorkerMain(args[2], args.Contains("--allow-fault-fixture"));
+
+string native = args[0], work = args[1], archive = args[2];
+var standard = new G3BudgetV1();
+using var worker = new IsolatedNativeWorkerClient(native, standard);
+var probe = worker.CapabilityProbe()!;
+var capability = AbiAndCounterexampleSuite.BuildCapabilityRecord(probe, worker.MemoryLimitMechanism, standard);
+var solver = new G3OnlineCertifier(worker, capability);
+var cases = new List<object>();
+void Measure(string label, double[,] k, double[,] g, int request, G3BudgetV1 budget,
+             CancellationToken token = default, DateTime? deadline = null)
+{
+    using var self = Process.GetCurrentProcess();
+    long before = GC.GetAllocatedBytesForCurrentThread();
+    var timer = Stopwatch.StartNew();
+    var env = solver.Certify(k,g,request,budget,DataSourceKind.Autonomous,"blind","runtime",
+        false,null,null,null,deadline,token);
+    long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+    timer.Stop();
+    GC.KeepAlive(k);
+    GC.KeepAlive(g);
+    self.Refresh();
+    var c = env.Certification;
+    cases.Add(new {label,order=k.GetLength(0),request,status=c.Status.ToString(),c.ReasonCode,
+        c.PublishedCount,dimensions=c.PublishedClusters?.Select(x=>x.Multiplicity).ToArray(),
+        c.WorkerPeakJobCommitBytes,c.WorkerPeakWorkingSetBytes,parentPeakWS=self.PeakWorkingSet64,
+        mainThreadAllocated=allocated,elapsedMs=timer.Elapsed.TotalMilliseconds,
+        budget.MaxExplicitFp64StageBytes,budget.MaxWorkerTreePeakBytes,budget.SingleFp64TimeoutMs,
+        job=JobInfo.Read(worker),attempts=env.Attempts.Select(a=>new {a.MethodId,a.Outcome,
+            a.WorkspaceBytes,a.ElapsedMilliseconds,a.AbiReturnCode,a.LapackInfo}).ToArray()});
+}
+var scalar = new double[,]{{1}};
+Measure("warm scalar",scalar,new double[,]{{1}},1,standard);
+Measure("scalar stage 119",scalar,new double[,]{{1}},1,standard with {MaxExplicitFp64StageBytes=119});
+Measure("scalar stage 120 tree 120",scalar,new double[,]{{1}},1,standard with {
+    MaxExplicitFp64StageBytes=120, MaxWorkerTreePeakBytes=120});
+var large = new double[128,128];
+Measure("128 order stage 64",large,large,1,standard with {MaxExplicitFp64StageBytes=64});
+Measure("invalid shape",new double[2,1],new double[2,2],1,standard);
+foreach (long d in new[]{999999999999L,1000000000000L,1000000000001L})
+{
+    double[,] k={{2*d-1e6,-1e6},{-1e6,2*d-1e6}}, g={{2*d,0},{0,2*d}};
+    foreach (int request in new[]{1,2}) Measure($"gap d={d} k={request}",k,g,request,standard);
+}
+const int n=8;
+var a=new double[n,n];
+var b=new double[n,n];
+for(int i=0;i<n;i++){
+    a[i,i]=4; b[i,i]=1;
+    if(i>0) a[i,i-1]=a[i-1,i]=1;
+}
+ulong nativeBase=8UL*(6*n*n+7*n+2);
+var query=worker.Query(NativeOp.Dsygvd,n,n,standard.MaxWorkCapBytes);
+if(query.ReturnCode!=0) throw new InvalidDataException("Independent query");
+Measure("connected DSYGVD exact stage cap",a,b,1,standard with {
+    MaxExplicitFp64StageBytes=nativeBase+query.WorkBytes});
+Measure("eight reduced job cap",a,b,1,standard with {MaxWorkerTreePeakBytes=256UL<<20});
+Measure("eight impossible job cap",a,b,1,standard with {MaxWorkerTreePeakBytes=32768});
+Measure("pre-cancelled",a,b,1,standard,new CancellationToken(true));
+Measure("expired batch",a,b,1,standard,deadline:DateTime.UtcNow.AddSeconds(-1));
+var hard=MatV5Reader.ReadBlindPencilFromMat(Path.Combine(archive,"in","raw_ssPureBending1kNmL3000mmM123.mat"));
+using(var source=new CancellationTokenSource(250))
+    Measure("in-flight cancellation",hard.Item1,hard.Item2,hard.Item3,standard,source.Token);
+Measure("in-flight batch cutoff",hard.Item1,hard.Item2,hard.Item3,standard,deadline:DateTime.UtcNow.AddMilliseconds(250));
+Measure("recovery",a,b,1,standard);
+var medium=MatV5Reader.ReadBlindPencilFromMat(Path.Combine(archive,"in","len_100.mat"));
+Measure("single native stage zero ms",medium.Item1,medium.Item2,medium.Item3,
+    standard with { SingleFp64TimeoutMs=0 });
+Measure("single native stage one ms",medium.Item1,medium.Item2,medium.Item3,
+    standard with { SingleFp64TimeoutMs=1 });
+var faultBudget=standard with {SingleFp64TimeoutMs=100,FullPairTimeoutMs=18000};
+using var slowWorker=new IsolatedNativeWorkerClient(args[3],faultBudget,requireManifest:false,allowFaultFixture:true,
+    extraEnv:new() {["AS_G3_FAULT_MODE"]="31"});
+var faultCapability=AbiAndCounterexampleSuite.BuildCapabilityRecord(slowWorker.CapabilityProbe()!,slowWorker.MemoryLimitMechanism,faultBudget);
+var faultClock=Stopwatch.StartNew();
+var delayed=new G3OnlineCertifier(slowWorker,faultCapability).Certify(a,b,1,faultBudget);
+faultClock.Stop();
+var slowStage=new {fixtureMode=31,faultBudget.SingleFp64TimeoutMs,faultBudget.FullPairTimeoutMs,
+    wallMs=faultClock.Elapsed.TotalMilliseconds,status=delayed.Certification.Status.ToString(),
+    delayed.Certification.PublishedCount,delayed.Certification.ReasonCode,delayed.Attempts};
+int roundTripped=0;
+string full=Path.Combine(work,"run","developer","full_run");
+var certificates=Directory.GetFiles(full,"envelope_*.json").Concat(
+    Directory.GetFiles(Path.Combine(full,"g2_envelopes"),"*.json")).ToArray();
+if(certificates.Length!=192) throw new InvalidDataException("Missing envelopes");
+foreach(string file in certificates)
+{
+    using var json=JsonDocument.Parse(File.ReadAllText(file));
+    foreach(var component in json.RootElement.GetProperty("Certification").GetProperty("Components").EnumerateArray())
+    {
+        if(component.GetProperty("Kind").GetString()=="inf") continue;
+        foreach(string side in new[]{"Lo","Hi"})
+        {
+            string s=component.GetProperty("ExactLambda"+side+"Rational").GetString()!;
+            if(!ExactRational.TryParseExact(s,out var q) || q.ToExactString()!=s)
+                throw new InvalidDataException(file);
+            roundTripped++;
+        }
+    }
+}
+if(roundTripped!=44164) throw new InvalidDataException("Exact endpoints");
+File.WriteAllText(Path.Combine(work,"budget.json"),JsonSerializer.Serialize(new {
+    roundTripped,slowStage,query,nativeBase,nativeTemporaryOutputBytes=8*(2*n*n+7*n+2),cases},
+    new JsonSerializerOptions {WriteIndented=true}));
+return 0;
+
+static class JobInfo
+{
+    [DllImport("kernel32.dll", SetLastError=true)]
+    static extern bool QueryInformationJobObject(IntPtr job,int kind,byte[] buffer,int size,out int length);
+    public static object? Read(IsolatedNativeWorkerClient worker)
+    {
+        // win-x64 JOBOBJECT_EXTENDED_LIMIT_INFORMATION, offsets from the SDK C layout.
+        const BindingFlags flags=BindingFlags.Instance|BindingFlags.NonPublic;
+        var job=worker.GetType().GetField("_job",flags)!.GetValue(worker);
+        if(job is null) return null;
+        var handle=(IntPtr)job.GetType().GetField("_handle",flags)!.GetValue(job)!;
+        byte[] result=new byte[144];
+        if(!QueryInformationJobObject(handle,9,result,result.Length,out int size) || size!=144)
+            throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
+        return new {flags=BitConverter.ToUInt32(result,16),jobBytes=BitConverter.ToUInt64(result,120),
+            peakCommit=BitConverter.ToUInt64(result,136)};
+    }
+}

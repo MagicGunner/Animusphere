@@ -1,0 +1,8 @@
+<Project>
+  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'Animusphere.Desktop'">
+    <StartupObject>Animusphere.Desktop.Bootstrap.St170Check</StartupObject>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'Animusphere.Desktop'">
+    <Compile Include="$(MSBuildThisFileDirectory)Check.cs;$(MSBuildThisFileDirectory)EditorCheck.cs;$(MSBuildThisFileDirectory)PreloadCheck.cs;$(MSBuildThisFileDirectory)MatrixTrace.cs" />
+  </ItemGroup>
+</Project>

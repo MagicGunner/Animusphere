@@ -77,6 +77,7 @@ public sealed class Mode3DViewModel : ObservableEditorObject, IDisposable
 {
     private readonly IWorkspaceResultAccessor _workspace;
     private readonly ILocalizationService _localization;
+    private readonly CfsmModeEvidenceViewModel _cfsmEvidence;
     private readonly string _defaultExportDirectory;
     private readonly Lock _syncGate = new();
 
@@ -138,13 +139,15 @@ public sealed class Mode3DViewModel : ObservableEditorObject, IDisposable
     public Mode3DViewModel(
         IWorkspaceResultAccessor workspace,
         ILocalizationService localization,
-        string? defaultExportDirectory = null)
+        string? defaultExportDirectory = null,
+        ICfsmModeEvidenceWorkspace? cfsmEvidenceWorkspace = null)
     {
         ArgumentNullException.ThrowIfNull(workspace);
         ArgumentNullException.ThrowIfNull(localization);
 
         _workspace = workspace;
         _localization = localization;
+        _cfsmEvidence = new CfsmModeEvidenceViewModel(workspace, localization, cfsmEvidenceWorkspace);
         _defaultExportDirectory = string.IsNullOrWhiteSpace(defaultExportDirectory)
             ? Path.Combine(Environment.CurrentDirectory, "exports")
             : defaultExportDirectory.Trim();
@@ -154,6 +157,7 @@ public sealed class Mode3DViewModel : ObservableEditorObject, IDisposable
         _workspace.WorkspaceChanged += OnWorkspaceChanged;
         _workspace.SelectionChanged += OnSelectionChanged;
         _localization.LanguageChanged += OnLanguageChanged;
+        _cfsmEvidence.ComponentShapeChanged += OnCfsmComponentShapeChanged;
 
         SynchronizeFromWorkspace();
     }
@@ -165,6 +169,7 @@ public sealed class Mode3DViewModel : ObservableEditorObject, IDisposable
 
     public IWorkspaceResultAccessor Workspace => _workspace;
     public ILocalizationService Localization => _localization;
+    public CfsmModeEvidenceViewModel CfsmEvidence => _cfsmEvidence;
     public string DefaultExportDirectory => _defaultExportDirectory;
 
     public ModeRenderScene? ActiveScene => _activeScene;
@@ -421,6 +426,7 @@ public sealed class Mode3DViewModel : ObservableEditorObject, IDisposable
     public string ProvenanceBadgeBackground => (_activeScene?.Provenance.SourceKind ?? _workspace.ActiveResult?.Provenance.SourceKind) switch
     {
         ResultSourceKind.FrozenMatlab or ResultSourceKind.ExternalImport => "#17344E",
+        ResultSourceKind.Autonomous => "#064E3B",
         ResultSourceKind.Synthetic => "#4D3308",
         _ => "#262E3D"
     };
@@ -428,6 +434,7 @@ public sealed class Mode3DViewModel : ObservableEditorObject, IDisposable
     public string ProvenanceBadgeBorder => (_activeScene?.Provenance.SourceKind ?? _workspace.ActiveResult?.Provenance.SourceKind) switch
     {
         ResultSourceKind.FrozenMatlab or ResultSourceKind.ExternalImport => "#3E8EDE",
+        ResultSourceKind.Autonomous => "#10B981",
         ResultSourceKind.Synthetic => "#D99B26",
         _ => "#64748B"
     };
@@ -435,6 +442,7 @@ public sealed class Mode3DViewModel : ObservableEditorObject, IDisposable
     public string ProvenanceBadgeForeground => (_activeScene?.Provenance.SourceKind ?? _workspace.ActiveResult?.Provenance.SourceKind) switch
     {
         ResultSourceKind.FrozenMatlab or ResultSourceKind.ExternalImport => "#CFE8FF",
+        ResultSourceKind.Autonomous => "#A7F3D0",
         ResultSourceKind.Synthetic => "#FDE68A",
         _ => "#E2E8F0"
     };
@@ -488,6 +496,143 @@ public sealed class Mode3DViewModel : ObservableEditorObject, IDisposable
     public string LoadFactorLineText => _activeScene is null
         ? _localization.Format(ModesKeys.Label.LoadFactorFormat, "-")
         : _localization.Format(ModesKeys.Label.LoadFactorFormat, _activeScene.Eigenpair.Mode.LoadFactorLambda.ToString("G6", CultureInfo.InvariantCulture));
+
+    public string CriticalLoadLineText
+    {
+        get
+        {
+            if (_activeScene is null)
+            {
+                return _localization.Format(ModesKeys.Label.CriticalLoadFormat, "-", "-");
+            }
+
+            BucklingMode mode = _activeScene.Eigenpair.Mode;
+            if (_workspace.ActiveResult?.AnalysisResult is { } ar)
+            {
+                K2ResultLoadContext ctx = K2StressSummaryHelper.AnalyzeResultLoadContext(ar);
+                if (ctx.HasBendingMoment || ctx.IsFixedAxialPath)
+                {
+                    return _localization.Format(
+                        ModesKeys.Label.CriticalLoadsSignedFormat,
+                        K2StressSummaryHelper.FormatSignedCriticalLoadsCompact(mode, ctx),
+                        mode.NormalizedResidual.ToString("E2", CultureInfo.InvariantCulture));
+                }
+            }
+
+            return _localization.Format(
+                ModesKeys.Label.CriticalLoadFormat,
+                mode.CriticalAxialForceN.ToString("G6", CultureInfo.InvariantCulture),
+                mode.NormalizedResidual.ToString("E2", CultureInfo.InvariantCulture));
+        }
+    }
+
+    public bool HasStressCompositionLines =>
+        _activeScene is not null && _workspace.ActiveResult?.AnalysisResult?.ReferenceStress is not null;
+
+    public string LoadingPathLineText
+    {
+        get
+        {
+            if (_activeScene is null || _workspace.ActiveResult?.AnalysisResult is not { } ar || ar.ReferenceStress is null)
+            {
+                return string.Empty;
+            }
+
+            K2ResultLoadContext ctx = K2StressSummaryHelper.AnalyzeResultLoadContext(ar);
+            if (ctx.IsFixedAxialPath && ctx.FixedAxialForceN is { } n0)
+            {
+                return _localization.Format(ModesKeys.Label.LoadPathFixedFormat, K2StressSummaryHelper.FormatSignedForce(n0));
+            }
+
+            var parts = new List<string>(3);
+            if (Math.Abs(ctx.ReferenceAxialForceN) > 1e-12 || !ctx.HasBendingMoment)
+            {
+                parts.Add($"Nref={K2StressSummaryHelper.FormatSignedForce(ctx.ReferenceAxialForceN)}");
+            }
+
+            if (Math.Abs(ctx.ReferenceMomentXMxNmm) > 1e-12)
+            {
+                parts.Add($"Mx,ref={K2StressSummaryHelper.FormatSignedMomentShort(ctx.ReferenceMomentXMxNmm)}");
+            }
+
+            if (Math.Abs(ctx.ReferenceMomentZMzNmm) > 1e-12)
+            {
+                parts.Add($"Mz,ref={K2StressSummaryHelper.FormatSignedMomentShort(ctx.ReferenceMomentZMzNmm)}");
+            }
+
+            return _localization.Format(ModesKeys.Label.LoadPathProportionalFormat, parts.Count > 0 ? string.Join(", ", parts) : "—");
+        }
+    }
+
+    public string FixedStressLineText
+    {
+        get
+        {
+            if (_activeScene is null || _workspace.ActiveResult?.AnalysisResult is not { } ar || ar.ReferenceStress is null)
+            {
+                return string.Empty;
+            }
+
+            K2StressFieldExtrema? ext = K2StressSummaryHelper.SummarizeStressResult(ar.FixedStress);
+            return ext is { } f
+                ? _localization.Format(ModesKeys.Label.StressFixedFormat, f.FormatRangeCompact())
+                : _localization.Get(ModesKeys.Label.StressFixedNone);
+        }
+    }
+
+    public string VariableStressLineText
+    {
+        get
+        {
+            if (_activeScene is null || _workspace.ActiveResult?.AnalysisResult is not { } ar)
+            {
+                return string.Empty;
+            }
+
+            K2StressFieldExtrema? ext = K2StressSummaryHelper.SummarizeStressResult(ar.ReferenceStress);
+            return ext is { } v
+                ? _localization.Format(ModesKeys.Label.StressVariableFormat, v.FormatRangeCompact())
+                : string.Empty;
+        }
+    }
+
+    public string CriticalTotalStressLineText
+    {
+        get
+        {
+            if (_activeScene is null || _workspace.ActiveResult?.AnalysisResult is not { } ar)
+            {
+                return string.Empty;
+            }
+
+            K2StressFieldExtrema? ext = K2StressSummaryHelper.ComputeCriticalTotalStress(
+                ar.FixedStress,
+                ar.ReferenceStress,
+                _activeScene.Eigenpair.Mode.LoadFactorLambda);
+            return ext is { } t
+                ? _localization.Format(ModesKeys.Label.StressTotalCriticalFormat, t.FormatRangeCompact())
+                : string.Empty;
+        }
+    }
+
+    public string RunBindingLineText
+    {
+        get
+        {
+            if (_activeScene is null)
+            {
+                return _localization.Format(ModesKeys.Label.RunBindingFormat, "-", "-");
+            }
+
+            string inputHash = string.IsNullOrWhiteSpace(_workspace.ActiveResult?.BoundInputHash)
+                ? "-"
+                : ShortDigest(_workspace.ActiveResult!.BoundInputHash!);
+            string meshHash = string.IsNullOrWhiteSpace(_activeScene.Eigenpair.Mesh.ContentHash)
+                ? "-"
+                : ShortDigest(_activeScene.Eigenpair.Mesh.ContentHash!);
+            return _localization.Format(ModesKeys.Label.RunBindingFormat, inputHash, meshHash);
+        }
+    }
 
     public string EndConditionLineText => _activeScene is null
         ? _localization.Format(ModesKeys.Label.EndConditionFormat, "-")
@@ -558,6 +703,12 @@ public sealed class Mode3DViewModel : ObservableEditorObject, IDisposable
                 _activeScene.TriangleCount);
         }
     }
+
+    public bool HasOverlayCfsmShapeLine => _activeScene?.DisplayedComponentGroup is not null;
+
+    public string OverlayCfsmShapeLineText => _activeScene?.DisplayedComponentGroup is { } group
+        ? _localization.Format(ModesKeys.Cfsm.OverlayComponentFormat, _cfsmEvidence.FormatModalGroup(group))
+        : string.Empty;
 
     // Cleared / Error Card Strings
     public string ClearedTitleText => _localization.Get(ModesKeys.Status.ClearedTitle);
@@ -863,14 +1014,33 @@ public sealed class Mode3DViewModel : ObservableEditorObject, IDisposable
         OperationResult<ModeRenderScene> sceneResult;
         try
         {
-            sceneResult = ResolvedEigenpairSceneAdapter.ValidateAndSample(
-                resolvedResult.Value,
-                activeResult,
-                selection,
-                _selectedDensityOption.LongitudinalSegmentsPerHalfWave,
-                _selectedDensityOption.TransverseSegmentsPerStrip,
-                _reverseLongitudinalDisplay,
-                ct);
+            if (_cfsmEvidence.SelectedComponentGroup is { } componentGroup &&
+                _cfsmEvidence.Decomposition is { } decomposition &&
+                !_cfsmEvidence.IsClusterSubspace &&
+                Equals(_cfsmEvidence.BoundSelectionKey, selection))
+            {
+                sceneResult = ResolvedEigenpairSceneAdapter.ValidateAndSampleComponent(
+                    resolvedResult.Value,
+                    activeResult,
+                    selection,
+                    decomposition,
+                    componentGroup,
+                    _selectedDensityOption.LongitudinalSegmentsPerHalfWave,
+                    _selectedDensityOption.TransverseSegmentsPerStrip,
+                    _reverseLongitudinalDisplay,
+                    ct);
+            }
+            else
+            {
+                sceneResult = ResolvedEigenpairSceneAdapter.ValidateAndSample(
+                    resolvedResult.Value,
+                    activeResult,
+                    selection,
+                    _selectedDensityOption.LongitudinalSegmentsPerHalfWave,
+                    _selectedDensityOption.TransverseSegmentsPerStrip,
+                    _reverseLongitudinalDisplay,
+                    ct);
+            }
         }
         catch (OperationCanceledException)
         {
@@ -1031,6 +1201,7 @@ public sealed class Mode3DViewModel : ObservableEditorObject, IDisposable
         _lastPick = default;
 
         RaiseAllSceneAndStatusProperties();
+        _cfsmEvidence.SynchronizeForSelection(scene.SelectionKey, scene.Eigenpair.Mode.DofMap.TotalDofCount);
         SceneUpdated?.Invoke(scene, shouldFitCamera);
         return true;
     }
@@ -1054,6 +1225,7 @@ public sealed class Mode3DViewModel : ObservableEditorObject, IDisposable
         }
 
         RaiseAllSceneAndStatusProperties();
+        _cfsmEvidence.SynchronizeForSelection(null, null);
         if (hadScene || !string.IsNullOrWhiteSpace(diagnosticCode))
         {
             SceneCleared?.Invoke(diagnosticCode, ClearedReasonLineText);
@@ -1068,6 +1240,12 @@ public sealed class Mode3DViewModel : ObservableEditorObject, IDisposable
     private void OnSelectionChanged(object? sender, ModeSelectionChangedEventArgs e)
     {
         SynchronizeFromWorkspace(changeReason: e.Reason);
+    }
+
+    private void OnCfsmComponentShapeChanged(CfsmModalGroup? group)
+    {
+        _ = group;
+        SynchronizeFromWorkspace(forceFitCamera: false);
     }
 
     private void SetStickyRejection(string code, string? detail, long editVersion)
@@ -1236,6 +1414,13 @@ public sealed class Mode3DViewModel : ObservableEditorObject, IDisposable
         OnPropertyChanged(nameof(SelectionLineText));
         OnPropertyChanged(nameof(LengthLineText));
         OnPropertyChanged(nameof(LoadFactorLineText));
+        OnPropertyChanged(nameof(CriticalLoadLineText));
+        OnPropertyChanged(nameof(HasStressCompositionLines));
+        OnPropertyChanged(nameof(LoadingPathLineText));
+        OnPropertyChanged(nameof(FixedStressLineText));
+        OnPropertyChanged(nameof(VariableStressLineText));
+        OnPropertyChanged(nameof(CriticalTotalStressLineText));
+        OnPropertyChanged(nameof(RunBindingLineText));
         OnPropertyChanged(nameof(EndConditionLineText));
         OnPropertyChanged(nameof(TermsLineText));
         OnPropertyChanged(nameof(UnitsLineText));
@@ -1244,6 +1429,8 @@ public sealed class Mode3DViewModel : ObservableEditorObject, IDisposable
         OnPropertyChanged(nameof(MeshSummaryLineText));
         OnPropertyChanged(nameof(OverlayTitleText));
         OnPropertyChanged(nameof(OverlayMetricsText));
+        OnPropertyChanged(nameof(HasOverlayCfsmShapeLine));
+        OnPropertyChanged(nameof(OverlayCfsmShapeLineText));
         OnPropertyChanged(nameof(SliceRatioText));
         OnPropertyChanged(nameof(TelemetrySummary));
         OnPropertyChanged(nameof(PickSummary));
@@ -1395,6 +1582,8 @@ public sealed class Mode3DViewModel : ObservableEditorObject, IDisposable
         _workspace.WorkspaceChanged -= OnWorkspaceChanged;
         _workspace.SelectionChanged -= OnSelectionChanged;
         _localization.LanguageChanged -= OnLanguageChanged;
+        _cfsmEvidence.ComponentShapeChanged -= OnCfsmComponentShapeChanged;
+        _cfsmEvidence.Dispose();
 
         lock (_syncGate)
         {

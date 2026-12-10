@@ -29,6 +29,7 @@ namespace Animusphere.Cufsm.MatrixAssembly;
 public static class GlobalMatrixAssembler
 {
     public const string MethodVersion = "1.0.0";
+    public const string St170MethodVersion = "1.1.0-st170";
     public const string UpstreamReference =
         "cufsm-git@ab449cef8d05bb489df591d2e5b4e74571a793f5 (analysis/stripmain.m:164-325, analysis/assemble.m, analysis/constr_BCFlag.m, analysis/cFSM/constr_user.m)";
 
@@ -476,6 +477,10 @@ public static class GlobalMatrixAssembler
         var globalKg = new double[totalEntries];
 
         int termCount = expansion.Terms.Count;
+        if (constraintSpec.PairSingleTermEnergy &&
+            (termCount != 1 || expansion.Terms[0] != 1 || expansion.EndCondition != EndConditionKind.SimplySupported))
+            throw new ArgumentException("ST170 paired element energy requires S-S, m=1.", nameof(expansion));
+
         var stripTermDofs = new int[termCount * StripLocalStiffnessCalculator.LocalDofsPerTerm];
         Span<double> kLocalBlock = stackalloc double[64];
         Span<double> kgLocalBlock = stackalloc double[64];
@@ -548,11 +553,11 @@ public static class GlobalMatrixAssembler
                         in integrals,
                         kLocalBlock);
 
-                    StripCoordinateTransform.TransformLocalBlockToGlobal(
+                    TransformElementEnergy(
                         kLocalBlock,
                         geom.CosAlpha,
                         geom.SinAlpha,
-                        kGlobalBlock);
+                        kGlobalBlock, constraintSpec.PairSingleTermEnergy);
 
                     ScatterAddBlock8x8(
                         globalK,
@@ -582,11 +587,11 @@ public static class GlobalMatrixAssembler
                             in integrals,
                             kgLocalBlock);
 
-                        StripCoordinateTransform.TransformLocalBlockToGlobal(
+                        TransformElementEnergy(
                             kgLocalBlock,
                             geom.CosAlpha,
                             geom.SinAlpha,
-                            kgGlobalBlock);
+                            kgGlobalBlock, constraintSpec.PairSingleTermEnergy);
 
                         ScatterAddBlock8x8(
                             globalKg,
@@ -697,11 +702,40 @@ public static class GlobalMatrixAssembler
             GlobalElasticSymmetry: kSym,
             GlobalGeometricSymmetry: kgSym,
             ReducedSystem: reduceResult.Value,
-            MethodVersion: MethodVersion,
+            MethodVersion: constraintSpec.PairSingleTermEnergy ? St170MethodVersion : MethodVersion,
             UpstreamReference: UpstreamReference,
             Diagnostics: Array.AsReadOnly(diagnostics.ToArray()));
 
         return OperationResult<AssembledSystemMatrices>.Succeeded(assembled, assembled.Diagnostics);
+    }
+
+    private static void TransformElementEnergy(ReadOnlySpan<double> local, double c, double s,
+        Span<double> global, bool paired)
+    {
+        if (!paired)
+        {
+            StripCoordinateTransform.TransformLocalBlockToGlobal(local, c, s, global);
+            return;
+        }
+
+        // Gamma rotates (u,w) at each node. For a single variational term the
+        // coefficient of virtual DOF i and trial DOF j is one bilinear form.
+        // Evaluate each unordered pair once, directly from its two local row bases.
+        ReadOnlySpan<int> partner = [4, 1, 6, 3, 0, 5, 2, 7];
+        ReadOnlySpan<double> primary = [c, 1, c, 1, c, 1, c, 1];
+        ReadOnlySpan<double> cross = [-s, 0, -s, 0, s, 0, s, 0];
+        for (int j = 0; j < 8; j++)
+        for (int i = 0; i <= j; i++)
+        {
+            if (local[8*j+i] != local[8*i+j])
+                throw new InvalidDataException("Single-term local energy violates reciprocity.");
+            int pi = partner[i], pj = partner[j];
+            double left = primary[i] * local[8*j+i] + cross[i] * local[8*j+pi];
+            double right = primary[i] * local[8*pj+i] + cross[i] * local[8*pj+pi];
+            double energy = primary[j] * left + cross[j] * right;
+            global[8*j+i] = energy;
+            global[8*i+j] = energy;
+        }
     }
 
     private static void ScatterAddBlock8x8(

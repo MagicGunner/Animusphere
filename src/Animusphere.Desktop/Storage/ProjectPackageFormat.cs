@@ -12,6 +12,11 @@ public static partial class ProjectPackageFormat
 {
     public const string FileExtension = ".animusphere";
     public const string PackageSchemaVersion = ContractMetadata.ProjectPackageSchemaVersion;
+    public const string PlateDraftPackageSchemaVersion = "1.1.0";
+    public const string K2LoadingPackageSchemaVersion = "1.2.0";
+    public const string K2AdaptivePackageSchemaVersion = "1.3.0";
+    public const string CfsmAnnotationPackageSchemaVersion = "1.4.0";
+    public const string CfsmAnnotationEntry = "cfsm-manual-annotations.json";
     public const string UnitsLabel = "length=mm;force=N;stress=MPa;moment=N*mm";
 
     public const string ManifestEntry = "manifest.json";
@@ -32,7 +37,7 @@ public static partial class ProjectPackageFormat
         $"{EigenvectorDirectory}point-{pointIndex:D4}.bin";
 
     public static bool IsAllowedEntryName(string name) =>
-        name is ManifestEntry or EditorDraftEntry or InputEntry or ResultEntry ||
+        name is ManifestEntry or EditorDraftEntry or InputEntry or ResultEntry or CfsmAnnotationEntry ||
         EigenvectorEntryPattern().IsMatch(name);
 
     public static bool HasProjectExtension(string path) =>

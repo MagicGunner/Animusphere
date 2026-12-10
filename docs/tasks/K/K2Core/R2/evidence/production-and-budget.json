@@ -1,0 +1,96 @@
+{
+  "passed": true,
+  "public": {
+    "BackendId": "animusphere.fsm.locked.alpha2",
+    "BackendName": "Locked Ordinary FSM Analysis Service (Alpha 2)",
+    "BackendVersion": "0.2.0-alpha.2-locked",
+    "ImplementationHash": "ab449cef8d05bb489df591d2e5b4e74571a793f5",
+    "RuntimePlatform": "Microsoft Windows 10.0.26300",
+    "RuntimeIdentifier": "win-x64",
+    "ProcessArchitecture": "X64",
+    "IsRunnable": false,
+    "CanBeUnlockedBySettings": false,
+    "CanBeUnlockedByReferenceImport": false,
+    "CanBeUnlockedByEnvironmentDetection": false,
+    "AvailabilityStatus": "Locked (Production admission pending)",
+    "LockCode": "WORKSPACE_ANALYSIS_SERVICE_LOCKED",
+    "LockReason": "Ordinary FSM analysis is permanently locked in Alpha 2: no runnable backend is registered, and user settings, imported reference data, installed MATLAB, or local libraries cannot unlock execution.",
+    "CertificationStatus": "Blocked",
+    "CertificationSummary": "Windows x64 G3-R candidate detected. Production admission pending.",
+    "InputConstraints": [
+      "Canonical units required: mm, N, MPa (N/mm^2), N*mm, rad.",
+      "Half-wavelength SignatureCurve (a, S-S, m=[1]) and GeneralBoundaryMember (L, S-S/C-C/S-C, explicit m-set) strictly separated.",
+      "Principal-axis loading (M11/M22) remains locked pending A-01 verification.",
+      "ST170 classification remains Unclassified (IsEligibleForDesignCodeInput = false).",
+      "Autonomous ordinary FSM execution awaits B2, J-R, A-01-R, CERT, G3, N2, production sign-off, and Task K wiring."
+    ],
+    "CheckedEntryPoints": [
+      "MenuCommand",
+      "ToolbarButton",
+      "EditorPanelCommand",
+      "CommandRouter",
+      "BatchQueue",
+      "DirectServiceCall",
+      "ProjectReopen"
+    ],
+    "AttemptChain": []
+  },
+  "dllSha": "c77ed74d1dba7be55c6f51ecf8dffb6156a9c3f9792ab4422a3efdbbf3793c50",
+  "budget": {
+    "MaxOrder": 240,
+    "MaxWorkCapBytes": 16777216,
+    "MaxExplicitFp64StageBytes": 33554432,
+    "MaxWorkerTreePeakBytes": 536870912,
+    "SingleFp64TimeoutMs": 10000,
+    "FullPairTimeoutMs": 120000,
+    "BatchTimeoutMs": 7200000,
+    "CancelGraceMs": 1000,
+    "MaxCertPrecisionBits": 288,
+    "MaxExactBlockOrder": 32,
+    "AllowTier3": true,
+    "AllowAsymmetric": false,
+    "VerifyLdlInertia": true,
+    "AllowInvolutionDecomp": true,
+    "MaxInvolutionGenerators": 4,
+    "MaxInvolutionNodes": 50000,
+    "MaxInvolutionSearchMs": 500
+  },
+  "workerExited": true,
+  "cases": {
+    "healthy": {
+      "Status": "CertifiedFullSpectrum",
+      "ReasonCode": "Certified(DSYGVD+Gershgorin+VerifiedLDL)",
+      "Order": 8
+    },
+    "guarded": {
+      "Status": "RefusedResourceBudget",
+      "ReasonCode": "BudgetExceeded(StageBytes:23664>5200;fixed=22000,minWork=1664)",
+      "Order": 8
+    },
+    "startup": {
+      "Status": "RefusedResourceBudget",
+      "ReasonCode": "StartupEstimateExceedsBudget(estimate=8461424,cap=32768)",
+      "Order": 8
+    },
+    "cancelled": {
+      "Status": "Cancelled",
+      "ReasonCode": "Cancelled",
+      "Order": 0
+    },
+    "quarantine": {
+      "Status": "RefusedGuard",
+      "ReasonCode": "CertificationQuarantined",
+      "Order": 0
+    },
+    "expired": {
+      "Status": "RefusedTimeout",
+      "ReasonCode": "BatchTimeout",
+      "Order": 0
+    },
+    "recovered": {
+      "Status": "CertifiedFullSpectrum",
+      "ReasonCode": "Certified(DSYGVD+Gershgorin+VerifiedLDL)",
+      "Order": 8
+    }
+  }
+}

@@ -1,0 +1,473 @@
+{
+  "passed": 17,
+  "failed": 0,
+  "total": 17,
+  "nativeBinaryPath": "C:\\Users\\MissBlue\\AppData\\Local\\Temp\\Animusphere-G3-build\\native-out\\win-x64\\animusphere_g3_abi_v1.dll",
+  "nativeBinarySha256": "3ae9916fbc5a97f6402967d11adb40b02a601e2051b41420ccdcfab676b44115",
+  "nativeBinaryBytes": 450560,
+  "rid": "win-x64",
+  "cases": [
+    {
+      "id": "R1_01_WarmScalarControl",
+      "group": "R1",
+      "passed": true,
+      "detail": "status=CertifiedFullSpectrum, pub=1, stageBytes=120",
+      "metrics": {
+        "stageAccounting": {
+          "Order": 1,
+          "PathKind": "ScalarInProcess",
+          "HeldOriginalInputsBytes": 16,
+          "ScaledTransformBytes": 16,
+          "PinnedAbiInputsBytes": 0,
+          "NativeShimInputCopiesBytes": 0,
+          "CallerOutputBufferBytes": 88,
+          "NativeShimTempOutputBytes": 0,
+          "NativeShimAuxBytes": 0,
+          "IpcTransferBytes": 0,
+          "MinWorkspaceBytes": 0,
+          "AccountedWorkspaceBytes": 0,
+          "FixedPreWorkspaceBytes": 120,
+          "TotalExplicitBytes": 120
+        },
+        "status": "CertifiedFullSpectrum",
+        "PublishedCount": 1
+      }
+    },
+    {
+      "id": "R1_02_ScalarStage119Control",
+      "group": "R1",
+      "passed": true,
+      "detail": "status=RefusedResourceBudget, pub=0, alloc=1328B, reason=BudgetExceeded(StageBytes:120\u003E119;fixed=120,minWork=0)",
+      "metrics": {
+        "status": "RefusedResourceBudget",
+        "PublishedCount": 0,
+        "mainThreadAllocatedBytes": 1328,
+        "ReasonCode": "BudgetExceeded(StageBytes:120\u003E119;fixed=120,minWork=0)"
+      }
+    },
+    {
+      "id": "R1_03_Scalar120Stage120ProcessWitness",
+      "group": "R1",
+      "passed": true,
+      "detail": "status=RefusedResourceBudget, pub=0, attempts=0, alloc=4880B, parentPeakWS=38551552B, reason=BudgetExceeded(ProcessMemory:observed=38543360B,planned=120B,ws=38543360B,priv=12177408B,peakWs=38543360B,managed=446552B,cap=120B)",
+      "metrics": {
+        "status": "RefusedResourceBudget",
+        "PublishedCount": 0,
+        "attemptsCount": 0,
+        "elapsedMs": 5.2571,
+        "explicitFp64StageBytes": 120,
+        "mainThreadAllocatedBytes": 4880,
+        "processMemoryBefore": {
+          "WorkingSetBytes": 38543360,
+          "PrivateMemoryBytes": 12177408,
+          "PeakWorkingSetBytes": 38543360,
+          "ManagedHeapBytes": 446552,
+          "ObservedMaxBytes": 38543360
+        },
+        "processMemoryAfter": {
+          "WorkingSetBytes": 38551552,
+          "PrivateMemoryBytes": 12177408,
+          "PeakWorkingSetBytes": 38551552,
+          "ManagedHeapBytes": 454776,
+          "ObservedMaxBytes": 38551552
+        },
+        "ReasonCode": "BudgetExceeded(ProcessMemory:observed=38543360B,planned=120B,ws=38543360B,priv=12177408B,peakWs=38543360B,managed=446552B,cap=120B)"
+      }
+    },
+    {
+      "id": "R1_04_Scalar120StageDefaultProcessControl",
+      "group": "R1",
+      "passed": true,
+      "detail": "status=CertifiedFullSpectrum, pub=1",
+      "metrics": {
+        "status": "CertifiedFullSpectrum",
+        "PublishedCount": 1
+      }
+    },
+    {
+      "id": "R2_01_Order8Stage5200PreAllocationWitness",
+      "group": "R2",
+      "passed": true,
+      "detail": "status=RefusedResourceBudget, pub=0, attempts=0, queryWork=1664B, minimalLower=6048B, itemizedFixed=8160B, itemizedTotal=9824B, alloc=1552B",
+      "metrics": {
+        "queryReturnCode": 0,
+        "queriedWorkspaceBytes": 1664,
+        "minimalExplicitPayloadLowerBoundBytes": 6048,
+        "itemizedAccounting": {
+          "Order": 8,
+          "PathKind": "NativeAbiV1(Dsygvd)",
+          "HeldOriginalInputsBytes": 1024,
+          "ScaledTransformBytes": 1024,
+          "PinnedAbiInputsBytes": 1024,
+          "NativeShimInputCopiesBytes": 1024,
+          "CallerOutputBufferBytes": 1488,
+          "NativeShimTempOutputBytes": 1488,
+          "NativeShimAuxBytes": 64,
+          "IpcTransferBytes": 1024,
+          "MinWorkspaceBytes": 1664,
+          "AccountedWorkspaceBytes": 1664,
+          "FixedPreWorkspaceBytes": 8160,
+          "TotalExplicitBytes": 9824
+        },
+        "status": "RefusedResourceBudget",
+        "PublishedCount": 0,
+        "attemptsCount": 0,
+        "elapsedMs": 0.0166,
+        "mainThreadAllocatedBytes": 1552,
+        "ReasonCode": "BudgetExceeded(StageBytes:9824\u003E5200;fixed=8160,minWork=1664)"
+      }
+    },
+    {
+      "id": "R2_02_Order8Stage8500BeforeWorkspaceAllocation",
+      "group": "R2",
+      "passed": true,
+      "detail": "status=RefusedResourceBudget, pub=0, attempts=0, reason=BudgetExceeded(StageBytes:9824\u003E8500;fixed=8160,minWork=1664)",
+      "metrics": {
+        "status": "RefusedResourceBudget",
+        "PublishedCount": 0,
+        "attemptsCount": 0,
+        "ReasonCode": "BudgetExceeded(StageBytes:9824\u003E8500;fixed=8160,minWork=1664)"
+      }
+    },
+    {
+      "id": "R2_03_DirectNativeRun5200RefusedPreLapack",
+      "group": "R2",
+      "passed": true,
+      "detail": "rc=3, workerCreated=False, err=Explicit stage bytes (7776, fixed=6112, minWork=1664) exceed budget (5200).",
+      "metrics": {
+        "ReturnCode": 3,
+        "workerCreated": false,
+        "ErrorMessage": "Explicit stage bytes (7776, fixed=6112, minWork=1664) exceed budget (5200)."
+      }
+    },
+    {
+      "id": "R3_01_Order8Control256MiBBoundBeforeResume",
+      "group": "R3",
+      "passed": true,
+      "detail": "status=CertifiedFullSpectrum, pub=1, assignedBeforeResume=True, kernelLimit=268435456B, peakJob=148561920B, peakWS=39841792B",
+      "metrics": {
+        "status": "CertifiedFullSpectrum",
+        "PublishedCount": 1,
+        "workerPeakJobCommitBytes": 148561920,
+        "workerPeakWorkingSetBytes": 39841792,
+        "launchTimeline": {
+          "ProcessCreated": true,
+          "RefusedPreLaunch": false,
+          "AssignedBeforeResume": true,
+          "RequestedJobLimitBytes": 268435456,
+          "PreLaunchCommitFloorBytes": 9856608,
+          "NativeImageFloorBytes": 875520,
+          "ObservedIdleProbeCommitBytes": 9846784,
+          "PlannedStageBytes": 9824,
+          "KernelReadbackJobLimitBytes": 268435456,
+          "KernelReadbackLimitFlags": 8704,
+          "PreResumePeakJobCommitBytes": 434176,
+          "T0CheckStartMs": 0.0002,
+          "T1CreateSuspendedMs": 15.2651,
+          "T2JobAssignedMs": 15.3001,
+          "T3ThreadResumedMs": 15.3051,
+          "Detail": "BoundBeforeResume(pid=44120,limit=268435456B,flags=0x2200,preResumePeak=434176B)"
+        },
+        "kernelJobReadback": {
+          "flags": 8704,
+          "jobMemoryLimitBytes": 268435456,
+          "peakProcessCommitBytes": 147279872,
+          "peakJobCommitBytes": 148561920
+        }
+      }
+    },
+    {
+      "id": "R3_02_Order8Impossible32768BRefusedPreLaunchNoInheritance",
+      "group": "R3",
+      "passed": true,
+      "detail": "status=RefusedResourceBudget, pub=0, processCreated=False, peakJob=0B\u003C=32768B, cachedJobAfter=False, reason=PreLaunchWorkerCommitFloorExceeded(floor=9856608,cap=32768)",
+      "metrics": {
+        "status": "RefusedResourceBudget",
+        "PublishedCount": 0,
+        "workerPeakJobCommitBytes": 0,
+        "workerPeakWorkingSetBytes": 0,
+        "launchTimeline": {
+          "ProcessCreated": false,
+          "RefusedPreLaunch": true,
+          "AssignedBeforeResume": false,
+          "RequestedJobLimitBytes": 32768,
+          "PreLaunchCommitFloorBytes": 9856608,
+          "NativeImageFloorBytes": 875520,
+          "ObservedIdleProbeCommitBytes": 9846784,
+          "PlannedStageBytes": 9824,
+          "KernelReadbackJobLimitBytes": 0,
+          "KernelReadbackLimitFlags": 0,
+          "PreResumePeakJobCommitBytes": 0,
+          "T0CheckStartMs": 0,
+          "T1CreateSuspendedMs": 0,
+          "T2JobAssignedMs": 0,
+          "T3ThreadResumedMs": 0,
+          "Detail": "PreLaunchWorkerCommitFloorExceeded(floor=9856608,cap=32768)"
+        },
+        "kernelJobReadback": null,
+        "ReasonCode": "PreLaunchWorkerCommitFloorExceeded(floor=9856608,cap=32768)"
+      }
+    },
+    {
+      "id": "R3_03_Order8Cold32768BRefusedPreLaunch",
+      "group": "R3",
+      "passed": true,
+      "detail": "status=RefusedResourceBudget, pub=0, processCreated=False, floor=885344B, peakJob=0B",
+      "metrics": {
+        "launchTimeline": {
+          "ProcessCreated": false,
+          "RefusedPreLaunch": true,
+          "AssignedBeforeResume": false,
+          "RequestedJobLimitBytes": 32768,
+          "PreLaunchCommitFloorBytes": 885344,
+          "NativeImageFloorBytes": 875520,
+          "ObservedIdleProbeCommitBytes": 0,
+          "PlannedStageBytes": 9824,
+          "KernelReadbackJobLimitBytes": 0,
+          "KernelReadbackLimitFlags": 0,
+          "PreResumePeakJobCommitBytes": 0,
+          "T0CheckStartMs": 0,
+          "T1CreateSuspendedMs": 0,
+          "T2JobAssignedMs": 0,
+          "T3ThreadResumedMs": 0,
+          "Detail": "PreLaunchWorkerCommitFloorExceeded(floor=885344,cap=32768)"
+        },
+        "WorkerPeakJobCommitBytes": 0,
+        "ReasonCode": "PreLaunchWorkerCommitFloorExceeded(floor=885344,cap=32768)"
+      }
+    },
+    {
+      "id": "R3_04_Order8Intermediate16MiBKernelJobEnforced",
+      "group": "R3",
+      "passed": true,
+      "detail": "status=RefusedResourceBudget, pub=0, assignedBeforeResume=True, kernelLimit=16777216B, peakJob=11808768B\u003C=16777216B, reason=WorkerCertMemoryExceeded(peak=36515840\u003E16777216)",
+      "metrics": {
+        "status": "RefusedResourceBudget",
+        "PublishedCount": 0,
+        "workerPeakJobCommitBytes": 11808768,
+        "workerPeakWorkingSetBytes": 36515840,
+        "launchTimeline": {
+          "ProcessCreated": true,
+          "RefusedPreLaunch": false,
+          "AssignedBeforeResume": true,
+          "RequestedJobLimitBytes": 16777216,
+          "PreLaunchCommitFloorBytes": 9856608,
+          "NativeImageFloorBytes": 875520,
+          "ObservedIdleProbeCommitBytes": 9846784,
+          "PlannedStageBytes": 9824,
+          "KernelReadbackJobLimitBytes": 16777216,
+          "KernelReadbackLimitFlags": 8704,
+          "PreResumePeakJobCommitBytes": 421888,
+          "T0CheckStartMs": 0.0001,
+          "T1CreateSuspendedMs": 5.5501,
+          "T2JobAssignedMs": 5.5892,
+          "T3ThreadResumedMs": 5.593,
+          "Detail": "BoundBeforeResume(pid=36680,limit=16777216B,flags=0x2200,preResumePeak=421888B)"
+        },
+        "ReasonCode": "WorkerCertMemoryExceeded(peak=36515840\u003E16777216)"
+      }
+    },
+    {
+      "id": "R4_01_FaultMode31SingleTimeout100msNoEscalation",
+      "group": "R4",
+      "passed": true,
+      "detail": "status=RefusedTimeout, pub=0, wallMs=229.7ms, attempts=1 (DSYGVD:Timeout), nativeCalls=1, reaped=True",
+      "metrics": {
+        "status": "RefusedTimeout",
+        "PublishedCount": 0,
+        "wallMs": 229.6803,
+        "ReasonCode": "SingleNativeStageTimeout(op=Dsygvd,n=8,timeoutMs=100,calls=1)",
+        "attempts": [
+          {
+            "SequenceIndex": 1,
+            "BlockId": 0,
+            "BlockOrder": 8,
+            "Tier": 1,
+            "MethodId": "DSYGVD",
+            "OptionsDescription": "timeoutMs=100",
+            "SelectionRuleVersion": "ADR0007-CERTR-Tiered-v2",
+            "Outcome": "Timeout",
+            "ReasonCode": "SingleNativeStageTimeout(op=Dsygvd,n=8,timeoutMs=100,calls=1)",
+            "ElapsedMilliseconds": 127.73469999999999,
+            "WorkspaceBytes": 0,
+            "WorkerPeakBytes": 0,
+            "AbiReturnCode": null,
+            "LapackInfo": null,
+            "NextStepBasis": "AbortedOnSingleNativeTimeout"
+          }
+        ],
+        "supervisionTimeline": {
+          "NativeInvocationCount": 1,
+          "FirstOpCode": 1,
+          "FirstOrder": 8,
+          "StageTimeoutMs": 100,
+          "TimedOut": true,
+          "SingleStageTimedOut": true,
+          "Cancelled": false,
+          "WorkerTerminated": true,
+          "WorkerReaped": true,
+          "T0CallStartMs": 0,
+          "T1FirstNativeStageBeginMs": 69.9234,
+          "T2DeadlineTriggeredMs": 197.6581,
+          "T3WorkerTerminatedMs": 217.4537,
+          "T4WorkerReapedMs": 229.1582,
+          "Detail": "SingleNativeStageTimeout(op=Dsygvd,n=8,timeoutMs=100,calls=1)"
+        },
+        "kernelJobAfterReap": null
+      }
+    },
+    {
+      "id": "R4_02_SingleNativeTimeoutZeroMs",
+      "group": "R4",
+      "passed": true,
+      "detail": "status=RefusedTimeout, pub=0, attempts=1, calls=0",
+      "metrics": {
+        "status": "RefusedTimeout",
+        "PublishedCount": 0,
+        "Attempts": [
+          {
+            "SequenceIndex": 1,
+            "BlockId": 0,
+            "BlockOrder": 76,
+            "Tier": 1,
+            "MethodId": "DSYGVD",
+            "OptionsDescription": "timeoutMs=0",
+            "SelectionRuleVersion": "ADR0007-CERTR-Tiered-v2",
+            "Outcome": "Timeout",
+            "ReasonCode": "SingleNativeStageTimeout(\u003C=0ms)",
+            "ElapsedMilliseconds": 0.4532,
+            "WorkspaceBytes": 0,
+            "WorkerPeakBytes": 0,
+            "AbiReturnCode": null,
+            "LapackInfo": null,
+            "NextStepBasis": "AbortedOnSingleNativeTimeout"
+          }
+        ],
+        "timeline": {
+          "NativeInvocationCount": 0,
+          "FirstOpCode": null,
+          "FirstOrder": null,
+          "StageTimeoutMs": null,
+          "TimedOut": true,
+          "SingleStageTimedOut": true,
+          "Cancelled": false,
+          "WorkerTerminated": false,
+          "WorkerReaped": false,
+          "T0CallStartMs": 0,
+          "T1FirstNativeStageBeginMs": null,
+          "T2DeadlineTriggeredMs": 199.3702,
+          "T3WorkerTerminatedMs": null,
+          "T4WorkerReapedMs": null,
+          "Detail": "RefusedTimeout:Block0Failed(TimeoutInTier1)"
+        }
+      }
+    },
+    {
+      "id": "R4_03_SingleNativeTimeoutOneMs",
+      "group": "R4",
+      "passed": true,
+      "detail": "status=RefusedTimeout, pub=0, attempts=2 (last=DGGEVX-N:Timeout), calls=2",
+      "metrics": {
+        "status": "RefusedTimeout",
+        "PublishedCount": 0,
+        "Attempts": [
+          {
+            "SequenceIndex": 1,
+            "BlockId": 0,
+            "BlockOrder": 76,
+            "Tier": 1,
+            "MethodId": "DSYGVD",
+            "OptionsDescription": "ITYPE=1,JOBZ=V,UPLO=L,Pow2DiagScale",
+            "SelectionRuleVersion": "ADR0007-CERTR-Tiered-v2",
+            "Outcome": "Escalated",
+            "ReasonCode": "ResidualExceeded(r=1.71E-007,l=1.71E-007)",
+            "ElapsedMilliseconds": 28.0034,
+            "WorkspaceBytes": 97664,
+            "WorkerPeakBytes": 48574464,
+            "AbiReturnCode": 0,
+            "LapackInfo": 0,
+            "NextStepBasis": "EscalateToTier2DGGEVX"
+          },
+          {
+            "SequenceIndex": 2,
+            "BlockId": 0,
+            "BlockOrder": 76,
+            "Tier": 2,
+            "MethodId": "DGGEVX-N",
+            "OptionsDescription": "timeoutMs=1",
+            "SelectionRuleVersion": "ADR0007-CERTR-Tiered-v2",
+            "Outcome": "Timeout",
+            "ReasonCode": "SingleNativeStageTimeout(op=DggevxN,n=76,elapsedMs=6.68,timeoutMs=1)",
+            "ElapsedMilliseconds": 7.2541,
+            "WorkspaceBytes": 0,
+            "WorkerPeakBytes": 0,
+            "AbiReturnCode": null,
+            "LapackInfo": null,
+            "NextStepBasis": "AbortedOnSingleNativeTimeout"
+          }
+        ],
+        "timeline": {
+          "NativeInvocationCount": 2,
+          "FirstOpCode": 1,
+          "FirstOrder": 76,
+          "StageTimeoutMs": 1,
+          "TimedOut": true,
+          "SingleStageTimedOut": true,
+          "Cancelled": false,
+          "WorkerTerminated": false,
+          "WorkerReaped": false,
+          "T0CallStartMs": 0,
+          "T1FirstNativeStageBeginMs": 50.3978,
+          "T2DeadlineTriggeredMs": 79.4768,
+          "T3WorkerTerminatedMs": null,
+          "T4WorkerReapedMs": null,
+          "Detail": "RefusedTimeout:Block0Failed(TimeoutInTier2)"
+        }
+      }
+    },
+    {
+      "id": "R4_04_PreCancelAndExpiredBatch",
+      "group": "R4",
+      "passed": true,
+      "detail": "preCancel=Cancelled(pub=0); expiredBatch=RefusedTimeout(pub=0)",
+      "metrics": null
+    },
+    {
+      "id": "R4_05_InFlightCancelAndBatchCutoff",
+      "group": "R4",
+      "passed": true,
+      "detail": "inFlightCancel=Cancelled(266.9ms,pub=0); inFlightBatch=RefusedTimeout(278.0ms,pub=0)",
+      "metrics": null
+    },
+    {
+      "id": "R4_06_HealthyRecoveryAfterTimeoutsAndRefusals",
+      "group": "R4",
+      "passed": true,
+      "detail": "status=CertifiedFullSpectrum, pub=1, peakJob=148561920B, peakWS=39903232B",
+      "metrics": {
+        "status": "CertifiedFullSpectrum",
+        "PublishedCount": 1,
+        "WorkerPeakJobCommitBytes": 148561920,
+        "WorkerPeakWorkingSetBytes": 39903232,
+        "launchTimeline": {
+          "ProcessCreated": true,
+          "RefusedPreLaunch": false,
+          "AssignedBeforeResume": true,
+          "RequestedJobLimitBytes": 536870912,
+          "PreLaunchCommitFloorBytes": 9856608,
+          "NativeImageFloorBytes": 875520,
+          "ObservedIdleProbeCommitBytes": 9846784,
+          "PlannedStageBytes": 9824,
+          "KernelReadbackJobLimitBytes": 536870912,
+          "KernelReadbackLimitFlags": 8704,
+          "PreResumePeakJobCommitBytes": 434176,
+          "T0CheckStartMs": 0.0001,
+          "T1CreateSuspendedMs": 4.8414,
+          "T2JobAssignedMs": 4.91,
+          "T3ThreadResumedMs": 4.9156,
+          "Detail": "BoundBeforeResume(pid=43268,limit=536870912B,flags=0x2200,preResumePeak=434176B)"
+        }
+      }
+    }
+  ]
+}

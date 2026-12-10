@@ -36,6 +36,44 @@ public static class DenseVerificationMath
         return Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
     }
 
+    /// <summary>Zero-matrix-copy streaming SHA-256 of a 2D double matrix in column-major IEEE-754 little-endian order.</summary>
+    public static string Sha256ColMajorStreaming(double[,] m)
+    {
+        int r = m.GetLength(0), c = m.GetLength(1);
+        using var hasher = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        Span<byte> buf = stackalloc byte[sizeof(double)];
+        for (int j = 0; j < c; j++)
+        {
+            for (int i = 0; i < r; i++)
+            {
+                BinaryPrimitives.WriteDoubleLittleEndian(buf, m[i, j]);
+                hasher.AppendData(buf);
+            }
+        }
+        Span<byte> hash = stackalloc byte[32];
+        hasher.GetHashAndReset(hash);
+        return Convert.ToHexString(hash).ToLowerInvariant();
+    }
+
+    /// <summary>Zero-matrix-copy streaming SHA-256 of a 2D double matrix in row-major IEEE-754 little-endian order.</summary>
+    public static string Sha256RowMajorStreaming(double[,] m)
+    {
+        int r = m.GetLength(0), c = m.GetLength(1);
+        using var hasher = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        Span<byte> buf = stackalloc byte[sizeof(double)];
+        for (int i = 0; i < r; i++)
+        {
+            for (int j = 0; j < c; j++)
+            {
+                BinaryPrimitives.WriteDoubleLittleEndian(buf, m[i, j]);
+                hasher.AppendData(buf);
+            }
+        }
+        Span<byte> hash = stackalloc byte[32];
+        hasher.GetHashAndReset(hash);
+        return Convert.ToHexString(hash).ToLowerInvariant();
+    }
+
     public static double[] ToColMajor(double[,] m)
     {
         int r = m.GetLength(0), c = m.GetLength(1);
@@ -152,7 +190,7 @@ public static class DenseVerificationMath
         return s;
     }
 
-    public static (bool StrictSym, double MaxAsymAbs, double RelFroAsym) AuditSymmetry(double[,] a)
+    public static (bool StrictSym, double MaxAsymAbs, double RelFroAsym, double MaxAsymNorm) AuditSymmetryScaleInvariant(double[,] a)
     {
         int n = a.GetLength(0);
         bool strict = true;
@@ -169,25 +207,35 @@ public static class DenseVerificationMath
                 }
             }
         }
-        if (strict) return (true, 0.0, 0.0);
+        if (strict) return (true, 0.0, 0.0, 0.0);
 
         double maxA = MaxAbs(a);
-        if (maxA == 0.0) return (false, maxAsym, 0.0);
+        if (maxA == 0.0) return (false, maxAsym, 0.0, 0.0);
         int exp = Math.ILogB(maxA) + 1;
-        double diffSq = 0.0, normSq = 0.0;
+        double diffSq = 0.0, normSq = 0.0, maxDiffScaled = 0.0, maxValScaled = 0.0;
         for (int i = 0; i < n; i++)
         {
             for (int j = 0; j < n; j++)
             {
                 double v = Math.ScaleB(a[i, j], -exp);
                 double vt = Math.ScaleB(a[j, i], -exp);
+                double av = Math.Abs(v);
+                if (av > maxValScaled) maxValScaled = av;
                 normSq += v * v;
-                double d = v - vt;
+                double d = Math.Abs(v - vt);
+                if (d > maxDiffScaled) maxDiffScaled = d;
                 diffSq += d * d;
             }
         }
-        double rel = normSq > 0.0 ? Math.Sqrt(diffSq / normSq) : 0.0;
-        return (false, maxAsym, rel);
+        double relFro = normSq > 0.0 ? Math.Sqrt(diffSq / normSq) : 0.0;
+        double maxNorm = maxValScaled > 0.0 ? maxDiffScaled / maxValScaled : 0.0;
+        return (false, maxAsym, relFro, maxNorm);
+    }
+
+    public static (bool StrictSym, double MaxAsymAbs, double RelFroAsym) AuditSymmetry(double[,] a)
+    {
+        var (s, m, rf, _) = AuditSymmetryScaleInvariant(a);
+        return (s, m, rf);
     }
 
     /// <summary>
@@ -427,23 +475,61 @@ public static class DenseVerificationMath
     }
 
     /// <summary>
+    /// Overflow-free original-coordinate normalized homogeneous residual using normalized
+    /// Ks = 2^{-ek} K, Gs = 2^{-eg} G, and lamScaled = lambda * 2^{eg - ek} (= 1 / mu).
+    /// Mathematically identical to ||b*K*v - a*G*v||_2 / ((|b|*||K||_F + |a|*||G||_F)*||v||_2)
+    /// without overflowing when |ek - eg| > 900.
+    /// </summary>
+    public static double[] HomogeneousResidualsScaled(double[,] ks, double[,] gs, double[] lamScaled, double[,] vectors)
+    {
+        int n = ks.GetLength(0);
+        int m = lamScaled.Length;
+        double kn = FrobeniusNorm(ks);
+        double gn = FrobeniusNorm(gs);
+        double[,] kv = MatMul(ks, vectors);
+        double[,] gv = MatMul(gs, vectors);
+
+        var res = new double[m];
+        for (int j = 0; j < m; j++)
+        {
+            double q = lamScaled[j];
+            double wk = double.IsInfinity(q) ? 0.0 : 1.0 / (1.0 + Math.Abs(q));
+            double wg = double.IsInfinity(q) ? 1.0 : q / (1.0 + Math.Abs(q));
+            double vNormSq = 0.0, numSq = 0.0;
+            for (int i = 0; i < n; i++)
+            {
+                double vi = vectors[i, j];
+                vNormSq += vi * vi;
+                double diff = kv[i, j] * wk - gv[i, j] * wg;
+                numSq += diff * diff;
+            }
+            double den = (kn * Math.Abs(wk) + gn * Math.Abs(wg)) * Math.Sqrt(vNormSq);
+            res[j] = (den > 0.0 && double.IsFinite(numSq)) ? Math.Sqrt(numSq) / den : double.NaN;
+        }
+        return res;
+    }
+
+    /// <summary>
     /// Original-coordinate normalized homogeneous residual:
     /// ||b * K * v - a * G * v||_2 / ((|b| * ||K||_F + |a| * ||G||_F) * ||v||_2).
+    /// Uses exact power-of-2 scaling so extreme common or unequal scales never overflow/underflow.
     /// </summary>
     public static double[] HomogeneousResiduals(double[,] k, double[,] g, double[] lambdas, double[,] vectors)
     {
         int n = k.GetLength(0);
         int m = lambdas.Length;
-        double scale = Math.Max(MaxAbs(k), MaxAbs(g));
-        if (scale == 0.0) scale = 1.0;
+        double kMax = MaxAbs(k);
+        double gMax = MaxAbs(g);
+        int ek = kMax > 0.0 ? Math.ILogB(kMax) + 1 : 0;
+        int eg = gMax > 0.0 ? Math.ILogB(gMax) + 1 : 0;
 
         var ks = new double[n, n];
         var gs = new double[n, n];
         for (int i = 0; i < n; i++)
             for (int j = 0; j < n; j++)
             {
-                ks[i, j] = k[i, j] / scale;
-                gs[i, j] = g[i, j] / scale;
+                ks[i, j] = kMax > 0.0 ? Math.ScaleB(k[i, j], -ek) : k[i, j];
+                gs[i, j] = gMax > 0.0 ? Math.ScaleB(g[i, j], -eg) : g[i, j];
             }
         double kn = FrobeniusNorm(ks);
         double gn = FrobeniusNorm(gs);
@@ -454,18 +540,57 @@ public static class DenseVerificationMath
         for (int j = 0; j < m; j++)
         {
             double q = lambdas[j];
-            double b = double.IsInfinity(q) ? 0.0 : 1.0 / Math.Max(1.0, Math.Abs(q));
-            double a = double.IsInfinity(q) ? 1.0 : q * b;
+            double b, a;
+            if (double.IsInfinity(q))
+            {
+                b = 0.0;
+                a = 1.0;
+            }
+            else if (q == 0.0 || kMax == 0.0 || gMax == 0.0)
+            {
+                b = 1.0 / Math.Max(1.0, Math.Abs(q));
+                a = q * b;
+            }
+            else
+            {
+                // Exact separate-exponent normalization matching independent reference (zero overflow/underflow):
+                // a/b = q * 2^(eg - ek) with max(|a|, |b|) in [0.5, 1.0].
+                int eq = Math.ILogB(Math.Abs(q)) + 1;
+                double mant = Math.ScaleB(q, -eq);
+                int e = eq + eg - ek;
+                a = Math.ScaleB(mant, Math.Min(0, e));
+                b = Math.ScaleB(1.0, -Math.Max(0, e));
+            }
+
             double vNormSq = 0.0, numSq = 0.0;
+            bool allFin = true;
             for (int i = 0; i < n; i++)
             {
                 double vi = vectors[i, j];
+                if (!double.IsFinite(vi)) { allFin = false; break; }
                 vNormSq += vi * vi;
                 double diff = kv[i, j] * b - gv[i, j] * a;
                 numSq += diff * diff;
             }
+            if (!allFin || vNormSq <= 0.0 || !double.IsFinite(vNormSq))
+            {
+                res[j] = double.NaN;
+                continue;
+            }
             double den = (kn * Math.Abs(b) + Math.Abs(a) * gn) * Math.Sqrt(vNormSq);
-            res[j] = (den > 0.0 && double.IsFinite(numSq)) ? Math.Sqrt(numSq) / den : double.NaN;
+            if (den > 0.0 && double.IsFinite(numSq))
+            {
+                res[j] = Math.Sqrt(numSq) / den;
+            }
+            else if (gMax == 0.0 && double.IsInfinity(q) && numSq == 0.0)
+            {
+                // Exact zero geometric stiffness (unloaded): G*v = 0 kernel identity holds exactly; 0/0 normalized residual is undefined (0 error).
+                res[j] = 0.0;
+            }
+            else
+            {
+                res[j] = double.NaN;
+            }
         }
         return res;
     }
@@ -737,7 +862,9 @@ public static class DenseVerificationMath
         double MuHi,
         ExactInterval ExactLambda,
         double LambdaMid,
-        double RelBound);
+        double RelBound,
+        int[]? BlockCols = null,
+        int[]? GlobalCols = null);
 
     /// <summary>
     /// Rigorous 4-similarity Gershgorin disk certification on M = (U^T K V)^-1 (U^T G V).
@@ -860,31 +987,39 @@ public static class DenseVerificationMath
             }
             if (!finiteR) { lastReason = $"NonFiniteRadius({mode})"; continue; }
 
-            // Build outward intervals [lo_i, hi_i] for each disk and merge overlapping disks.
-            var disks = new (double Lo, double Hi, double Center, double Rad, int Idx)[n];
+            // Build exact rational intervals [mu_hat - rad_safe, mu_hat + rad_safe] directly (no fp64 subtraction rounding!)
+            var disks = new (ExactInterval MuIv, int Idx)[n];
             for (int i = 0; i < n; i++)
             {
-                double lo = Math.BitDecrement(mDiag[i] - radii[i]);
-                double hi = Math.BitIncrement(mDiag[i] + radii[i]);
-                disks[i] = (lo, hi, mDiag[i], radii[i], i);
+                double radSafe = radii[i] * (1.0 + 4.0 * UnitRoundoff) + (2.0 * n + 4.0) * EtaSubnormal;
+                if (!double.IsFinite(radSafe)) { finiteR = false; break; }
+                disks[i] = (ExactInterval.FromFloatDisk(mDiag[i], radSafe), i);
             }
-            Array.Sort(disks, (x, y) => x.Lo.CompareTo(y.Lo));
+            if (!finiteR) { lastReason = $"NonFiniteRadiusSafe({mode})"; continue; }
 
-            var merged = new List<(double Lo, double Hi, int Mult, List<int> Members)>();
+            Array.Sort(disks, (x, y) =>
+            {
+                int c1 = x.MuIv.Lo.CompareTo(y.MuIv.Lo);
+                if (c1 != 0) return c1;
+                int c2 = x.MuIv.Hi.CompareTo(y.MuIv.Hi);
+                return c2 != 0 ? c2 : x.Idx.CompareTo(y.Idx);
+            });
+
+            var merged = new List<(ExactInterval MuIv, int Mult, List<int> Members)>();
             int idx = 0;
             while (idx < n)
             {
-                double cLo = disks[idx].Lo;
-                double cHi = disks[idx].Hi;
+                ExactInterval cIv = disks[idx].MuIv;
                 var mem = new List<int> { disks[idx].Idx };
                 int k = idx + 1;
-                while (k < n && disks[k].Lo <= cHi)
+                while (k < n && disks[k].MuIv.Lo <= cIv.Hi)
                 {
-                    if (disks[k].Hi > cHi) cHi = disks[k].Hi;
+                    cIv = cIv.Union(disks[k].MuIv);
                     mem.Add(disks[k].Idx);
                     k++;
                 }
-                merged.Add((cLo, cHi, mem.Count, mem));
+                mem.Sort();
+                merged.Add((cIv, mem.Count, mem));
                 idx = k;
             }
 
@@ -896,9 +1031,8 @@ public static class DenseVerificationMath
 
             for (int ci = 0; ci < merged.Count; ci++)
             {
-                var (cLo, cHi, mult, _) = merged[ci];
-                bool containsZero = (cLo <= 0.0 && cHi >= 0.0);
-                if (containsZero)
+                var (muIv, mult, mem) = merged[ci];
+                if (muIv.ContainsZero)
                 {
                     zeroCompCount += mult;
                     if (provenNullity == 0)
@@ -921,7 +1055,8 @@ public static class DenseVerificationMath
                         MuHi: 0.0,
                         ExactLambda: new ExactInterval(ExactRational.Zero, ExactRational.Zero),
                         LambdaMid: double.PositiveInfinity,
-                        RelBound: 0.0));
+                        RelBound: 0.0,
+                        BlockCols: mem.ToArray()));
                     continue;
                 }
 
@@ -933,58 +1068,54 @@ public static class DenseVerificationMath
                     break;
                 }
 
-                // Outward exact rational interval for lambda = 2^expShift / mu
-                ExactInterval muIv = ExactInterval.FromDoublesOutward(cLo, cHi);
+                // Exact rational interval for lambda = 2^expShift / mu
                 ExactInterval lamIv = ExactInterval.ReciprocalScaled(muIv, expShift);
-                double lamLo = lamIv.Lo.ToDoubleDown();
-                double lamHi = lamIv.Hi.ToDoubleUp();
-                if (!double.IsFinite(lamLo) || !double.IsFinite(lamHi) || lamLo == 0.0 || lamHi == 0.0)
+                string kind = lamIv.ClassifyAgainstFloor();
+                if (kind is "zero_straddle" or "floor_straddle")
+                {
+                    lastReason = kind == "zero_straddle" ? "ZeroStraddle" : "IntervalStraddlesFloor1e-12";
+                    modeOk = false;
+                    break;
+                }
+
+                if (!lamIv.RelHalfWidthLe(ExactRational.RelativeBoundThreshold))
+                {
+                    lastReason = $"RelativeBoundExceeded({lamIv.RelHalfWidthDoubleUp():E2})";
+                    modeOk = false;
+                    break;
+                }
+
+                double lamLo = lamIv.LoDoubleDown();
+                double lamHi = lamIv.HiDoubleUp();
+                double lamMid = lamIv.MidpointDouble();
+                if (!double.IsFinite(lamLo) || !double.IsFinite(lamHi) || !double.IsFinite(lamMid) || lamMid == 0.0)
                 {
                     lastReason = "NonFiniteOrZeroLambdaInterval";
                     modeOk = false;
                     break;
                 }
 
-                // Exact comparison against exact rational FLOOR = 1 / 10^12
-                string kind;
-                if (lamIv.Hi < ExactRational.Zero)
-                {
-                    kind = "neg";
-                }
-                else if (lamIv.Lo > ExactRational.FloorThreshold)
-                {
-                    kind = "pos";
-                }
-                else if (lamIv.Lo >= ExactRational.Zero && lamIv.Hi <= ExactRational.FloorThreshold)
-                {
-                    kind = "floor";
-                }
-                else
-                {
-                    lastReason = "IntervalStraddlesFloor1e-12";
-                    modeOk = false;
-                    break;
-                }
-
-                double lamMid = 0.5 * (lamLo + lamHi);
-                double minAbs = Math.Min(Math.Abs(lamLo), Math.Abs(lamHi));
-                double rel = minAbs > 0.0 ? 0.5 * Math.Abs(lamHi - lamLo) / minAbs : double.PositiveInfinity;
-                if (rel > RelativeBoundTolerance)
-                {
-                    lastReason = $"RelativeBoundExceeded({rel:E2})";
-                    modeOk = false;
-                    break;
-                }
+                double rel = lamIv.RelHalfWidthDoubleUp();
+                double muLoD = muIv.LoDoubleDown();
+                double muHiD = muIv.HiDoubleUp();
 
                 // Davis-Kahan sin(theta) bound for strictly symmetric clusters
                 if (strictSym && merged.Count > 1)
                 {
                     double gap = double.PositiveInfinity;
-                    if (ci > 0) gap = Math.Min(gap, cLo - merged[ci - 1].Hi);
-                    if (ci + 1 < merged.Count) gap = Math.Min(gap, merged[ci + 1].Lo - cHi);
+                    if (ci > 0)
+                    {
+                        ExactRational gq = muIv.Lo - merged[ci - 1].MuIv.Hi;
+                        if (gq > ExactRational.Zero) gap = Math.Min(gap, gq.ToDoubleDown());
+                    }
+                    if (ci + 1 < merged.Count)
+                    {
+                        ExactRational gq = merged[ci + 1].MuIv.Lo - muIv.Hi;
+                        if (gq > ExactRational.Zero) gap = Math.Min(gap, gq.ToDoubleDown());
+                    }
                     if (gap > 0.0)
                     {
-                        double radMax = 0.5 * (cHi - cLo);
+                        double radMax = 0.5 * (muHiD - muLoD);
                         double sinT = Math.Min(1.0, radMax / gap);
                         if (sinT > worstDk) worstDk = sinT;
                     }
@@ -994,11 +1125,12 @@ public static class DenseVerificationMath
                     BlockId: -1,
                     Multiplicity: mult,
                     Kind: kind,
-                    MuLo: cLo,
-                    MuHi: cHi,
+                    MuLo: muLoD,
+                    MuHi: muHiD,
                     ExactLambda: lamIv,
                     LambdaMid: lamMid,
-                    RelBound: rel));
+                    RelBound: rel,
+                    BlockCols: mem.ToArray()));
             }
 
             if (modeOk && zeroCompCount != provenNullity)
@@ -1163,6 +1295,13 @@ public static class DenseVerificationMath
                 for (int i = 0; i < m; i++) q[i, j] /= norm;
         }
         return q;
+    }
+
+    public static string OrthonormalProjectorSha256(double[,] cols)
+    {
+        double[,] q = OrthonormalizeColumns(cols);
+        double[,] proj = MatMul(q, Transpose(q));
+        return Sha256LittleEndian(ToRowMajor(proj));
     }
 
     public static double ComputeMac(double[] v1, double[] v2)

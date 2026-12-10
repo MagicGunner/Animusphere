@@ -15,7 +15,8 @@ internal sealed record ReadPackage(
     AnalysisInput? Input,
     WorkspaceResultDescriptor? Result,
     ModeSelectionKey? Selection,
-    IReadOnlyList<Diagnostic> Diagnostics);
+    IReadOnlyList<Diagnostic> Diagnostics,
+    IReadOnlyList<CfsmBoundManualAnnotation> CfsmManualAnnotations);
 
 /// <summary>
 /// Validates and decodes a package. Every failure is a <see cref="StoragePackageException"/>; nothing is partially
@@ -214,12 +215,35 @@ internal static class ProjectPackageReader
                 "The input snapshot hash does not match the stored editor draft.");
         }
 
+        bool hasPlateDraft = draft.CustomPlates is not null;
+        bool plateSchema = manifest.PackageSchemaVersion == ProjectPackageFormat.PlateDraftPackageSchemaVersion;
+        bool cFsmSchema = manifest.PackageSchemaVersion == ProjectPackageFormat.CfsmAnnotationPackageSchemaVersion;
+        bool adaptiveSchema = cFsmSchema || manifest.PackageSchemaVersion == ProjectPackageFormat.K2AdaptivePackageSchemaVersion;
+        bool r3Schema = adaptiveSchema || manifest.PackageSchemaVersion == ProjectPackageFormat.K2LoadingPackageSchemaVersion;
+        if ((!r3Schema && (hasPlateDraft != plateSchema || draft.K2Loading is not null ||
+                input?.FixedAxialForceN is not null)) ||
+            (input is not null && (input.Mesh.SourceKind == SectionGeometrySourceKind.CustomPlateLayout) !=
+                (draft.CustomPlates?.IsSelected == true)))
+        {
+            throw new StoragePackageException(StorageDiagnosticCodes.PackageSchemaInvalid,
+                "The package version, active section draft and frozen input are inconsistent.");
+        }
+
         WorkspaceResultDescriptor? result = null;
         ResultStalenessState staleness = manifest.StalenessState;
         if (contents.TryGetValue(ProjectPackageFormat.ResultEntry, out byte[]? resultBytes))
         {
             ResultDto dto = JsonSerializer.Deserialize<ResultDto>(resultBytes, json)
                 ?? throw new StoragePackageException(StorageDiagnosticCodes.PackageSchemaInvalid, "The result is empty.");
+            if (!r3Schema && dto.AnalysisResult is { } storedAnalysis &&
+                (storedAnalysis.FixedStress is not null || storedAnalysis.Points.Any(p => p.BucklingStatus is not null)))
+            {
+                throw new StoragePackageException(StorageDiagnosticCodes.PackageSchemaInvalid,
+                    "The stored result requires the K2 loading package version.");
+            }
+
+            if (!adaptiveSchema && dto.AnalysisResult?.SignatureScan is not null)
+                throw new StoragePackageException(StorageDiagnosticCodes.PackageSchemaInvalid, "Scan history requires package version 1.3.0.");
 
             bool staleByHash = ProjectPackageStaleness.IsStale(
                 dto.ResultId,
@@ -331,7 +355,36 @@ internal static class ProjectPackageReader
             manifest.ExecutionStatus, manifest.ConvergenceStatus, benchmark, acceptance,
             manifest.EigenvectorEntries, manifest.Notes);
 
-        return new ReadPackage(manifest.ProjectName, manifest.ProjectId, manifest.SavedUtc, core, draft, input, result, selection, diagnostics);
+        bool hasAnnotationEntry = contents.TryGetValue(ProjectPackageFormat.CfsmAnnotationEntry, out var annotationBytes);
+        if (hasAnnotationEntry != cFsmSchema)
+            throw new StoragePackageException(StorageDiagnosticCodes.PackageSchemaInvalid,
+                "The manual cFSM annotation entry and package version disagree.");
+
+        var annotations = new Dictionary<ModeSelectionKey, CfsmBoundManualAnnotation>();
+        if (annotationBytes is not null)
+        {
+            var stored = JsonSerializer.Deserialize<CfsmBoundManualAnnotation[]>(annotationBytes, json)
+                ?? throw new StoragePackageException(StorageDiagnosticCodes.PackageSchemaInvalid, "Empty cFSM annotation entry.");
+            var dropped = new HashSet<ModeSelectionKey>();
+            foreach (var item in stored)
+            {
+                if (item is null || item.Validate(result, staleness) is not null)
+                {
+                    diagnostics.Add(Diagnostic.Create("STORAGE_CFSM_ANNOTATION_DROPPED", DiagnosticSeverity.Warning,
+                        AnalysisStage.Storage, "A manual cFSM annotation did not match the current result."));
+                    continue;
+                }
+                if (!dropped.Contains(item.Selection) && !annotations.TryAdd(item.Selection, item))
+                {
+                    dropped.Add(item.Selection);
+                    annotations.Remove(item.Selection);
+                    diagnostics.Add(Diagnostic.Create("STORAGE_CFSM_ANNOTATION_DROPPED", DiagnosticSeverity.Warning,
+                        AnalysisStage.Storage, "Ambiguous duplicate manual cFSM annotations were not restored."));
+                }
+            }
+        }
+        return new ReadPackage(manifest.ProjectName, manifest.ProjectId, manifest.SavedUtc, core, draft, input, result,
+            selection, diagnostics, annotations.Values.ToArray());
     }
 
     private static void ValidateEditorDraft(EditorDraftSnapshot draft)
@@ -339,6 +392,13 @@ internal static class ProjectPackageReader
         if (draft.NodalStressDrafts is null)
         {
             throw new StoragePackageException(StorageDiagnosticCodes.PackageSchemaInvalid, "The editor draft lacks nodal stress entries.");
+        }
+
+        if (draft.CustomPlates is { } plates &&
+            (plates.JointRowsText is null || plates.PlateRowsText is null || !Enum.IsDefined(plates.DeclaredTopology)))
+        {
+            throw new StoragePackageException(StorageDiagnosticCodes.PackageSchemaInvalid,
+                "The custom plate editor draft has missing rows or an unsupported topology.");
         }
 
         var seenNodes = new HashSet<int>();
@@ -362,11 +422,13 @@ internal static class ProjectPackageReader
         }
 
         string? value = version.GetString();
-        if (!string.Equals(value, ProjectPackageFormat.PackageSchemaVersion, StringComparison.Ordinal))
+        if (value is not (ProjectPackageFormat.PackageSchemaVersion or ProjectPackageFormat.PlateDraftPackageSchemaVersion
+                or ProjectPackageFormat.K2LoadingPackageSchemaVersion or ProjectPackageFormat.K2AdaptivePackageSchemaVersion
+                or ProjectPackageFormat.CfsmAnnotationPackageSchemaVersion))
         {
             throw new StoragePackageException(
                 StorageDiagnosticCodes.PackageUnknownVersion,
-                $"Package schema version '{value}' is not supported (this build reads '{ProjectPackageFormat.PackageSchemaVersion}').");
+                $"Package schema version '{value}' is not supported (this build reads '{ProjectPackageFormat.PackageSchemaVersion}' or '{ProjectPackageFormat.PlateDraftPackageSchemaVersion}' '{ProjectPackageFormat.K2LoadingPackageSchemaVersion}' or '{ProjectPackageFormat.K2AdaptivePackageSchemaVersion}' or '{ProjectPackageFormat.CfsmAnnotationPackageSchemaVersion}').");
         }
 
         if (doc.RootElement.TryGetProperty(nameof(PackageManifestDto.ContractSchemaVersion), out JsonElement contract) &&

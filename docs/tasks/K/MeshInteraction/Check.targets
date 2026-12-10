@@ -1,0 +1,8 @@
+<Project>
+  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'Animusphere.Desktop'">
+    <StartupObject>Animusphere.Desktop.Bootstrap.MeshInteractionCheck</StartupObject>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'Animusphere.Desktop'">
+    <Compile Include="$(MSBuildThisFileDirectory)MeshInteractionCheck.cs;$(MSBuildThisFileDirectory)MeshAdmissionCheck.cs;$(MSBuildThisFileDirectory)MeshEditorCheck.cs;$(MSBuildThisFileDirectory)MeshGestureCheck.cs" />
+  </ItemGroup>
+</Project>

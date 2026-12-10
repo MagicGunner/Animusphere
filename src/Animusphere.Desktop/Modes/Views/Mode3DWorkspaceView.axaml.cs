@@ -262,7 +262,12 @@ public sealed partial class Mode3DWorkspaceView : UserControl
     }
 
     private void OnPresetIsometric(object? sender, RoutedEventArgs e) => Viewport3D.ApplyCameraPreset(ModeCameraPreset.Isometric);
-    private void OnPresetFront(object? sender, RoutedEventArgs e) => Viewport3D.ApplyCameraPreset(ModeCameraPreset.FrontSection);
+    private void OnPresetFront(object? sender, RoutedEventArgs e)
+    {
+        if (_viewModel is not null)
+            _viewModel.SelectedProjectionOption = _viewModel.ProjectionOptions.Single(o => o.Value == ModeProjectionKind.Orthographic);
+        Viewport3D.ApplyCameraPreset(ModeCameraPreset.FrontSection);
+    }
     private void OnPresetSide(object? sender, RoutedEventArgs e) => Viewport3D.ApplyCameraPreset(ModeCameraPreset.SideElevation);
     private void OnPresetTop(object? sender, RoutedEventArgs e) => Viewport3D.ApplyCameraPreset(ModeCameraPreset.TopPlan);
     private void OnPresetCloseEnd(object? sender, RoutedEventArgs e) => Viewport3D.ApplyCameraPreset(ModeCameraPreset.CloseEndView);
@@ -309,6 +314,22 @@ public sealed partial class Mode3DWorkspaceView : UserControl
         catch
         {
             // Diagnostic status already recorded on ViewModel.
+        }
+    }
+
+    private void OnCfsmClusterMemberClicked(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Control { DataContext: ModeCfsmClusterMemberTarget { IsSelectable: true } member })
+        {
+            _ = _viewModel?.CfsmEvidence.TrySelectClusterMember(member.OriginalLengthIndex, member.OriginalModeNumber);
+        }
+    }
+
+    private async void OnSaveCfsmManualAnnotation(object? sender, RoutedEventArgs e)
+    {
+        if (_viewModel is { } vm)
+        {
+            await vm.CfsmEvidence.SaveManualAnnotationAsync();
         }
     }
 }

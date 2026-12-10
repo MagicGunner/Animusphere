@@ -66,6 +66,9 @@ internal static class ProductCheck
         var hash = shell.Editor.ValidateAndFreeze().FrozenSnapshot!.CanonicalInputHash;
         await shell.SetLanguageZhCnCommand.ExecuteAsync();
         await Shot("editor-zh");
+        await shell.InspectCapabilitiesCommand.ExecuteAsync();
+        Require(!shell.CapabilityReport.IsRunnable, "shell calculation entry locked");
+        await Shot("analysis-lock");
         shell.Editor.Section.ThicknessText = "-";
         await shell.SetLanguageEnCommand.ExecuteAsync();
         Require(shell.Editor.Section.ThicknessText=="-" && !shell.Editor.IsInputValid,"draft");

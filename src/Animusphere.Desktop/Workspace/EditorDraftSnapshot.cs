@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using Animusphere.Cufsm.Contracts;
 using Animusphere.Cufsm.Engineering;
 using Animusphere.Desktop.Editor;
@@ -66,6 +67,16 @@ public sealed record EditorDraftSnapshot(
     string SymmetryToleranceText,
     string PositiveEigenvalueFloorText)
 {
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public CustomPlateDraft? CustomPlates { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyDictionary<string, int>? RegionSubdivisions { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public K2LoadingDraftState? K2Loading { get; init; }
+
+
     public static EditorDraftSnapshot CreateCanonicalDefault()
     {
         return new EditorDraftSnapshot(
@@ -106,9 +117,9 @@ public sealed record EditorDraftSnapshot(
             SelectedAnalysisType: AnalysisType.GeneralBoundaryMember,
             HalfWavelengthUnit: LengthDisplayUnit.Millimeter,
             HalfWavelengthsText: "50, 100, 200, 500, 1000, 2000, 5000",
-            LogSweepMinText: "50",
+            LogSweepMinText: "40",
             LogSweepMaxText: "10000",
-            LogSweepPointCountText: "30",
+            LogSweepPointCountText: "48",
             MemberLengthUnit: LengthDisplayUnit.Millimeter,
             MemberLengthText: "6000",
             MemberEndCondition: EndConditionKind.SimplySupported,
@@ -177,7 +188,12 @@ public sealed record EditorDraftSnapshot(
             IncludeClusterCompletion: editor.AnalysisMode.IncludeClusterCompletion,
             NormalizedResidualToleranceText: editor.AnalysisMode.NormalizedResidualToleranceText,
             SymmetryToleranceText: editor.AnalysisMode.SymmetryToleranceText,
-            PositiveEigenvalueFloorText: editor.AnalysisMode.PositiveEigenvalueFloorText);
+            PositiveEigenvalueFloorText: editor.AnalysisMode.PositiveEigenvalueFloorText)
+        {
+            CustomPlates = editor.CaptureCustomPlateDraft(),
+            RegionSubdivisions = editor.Section.RegionSubdivisions,
+            K2Loading = editor.CaptureK2LoadingDraft()
+        };
     }
 
     public void ApplyTo(DesktopEditorViewModel editor)
@@ -185,6 +201,7 @@ public sealed record EditorDraftSnapshot(
         ArgumentNullException.ThrowIfNull(editor);
 
         editor.ClearAttachedResult();
+        editor.ResetMeshEditing();
 
         // Material
         editor.Material.ModulusUnit = ModulusUnit;
@@ -210,6 +227,9 @@ public sealed record EditorDraftSnapshot(
         editor.Section.StraightSubdivisionsText = StraightSubdivisionsText;
         editor.Section.CornerSubdivisionsText = CornerSubdivisionsText;
         editor.Section.St170ThicknessTenthsText = St170ThicknessTenthsText;
+
+        editor.Section.ApplyRegionSubdivisions(RegionSubdivisions);
+        editor.RestoreCustomPlateDraft(CustomPlates);
 
         // Loading
         editor.Loading.ClearPrincipalAxisAttemptNotice();
@@ -255,5 +275,6 @@ public sealed record EditorDraftSnapshot(
         editor.CaseId = CaseId;
         editor.CaseOrigin = CaseOrigin;
         editor.InputSource = InputSource;
+        editor.RestoreK2LoadingDraft(K2Loading);
     }
 }

@@ -19,7 +19,7 @@ internal static class ProjectPackageWriter
 
     public static string ComputeCanonicalHash(AnalysisInput i) => EditorInputFingerprint.Compute(
         i.CaseId, i.CaseOrigin, i.Material, i.Mesh, i.Loading, i.AnalysisType,
-        i.SignatureSweep, i.MemberAnalysis, i.Precision, i.Source);
+        i.SignatureSweep, i.MemberAnalysis, i.Precision, i.Source, i.FixedAxialForceN);
 
     public static BuiltPackage Build(SaveProjectRequest request, ProjectStorageOptions options, DateTimeOffset createdUtc)
     {
@@ -103,6 +103,20 @@ internal static class ProjectPackageWriter
                 "A mode selection cannot be saved without the result it refers to.");
         }
 
+        if (request.CfsmManualAnnotations.Count > 0)
+        {
+            var distinct = new HashSet<ModeSelectionKey>();
+            foreach (var item in request.CfsmManualAnnotations)
+            {
+                string? problem = item.Validate(request.AttachedResult, staleness);
+                if (problem is not null || !distinct.Add(item.Selection))
+                    throw new StoragePackageException(StorageDiagnosticCodes.InvalidSaveRequest,
+                        problem ?? "Duplicate manual cFSM annotation.");
+            }
+            entries[ProjectPackageFormat.CfsmAnnotationEntry] =
+                JsonSerializer.SerializeToUtf8Bytes(request.CfsmManualAnnotations, json);
+        }
+
         var descriptors = new List<EigenvectorBinaryDescriptor>(blobs.Count);
         foreach (EigenvectorBlob blob in blobs)
         {
@@ -116,8 +130,16 @@ internal static class ProjectPackageWriter
         string inputSnapshot = canonicalHash ?? Sha256Hex(entries[ProjectPackageFormat.EditorDraftEntry]);
 
         AnalysisResult? analysis = request.AttachedResult?.AnalysisResult;
+        bool hasR3Metadata = request.EditorDraft.K2Loading is not null ||
+            request.FrozenAnalysisInput?.FixedAxialForceN is not null ||
+            (analysis is not null && InternalFsmPublication.HasPointwiseMetadata(analysis));
+        string version = request.CfsmManualAnnotations.Count > 0 ? ProjectPackageFormat.CfsmAnnotationPackageSchemaVersion
+            : analysis?.SignatureScan is not null ? ProjectPackageFormat.K2AdaptivePackageSchemaVersion
+            : hasR3Metadata ? ProjectPackageFormat.K2LoadingPackageSchemaVersion
+            : request.EditorDraft.CustomPlates is not null ? ProjectPackageFormat.PlateDraftPackageSchemaVersion
+            : ProjectPackageFormat.PackageSchemaVersion;
         var core = new ProjectPackageManifest(
-            ProjectPackageFormat.PackageSchemaVersion,
+            version,
             ContractMetadata.ContractSchemaVersion,
             options.CreatedByVersion,
             ContractMetadata.PinnedUpstreamCommit,

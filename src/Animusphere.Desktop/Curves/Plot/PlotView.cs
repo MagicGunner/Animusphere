@@ -31,11 +31,12 @@ public sealed class PlotView
         => double.IsFinite(value) && (scale == AxisScale.Linear || value > 0);
 
     /// <summary>Fits the window to data bounds (data units, positive) with a margin and applies the scales.</summary>
-    public void Fit(AxisScale xScale, AxisScale yScale, double xMin, double xMax, double yMin, double yMax)
+    public void Fit(AxisScale xScale, AxisScale yScale, double xMin, double xMax, double yMin, double yMax,
+        bool padX = true)
     {
         XScale = xScale;
         YScale = yScale;
-        (TXMin, TXMax) = PaddedRange(xScale, xMin, xMax, 0.04);
+        (TXMin, TXMax) = PaddedRange(xScale, xMin, xMax, padX ? 0.04 : 0);
         (TYMin, TYMax) = PaddedRange(yScale, yMin, yMax, 0.08);
     }
 

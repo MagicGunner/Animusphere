@@ -9,6 +9,7 @@ public static class WorkspaceDiagnosticCodes
     public const string AnalysisServiceLocked = "WORKSPACE_ANALYSIS_SERVICE_LOCKED";
     public const string AnalysisSettingsUnlockRejected = "WORKSPACE_ANALYSIS_SETTINGS_UNLOCK_REJECTED";
     public const string AnalysisReferenceUnlockRejected = "WORKSPACE_ANALYSIS_REFERENCE_UNLOCK_REJECTED";
+    public const string StoredAutonomousResultRequiresRecompute = "WORKSPACE_STORED_AUTONOMOUS_RESULT_REQUIRES_RECOMPUTE";
     public const string AnalysisReopenApprovalStripped = "WORKSPACE_ANALYSIS_REOPEN_APPROVAL_STRIPPED";
 
     public const string ModuleUnavailable = "WORKSPACE_MODULE_UNAVAILABLE";

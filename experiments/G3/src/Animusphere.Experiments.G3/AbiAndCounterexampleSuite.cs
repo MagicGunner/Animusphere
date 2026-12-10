@@ -688,6 +688,7 @@ public static class AbiAndCounterexampleSuite
             var eOrd = cert.Certify(K, G, 1, budget with { MaxOrder = 3 }, DataSourceKind.Synthetic);
             var eMem = cert.Certify(K, G, 1, budget with { MaxExplicitFp64StageBytes = 64 }, DataSourceKind.Synthetic);
             var eTo = cert.Certify(K, G, 1, budget with { FullPairTimeoutMs = -1 }, DataSourceKind.Synthetic);
+            if (!cert.TryRecover(budget)) throw new Exception("Timeout recovery failed");
             using var cts = new CancellationTokenSource();
             cts.Cancel();
             var eCan = cert.Certify(K, G, 1, budget, DataSourceKind.Synthetic, ct: cts.Token);
@@ -696,6 +697,7 @@ public static class AbiAndCounterexampleSuite
                 eTo.Certification.Status != SpectrumCertificationStatus.RefusedTimeout ||
                 eCan.Certification.Status != SpectrumCertificationStatus.Cancelled)
                 throw new Exception("One or more budget/timeout/cancel guards failed");
+            if (!cert.TryRecover(budget)) throw new Exception("Cancellation recovery failed");
             return "Order, StageMemory, Timeout, PreCancel guards all refused cleanly with pub=0";
         });
 

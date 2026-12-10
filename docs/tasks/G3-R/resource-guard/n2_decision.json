@@ -1,0 +1,31 @@
+{
+  "windows": "Pass",
+  "failures": [],
+  "nativeStageLowerBound": 6048,
+  "numeric": {
+    "finiteRoots": 22167,
+    "fullSpectra": 187,
+    "maxOriginalRL": [
+      3.7519128955224834e-12,
+      3.7519128955224834e-12
+    ],
+    "minFullMacRL": [
+      0.9999999999972955,
+      0.9999999999972957
+    ],
+    "maxFullAngleRL": [
+      7.87469468799936e-09,
+      7.87469468799936e-09
+    ],
+    "minFullClusterRankRatioRL": [
+      0.6482315195103745,
+      0.6482315195103745
+    ],
+    "maxRelativeFull": 6.62741329815475e-07,
+    "maxWS": 127668224,
+    "maxJob": 228634624,
+    "maxMs": 20286.9969
+  },
+  "linux": "Blocked / NotRun",
+  "macos": "Blocked / NotRun"
+}

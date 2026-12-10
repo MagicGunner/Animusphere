@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using System.Text;
 using Animusphere.Cufsm.Contracts;
 using Animusphere.Cufsm.Engineering;
+using Animusphere.Cufsm.MatrixAssembly;
 
 namespace Animusphere.Cufsm.Geometry;
 
@@ -12,6 +13,16 @@ namespace Animusphere.Cufsm.Geometry;
 /// </summary>
 public static class SectionMeshBuilder
 {
+    /// <summary>Counts DOFs for the selected terms using assembly's nodal reduction, without allocating stiffness matrices.</summary>
+    public static (int NodeCount, int TotalDofCount, int ReducedOrder) CountDegreesOfFreedom(
+        SectionMesh mesh, IReadOnlyList<int> longitudinalTerms)
+    {
+        ArgumentNullException.ThrowIfNull(mesh);
+        var dofs = DofMap.Create(mesh.Nodes.Select(node => node.Id).ToArray(), longitudinalTerms);
+        var reduction = DofReductionMap.FromMeshNodalFixities(mesh, dofs);
+        return (mesh.Nodes.Count, reduction.TotalDofCount, reduction.FreeDofCount);
+    }
+
     public static OperationResult<SectionMesh> BuildMesh(
         SectionDefinition definition,
         CancellationToken cancellationToken = default)
@@ -35,7 +46,8 @@ public static class SectionMeshBuilder
             return definition.SourceKind switch
             {
                 SectionGeometrySourceKind.PresetTemplate => BuildFromPreset(definition, cancellationToken),
-                SectionGeometrySourceKind.CustomManualMesh => BuildFromCustom(definition, cancellationToken),
+                SectionGeometrySourceKind.CustomManualMesh => BuildFromCustom(definition, definition.CustomDefinition, cancellationToken),
+                SectionGeometrySourceKind.CustomPlateLayout => BuildFromPlateLayout(definition, cancellationToken),
                 _ => OperationResult<SectionMesh>.Failed([
                     Diagnostic.Create(
                         GeometryDiagnosticCodes.UnsupportedSourceKind,
@@ -75,8 +87,10 @@ public static class SectionMeshBuilder
         ArgumentNullException.ThrowIfNull(strips);
 
         var sb = new StringBuilder(capacity: 256 + (nodes.Count * 48) + (strips.Count * 64));
-        sb.Append("animusphere-section-mesh-v1\n");
-        sb.Append(sectionId).Append('|')
+        bool isPlateLayout = sourceKind == SectionGeometrySourceKind.CustomPlateLayout;
+        sb.Append(isPlateLayout ? "animusphere-section-plates-v1\n" : "animusphere-section-mesh-v1\n");
+        string EncodeText(string value) => isPlateLayout ? Convert.ToBase64String(Encoding.UTF8.GetBytes(value)) : value;
+        sb.Append(EncodeText(sectionId)).Append('|')
           .Append((int)sourceKind).Append('|')
           .Append((int)topologyKind).Append('|')
           .Append(templateVersion ?? string.Empty).Append('\n');
@@ -103,8 +117,8 @@ public static class SectionMeshBuilder
               .Append(s.StartNodeId.ToString(CultureInfo.InvariantCulture)).Append(',')
               .Append(s.EndNodeId.ToString(CultureInfo.InvariantCulture)).Append(',')
               .Append(DoubleBitsHex(s.ThicknessMm)).Append(',')
-              .Append(s.MaterialId).Append(',')
-              .Append(s.RegionId).Append(',')
+              .Append(EncodeText(s.MaterialId)).Append(',')
+              .Append(EncodeText(s.RegionId)).Append(',')
               .Append((int)s.RegionKind).Append('\n');
         }
 
@@ -171,11 +185,23 @@ public static class SectionMeshBuilder
         return OperationResult<SectionMesh>.Succeeded(mesh, Array.AsReadOnly(diagnostics.ToArray()));
     }
 
-    private static OperationResult<SectionMesh> BuildFromCustom(
+    private static OperationResult<SectionMesh> BuildFromPlateLayout(
         SectionDefinition definition,
         CancellationToken cancellationToken)
     {
-        if (definition.CustomDefinition is null)
+        OperationResult<CustomSectionDefinition> generated =
+            CustomPlateMesher.Subdivide(definition.PlateLayout!, cancellationToken);
+        return generated.IsSuccess
+            ? BuildFromCustom(definition, generated.Value, cancellationToken)
+            : OperationResult<SectionMesh>.Failed(generated.Diagnostics);
+    }
+
+    private static OperationResult<SectionMesh> BuildFromCustom(
+        SectionDefinition definition,
+        CustomSectionDefinition? custom,
+        CancellationToken cancellationToken)
+    {
+        if (custom is null)
         {
             return OperationResult<SectionMesh>.Failed([
                 Diagnostic.Create(
@@ -187,7 +213,6 @@ public static class SectionMeshBuilder
             ]);
         }
 
-        CustomSectionDefinition custom = definition.CustomDefinition;
         cancellationToken.ThrowIfCancellationRequested();
 
         // Normalize -0.0 coordinates while preserving exact values and IDs.
@@ -240,9 +265,11 @@ public static class SectionMeshBuilder
             }
         }
 
+        cancellationToken.ThrowIfCancellationRequested();
+
         string hash = ComputeContentHash(
             definition.Id,
-            SectionGeometrySourceKind.CustomManualMesh,
+            definition.SourceKind,
             finalReport.DetectedTopology,
             templateVersion: null,
             finalNodes,
@@ -250,7 +277,7 @@ public static class SectionMeshBuilder
 
         var mesh = new SectionMesh(
             sectionId: definition.Id,
-            sourceKind: SectionGeometrySourceKind.CustomManualMesh,
+            sourceKind: definition.SourceKind,
             topologyKind: finalReport.DetectedTopology,
             nodes: finalNodes,
             strips: finalStrips,

@@ -1,0 +1,104 @@
+{
+  "task": "Animusphere K2-UI",
+  "branch": "codex/k2-ui",
+  "baseCommit": "35b7a74fd2c9310b53936b38508b0263488be4f5",
+  "platform": "Windows x64",
+  "dotnetSdk": "10.0.115",
+  "linuxX64Status": "NotRun",
+  "macOsArm64Status": "NotRun",
+  "liveRealSolverAcceptanceStatus": "PendingIntegrationWithK2Core",
+  "productionLockPreserved": true,
+  "productionCodeContainsTestDouble": false,
+  "commands": [
+    {
+      "name": "locked-restore",
+      "command": "dotnet restore Animusphere.slnx --locked-mode",
+      "exitCode": 0
+    },
+    {
+      "name": "release-build",
+      "command": "dotnet build Animusphere.slnx -c Release --no-restore",
+      "exitCode": 0,
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "name": "xunit-suite",
+      "command": "dotnet test Animusphere.slnx -c Release --no-build",
+      "exitCode": 0,
+      "passed": 312,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "desktop-smoke-test",
+      "command": "src/Animusphere.Desktop/bin/Release/net10.0/Animusphere.Desktop.exe --smoke-test",
+      "exitCode": 0
+    },
+    {
+      "name": "desktop-verify-shell",
+      "command": "src/Animusphere.Desktop/bin/Release/net10.0/Animusphere.Desktop.exe --verify-shell <scratch>",
+      "exitCode": 0
+    },
+    {
+      "name": "desktop-verify-k1-core",
+      "command": "src/Animusphere.Desktop/bin/Release/net10.0/Animusphere.Desktop.exe --verify-k1-core <scratch>",
+      "exitCode": 0
+    },
+    {
+      "name": "desktop-verify-product",
+      "command": "src/Animusphere.Desktop/bin/Release/net10.0/Animusphere.Desktop.exe --verify-product <scratch>",
+      "exitCode": 0
+    },
+    {
+      "name": "k2-ui-runtime-verifier-test-double-only",
+      "command": "dotnet run --project <scratch>/K2UiVerifier/K2UiVerifier.csproj -c Release -- <scratch>/k2-ui-out",
+      "exitCode": 0,
+      "passedChecks": 41,
+      "note": "Uses a test-only IInternalFsmAnalysisService double located strictly outside the repository. Real solver verification runs after coordinator integrates codex/k2-core."
+    }
+  ],
+  "runtimeChecksPassed": [
+    "1a. Unwired build reports IsServiceRegistered == false",
+    "1b. Unwired build disables RunInternalAnalysisCommand",
+    "1c. Unwired RunInternalAnalysisAsync returns Failed with K2.Blocked",
+    "1d. Production lock intact in unwired build",
+    "2a. Editor attached to DI K2InternalAnalysisViewModel",
+    "2b. K2 internal service registered while Shell & Editor production locks remain active",
+    "2c. K2-R1 baseline t=1.00 validates and freezes",
+    "2d. K2-R1 baseline LippedChannel sharp-corner 3-subdiv mesh has 16 nodes / 15 strips",
+    "2e. Live admission allows K2-R1 baseline t=1.00",
+    "3a. K2 run t=1.00 completed",
+    "3b. Progress milestones observed during run (0, 15, 45, 80, 100%)",
+    "3c. Workspace active result has ResultSourceKind.Autonomous",
+    "3d. Curves plots Autonomous result with Mode 1 and higher/cluster modes",
+    "3e. 3D Mode auto-bound to governing Autonomous eigenpair",
+    "4a. Curves selects a=300 mm cluster Mode #2 by original indices",
+    "4b. 3D Mode binds exact same-run half-wavelength (300 mm) and cluster Mode #2 eigenpair",
+    "4c. Changing DeformationScale and ModeDirectionSign never mutates RawEigenvector or UnscaledDisplacements",
+    "4d. ResolvedEigenpairSceneAdapter rejects cross-half-wavelength eigenpair mismatch",
+    "5a. Thickness edit t=1.00->1.25 marks workspace result Stale",
+    "5b. Thickness edit clears selection and marks K2 coordinator Stale",
+    "5c. Curves hides stale plot and reports CurveAvailability.Stale",
+    "5d. 3D Mode clears viewport and reports MODES_RESULT_STALE",
+    "5e. Old ModeSelectionKey from invalidated run is rejected",
+    "6a. Re-run after thickness edit t=1.25 completed",
+    "6b. New t=1.25 run updates ResultDigestSha256, BoundMeshHash, and binds 3D Mode to new mesh",
+    "7a. In-flight run reports Running and enables Cancel",
+    "7b. Cooperative cancellation transitions cleanly to Cancelled",
+    "7c. Cancellation never falls back to reference data",
+    "8. Late Completed result returned after cancellation is strictly rejected and discarded",
+    "9. Late Completed result after mid-flight input edit is rejected; stale state preserved",
+    "10a. Newer Run #2 completes and commits cleanly",
+    "10b. Superseded slow Run #1 late result is discarded without clobbering Run #2",
+    "11a. Closed preset live admission reports K2.NotSupported",
+    "11b. Out-of-scope closed preset rejected with K2.NotSupported and zero bindable result",
+    "12a. Execution failure K2.Blocked displays structured diagnostic and binds no result",
+    "12b. Non-Autonomous response rejected with K2.InvalidSourceKind",
+    "12c. CertificationStatus.Failed response rejected with K2.CertificationRejected",
+    "12d. Mismatched Manifest.InputHash response rejected with K2.HashMismatch",
+    "13a. Re-run for bilingual check",
+    "13b. Bilingual zh-CN->en switch passes localization audit and preserves Autonomous result/selection/dirty state",
+    "14. Public production lock remains intact after all K2 internal runs"
+  ]
+}

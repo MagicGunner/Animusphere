@@ -1,0 +1,36 @@
+{
+  "windows": "Failed",
+  "failures": [
+    "scalar certificate executed in uncapped parent with 120-byte process budget",
+    "connected native stage exceeds explicit byte cap",
+    "worker startup peak exceeds reduced Job limit",
+    "single native call exceeded its deadline and was reported as a mathematical refusal"
+  ],
+  "nativeStageLowerBound": 6048,
+  "numeric": {
+    "finiteRoots": 22167,
+    "fullSpectra": 187,
+    "maxOriginalRL": [
+      3.7519128955224834e-12,
+      3.7519128955224834e-12
+    ],
+    "minFullMacRL": [
+      0.9999999999972955,
+      0.9999999999972957
+    ],
+    "maxFullAngleRL": [
+      7.87469468799936e-09,
+      7.87469468799936e-09
+    ],
+    "minFullClusterRankRatioRL": [
+      0.6482315195103745,
+      0.6482315195103745
+    ],
+    "maxRelativeFull": 6.62741329815475e-07,
+    "maxWS": 118378496,
+    "maxJob": 219045888,
+    "maxMs": 11966.5461
+  },
+  "linux": "Blocked / NotRun",
+  "macos": "Blocked / NotRun"
+}

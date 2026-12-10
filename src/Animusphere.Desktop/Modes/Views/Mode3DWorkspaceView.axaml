@@ -49,6 +49,14 @@
               <TextBlock Text="{Binding SelectionLineText}" FontSize="11" Foreground="#A8D5FF" TextWrapping="Wrap" />
               <TextBlock Text="{Binding LengthLineText}" FontSize="11" Foreground="#E2ECF8" TextWrapping="Wrap" />
               <TextBlock Text="{Binding LoadFactorLineText}" FontSize="11" Foreground="#7CE2B2" TextWrapping="Wrap" FontWeight="SemiBold" />
+              <TextBlock Text="{Binding CriticalLoadLineText}" FontSize="11" Foreground="#A7F3D0" TextWrapping="Wrap" />
+              <StackPanel Spacing="2" IsVisible="{Binding HasStressCompositionLines}">
+                <TextBlock Text="{Binding LoadingPathLineText}" FontSize="10.5" Foreground="#93C5FD" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding FixedStressLineText}" FontSize="10.5" Foreground="#FCD34D" FontFamily="Consolas, Menlo, monospace" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding VariableStressLineText}" FontSize="10.5" Foreground="#7DD3FC" FontFamily="Consolas, Menlo, monospace" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding CriticalTotalStressLineText}" FontSize="10.5" Foreground="#86EFAC" FontWeight="SemiBold" FontFamily="Consolas, Menlo, monospace" TextWrapping="Wrap" />
+              </StackPanel>
+              <TextBlock Text="{Binding RunBindingLineText}" FontSize="10.5" Foreground="#93C5FD" FontFamily="Consolas, Menlo, monospace" TextWrapping="Wrap" />
               <TextBlock Text="{Binding EndConditionLineText}" FontSize="11" Foreground="#B9C7DC" TextWrapping="Wrap" />
               <TextBlock Text="{Binding TermsLineText}" FontSize="11" Foreground="#B9C7DC" TextWrapping="Wrap" />
               <TextBlock Text="{Binding UnitsLineText}" FontSize="11" Foreground="#9DB0CC" TextWrapping="Wrap" />
@@ -60,6 +68,225 @@
           </Border>
 
           <Separator Background="#263144" Height="1" />
+
+          <!-- 1B. K2-R3.3 Computed cFSM Decomposition Evidence (Strictly Separate from Manual Annotation) -->
+          <StackPanel Spacing="6" IsVisible="{Binding CfsmEvidence.IsPanelVisible}" AutomationProperties.AutomationId="ModesCfsmComputedEvidencePanel">
+            <TextBlock Text="{Binding CfsmEvidence.SectionComputedTitle}" FontWeight="Bold" FontSize="13" Foreground="#7CC4FA" TextWrapping="Wrap" />
+            <Border Background="#1B2230" BorderBrush="#2563EB" BorderThickness="1" CornerRadius="6" Padding="10,8">
+              <StackPanel Spacing="5">
+                <TextBlock Text="{Binding CfsmEvidence.SolverBoundaryNoticeText}" FontSize="10" Foreground="#FCD34D" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding CfsmEvidence.ComputedDisclaimerText}" FontSize="10" Foreground="#9DB0CC" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding CfsmEvidence.SelectionKeySummaryText}" FontSize="10" Foreground="#A8D5FF" FontFamily="Consolas, Menlo, monospace" TextWrapping="Wrap" />
+
+                <Border Background="#172554" BorderBrush="#38BDF8" BorderThickness="1" CornerRadius="4" Padding="6,3">
+                  <TextBlock AutomationProperties.AutomationId="ModesCfsmStatusBadge"
+                             Text="{Binding CfsmEvidence.DecompositionStatusBadgeText}"
+                             FontSize="11"
+                             FontWeight="SemiBold"
+                             Foreground="#E0F2FE"
+                             TextWrapping="Wrap" />
+                </Border>
+
+                <TextBlock Text="{Binding CfsmEvidence.StatusMessage}"
+                           IsVisible="{Binding CfsmEvidence.HasStatusMessage}"
+                           FontSize="10.5"
+                           Foreground="#FCD34D"
+                           TextWrapping="Wrap" />
+
+                <TextBlock Text="{Binding CfsmEvidence.RootScopeSummaryText}"
+                           IsVisible="{Binding CfsmEvidence.HasLoadedEvidence}"
+                           FontSize="10.5"
+                           FontWeight="SemiBold"
+                           Foreground="#E2ECF8"
+                           TextWrapping="Wrap" />
+
+                <!-- Single-Root Component Shape Selector (Visual Scaling in 3D Only; Hidden for Clusters) -->
+                <StackPanel Spacing="4" IsVisible="{Binding CfsmEvidence.HasUsableComponentShapes}">
+                  <TextBlock Text="{Binding CfsmEvidence.ShapeSourceLabel}" FontSize="11" Foreground="#B9C7DC" TextWrapping="Wrap" />
+                  <ComboBox AutomationProperties.AutomationId="ModesCfsmComponentShapeCombo"
+                            ItemsSource="{Binding CfsmEvidence.ShapeSourceOptions}"
+                            SelectedItem="{Binding CfsmEvidence.SelectedShapeSourceOption}"
+                            HorizontalAlignment="Stretch">
+                    <ComboBox.ItemTemplate>
+                      <DataTemplate x:DataType="modes:IModeLabeledOption">
+                        <TextBlock Text="{Binding Label}" />
+                      </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                  </ComboBox>
+                </StackPanel>
+
+                <TextBlock Text="{Binding CfsmEvidence.ShapeSourceAbsentNoteText}"
+                           IsVisible="{Binding CfsmEvidence.ShowComponentAbsentNote}"
+                           FontSize="10"
+                           Foreground="#9DB0CC"
+                           TextWrapping="Wrap" />
+
+                <!-- Repeated / Near-Root Cluster Members (No Arbitrary Component Display; Real 3D Mode per Member) -->
+                <Border AutomationProperties.AutomationId="ModesCfsmClusterPanel"
+                        Background="#2A1D08"
+                        BorderBrush="#F59E0B"
+                        BorderThickness="1"
+                        CornerRadius="4"
+                        Padding="6,4"
+                        IsVisible="{Binding CfsmEvidence.IsClusterSubspace}">
+                  <StackPanel Spacing="3">
+                    <TextBlock Text="{Binding CfsmEvidence.ClusterComponentNoticeText}" FontSize="10" Foreground="#FDE68A" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding CfsmEvidence.ClusterMembersHeading}" FontSize="10" FontWeight="SemiBold" Foreground="#FCD34D" TextWrapping="Wrap" />
+                    <ItemsControl ItemsSource="{Binding CfsmEvidence.ClusterMembers}">
+                      <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                          <WrapPanel Orientation="Horizontal" />
+                        </ItemsPanelTemplate>
+                      </ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="modes:ModeCfsmClusterMemberTarget">
+                          <Button Content="{Binding Label}"
+                                  IsEnabled="{Binding IsSelectable}"
+                                  Click="OnCfsmClusterMemberClicked"
+                                  Padding="6,2"
+                                  Margin="0,2,4,0"
+                                  FontSize="10.5"
+                                  FontFamily="Consolas, Menlo, monospace" />
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                </Border>
+
+                <!-- Subspace Participation Contributions -->
+                <StackPanel Spacing="3" IsVisible="{Binding CfsmEvidence.HasContributions}" AutomationProperties.AutomationId="ModesCfsmContributionsSection">
+                  <TextBlock Text="{Binding CfsmEvidence.ContributionsHeading}" FontSize="10.5" FontWeight="SemiBold" Foreground="#7CE2B2" TextWrapping="Wrap" />
+                  <ItemsControl ItemsSource="{Binding CfsmEvidence.Contributions}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="modes:ModeCfsmContributionItem">
+                        <Border BorderBrush="#2C3950" BorderThickness="0,0,0,1" Padding="0,3,0,4">
+                          <StackPanel Spacing="2">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                              <TextBlock Grid.Column="0" Text="{Binding GroupLabel}" FontSize="10.5" FontWeight="SemiBold" Foreground="#E2ECF8" TextWrapping="Wrap" />
+                              <TextBlock Grid.Column="1" Text="{Binding ParticipationText}" FontSize="10.5" FontWeight="Bold" Foreground="#7CE2B2" FontFamily="Consolas, Menlo, monospace" />
+                            </Grid>
+                            <ProgressBar Minimum="0" Maximum="100" Value="{Binding ParticipationPercent}" Height="5" />
+                            <TextBlock Text="{Binding RankText}" FontSize="9.5" Foreground="#9DB0CC" FontFamily="Consolas, Menlo, monospace" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding ComponentAvailabilityText}" FontSize="9.5" Foreground="#9DB0CC" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding GroupNote}"
+                                       IsVisible="{Binding GroupNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                       FontSize="9.5"
+                                       Foreground="#9DB0CC"
+                                       TextWrapping="Wrap" />
+                          </StackPanel>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+
+                <!-- Projection Metric, Residual & Reliability -->
+                <StackPanel Spacing="2" IsVisible="{Binding CfsmEvidence.HasProjectionEvidence}" AutomationProperties.AutomationId="ModesCfsmProjectionSection">
+                  <TextBlock Text="{Binding CfsmEvidence.ProjectionHeading}" FontSize="10.5" FontWeight="SemiBold" Foreground="#93C5FD" TextWrapping="Wrap" />
+                  <TextBlock Text="{Binding CfsmEvidence.ProjectionMetricLineText}" FontSize="9.5" Foreground="#B9C7DC" FontFamily="Consolas, Menlo, monospace" TextWrapping="Wrap" />
+                  <TextBlock Text="{Binding CfsmEvidence.ProjectionReferenceLineText}" FontSize="9.5" Foreground="#9DB0CC" FontFamily="Consolas, Menlo, monospace" TextWrapping="Wrap" />
+                  <TextBlock Text="{Binding CfsmEvidence.ReconstructionResidualText}" FontSize="10" FontWeight="SemiBold" Foreground="#86EFAC" FontFamily="Consolas, Menlo, monospace" TextWrapping="Wrap" />
+                  <TextBlock Text="{Binding CfsmEvidence.SubspaceAngleText}" FontSize="10" Foreground="#CBD5E1" FontFamily="Consolas, Menlo, monospace" TextWrapping="Wrap" />
+                  <TextBlock Text="{Binding CfsmEvidence.ReliabilityReasonText}" FontSize="10" Foreground="#E2ECF8" TextWrapping="Wrap" />
+                </StackPanel>
+
+                <!-- Diagnostics -->
+                <StackPanel Spacing="2" IsVisible="{Binding CfsmEvidence.HasDiagnostics}" AutomationProperties.AutomationId="ModesCfsmDiagnosticsSection">
+                  <TextBlock Text="{Binding CfsmEvidence.DiagnosticsHeading}" FontSize="10.5" FontWeight="SemiBold" Foreground="#FCD34D" TextWrapping="Wrap" />
+                  <ItemsControl ItemsSource="{Binding CfsmEvidence.Diagnostics}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="modes:ModeCfsmDiagnosticItem">
+                        <TextBlock Text="{Binding SummaryLine}" FontSize="9.5" Foreground="#FDE68A" FontFamily="Consolas, Menlo, monospace" TextWrapping="Wrap" Margin="0,1,0,1" />
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </StackPanel>
+            </Border>
+
+            <!-- 1C. Separate Operator Manual Annotation -->
+            <TextBlock Text="{Binding CfsmEvidence.SectionManualTitle}" FontWeight="Bold" FontSize="13" Foreground="#D8B4FE" TextWrapping="Wrap" Margin="0,4,0,0" />
+            <Border AutomationProperties.AutomationId="ModesCfsmManualAnnotationPanel"
+                    Background="#1B1829"
+                    BorderBrush="#A855F7"
+                    BorderThickness="1"
+                    CornerRadius="6"
+                    Padding="10,8">
+              <StackPanel Spacing="5">
+                <TextBlock Text="{Binding CfsmEvidence.ManualDisclaimerText}" FontSize="10" Foreground="#CBD5E1" TextWrapping="Wrap" />
+
+                <Border Background="#251C3A" BorderBrush="#A855F7" BorderThickness="1" CornerRadius="4" Padding="6,4">
+                  <StackPanel Spacing="2">
+                    <TextBlock AutomationProperties.AutomationId="ModesCfsmSavedManualBadge"
+                               Text="{Binding CfsmEvidence.SavedManualJudgmentBadgeText}"
+                               FontSize="10.5"
+                               FontWeight="SemiBold"
+                               Foreground="#F3E8FF"
+                               TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding CfsmEvidence.SavedManualReasonText}"
+                               IsVisible="{Binding CfsmEvidence.HasSavedManualAnnotation}"
+                               FontSize="10"
+                               Foreground="#E2ECF8"
+                               TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding CfsmEvidence.SavedManualRecordedUtcText}"
+                               IsVisible="{Binding CfsmEvidence.HasSavedManualAnnotation}"
+                               FontSize="9.5"
+                               Foreground="#C4B5FD"
+                               FontFamily="Consolas, Menlo, monospace"
+                               TextWrapping="Wrap" />
+                  </StackPanel>
+                </Border>
+
+                <StackPanel Spacing="3">
+                  <TextBlock Text="{Binding CfsmEvidence.ManualJudgmentLabel}" FontSize="11" Foreground="#E9D5FF" />
+                  <ComboBox AutomationProperties.AutomationId="ModesCfsmManualJudgmentCombo"
+                            ItemsSource="{Binding CfsmEvidence.ManualJudgmentOptions}"
+                            SelectedItem="{Binding CfsmEvidence.SelectedManualJudgmentOption}"
+                            IsEnabled="{Binding CfsmEvidence.CanEditManualAnnotation}"
+                            HorizontalAlignment="Stretch">
+                    <ComboBox.ItemTemplate>
+                      <DataTemplate x:DataType="modes:IModeLabeledOption">
+                        <TextBlock Text="{Binding Label}" />
+                      </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                  </ComboBox>
+                </StackPanel>
+
+                <StackPanel Spacing="3">
+                  <TextBlock Text="{Binding CfsmEvidence.ManualReasonLabel}" FontSize="11" Foreground="#E9D5FF" />
+                  <TextBox AutomationProperties.AutomationId="ModesCfsmManualReasonBox"
+                           Text="{Binding CfsmEvidence.ManualReasonText}"
+                           PlaceholderText="{Binding CfsmEvidence.ManualReasonWatermark}"
+                           IsEnabled="{Binding CfsmEvidence.CanEditManualAnnotation}"
+                           AcceptsReturn="True"
+                           TextWrapping="Wrap"
+                           MinHeight="54"
+                           FontSize="11" />
+                  <TextBlock Text="{Binding CfsmEvidence.ManualReasonValidationHint}"
+                             IsVisible="{Binding CfsmEvidence.HasManualReasonValidationHint}"
+                             FontSize="9.5"
+                             Foreground="#FCD34D"
+                             TextWrapping="Wrap" />
+                </StackPanel>
+
+                <Button AutomationProperties.AutomationId="ModesCfsmSaveManualBtn"
+                        Content="{Binding CfsmEvidence.ManualSaveButtonText}"
+                        Click="OnSaveCfsmManualAnnotation"
+                        IsEnabled="{Binding CfsmEvidence.CanSaveManualAnnotation}"
+                        HorizontalAlignment="Stretch"
+                        FontSize="11.5" />
+
+                <TextBlock AutomationProperties.AutomationId="ModesCfsmManualSaveStatusText"
+                           Text="{Binding CfsmEvidence.ManualSaveStatusText}"
+                           IsVisible="{Binding CfsmEvidence.HasManualSaveStatus}"
+                           FontSize="10"
+                           Foreground="#E2ECF8"
+                           TextWrapping="Wrap" />
+              </StackPanel>
+            </Border>
+
+            <Separator Background="#263144" Height="1" />
+          </StackPanel>
 
           <!-- 2. Sampling, Mesh & Deformation Scale -->
           <TextBlock Text="{Binding SectionDisplayTitle}" FontWeight="Bold" FontSize="13" Foreground="#7CC4FA" TextWrapping="Wrap" />
@@ -210,6 +437,7 @@
         <StackPanel Spacing="2">
           <TextBlock Text="{Binding OverlayTitleText}" FontSize="14" FontWeight="Bold" Foreground="#F0F5FC" />
           <TextBlock Text="{Binding OverlayMetricsText}" FontSize="12" Foreground="#B4C6E0" />
+          <TextBlock Text="{Binding OverlayCfsmShapeLineText}" IsVisible="{Binding HasOverlayCfsmShapeLine}" FontSize="11" FontWeight="SemiBold" Foreground="#7DD3FC" />
           <TextBlock Text="{Binding ClassificationBadgeText}" FontSize="11" FontWeight="SemiBold" Foreground="#FDE68A" />
           <TextBlock Text="{Binding PickSummary}" FontSize="11" Foreground="#7CE2B2" />
         </StackPanel>

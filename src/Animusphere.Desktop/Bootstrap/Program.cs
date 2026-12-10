@@ -8,11 +8,38 @@ public static class Program
     [STAThread]
     public static int Main(string[] args)
     {
+        if (args is ["--worker", "--native-path", var nativePath])
+            return WindowsG3Backend.RunWorker(nativePath);
+        if (args is ["--verify-b-production", var evidence])
+            return BProductionCheck.Run(evidence);
+        if (args is ["--verify-b-deployment-refusal", var refusalEvidence, var expectedRefusal])
+            return BProductionCheck.Run(refusalEvidence, expectedRefusal);
+
         if (args.Contains("--smoke-test", StringComparer.OrdinalIgnoreCase))
         {
             return RunStartupSmokeTest();
         }
 
+        if (args is ["--verify-k2-cfsm-basis", var cfsmReference, var basisEvidence])
+            return K2R33ProductCheck.Run(basisEvidence, cfsmReference);
+        if (args is ["--verify-k2-r33-product", var cfsmEvidence])
+            return K2R33ProductCheck.Run(cfsmEvidence);
+        if (args is ["--verify-k2-r32-product", var qualificationEvidence])
+            return K2R32ProductCheck.Run(qualificationEvidence);
+        if (args is ["--verify-k2-r31", var reliabilityEvidence])
+            return K2R31ReliabilityCheck.Run(reliabilityEvidence);
+        if (args is ["--verify-k2-r3-adaptive", var adaptiveEvidence])
+            return K2R3AdaptiveCheck.Run(adaptiveEvidence);
+        if (args is ["--verify-k2-r3-signature", var signatureReference, var signatureEvidence])
+            return K2R3SignatureCheck.Run(signatureReference, signatureEvidence);
+        if (args is ["--verify-k2-r3-integration", var r3Evidence])
+            return K2R3IntegrationCheck.Run(r3Evidence);
+        if (args is ["--verify-k2-r2-core", var r2Evidence])
+            return K2CoreCheck.Run(r2Evidence, parameterized: true);
+        if (args is ["--verify-k2-core", var k2Evidence])
+            return K2CoreCheck.Run(k2Evidence);
+        if (args is ["--verify-k1-core", var k1Evidence])
+            return K1CoreCheck.Run(k1Evidence);
         if (args is ["--verify-product", var target])
             return ProductCheck.Run(target);
         if (args is ["--verify-shell", var output])

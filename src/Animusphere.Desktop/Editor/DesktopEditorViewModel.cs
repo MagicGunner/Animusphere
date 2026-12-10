@@ -1,7 +1,10 @@
+using Animusphere.Desktop.Workspace;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using Animusphere.Cufsm.Contracts;
 using Animusphere.Cufsm.Engineering;
+using Animusphere.Cufsm.Geometry;
+using Animusphere.Experiments.G3;
 
 namespace Animusphere.Desktop.Editor;
 
@@ -22,18 +25,22 @@ public sealed record EditorDiagnosticDisplayItem(
         _ => "INFO"
     };
 
+    public bool IsError => Severity == DiagnosticSeverity.Error;
+
+    public bool IsWarning => Severity == DiagnosticSeverity.Warning;
+
     public string SummaryLine => string.IsNullOrWhiteSpace(EntityId)
         ? $"[{Badge}] {Code}: {Reason}"
         : $"[{Badge}] {Code} ({EntityId}): {Reason}";
 }
 
 /// <summary>
-/// Root ViewModel for Task H desktop input editing.
-/// Coordinates material, four preset section templates, mesh discretization, mutually exclusive loading,
-/// and strictly separated Signature Curve (half-wavelength) vs General Boundary Member (physical length) specs.
-/// Invalidates stale results on canonical input change and keeps A-01 and unverified solver entrypoints locked.
+/// Root ViewModel for Animusphere desktop section modeling and input editing (Task H + K1-UI).
+/// Coordinates open/closed preset sections, custom section drawing &amp; editing, material,
+/// mutually exclusive loading, boundary conditions, real-time mesh &amp; property preview,
+/// and core geometry/topology diagnostics while keeping K2 FSM solver and A-01 entrypoints locked.
 /// </summary>
-public sealed class DesktopEditorViewModel : ObservableEditorObject
+public sealed class DesktopEditorViewModel : ObservableEditorObject, ICustomPlateDraftEditor
 {
     private static readonly IReadOnlyList<CaseOriginKind> SupportedCaseOrigins = Array.AsReadOnly([
         CaseOriginKind.Standardized,
@@ -44,74 +51,58 @@ public sealed class DesktopEditorViewModel : ObservableEditorObject
 
     private readonly EditorResultStateTracker _resultTracker;
     private readonly EditorLabels _labels;
+    private readonly IK1SectionModelingPort _modelingPort;
 
     private string _caseId = "ST170-T40-L6000-SS-MX1";
     private CaseOriginKind _caseOrigin = CaseOriginKind.Standardized;
     private string _inputSource = "DesktopEditor";
 
+    private SectionEditorMode _activeSectionMode = SectionEditorMode.ClosedPreset;
+    private SectionCanvasTool _activeCanvasTool = SectionCanvasTool.Select;
+    private bool _showNodeIds = true;
+    private bool _showStripIds = true;
+    private bool _showThickness = true;
+    private bool _showGrid = true;
+    private bool _showCentroidAndDims = true;
+    private bool _showRestraints = true;
+    private bool _showStressPreview;
+    private int _fitRequestToken;
+    private int? _selectedNodeId;
+    private int? _selectedStripId;
+    private string _canvasCursorText = "x = — mm, z = — mm | Zoom 100%";
+
     private EditorValidationSummary _validationSummary;
     private EditorResultLifecycleSnapshot _resultLifecycle;
     private FrozenEditorInputSnapshot? _lastFrozenSnapshot;
     private SectionPreviewData? _sectionPreviewData;
+    private SectionPreviewData? _livePreviewData;
+    private bool _isForwardingCustomChange;
+    private bool _isSwitchingSectionMode;
+    private K2InternalAnalysisViewModel _internalAnalysis;
+    private bool _ownsInternalAnalysis;
+
+    private static readonly int MeshOrderLimit = new G3BudgetV1().MaxOrder;
+    private readonly Stack<SectionDefinition> _meshUndo = new();
+    private readonly Stack<SectionDefinition> _meshRedo = new();
+    private bool _isMeshEditing;
+    private bool _applyingMeshEdit;
+    private string? _meshRegionId;
+    private int? _meshPlateId;
+    private string? _meshEditFeedback;
 
     private sealed record SectionPreviewData(
         bool HasProperties,
         double AreaMm2,
+        double CentroidXMm,
+        double CentroidZMm,
         double IxxMm4,
         double IzzMm4,
         bool HasStress,
         double MinStressMpa,
-        double MaxStressMpa);
-
-    public string SectionPreview => FormatSectionPreview(_sectionPreviewData);
-
-    private static SectionPreviewData ComputeSectionPreview(FrozenEditorInputSnapshot snapshot)
-    {
-        var input = snapshot.AnalysisInput;
-        var properties = Animusphere.Cufsm.Section.SectionPropertiesCalculator.ComputeProperties(input.Mesh);
-        if (!properties.IsSuccess || properties.Value is not { } p)
-        {
-            return new SectionPreviewData(false, 0, 0, 0, false, 0, 0);
-        }
-
-        var stress = Animusphere.Cufsm.Loading.ReferenceStressBuilder.BuildReferenceStress(input.Mesh, input.Loading, p);
-        if (!stress.IsSuccess || stress.Value is not { } result)
-        {
-            return new SectionPreviewData(true, p.AreaMm2, p.IxxMm4, p.IzzMm4, false, 0, 0);
-        }
-
-        double minSigma = result.NodalStresses.Min(n => n.LongitudinalStressMpa);
-        double maxSigma = result.NodalStresses.Max(n => n.LongitudinalStressMpa);
-        return new SectionPreviewData(true, p.AreaMm2, p.IxxMm4, p.IzzMm4, true, minSigma, maxSigma);
-    }
-
-    private string FormatSectionPreview(SectionPreviewData? data)
-    {
-        if (data is null)
-        {
-            return _labels.Text(EditorKeys.PreviewNeedsFreeze);
-        }
-
-        if (!data.HasProperties)
-        {
-            return _labels.Text(EditorKeys.PreviewPropsUnavailable);
-        }
-
-        string summary = _labels.Format(
-            EditorKeys.PreviewPropsSummary,
-            data.AreaMm2.ToString("G8", CultureInfo.InvariantCulture),
-            data.IxxMm4.ToString("G8", CultureInfo.InvariantCulture),
-            data.IzzMm4.ToString("G8", CultureInfo.InvariantCulture));
-        if (!data.HasStress)
-        {
-            return summary + "\n" + _labels.Text(EditorKeys.PreviewStressUnavailable);
-        }
-
-        return summary + "\n" + _labels.Format(
-            EditorKeys.PreviewStressSummary,
-            data.MinStressMpa.ToString("G7", CultureInfo.InvariantCulture),
-            data.MaxStressMpa.ToString("G7", CultureInfo.InvariantCulture));
-    }
+        double MaxStressMpa,
+        bool HasFixedStress = false,
+        double FixedMinStressMpa = 0,
+        double FixedMaxStressMpa = 0);
 
     public DesktopEditorViewModel(
         MaterialEditorViewModel materialEditor,
@@ -119,7 +110,9 @@ public sealed class DesktopEditorViewModel : ObservableEditorObject
         LoadingEditorViewModel loadingEditor,
         AnalysisModeEditorViewModel analysisModeEditor,
         EditorResultStateTracker resultTracker,
-        EditorLabels? labels = null)
+        EditorLabels? labels = null,
+        CustomSectionEditorViewModel? customSectionEditor = null,
+        IK1SectionModelingPort? modelingPort = null)
     {
         ArgumentNullException.ThrowIfNull(materialEditor);
         ArgumentNullException.ThrowIfNull(sectionEditor);
@@ -127,30 +120,57 @@ public sealed class DesktopEditorViewModel : ObservableEditorObject
         ArgumentNullException.ThrowIfNull(analysisModeEditor);
         ArgumentNullException.ThrowIfNull(resultTracker);
 
+        _modelingPort = modelingPort ?? new CoreBackedK1SectionModelingPort();
+        _labels = labels ?? new EditorLabels();
+        _labels.PropertyChanged += OnLabelsChanged;
+
         Material = materialEditor;
         Section = sectionEditor;
+        CustomSection = customSectionEditor ?? new CustomSectionEditorViewModel(_modelingPort, _labels);
         Loading = loadingEditor;
         AnalysisMode = analysisModeEditor;
         _resultTracker = resultTracker;
-        _labels = labels ?? new EditorLabels();
-        _labels.PropertyChanged += OnLabelsChanged;
+
+        _activeSectionMode = Section.IsClosedPreset
+            ? SectionEditorMode.ClosedPreset
+            : SectionEditorMode.OpenPreset;
 
         FreezeInputCommand = new EditorRelayCommand(FreezeCurrentInput, () => ValidationSummary.IsValid);
         RunSingleAnalysisCommand = new EditorRelayCommand(ExecuteLockedSolverStub, () => IsSolverExecutionUnlocked);
         RunBatchAnalysisCommand = new EditorRelayCommand(ExecuteLockedSolverStub, () => IsSolverExecutionUnlocked);
         ClearAttachedResultCommand = new EditorRelayCommand(ClearAttachedResult, () => ResultLifecycle.Freshness != EditorResultFreshness.None);
 
+        SwitchToOpenPresetCommand = new EditorRelayCommand(() => SetSectionMode(SectionEditorMode.OpenPreset));
+        SwitchToClosedPresetCommand = new EditorRelayCommand(() => SetSectionMode(SectionEditorMode.ClosedPreset));
+        SwitchToCustomSectionCommand = new EditorRelayCommand(() => SetSectionMode(SectionEditorMode.CustomSection));
+        CopyPresetToCustomCommand = new EditorRelayCommand(CopyCurrentPresetToCustom, () => Section.BuiltMesh is not null);
+
+        SelectToolSelectCommand = new EditorRelayCommand(() => ActiveCanvasTool = SectionCanvasTool.Select);
+        SelectToolAddNodeCommand = new EditorRelayCommand(() => ActiveCanvasTool = SectionCanvasTool.AddNode, () => IsCustomSectionMode);
+        SelectToolAddStripCommand = new EditorRelayCommand(() => ActiveCanvasTool = SectionCanvasTool.AddStrip, () => IsCustomSectionMode);
+        SelectToolDeleteCommand = new EditorRelayCommand(() => ActiveCanvasTool = SectionCanvasTool.Delete, () => IsCustomSectionMode);
+        FitCanvasCommand = new EditorRelayCommand(RequestCanvasFit);
+        UndoMeshEditCommand = new EditorRelayCommand(() => ReplayMeshEdit(_meshUndo, _meshRedo),
+            () => IsMeshEditing && _meshUndo.Count > 0 && CanEditMesh);
+        RedoMeshEditCommand = new EditorRelayCommand(() => ReplayMeshEdit(_meshRedo, _meshUndo),
+            () => IsMeshEditing && _meshRedo.Count > 0 && CanEditMesh);
+        RestoreMeshDefaultsCommand = new EditorRelayCommand(RestoreMeshDefaults, () => IsMeshEditing && CanEditMesh);
+
         Material.InputChanged += OnMaterialChanged;
         Section.InputChanged += OnSectionChanged;
+        CustomSection.InputChanged += OnCustomSectionChanged;
         Loading.InputChanged += OnLoadingChanged;
         AnalysisMode.InputChanged += OnAnalysisModeChanged;
 
         // Initial cross-section sync
         Section.UpdateMaterialId(Material.MaterialId);
-        Loading.SyncWithMesh(Section.BuiltMesh);
+        CustomSection.UpdateMaterialId(Material.MaterialId);
+        Loading.SyncWithMesh(ActiveBuiltMesh);
 
         _validationSummary = new EditorValidationSummary(false, null, []);
         _resultLifecycle = _resultTracker.GetSnapshot();
+        _internalAnalysis = new K2InternalAnalysisViewModel(this, workspace: null, internalAnalysisService: null, labels: _labels, attachToEditor: false);
+        _ownsInternalAnalysis = true;
         EvaluateAll(changeReason: null);
     }
 
@@ -158,11 +178,33 @@ public sealed class DesktopEditorViewModel : ObservableEditorObject
 
     public PresetSectionEditorViewModel Section { get; }
 
+    public CustomSectionEditorViewModel CustomSection { get; }
+
     public LoadingEditorViewModel Loading { get; }
 
     public AnalysisModeEditorViewModel AnalysisMode { get; }
 
     public EditorLabels Labels => _labels;
+
+    public K2InternalAnalysisViewModel InternalAnalysis => _internalAnalysis;
+
+    public void AttachInternalAnalysisCoordinator(K2InternalAnalysisViewModel coordinator)
+    {
+        ArgumentNullException.ThrowIfNull(coordinator);
+        if (ReferenceEquals(_internalAnalysis, coordinator))
+        {
+            return;
+        }
+
+        if (_ownsInternalAnalysis)
+        {
+            _internalAnalysis.Dispose();
+        }
+
+        _internalAnalysis = coordinator;
+        _ownsInternalAnalysis = false;
+        OnPropertyChanged(nameof(InternalAnalysis));
+    }
 
     public IReadOnlyList<CaseOriginKind> AvailableCaseOrigins => SupportedCaseOrigins;
 
@@ -170,15 +212,320 @@ public sealed class DesktopEditorViewModel : ObservableEditorObject
 
     public ObservableCollection<string> InvalidationReasonItems { get; } = [];
 
+    public ObservableCollection<SectionNodeDisplayItem> ActiveNodeItems { get; } = [];
+
+    public ObservableCollection<SectionStripDisplayItem> ActiveStripItems { get; } = [];
+
     public EditorRelayCommand FreezeInputCommand { get; }
 
-    /// <summary>Locked in Task H; CanExecute is permanently false until verified Task K/N acceptance.</summary>
+    /// <summary>Locked in Task H &amp; K1; CanExecute is permanently false until verified K2/N acceptance.</summary>
     public EditorRelayCommand RunSingleAnalysisCommand { get; }
 
-    /// <summary>Locked in Task H; CanExecute is permanently false until verified Task K/N/M acceptance.</summary>
+    /// <summary>Locked in Task H &amp; K1; CanExecute is permanently false until verified K2/N/M acceptance.</summary>
     public EditorRelayCommand RunBatchAnalysisCommand { get; }
 
     public EditorRelayCommand ClearAttachedResultCommand { get; }
+
+    public EditorRelayCommand SwitchToOpenPresetCommand { get; }
+    public EditorRelayCommand SwitchToClosedPresetCommand { get; }
+    public EditorRelayCommand SwitchToCustomSectionCommand { get; }
+    public EditorRelayCommand CopyPresetToCustomCommand { get; }
+
+    public EditorRelayCommand SelectToolSelectCommand { get; }
+    public EditorRelayCommand SelectToolAddNodeCommand { get; }
+    public EditorRelayCommand SelectToolAddStripCommand { get; }
+    public EditorRelayCommand SelectToolDeleteCommand { get; }
+    public EditorRelayCommand FitCanvasCommand { get; }
+
+    public EditorRelayCommand UndoMeshEditCommand { get; }
+    public EditorRelayCommand RedoMeshEditCommand { get; }
+    public EditorRelayCommand RestoreMeshDefaultsCommand { get; }
+
+    public bool CanEditMesh => ActiveSectionDefinition is { PresetParameters: not null } or { PlateLayout: not null };
+
+    public bool IsMeshEditing
+    {
+        get => _isMeshEditing;
+        set
+        {
+            if (SetProperty(ref _isMeshEditing, value && CanEditMesh))
+            {
+                UpdateMeshHover(null);
+                MeshEditFeedback = null;
+                RefreshMeshEditState();
+            }
+        }
+    }
+
+    private IReadOnlyList<int> MeshBudgetTerms => AnalysisMode.SelectedAnalysisType == AnalysisType.GeneralBoundaryMember
+        ? AnalysisMode.ValidatedMemberAnalysis?.LongitudinalTerms ?? [1]
+        : [1];
+
+    public string MeshBudgetSummary
+    {
+        get
+        {
+            if (ActiveBuiltMesh is not { } mesh)
+            {
+                return string.Empty;
+            }
+
+            IReadOnlyList<int> terms = MeshBudgetTerms;
+            var (nodes, total, order) = SectionMeshBuilder.CountDegreesOfFreedom(mesh, terms);
+            return _labels.Format(EditorKeys.MeshBudget, nodes, total, order, MeshOrderLimit, terms.Count);
+        }
+    }
+
+    public string? MeshEditFeedback
+    {
+        get => _meshEditFeedback;
+        private set => SetProperty(ref _meshEditFeedback, value);
+    }
+
+    private SectionRegionGroup? HoveredMeshRegion => _meshRegionId is { } region && ActiveBuiltMesh is { } mesh
+        ? SectionMeshGrouping.FromMesh(mesh).Groups.FirstOrDefault(group => group.RegionId == region)
+        : null;
+
+    public IReadOnlyList<int> MeshHighlightStripIds => _meshPlateId is int plateId
+        ? [plateId]
+        : HoveredMeshRegion?.StripIds ?? [];
+
+    public string MeshRegionSummary
+    {
+        get
+        {
+            if (_meshPlateId is int plateId &&
+                ActiveSectionDefinition?.PlateLayout?.Plates.FirstOrDefault(plate => plate.Id == plateId) is { } plate)
+            {
+                return _labels.Format(EditorKeys.MeshRegionSegments, _labels.Format(EditorKeys.MeshCustomPlate, plate.Id),
+                    plate.Subdivisions);
+            }
+
+            if (HoveredMeshRegion is { } region)
+            {
+                return _labels.Format(region.IsCorner ? EditorKeys.MeshRegionChords : EditorKeys.MeshRegionSegments,
+                    _labels.MeshRegionName(region.RegionId), region.StripIds.Count);
+            }
+
+            return _labels.Text(EditorKeys.MeshEditHint);
+        }
+    }
+
+    internal void UpdateMeshHover(int? stripId)
+    {
+        string? region = null;
+        int? plateId = null;
+        if (IsMeshEditing && stripId is int id)
+        {
+            if (IsCustomSectionMode)
+            {
+                plateId = id;
+            }
+            else
+            {
+                region = ActiveBuiltMesh?.Strips.FirstOrDefault(strip => strip.Id == id)?.RegionId;
+            }
+        }
+
+        if (_meshRegionId == region && _meshPlateId == plateId)
+        {
+            return;
+        }
+
+        _meshRegionId = region;
+        _meshPlateId = plateId;
+        OnPropertyChanged(nameof(MeshHighlightStripIds));
+        OnPropertyChanged(nameof(MeshRegionSummary));
+    }
+
+    internal void AdjustMeshSubdivision(int stripId, int delta)
+    {
+        if (!IsMeshEditing || delta is not (1 or -1) || ActiveSectionDefinition is not { } current)
+        {
+            return;
+        }
+
+        UpdateMeshHover(stripId);
+        if (current.PresetParameters is { } preset && HoveredMeshRegion is { } region)
+        {
+            int count = region.StripIds.Count;
+            if (!CanAdjustMeshCount(count, delta, max: int.MaxValue))
+            {
+                return;
+            }
+
+            var overrides = preset.RegionSubdivisions is { } saved
+                ? new Dictionary<string, int>(saved, StringComparer.Ordinal)
+                : new Dictionary<string, int>(StringComparer.Ordinal);
+            int defaultCount = region.IsCorner ? preset.CornerSubdivisions : preset.StraightSubdivisions;
+            int next = count + delta;
+            if (next == defaultCount)
+            {
+                overrides.Remove(region.RegionId);
+            }
+            else
+            {
+                overrides[region.RegionId] = next;
+            }
+
+            CommitMeshEdit(current, SectionDefinition.FromPreset(current.Id, current.Name,
+                preset with { RegionSubdivisions = overrides }));
+        }
+        else if (current.PlateLayout is { } layout && _meshPlateId is int plateId &&
+            layout.Plates.FirstOrDefault(plate => plate.Id == plateId) is { } plate)
+        {
+            if (CanAdjustMeshCount(plate.Subdivisions, delta, max: 32))
+            {
+                CommitMeshEdit(current, WithPlateCounts(current, layout, row => row.Id == plateId
+                    ? row with { Subdivisions = row.Subdivisions + delta }
+                    : row));
+            }
+        }
+    }
+
+    internal void ResetMeshEditing()
+    {
+        IsMeshEditing = false;
+        ClearMeshHistory();
+    }
+
+    private bool CanAdjustMeshCount(int count, int delta, int max)
+    {
+        if (delta < 0 && count == 1)
+        {
+            MeshEditFeedback = _labels.Text(EditorKeys.MeshMinimum);
+            return false;
+        }
+
+        if (delta > 0 && count == max)
+        {
+            MeshEditFeedback = _labels.Format(EditorKeys.MeshMaximum, max);
+            return false;
+        }
+
+        return true;
+    }
+
+    private void RestoreMeshDefaults()
+    {
+        if (ActiveSectionDefinition is not { } current)
+        {
+            return;
+        }
+
+        if (current.PresetParameters is { RegionSubdivisions: not null } preset)
+        {
+            CommitMeshEdit(current, SectionDefinition.FromPreset(current.Id, current.Name,
+                preset with { RegionSubdivisions = null }), restoringDefaults: true);
+        }
+        else if (current.PlateLayout is { } layout && layout.Plates.Any(plate => plate.Subdivisions != 1))
+        {
+            CommitMeshEdit(current, WithPlateCounts(current, layout, plate => plate with { Subdivisions = 1 }),
+                restoringDefaults: true);
+        }
+        else
+        {
+            MeshEditFeedback = null;
+        }
+    }
+
+    private static SectionDefinition WithPlateCounts(SectionDefinition section, CustomPlateLayout layout,
+        Func<SectionPlate, SectionPlate> change) => SectionDefinition.FromCustomPlates(section.Id, section.Name,
+        new CustomPlateLayout(layout.Joints, layout.Plates.Select(change).ToArray(), layout.DeclaredTopology, layout.Version));
+
+    private void CommitMeshEdit(SectionDefinition current, SectionDefinition candidate, bool restoringDefaults = false)
+    {
+        if (ApplyMeshCandidate(candidate, restoringDefaults))
+        {
+            _meshUndo.Push(current);
+            _meshRedo.Clear();
+            RefreshMeshEditState();
+        }
+    }
+
+    private void ReplayMeshEdit(Stack<SectionDefinition> from, Stack<SectionDefinition> to)
+    {
+        if (ActiveSectionDefinition is { } current && from.TryPeek(out SectionDefinition? candidate) &&
+            ApplyMeshCandidate(candidate, restoringDefaults: false))
+        {
+            from.Pop();
+            to.Push(current);
+            RefreshMeshEditState();
+        }
+    }
+
+    private bool ApplyMeshCandidate(SectionDefinition candidate, bool restoringDefaults)
+    {
+        if (ActiveBuiltMesh is not { } currentMesh)
+        {
+            return false;
+        }
+
+        OperationResult<SectionMesh> built = SectionMeshBuilder.BuildMesh(candidate);
+        if (!built.IsSuccess || built.Value is not { } candidateMesh)
+        {
+            MeshEditFeedback = built.Diagnostics.FirstOrDefault(d => d.Severity == DiagnosticSeverity.Error)?.Reason;
+            return false;
+        }
+
+        IReadOnlyList<int> terms = MeshBudgetTerms;
+        int currentOrder = SectionMeshBuilder.CountDegreesOfFreedom(currentMesh, terms).ReducedOrder;
+        int candidateOrder = SectionMeshBuilder.CountDegreesOfFreedom(candidateMesh, terms).ReducedOrder;
+        if (candidateOrder > MeshOrderLimit && candidateOrder > currentOrder)
+        {
+            MeshEditFeedback = _labels.Format(restoringDefaults ? EditorKeys.MeshDefaultOverBudget : EditorKeys.MeshOverBudget,
+                currentOrder, candidateOrder, MeshOrderLimit);
+            return false;
+        }
+
+        _applyingMeshEdit = true;
+        try
+        {
+            SelectedNodeId = null;
+            SelectedStripId = null;
+            MeshEditFeedback = null;
+            const string change = "Mesh subdivisions changed.";
+            if (candidate.PresetParameters is { } preset)
+            {
+                Section.ApplyRegionSubdivisions(preset.RegionSubdivisions, change);
+            }
+            else if (candidate.PlateLayout is { } plates)
+            {
+                CustomSection.ApplyMeshSubdivisions(plates, change);
+            }
+        }
+        finally
+        {
+            _applyingMeshEdit = false;
+        }
+
+        return true;
+    }
+
+    private void ClearMeshHistory()
+    {
+        if (_applyingMeshEdit)
+        {
+            return;
+        }
+
+        _meshUndo.Clear();
+        _meshRedo.Clear();
+        MeshEditFeedback = null;
+        UpdateMeshHover(null);
+        RefreshMeshEditState();
+    }
+
+    private void RefreshMeshEditState()
+    {
+        OnPropertyChanged(nameof(CanEditMesh));
+        OnPropertyChanged(nameof(MeshBudgetSummary));
+        OnPropertyChanged(nameof(MeshHighlightStripIds));
+        OnPropertyChanged(nameof(MeshRegionSummary));
+        UndoMeshEditCommand.RaiseCanExecuteChanged();
+        RedoMeshEditCommand.RaiseCanExecuteChanged();
+        RestoreMeshDefaultsCommand.RaiseCanExecuteChanged();
+    }
 
     public bool IsSolverExecutionUnlocked => false;
 
@@ -191,6 +538,217 @@ public sealed class DesktopEditorViewModel : ObservableEditorObject
     public string ContractSchemaVersion => ContractMetadata.ContractSchemaVersion;
 
     public string PinnedUpstreamCommit => ContractMetadata.PinnedUpstreamCommit;
+
+    public SectionEditorMode ActiveSectionMode
+    {
+        get => _activeSectionMode;
+        set => SetSectionMode(value);
+    }
+
+    public bool IsOpenPresetMode => _activeSectionMode == SectionEditorMode.OpenPreset;
+
+    public bool IsClosedPresetMode => _activeSectionMode == SectionEditorMode.ClosedPreset;
+
+    public bool IsPresetMode => _activeSectionMode is SectionEditorMode.OpenPreset or SectionEditorMode.ClosedPreset;
+
+    public bool IsCustomSectionMode => _activeSectionMode == SectionEditorMode.CustomSection;
+
+    public IReadOnlyList<PresetSectionKind> ActiveModePresets => _activeSectionMode switch
+    {
+        SectionEditorMode.OpenPreset => Section.AvailableOpenPresets,
+        SectionEditorMode.ClosedPreset => Section.AvailableClosedPresets,
+        _ => Section.AvailablePresets
+    };
+
+    public SectionMesh? ActiveBuiltMesh => IsCustomSectionMode ? CustomSection.BuiltMesh : Section.BuiltMesh;
+
+    public SectionMeshTopologyReport? ActiveTopologyReport => IsCustomSectionMode ? CustomSection.TopologyReport : Section.TopologyReport;
+
+    public SectionDefinition? ActiveSectionDefinition => IsCustomSectionMode ? CustomSection.ValidatedSectionDefinition : Section.ValidatedSectionDefinition;
+
+    public IReadOnlyList<SectionCanvasDraftNode>? ActiveDraftNodes => IsCustomSectionMode ? CustomSection.DraftNodes : null;
+
+    public IReadOnlyList<SectionCanvasDraftStrip>? ActiveDraftStrips => IsCustomSectionMode ? CustomSection.DraftStrips : null;
+
+    public SectionCanvasTool ActiveCanvasTool
+    {
+        get => _activeCanvasTool;
+        set
+        {
+            SectionCanvasTool coerced = IsCustomSectionMode ? value : SectionCanvasTool.Select;
+            if (SetProperty(ref _activeCanvasTool, coerced))
+            {
+                OnPropertyChanged(nameof(IsToolSelectActive));
+                OnPropertyChanged(nameof(IsToolAddNodeActive));
+                OnPropertyChanged(nameof(IsToolAddStripActive));
+                OnPropertyChanged(nameof(IsToolDeleteActive));
+            }
+        }
+    }
+
+    public bool IsToolSelectActive => _activeCanvasTool == SectionCanvasTool.Select;
+    public bool IsToolAddNodeActive => _activeCanvasTool == SectionCanvasTool.AddNode;
+    public bool IsToolAddStripActive => _activeCanvasTool == SectionCanvasTool.AddStrip;
+    public bool IsToolDeleteActive => _activeCanvasTool == SectionCanvasTool.Delete;
+
+    public bool ShowNodeIds
+    {
+        get => _showNodeIds;
+        set => SetProperty(ref _showNodeIds, value);
+    }
+
+    public bool ShowStripIds
+    {
+        get => _showStripIds;
+        set => SetProperty(ref _showStripIds, value);
+    }
+
+    public bool ShowThickness
+    {
+        get => _showThickness;
+        set => SetProperty(ref _showThickness, value);
+    }
+
+    public bool ShowGrid
+    {
+        get => _showGrid;
+        set => SetProperty(ref _showGrid, value);
+    }
+
+    public bool ShowCentroidAndDims
+    {
+        get => _showCentroidAndDims;
+        set => SetProperty(ref _showCentroidAndDims, value);
+    }
+
+    public bool ShowRestraints
+    {
+        get => _showRestraints;
+        set => SetProperty(ref _showRestraints, value);
+    }
+
+    public bool ShowStressPreview
+    {
+        get => _showStressPreview;
+        set => SetProperty(ref _showStressPreview, value);
+    }
+
+    public ReferenceStressResult? ActivePreviewVariableStress =>
+        Loading.IsK2LoadCaseMode ? Loading.CurrentLoadingPreview?.VariableStress : null;
+
+    public ReferenceStressResult? ActivePreviewFixedStress =>
+        Loading.IsK2LoadCaseMode ? Loading.CurrentLoadingPreview?.FixedStress : null;
+
+    public int FitRequestToken
+    {
+        get => _fitRequestToken;
+        private set => SetProperty(ref _fitRequestToken, value);
+    }
+
+    public int? SelectedNodeId
+    {
+        get => _selectedNodeId;
+        private set => SetProperty(ref _selectedNodeId, value);
+    }
+
+    public int? SelectedStripId
+    {
+        get => _selectedStripId;
+        private set => SetProperty(ref _selectedStripId, value);
+    }
+
+    public string CanvasCursorText
+    {
+        get => _canvasCursorText;
+        private set => SetProperty(ref _canvasCursorText, value);
+    }
+
+    public string CanvasHintText => IsCustomSectionMode
+        ? _labels.Text(EditorKeys.K1CanvasHintCustom)
+        : _labels.Text(EditorKeys.K1CanvasHintPreset);
+
+    public string ProjectPersistenceNotice => IsCustomSectionMode
+        ? _labels.Text(EditorKeys.K1PersistenceCustomNote)
+        : _labels.Text(EditorKeys.K1PersistencePresetNote);
+
+    public double? LiveCentroidXMm => _livePreviewData is { HasProperties: true } p ? p.CentroidXMm : null;
+
+    public double? LiveCentroidZMm => _livePreviewData is { HasProperties: true } p ? p.CentroidZMm : null;
+
+    public string LivePropertiesSummary
+    {
+        get
+        {
+            if (_livePreviewData is not { HasProperties: true } p)
+            {
+                return _labels.Text(EditorKeys.K1LivePreviewUnavailable);
+            }
+
+            string propsLine = _labels.Format(
+                EditorKeys.K1LivePreviewFormat,
+                p.AreaMm2.ToString("F2", CultureInfo.InvariantCulture),
+                p.CentroidXMm.ToString("F2", CultureInfo.InvariantCulture),
+                p.CentroidZMm.ToString("F2", CultureInfo.InvariantCulture),
+                p.IxxMm4.ToString("G7", CultureInfo.InvariantCulture),
+                p.IzzMm4.ToString("G7", CultureInfo.InvariantCulture));
+
+            if (!p.HasStress)
+            {
+                return propsLine;
+            }
+
+            string stressLine = _labels.Format(
+                EditorKeys.K1LivePreviewStressFormat,
+                p.MinStressMpa.ToString("F3", CultureInfo.InvariantCulture),
+                p.MaxStressMpa.ToString("F3", CultureInfo.InvariantCulture));
+            if (p.HasFixedStress)
+            {
+                string fixedRange = Math.Abs(p.FixedMaxStressMpa - p.FixedMinStressMpa) <= 1e-6 * Math.Max(1.0, Math.Abs(p.FixedMaxStressMpa))
+                    ? string.Create(CultureInfo.InvariantCulture, $"σ_fixed = {p.FixedMaxStressMpa:+0.###;-0.###;0} MPa")
+                    : string.Create(CultureInfo.InvariantCulture, $"σ_fixed = {p.FixedMinStressMpa:F3} … {p.FixedMaxStressMpa:F3} MPa");
+                return propsLine + " | " + fixedRange + " | " + stressLine;
+            }
+
+            return propsLine + " | " + stressLine;
+        }
+    }
+
+    public string LiveTopologySummary
+    {
+        get
+        {
+            if (ActiveTopologyReport is not { } r)
+            {
+                return _labels.Text(EditorKeys.K1TopologyUnavailable);
+            }
+
+            double boxW = Math.Max(0.0, r.BoundingBoxMaxXMm - r.BoundingBoxMinXMm);
+            double boxH = Math.Max(0.0, r.BoundingBoxMaxZMm - r.BoundingBoxMinZMm);
+            return _labels.Format(
+                EditorKeys.K1TopologyDetailFormat,
+                r.DetectedTopology,
+                r.ConnectedComponentCount,
+                r.CycleRank,
+                r.IsConsistentlyOriented ? "Yes" : "No",
+                r.NodeCount,
+                r.StripCount,
+                r.TotalMidlineLengthMm.ToString("F2", CultureInfo.InvariantCulture),
+                r.MinStripLengthMm.ToString("F2", CultureInfo.InvariantCulture),
+                r.MaxStripLengthMm.ToString("F2", CultureInfo.InvariantCulture),
+                boxW.ToString("F1", CultureInfo.InvariantCulture),
+                boxH.ToString("F1", CultureInfo.InvariantCulture));
+        }
+    }
+
+    public bool HasNoDiagnostics => DiagnosticItems.Count == 0;
+
+    public string ActiveNodesTabHeader => $"{_labels.Text(EditorKeys.K1TabNodes)} ({ActiveNodeItems.Count})";
+
+    public string ActiveStripsTabHeader => $"{_labels.Text(EditorKeys.K1TabStrips)} ({ActiveStripItems.Count})";
+
+    public string ActiveDiagnosticsTabHeader => $"{_labels.Text(EditorKeys.K1TabQualityDiag)} ({_validationSummary.ErrorCount}E/{_validationSummary.WarningCount}W)";
+
+    public string SectionPreview => FormatSectionPreview(_sectionPreviewData ?? _livePreviewData);
 
     public string CaseId
     {
@@ -298,7 +856,7 @@ public sealed class DesktopEditorViewModel : ObservableEditorObject
     };
 
     /// <summary>
-    /// Explicitly rejects any solver execution request while solver verification (Tasks E/G-R/J/K/N) is incomplete.
+    /// Explicitly rejects any solver execution request while solver verification (K2/N) is locked.
     /// </summary>
     public OperationResult<AnalysisResult> TryRequestSolverExecution()
     {
@@ -331,10 +889,6 @@ public sealed class DesktopEditorViewModel : ObservableEditorObject
         return _validationSummary;
     }
 
-    /// <summary>
-    /// Attaches an externally loaded result (e.g., from a saved project package) so subsequent
-    /// edits can mark it stale and prevent stale verification badges from carrying forward.
-    /// </summary>
     public EditorResultLifecycleSnapshot AttachResult(AnalysisResult result, string resultInputHash)
     {
         _resultLifecycle = _resultTracker.AttachResult(result, resultInputHash);
@@ -348,24 +902,319 @@ public sealed class DesktopEditorViewModel : ObservableEditorObject
         SyncResultLifecycleToUi();
     }
 
+    public void SetSectionMode(SectionEditorMode mode)
+    {
+        if (_activeSectionMode == mode)
+        {
+            return;
+        }
+
+        ResetMeshEditing();
+        _isSwitchingSectionMode = true;
+        try
+        {
+            _activeSectionMode = mode;
+            if (mode == SectionEditorMode.OpenPreset && Section.IsClosedPreset)
+            {
+                Section.SelectedPreset = PresetSectionKind.LippedChannel;
+            }
+            else if (mode == SectionEditorMode.ClosedPreset && !Section.IsClosedPreset)
+            {
+                Section.SelectedPreset = PresetSectionKind.RoundedCornerSquareTube;
+            }
+
+            if (mode != SectionEditorMode.CustomSection)
+            {
+                ActiveCanvasTool = SectionCanvasTool.Select;
+            }
+
+            _selectedNodeId = null;
+            _selectedStripId = null;
+            RaiseSectionModeProperties();
+        }
+        finally
+        {
+            _isSwitchingSectionMode = false;
+        }
+
+        Loading.SyncWithMesh(ActiveBuiltMesh);
+        EvaluateAll($"Section editor mode switched to {mode}.");
+        NotifyWorkspaceCustomEdit($"Section editor mode switched to {mode}.");
+
+        RequestCanvasFit();
+    }
+
+    public CustomPlateDraft? CaptureCustomPlateDraft() =>
+        IsCustomSectionMode ? CustomSection.CaptureDraft() : null;
+
+    public void RestoreCustomPlateDraft(CustomPlateDraft? draft)
+    {
+        CustomSection.RestoreDraft(draft);
+        SetSectionMode(draft?.IsSelected == true
+            ? SectionEditorMode.CustomSection
+            : Section.IsClosedPreset ? SectionEditorMode.ClosedPreset : SectionEditorMode.OpenPreset);
+        Loading.SyncWithMesh(ActiveBuiltMesh);
+        EvaluateAll(null);
+        RequestCanvasFit();
+    }
+
+    public K2LoadingDraftState? CaptureK2LoadingDraft() => Loading.CaptureK2LoadingDraft();
+
+    public void RestoreK2LoadingDraft(K2LoadingDraftState? draft)
+    {
+        Loading.RestoreK2LoadingDraft(draft);
+        EvaluateAll(null);
+    }
+
+    public void CopyCurrentPresetToCustom()
+    {
+        if (Section.BuiltMesh is not { } mesh)
+        {
+            return;
+        }
+
+        CustomSection.LoadFromMesh(mesh, $"{Section.SectionName} (Custom)");
+        SetSectionMode(SectionEditorMode.CustomSection);
+    }
+
+    public void RequestCanvasFit() => FitRequestToken++;
+
+    public void HandleCanvasNodeSelected(int? nodeId)
+    {
+        SelectedNodeId = nodeId;
+        if (IsCustomSectionMode)
+        {
+            CustomSection.SelectNodeById(nodeId);
+            RaiseActiveCanvasDraftChanged();
+        }
+
+        RebuildEntityDisplayLists();
+    }
+
+    public void HandleCanvasStripSelected(int? stripId)
+    {
+        SelectedStripId = stripId;
+        if (IsCustomSectionMode)
+        {
+            CustomSection.SelectStripById(stripId);
+            RaiseActiveCanvasDraftChanged();
+        }
+
+        RebuildEntityDisplayLists();
+    }
+
+    public void HandleCanvasCustomNodeRequested(double xMm, double zMm)
+    {
+        if (!IsCustomSectionMode)
+        {
+            return;
+        }
+
+        int newId = CustomSection.AddNodeAt(xMm, zMm);
+        SelectedNodeId = newId;
+        SelectedStripId = null;
+    }
+
+    public void HandleCanvasCustomNodeMoved(int nodeId, double xMm, double zMm)
+    {
+        if (!IsCustomSectionMode)
+        {
+            return;
+        }
+
+        _ = CustomSection.MoveNode(nodeId, xMm, zMm);
+    }
+
+    public void HandleCanvasCustomStripRequested(int startNodeId, int endNodeId)
+    {
+        if (!IsCustomSectionMode)
+        {
+            return;
+        }
+
+        int? stripId = CustomSection.AddStripBetween(startNodeId, endNodeId);
+        SelectedStripId = stripId;
+    }
+
+    public void HandleCanvasCustomNodeDeleteRequested(int nodeId)
+    {
+        if (!IsCustomSectionMode)
+        {
+            return;
+        }
+
+        if (CustomSection.DeleteNodeById(nodeId) && SelectedNodeId == nodeId)
+        {
+            SelectedNodeId = null;
+        }
+    }
+
+    public void HandleCanvasCustomStripDeleteRequested(int stripId)
+    {
+        if (!IsCustomSectionMode)
+        {
+            return;
+        }
+
+        if (CustomSection.DeleteStripById(stripId) && SelectedStripId == stripId)
+        {
+            SelectedStripId = null;
+        }
+    }
+
+    public void UpdateCanvasTelemetry(double? xMm, double? zMm, double zoomPercent)
+    {
+        string zoomStr = Math.Round(zoomPercent).ToString("F0", CultureInfo.InvariantCulture);
+        if (xMm is double x && zMm is double z && double.IsFinite(x) && double.IsFinite(z))
+        {
+            CanvasCursorText = $"x = {x.ToString("F1", CultureInfo.InvariantCulture)} mm, z = {z.ToString("F1", CultureInfo.InvariantCulture)} mm | Zoom {zoomStr}%";
+        }
+        else
+        {
+            CanvasCursorText = $"x = — mm, z = — mm | Zoom {zoomStr}%";
+        }
+    }
+
+    private SectionPreviewData ComputeSectionPreview(FrozenEditorInputSnapshot snapshot)
+    {
+        AnalysisInput input = snapshot.AnalysisInput;
+        OperationResult<SectionPropertiesResult> properties = _modelingPort.ComputeSectionProperties(input.Mesh);
+        if (!properties.IsSuccess || properties.Value is not { } p)
+        {
+            return new SectionPreviewData(false, 0, 0, 0, 0, 0, false, 0, 0);
+        }
+
+        if (Loading.IsK2LoadCaseMode && Loading.CurrentLoadingPreview is { VariableStress.NodalStresses.Count: > 0 } preview)
+        {
+            double varMin = preview.VariableStress.NodalStresses.Min(n => n.LongitudinalStressMpa);
+            double varMax = preview.VariableStress.NodalStresses.Max(n => n.LongitudinalStressMpa);
+            if (preview.FixedStress is { NodalStresses.Count: > 0 } fixedStress)
+            {
+                double fixMin = fixedStress.NodalStresses.Min(n => n.LongitudinalStressMpa);
+                double fixMax = fixedStress.NodalStresses.Max(n => n.LongitudinalStressMpa);
+                return new SectionPreviewData(true, p.AreaMm2, p.CentroidXMm, p.CentroidZMm, p.IxxMm4, p.IzzMm4, true, varMin, varMax, true, fixMin, fixMax);
+            }
+
+            return new SectionPreviewData(true, p.AreaMm2, p.CentroidXMm, p.CentroidZMm, p.IxxMm4, p.IzzMm4, true, varMin, varMax);
+        }
+
+        OperationResult<ReferenceStressResult> stress = _modelingPort.BuildReferenceStress(input.Mesh, input.Loading, p);
+        if (!stress.IsSuccess || stress.Value is not { } result)
+        {
+            return new SectionPreviewData(true, p.AreaMm2, p.CentroidXMm, p.CentroidZMm, p.IxxMm4, p.IzzMm4, false, 0, 0);
+        }
+
+        double minSigma = result.NodalStresses.Min(n => n.LongitudinalStressMpa);
+        double maxSigma = result.NodalStresses.Max(n => n.LongitudinalStressMpa);
+        return new SectionPreviewData(true, p.AreaMm2, p.CentroidXMm, p.CentroidZMm, p.IxxMm4, p.IzzMm4, true, minSigma, maxSigma);
+    }
+
+    private string FormatSectionPreview(SectionPreviewData? data)
+    {
+        if (data is null)
+        {
+            return _labels.Text(EditorKeys.PreviewNeedsFreeze);
+        }
+
+        if (!data.HasProperties)
+        {
+            return _labels.Text(EditorKeys.PreviewPropsUnavailable);
+        }
+
+        string summary = _labels.Format(
+            EditorKeys.PreviewPropsSummary,
+            data.AreaMm2.ToString("G8", CultureInfo.InvariantCulture),
+            data.IxxMm4.ToString("G8", CultureInfo.InvariantCulture),
+            data.IzzMm4.ToString("G8", CultureInfo.InvariantCulture));
+        if (!data.HasStress)
+        {
+            return summary + "\n" + _labels.Text(EditorKeys.PreviewStressUnavailable);
+        }
+
+        string variableLine = _labels.Format(
+            EditorKeys.PreviewStressSummary,
+            data.MinStressMpa.ToString("G7", CultureInfo.InvariantCulture),
+            data.MaxStressMpa.ToString("G7", CultureInfo.InvariantCulture));
+        if (data.HasFixedStress)
+        {
+            string fixedLine = string.Create(
+                CultureInfo.InvariantCulture,
+                $"Fixed σ (+comp): {data.FixedMinStressMpa:G7} … {data.FixedMaxStressMpa:G7} MPa");
+            return summary + "\n" + fixedLine + "\n" + variableLine;
+        }
+
+        return summary + "\n" + variableLine;
+    }
+
     private void FreezeCurrentInput() => _ = ValidateAndFreeze();
 
     private void ExecuteLockedSolverStub()
     {
-        // Permanently locked in Task H; CanExecute is false and TryRequestSolverExecution returns structured failure.
+        // Permanently locked in Task H & K1; CanExecute is false and TryRequestSolverExecution returns structured failure.
     }
 
     private void OnMaterialChanged(object? sender, string reason)
     {
+        ClearMeshHistory();
         Section.UpdateMaterialId(Material.MaterialId);
-        Loading.SyncWithMesh(Section.BuiltMesh);
+        CustomSection.UpdateMaterialId(Material.MaterialId);
+        Loading.SyncWithMesh(ActiveBuiltMesh);
         EvaluateAll(string.IsNullOrWhiteSpace(reason) ? null : reason);
     }
 
     private void OnSectionChanged(object? sender, string reason)
     {
-        Loading.SyncWithMesh(Section.BuiltMesh);
+        if (_isForwardingCustomChange)
+        {
+            return;
+        }
+
+        ClearMeshHistory();
+
+        // Synchronize active Open/Closed preset mode whenever PresetSectionEditorViewModel is edited
+        // directly (including via EditorDraftSnapshot.ApplyTo or ProductCheck/ShellCheck).
+        if (!_isSwitchingSectionMode)
+        {
+            SectionEditorMode targetPresetMode = Section.IsClosedPreset
+                ? SectionEditorMode.ClosedPreset
+                : SectionEditorMode.OpenPreset;
+            if (_activeSectionMode != targetPresetMode)
+            {
+                ResetMeshEditing();
+                _activeSectionMode = targetPresetMode;
+                ActiveCanvasTool = SectionCanvasTool.Select;
+                RaiseSectionModeProperties();
+            }
+        }
+
+        Loading.SyncWithMesh(ActiveBuiltMesh);
         EvaluateAll(string.IsNullOrWhiteSpace(reason) ? null : reason);
+    }
+
+    private void OnCustomSectionChanged(object? sender, string reason)
+    {
+        if (!IsCustomSectionMode)
+        {
+            return;
+        }
+
+        ClearMeshHistory();
+        Loading.SyncWithMesh(ActiveBuiltMesh);
+        EvaluateAll(string.IsNullOrWhiteSpace(reason) ? null : reason);
+        NotifyWorkspaceCustomEdit(string.IsNullOrWhiteSpace(reason) ? "Custom section modified." : reason);
+    }
+
+    private void NotifyWorkspaceCustomEdit(string reason)
+    {
+        _isForwardingCustomChange = true;
+        try
+        {
+            Section.NotifyExternalSectionDraftModified(reason);
+        }
+        finally
+        {
+            _isForwardingCustomChange = false;
+        }
     }
 
     private void OnLoadingChanged(object? sender, string reason)
@@ -406,16 +1255,30 @@ public sealed class DesktopEditorViewModel : ObservableEditorObject
         }
 
         allDiagnostics.AddRange(Material.Diagnostics);
-        allDiagnostics.AddRange(Section.Diagnostics);
+        allDiagnostics.AddRange(IsCustomSectionMode ? CustomSection.Diagnostics : Section.Diagnostics);
         allDiagnostics.AddRange(Loading.Diagnostics);
         allDiagnostics.AddRange(AnalysisMode.Diagnostics);
+
+        SectionDefinition? activeSectionDef = ActiveSectionDefinition;
+        SectionMesh? activeMesh = ActiveBuiltMesh;
+        SectionMeshTopologyReport? activeReport = ActiveTopologyReport;
+
+        double? fixedAxialForceN = Loading.EffectiveFixedAxialForceN;
+        if (fixedAxialForceN is not null && AnalysisMode.SelectedAnalysisType != AnalysisType.SignatureCurve)
+        {
+            allDiagnostics.Add(Diagnostic.Create(
+                EditorDiagnosticCodes.K2FixedAxialRequiresSignatureCurve,
+                DiagnosticSeverity.Error,
+                AnalysisStage.InputValidation,
+                "Fixed axial force loading path is only supported in Signature Curve (half-wavelength sweep) mode."));
+        }
 
         FrozenEditorInputSnapshot? frozenSnapshot = null;
         if (!allDiagnostics.Any(d => d.Severity == DiagnosticSeverity.Error) &&
             Material.ValidatedMaterial is { } material &&
-            Section.ValidatedSectionDefinition is { } sectionDef &&
-            Section.BuiltMesh is { } mesh &&
-            Section.TopologyReport is { } topologyReport &&
+            activeSectionDef is { } sectionDef &&
+            activeMesh is { } mesh &&
+            activeReport is { } topologyReport &&
             Loading.ValidatedLoading is { } loading &&
             AnalysisMode.ValidatedPrecision is { } precision)
         {
@@ -438,7 +1301,8 @@ public sealed class DesktopEditorViewModel : ObservableEditorObject
                         ? AnalysisMode.ValidatedMemberAnalysis
                         : null,
                     precision: precision,
-                    source: trimmedSource);
+                    source: trimmedSource,
+                    fixedAxialForceN: fixedAxialForceN);
 
                 AnalysisInput analysisInput = AnalysisMode.SelectedAnalysisType == AnalysisType.SignatureCurve
                     ? AnalysisInput.CreateSignatureSweep(
@@ -450,7 +1314,8 @@ public sealed class DesktopEditorViewModel : ObservableEditorObject
                         signatureSweep: AnalysisMode.ValidatedSignatureSweep!,
                         precision: precision,
                         source: trimmedSource,
-                        inputHash: inputHash)
+                        inputHash: inputHash,
+                        fixedAxialForceN: fixedAxialForceN)
                     : AnalysisInput.CreateMemberAnalysis(
                         caseId: trimmedCaseId,
                         caseOrigin: _caseOrigin,
@@ -520,17 +1385,147 @@ public sealed class DesktopEditorViewModel : ObservableEditorObject
             DiagnosticItems.Add(new EditorDiagnosticDisplayItem(d.Severity, d.Code, d.Stage, d.Reason, d.EntityId));
         }
 
+        // Real-time section properties & stress preview whenever mesh is valid
+        if (frozenSnapshot is not null)
+        {
+            _livePreviewData = ComputeSectionPreview(frozenSnapshot);
+        }
+        else if (activeMesh is not null)
+        {
+            OperationResult<SectionPropertiesResult> props = _modelingPort.ComputeSectionProperties(activeMesh);
+            _livePreviewData = props.IsSuccess && props.Value is { } p
+                ? new SectionPreviewData(true, p.AreaMm2, p.CentroidXMm, p.CentroidZMm, p.IxxMm4, p.IzzMm4, false, 0, 0)
+                : null;
+        }
+        else
+        {
+            _livePreviewData = null;
+        }
+
+        RebuildEntityDisplayLists();
         SyncResultLifecycleToUi();
 
         _sectionPreviewData = null;
+        OnPropertyChanged(nameof(ActiveBuiltMesh));
+        OnPropertyChanged(nameof(ActiveTopologyReport));
+        OnPropertyChanged(nameof(ActiveSectionDefinition));
+        RaiseActiveCanvasDraftChanged();
+        OnPropertyChanged(nameof(LiveCentroidXMm));
+        OnPropertyChanged(nameof(LiveCentroidZMm));
+        OnPropertyChanged(nameof(ActivePreviewVariableStress));
+        OnPropertyChanged(nameof(ActivePreviewFixedStress));
+        OnPropertyChanged(nameof(LivePropertiesSummary));
+        OnPropertyChanged(nameof(LiveTopologySummary));
+        OnPropertyChanged(nameof(HasNoDiagnostics));
+        OnPropertyChanged(nameof(ActiveNodesTabHeader));
+        OnPropertyChanged(nameof(ActiveStripsTabHeader));
+        OnPropertyChanged(nameof(ActiveDiagnosticsTabHeader));
         OnPropertyChanged(nameof(SectionPreview));
         OnPropertyChanged(nameof(ValidationSummary));
         OnPropertyChanged(nameof(IsInputValid));
         OnPropertyChanged(nameof(InputValidationBanner));
         OnPropertyChanged(nameof(MatrixSizeEstimateSummary));
+        if (!CanEditMesh)
+        {
+            IsMeshEditing = false;
+        }
+        RefreshMeshEditState();
         FreezeInputCommand.RaiseCanExecuteChanged();
+        CopyPresetToCustomCommand.RaiseCanExecuteChanged();
         RunSingleAnalysisCommand.RaiseCanExecuteChanged();
         RunBatchAnalysisCommand.RaiseCanExecuteChanged();
+    }
+
+    private void RebuildEntityDisplayLists()
+    {
+        ActiveNodeItems.Clear();
+        ActiveStripItems.Clear();
+
+        if (ActiveBuiltMesh is { } mesh)
+        {
+            foreach (SectionNode n in mesh.Nodes)
+            {
+                ActiveNodeItems.Add(new SectionNodeDisplayItem(
+                    n.Id,
+                    n.XMm,
+                    n.ZMm,
+                    n.DofFlags,
+                    IsSelected: SelectedNodeId == n.Id,
+                    HasError: false));
+            }
+
+            foreach (SectionStrip s in mesh.Strips)
+            {
+                double len = 0.0;
+                if (mesh.ExternalNodeIdToIndex.TryGetValue(s.StartNodeId, out int u) &&
+                    mesh.ExternalNodeIdToIndex.TryGetValue(s.EndNodeId, out int v))
+                {
+                    SectionNode a = mesh.Nodes[u];
+                    SectionNode b = mesh.Nodes[v];
+                    len = double.Hypot(b.XMm - a.XMm, b.ZMm - a.ZMm);
+                }
+
+                ActiveStripItems.Add(new SectionStripDisplayItem(
+                    s.Id,
+                    s.StartNodeId,
+                    s.EndNodeId,
+                    s.ThicknessMm,
+                    len,
+                    s.RegionKind,
+                    s.RegionId,
+                    s.MaterialId,
+                    IsSelected: SelectedStripId == s.Id,
+                    HasError: false));
+            }
+        }
+        else if (IsCustomSectionMode)
+        {
+            var coordMap = new Dictionary<int, (double X, double Z)>(CustomSection.DraftNodes.Count);
+            foreach (SectionCanvasDraftNode n in CustomSection.DraftNodes)
+            {
+                coordMap[n.NodeId] = (n.XMm, n.ZMm);
+                ActiveNodeItems.Add(new SectionNodeDisplayItem(n.NodeId, n.XMm, n.ZMm, n.DofFlags, n.IsSelected, n.HasError));
+            }
+
+            foreach (SectionCanvasDraftStrip s in CustomSection.DraftStrips)
+            {
+                double len = coordMap.TryGetValue(s.StartNodeId, out var a) && coordMap.TryGetValue(s.EndNodeId, out var b)
+                    ? double.Hypot(b.X - a.X, b.Z - a.Z)
+                    : 0.0;
+                ActiveStripItems.Add(new SectionStripDisplayItem(
+                    s.StripId,
+                    s.StartNodeId,
+                    s.EndNodeId,
+                    s.ThicknessMm,
+                    len,
+                    s.RegionKind,
+                    s.RegionId,
+                    Material.MaterialId,
+                    s.IsSelected,
+                    s.HasError));
+            }
+        }
+    }
+
+    private void RaiseSectionModeProperties()
+    {
+        OnPropertyChanged(nameof(ActiveSectionMode));
+        OnPropertyChanged(nameof(IsOpenPresetMode));
+        OnPropertyChanged(nameof(IsClosedPresetMode));
+        OnPropertyChanged(nameof(IsPresetMode));
+        OnPropertyChanged(nameof(IsCustomSectionMode));
+        OnPropertyChanged(nameof(ActiveModePresets));
+        OnPropertyChanged(nameof(CanvasHintText));
+        OnPropertyChanged(nameof(ProjectPersistenceNotice));
+        SelectToolAddNodeCommand.RaiseCanExecuteChanged();
+        SelectToolAddStripCommand.RaiseCanExecuteChanged();
+        SelectToolDeleteCommand.RaiseCanExecuteChanged();
+    }
+
+    private void RaiseActiveCanvasDraftChanged()
+    {
+        OnPropertyChanged(nameof(ActiveDraftNodes));
+        OnPropertyChanged(nameof(ActiveDraftStrips));
     }
 
     private void SyncResultLifecycleToUi()
@@ -550,6 +1545,8 @@ public sealed class DesktopEditorViewModel : ObservableEditorObject
     private void OnLabelsChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
         // Language switches refresh display labels only; never re-validate, mutate drafts, or touch dirty/hash state.
+        OnPropertyChanged(nameof(MeshBudgetSummary));
+        OnPropertyChanged(nameof(MeshRegionSummary));
         OnPropertyChanged(nameof(SolverLockNotice));
         OnPropertyChanged(nameof(A01LockNotice));
         OnPropertyChanged(nameof(InputValidationBanner));
@@ -558,6 +1555,13 @@ public sealed class DesktopEditorViewModel : ObservableEditorObject
         OnPropertyChanged(nameof(ResultFreshnessLabel));
         OnPropertyChanged(nameof(ResultLifecycleSummary));
         OnPropertyChanged(nameof(SectionPreview));
+        OnPropertyChanged(nameof(LivePropertiesSummary));
+        OnPropertyChanged(nameof(LiveTopologySummary));
+        OnPropertyChanged(nameof(CanvasHintText));
+        OnPropertyChanged(nameof(ProjectPersistenceNotice));
+        OnPropertyChanged(nameof(ActiveNodesTabHeader));
+        OnPropertyChanged(nameof(ActiveStripsTabHeader));
+        OnPropertyChanged(nameof(ActiveDiagnosticsTabHeader));
     }
 
     private static string ShortHash(string hash) => hash.Length <= 12 ? hash : hash[..12];
