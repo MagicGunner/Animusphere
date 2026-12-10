@@ -150,6 +150,7 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
     private AnalysisStage _currentStage = AnalysisStage.InputValidation;
     private double _progressFraction;
     private string _progressDetail = string.Empty;
+    private string? _progressResourceKey;
     private AnalysisAdmissionDecision? _liveAdmission;
     private int _discardedLateResultCount;
 
@@ -456,6 +457,10 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
     {
         get
         {
+            string detail = _progressResourceKey is { } resourceKey
+                ? _labels.Format(resourceKey, _progressDetail)
+                : _progressDetail;
+
             if (_runState == K2RunLifecycleState.Running)
             {
                 string stage = _currentStage switch
@@ -469,7 +474,7 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
                     EditorKeys.K2ProgressRunningFormat,
                     stage,
                     ProgressPercent.ToString("F0", CultureInfo.InvariantCulture),
-                    string.IsNullOrWhiteSpace(_progressDetail) ? "..." : _progressDetail);
+                    string.IsNullOrWhiteSpace(detail) ? "..." : detail);
             }
 
             if (_runState == K2RunLifecycleState.Completed && _workspace?.ActiveResult is { } attached &&
@@ -482,9 +487,9 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
                 return _labels.Format(key, result.Points.Count, selectable);
             }
 
-            if (!string.IsNullOrWhiteSpace(_progressDetail))
+            if (!string.IsNullOrWhiteSpace(detail))
             {
-                return _progressDetail;
+                return detail;
             }
 
             return _runState switch
@@ -750,7 +755,7 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
             _lastExecutionStatus = ExecutionStatus.NotRun;
             _currentStage = AnalysisStage.InputValidation;
             _progressFraction = 0.0;
-            _progressDetail = _labels.Text(EditorKeys.K2ProgressStarting);
+            SetProgressMessage(EditorKeys.K2ProgressStarting);
             ReplaceRunDiagnostics([]);
             RaiseAllProperties();
         }).ConfigureAwait(false);
@@ -853,9 +858,10 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
             if (_runState == K2RunLifecycleState.Running)
             {
                 _runState = K2RunLifecycleState.Cancelling;
-                _progressDetail = string.IsNullOrWhiteSpace(reason)
-                    ? _labels.Text(EditorKeys.K2ProgressCancelling)
-                    : reason.Trim();
+                if (string.IsNullOrWhiteSpace(reason))
+                    SetProgressMessage(EditorKeys.K2ProgressCancelling);
+                else
+                    SetProgressMessage(detail: reason.Trim());
                 RaiseAllProperties();
             }
         });
@@ -955,18 +961,18 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
                     _runState = IsResultStale ? K2RunLifecycleState.Stale : K2RunLifecycleState.Cancelled;
                     _lastExecutionStatus = ExecutionStatus.Cancelled;
                     _progressFraction = 0.0;
-                    _progressDetail = wasLateCompletedPayload
-                        ? _labels.Text(EditorKeys.K2LateResultDiscardedNotice)
-                        : _labels.Text(EditorKeys.K2InvalidatedDuringRunNotice);
+                    SetProgressMessage(wasLateCompletedPayload
+                        ? EditorKeys.K2LateResultDiscardedNotice
+                        : EditorKeys.K2InvalidatedDuringRunNotice);
                 }
                 else
                 {
                     _runState = K2RunLifecycleState.Cancelled;
                     _lastExecutionStatus = ExecutionStatus.Cancelled;
                     _progressFraction = 0.0;
-                    _progressDetail = wasLateCompletedPayload
-                        ? _labels.Text(EditorKeys.K2LateResultDiscardedNotice)
-                        : _labels.Text(EditorKeys.K2StatusCancelledDefault);
+                    SetProgressMessage(wasLateCompletedPayload
+                        ? EditorKeys.K2LateResultDiscardedNotice
+                        : EditorKeys.K2StatusCancelledDefault);
                 }
 
                 var diags = new List<Diagnostic>();
@@ -1004,7 +1010,7 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
             _runState = K2RunLifecycleState.Cancelled;
             _lastExecutionStatus = ExecutionStatus.Cancelled;
             _progressFraction = 0.0;
-            _progressDetail = _labels.Text(EditorKeys.K2StatusCancelledDefault);
+            SetProgressMessage(EditorKeys.K2StatusCancelledDefault);
 
             IReadOnlyList<Diagnostic> cancelDiags = response?.Diagnostics is { Count: > 0 } rd
                 ? rd
@@ -1085,7 +1091,7 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
                 _runState = IsResultStale ? K2RunLifecycleState.Stale : K2RunLifecycleState.Cancelled;
                 _lastExecutionStatus = ExecutionStatus.Cancelled;
                 _progressFraction = 0.0;
-                _progressDetail = _labels.Text(EditorKeys.K2LateResultDiscardedNotice);
+                SetProgressMessage(EditorKeys.K2LateResultDiscardedNotice);
                 ReplaceRunDiagnostics(publication.Diagnostics);
                 RaiseAllProperties();
                 return ExecutionStatus.Cancelled;
@@ -1149,7 +1155,7 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
         }
 
         SyncSameRunSummaryFromWorkspace();
-        _progressDetail = string.Empty;
+        SetProgressMessage();
         _ = boundAnyMode;
         RaiseAllProperties();
         return ExecutionStatus.Completed;
@@ -1182,7 +1188,7 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
         _progressFraction = double.IsFinite(report.FractionComplete)
             ? Math.Clamp(report.FractionComplete, 0.0, 1.0)
             : _progressFraction;
-        _progressDetail = string.IsNullOrWhiteSpace(report.Detail) ? report.StatusKey : report.Detail.Trim();
+        SetProgressMessage(detail: string.IsNullOrWhiteSpace(report.Detail) ? report.StatusKey : report.Detail.Trim());
 
         OnPropertyChanged(nameof(CurrentStage));
         OnPropertyChanged(nameof(ProgressFraction));
@@ -1334,7 +1340,7 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
             _runState = K2RunLifecycleState.Cancelled;
             _lastExecutionStatus = ExecutionStatus.Cancelled;
             _progressFraction = 0.0;
-            _progressDetail = _labels.Text(EditorKeys.K2InvalidatedDuringRunNotice);
+            SetProgressMessage(EditorKeys.K2InvalidatedDuringRunNotice);
             return;
         }
 
@@ -1350,9 +1356,10 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
         {
             _runState = K2RunLifecycleState.Stale;
             _progressFraction = 0.0;
-            _progressDetail = string.IsNullOrWhiteSpace(reason)
-                ? _labels.Text(EditorKeys.K2StatusStaleDefault)
-                : _labels.Format(EditorKeys.K2StatusStaleReasonFormat, reason);
+            if (string.IsNullOrWhiteSpace(reason))
+                SetProgressMessage(EditorKeys.K2StatusStaleDefault);
+            else
+                SetProgressMessage(EditorKeys.K2StatusStaleReasonFormat, reason);
             SameRunPointItems.Clear();
         }
         else if (_workspace is not null &&
@@ -1380,7 +1387,7 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
             _activeRunBoundInputHash = reopenedActive.BoundInputHash;
             _activeRunBoundMeshHash = reopenedActive.BoundMeshHash;
             _activeRunBackendSummary = $"{reopenedResult.Manifest.SolverBackendName} {reopenedResult.Manifest.SolverBackendVersion}".Trim();
-            _progressDetail = string.Empty;
+            SetProgressMessage();
         }
         else if (_workspace is not null &&
                  (_workspace.ActiveResult is null || _workspace.ActiveResult.Provenance.SourceKind != ResultSourceKind.Autonomous) &&
@@ -1388,7 +1395,7 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
         {
             _runState = K2RunLifecycleState.Idle;
             _progressFraction = 0.0;
-            _progressDetail = string.Empty;
+            SetProgressMessage();
             _activeRunResultId = null;
             _activeRunDigestSha256 = null;
             _activeRunBoundInputHash = null;
@@ -1682,12 +1689,18 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
         return string.Join("\n", lines);
     }
 
+    private void SetProgressMessage(string? resourceKey = null, string detail = "")
+    {
+        _progressResourceKey = resourceKey;
+        _progressDetail = detail;
+    }
+
     private void SetFailedState(IReadOnlyList<Diagnostic> diagnostics, string detail)
     {
         _runState = K2RunLifecycleState.Failed;
         _lastExecutionStatus = ExecutionStatus.Failed;
         _progressFraction = 0.0;
-        _progressDetail = detail;
+        SetProgressMessage(detail: detail);
         ReplaceRunDiagnostics(diagnostics);
         RaiseAllProperties();
     }

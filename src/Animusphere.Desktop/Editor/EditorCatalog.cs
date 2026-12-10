@@ -629,10 +629,10 @@ public static class EditorCatalog
         (EditorKeys.AnalysisCanonicalInvalid, "规范分析设置无效。", "Canonical analysis specification invalid."),
         (EditorKeys.AnalysisCanonicalSignature,
             "特征曲线（半波长 a，锁定 S-S，m=[1]）：{0} 个点，范围 [{1}, {2}] mm，k = {3}",
-            "Signature Curve (HalfWavelength a, locked S-S, m=[1]): {0} points, range [{1}, {2}] mm, k = {3}"),
+            "Signature curve (half-wavelength a, S–S, m=[1]): {0} points from {1} to {2} mm, k = {3}"),
         (EditorKeys.AnalysisCanonicalMember,
             "一般边界构件（实际构件长度 L = {0} mm，端部 = {1}，纵向项 = [{2}]，k = {3}）",
-            "General Boundary Member (PhysicalMemberLength L = {0} mm, BC = {1}, terms = [{2}], k = {3})"),
+            "Physical member length L = {0} mm, end conditions {1}, terms [{2}], k = {3}"),
 
         // K1-UI Section Editor & Interactive Canvas
         (EditorKeys.K1ModeOpenPreset, "开口预设截面", "Open Preset"),
@@ -766,8 +766,8 @@ public static class EditorCatalog
             "K2 内部试算",
             "K2 Internal"),
         (EditorKeys.K2TabRunStatus,
-            "K2 计算",
-            "K2 Run"),
+            "计算状态",
+            "Analysis status"),
         (EditorKeys.K2RunInternalBtn,
             "运行试算",
             "Run analysis"),

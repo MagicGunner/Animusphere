@@ -203,7 +203,19 @@ public static class CurveExporter
 
     private static object ExportCfsm(CfsmModeEvidenceView view) => new
     {
-        selection = view.Selection,
+        // The edit version guards live selection. Export only the identity that survives project reopen.
+        selection = new
+        {
+            view.Selection.SourceKind,
+            view.Selection.DatasetId,
+            view.Selection.ModelId,
+            view.Selection.ResultDigestSha256,
+            view.Selection.LengthKind,
+            view.Selection.OriginalLengthIndex,
+            view.Selection.DisplayLengthOrdinal,
+            view.Selection.OriginalModeNumber,
+            view.Selection.ClusterOrBasisId
+        },
         computedEvidence = new
         {
             status = view.Decomposition.Status.ToString(),
