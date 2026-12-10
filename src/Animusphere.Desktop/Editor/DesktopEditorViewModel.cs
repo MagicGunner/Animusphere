@@ -1264,15 +1264,6 @@ public sealed class DesktopEditorViewModel : ObservableEditorObject, ICustomPlat
         SectionMeshTopologyReport? activeReport = ActiveTopologyReport;
 
         double? fixedAxialForceN = Loading.EffectiveFixedAxialForceN;
-        if (fixedAxialForceN is not null && AnalysisMode.SelectedAnalysisType != AnalysisType.SignatureCurve)
-        {
-            allDiagnostics.Add(Diagnostic.Create(
-                EditorDiagnosticCodes.K2FixedAxialRequiresSignatureCurve,
-                DiagnosticSeverity.Error,
-                AnalysisStage.InputValidation,
-                "Fixed axial force loading path is only supported in Signature Curve (half-wavelength sweep) mode."));
-        }
-
         FrozenEditorInputSnapshot? frozenSnapshot = null;
         if (!allDiagnostics.Any(d => d.Severity == DiagnosticSeverity.Error) &&
             Material.ValidatedMaterial is { } material &&
@@ -1325,7 +1316,8 @@ public sealed class DesktopEditorViewModel : ObservableEditorObject, ICustomPlat
                         memberAnalysis: AnalysisMode.ValidatedMemberAnalysis!,
                         precision: precision,
                         source: trimmedSource,
-                        inputHash: inputHash);
+                        inputHash: inputHash,
+                        fixedAxialForceN: fixedAxialForceN);
 
                 int termsCount = AnalysisMode.SelectedAnalysisType == AnalysisType.SignatureCurve
                     ? 1

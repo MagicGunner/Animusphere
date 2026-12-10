@@ -104,7 +104,7 @@ internal static class ProjectPackageMapper
                         new SignatureSweepSpecification(dto.HalfWavelengthsMm), precision, dto.Source, dto.InputHash, dto.FixedAxialForceN);
 
                 case AnalysisType.GeneralBoundaryMember:
-                    if (dto.MemberAnalysis is null || dto.HalfWavelengthsMm is not null || dto.FixedAxialForceN is not null)
+                    if (dto.MemberAnalysis is null || dto.HalfWavelengthsMm is not null)
                     {
                         throw Schema("Member input must carry a member specification and no half-wavelengths.");
                     }
@@ -115,7 +115,7 @@ internal static class ProjectPackageMapper
                             dto.MemberAnalysis.MemberLengthMm,
                             dto.MemberAnalysis.EndCondition,
                             dto.MemberAnalysis.LongitudinalTerms),
-                        precision, dto.Source, dto.InputHash);
+                        precision, dto.Source, dto.InputHash, dto.FixedAxialForceN);
 
                 default:
                     throw Schema($"Unsupported analysis type '{dto.AnalysisType}'.");

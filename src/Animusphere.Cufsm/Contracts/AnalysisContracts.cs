@@ -243,12 +243,15 @@ public sealed record AnalysisInput
         MemberAnalysisSpecification memberAnalysis,
         SolverPrecisionOptions? precision = null,
         string source = "UserInput",
-        string? inputHash = null)
+        string? inputHash = null,
+        double? fixedAxialForceN = null)
     {
         ValidateCommon(caseId, material, mesh, loading, source);
         if (!Enum.IsDefined(caseOrigin))
             throw new ArgumentOutOfRangeException(nameof(caseOrigin));
         ArgumentNullException.ThrowIfNull(memberAnalysis);
+        if (fixedAxialForceN is double preload)
+            UnitConverter.RequireFinite(preload, nameof(fixedAxialForceN));
 
         return new AnalysisInput(
             ContractMetadata.ContractSchemaVersion,
@@ -262,7 +265,8 @@ public sealed record AnalysisInput
             memberAnalysis,
             precision ?? SolverPrecisionOptions.Default,
             source,
-            inputHash);
+            inputHash,
+            fixedAxialForceN);
     }
 
     private static void ValidateCommon(
