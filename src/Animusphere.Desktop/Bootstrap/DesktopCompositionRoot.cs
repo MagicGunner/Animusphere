@@ -52,6 +52,7 @@ public static class DesktopCompositionRoot
         services.AddSingleton<ICfsmModeEvidenceWorkspace>(sp => sp.GetRequiredService<ActiveProjectWorkspace>());
         services.AddSingleton<WindowsG3Backend>();
         services.AddSingleton<IInternalFsmAnalysisService, InternalFsmAnalysisService>();
+        services.AddSingleton<Animusphere.Desktop.Batch.InternalBatchRunner>();
         services.AddSingleton<IFsmAnalysisService>(sp =>
         {
             var deployment = new Lazy<string>(sp.GetRequiredService<WindowsG3Backend>().Describe);
