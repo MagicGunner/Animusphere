@@ -418,10 +418,7 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
         _ => "#CBD5E1"
     };
 
-    public string CompactAdmissionSummaryText =>
-        _editor.AnalysisMode.IsMemberAnalysisMode && _liveAdmission is { IsAllowed: false, Code: NotSupportedCode }
-            ? _labels.Format(EditorKeys.K2MemberAdmissionRejectedFormat, _liveAdmission.Code)
-            : AdmissionSummaryText;
+    public string CompactAdmissionSummaryText => AdmissionSummaryText;
 
     public string AdmissionSummaryText
     {
