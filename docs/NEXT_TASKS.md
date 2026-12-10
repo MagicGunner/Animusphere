@@ -1,8 +1,12 @@
 # 双线任务分配 · 2026-12-08
 
+## 2026-12-10 · K2-ST170-PARAMETRIC 已接受
+
+[ST170 独立审定](reviews/k2-st170-parametric/ACCEPTANCE.md)接受标准 R40 的限域参数化内部试用，交付 Windows x64。集成基线 `a7af47d26351f944dfb7b425094743eb0a04a2f5`。已签发唯一的 [K2-ST170-MESH-CONVERGENCE](agents/K2-ST170-MESH-CONVERGENCE.md)，优先解决 240 阶约 632.46 mm 的四个剩余网格见证。独立资源评估保留为条件项。
+
 ## 2026-12-10 · 后续计算任务按计算域签发
 
-采用[计算域与批量验证策略](COMPUTATION_DOMAINS.md)。后续任务以有共同数学条件的计算域及受影响代码为单位。参数组合纳入同一批量验证清单。K2-ST170-PARAMETRIC 在原工作树继续执行，优先完成连续厚度、合法独立网格、可配置半波长扫描和网格收敛。
+采用[计算域与批量验证策略](COMPUTATION_DOMAINS.md)。后续任务以有共同数学条件的计算域及受影响代码为单位。参数组合纳入同一批量验证清单。K2-ST170-PARAMETRIC 的连续厚度、合法独立网格和可配置扫描已按上方范围接受。
 
 ## 2026-12-10 · K2-ST170-PARAMETRIC 已签发
 

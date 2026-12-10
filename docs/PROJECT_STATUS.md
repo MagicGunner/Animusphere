@@ -2,11 +2,13 @@
 
 ## 当前开发 · 普通 FSM 正常流程与 ST170
 
+[K2-ST170-PARAMETRIC](reviews/k2-st170-parametric/ACCEPTANCE.md)已接受 Windows x64 限域内部试用，P3 集成基线 `a7af47d26351f944dfb7b425094743eb0a04a2f5`，307/307 点及 3,075 根同网格对照。240 阶偏密方案在已测内部谷满足两次网格变化目标，中波锚点仍有四项超差。继续推进 [K2-ST170-MESH-CONVERGENCE](agents/K2-ST170-MESH-CONVERGENCE.md)。生产入口保持锁定。
+
 [K2-MESH-INTERACTION](reviews/k2-mesh-interaction/ACCEPTANCE.md)已正式接受 Windows x64 限域内部试用。逐区网格编辑、工程恢复和新网格绑定验证通过，计算准入仍按已签收 ST170 网格和工况。
 
 cFSM 专项结案，本地标签 `k2-cfsm-basis-win-x64` 指向 `3ab1fd723ef1c8b3f683f3bf9519b799c21bbd64`。保持已验收的预设尖角等翼缘卷边 C 型、默认等向钢、S–S、m=1、40～10000 mm、归一化纯压或正 Mx，支持人工辅助与完整近根簇。普通 FSM 结果与分类的适用范围独立。[冻结接受](reviews/k2-cfsm-basis/ACCEPTANCE.md)
 
-[K2-FSM-ENTRY](reviews/k2-fsm-entry/ACCEPTANCE.md) 已通过当前 Windows x64 主机限域内部试算验收。[ST170 数值可靠性修复](agents/K2-ST170-RELIABILITY.md)已签发。后续使用[新机工具链](DEV_ENVIRONMENT.md)。ST170 的既有圆角编辑、J 组装、G2/CERT/N2 矩阵证据可以复用，产品半波长、网格收敛、闭口轴弯及窗口接线待验。现有主机 B 通过，干净断网 Windows 与 VCRUNTIME140.dll 待实证，生产入口保持锁定。
+[K2-FSM-ENTRY](reviews/k2-fsm-entry/ACCEPTANCE.md) 已通过当前 Windows x64 主机限域内部试算验收。[ST170 数值可靠性修复](agents/K2-ST170-RELIABILITY.md)已签发。后续使用[新机工具链](DEV_ENVIRONMENT.md)。ST170 圆角编辑、J 组装及 G2/CERT/N2 矩阵证据继续复用，闭口轴弯和半波长结果按限域接受，参数域的网格收敛待专项。现有主机 B 通过，干净断网 Windows 与 VCRUNTIME140.dll 待实证，生产入口保持锁定。
 
 ## K1 已签发 · B 干净环境复验 Deferred
 
