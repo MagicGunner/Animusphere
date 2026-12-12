@@ -258,6 +258,14 @@ public sealed class CurveCfsmEvidenceViewModel : INotifyPropertyChanged, IDispos
             }
 
             CfsmDecompositionResult decomp = _loadedView!.Decomposition;
+            if (decomp.OriginalModeNumbers.Count == 0)
+            {
+                var diagnostic = decomp.Diagnostics.FirstOrDefault();
+                return diagnostic?.Code == "CfsmBasis.Rounded"
+                    ? _labels.Text(CurveKeys.CfsmRounded)
+                    : diagnostic?.Reason ?? string.Empty;
+            }
+
             if (IsClusterSubspace)
             {
                 string clusterIdText = decomp.ClusterId is { } cid

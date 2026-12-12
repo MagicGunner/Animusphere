@@ -184,6 +184,7 @@ public static class ModesKeys
         public const string StatusAvailable = "modes.cfsm.status_available";
         public const string StatusUnclassified = "modes.cfsm.status_unclassified";
         public const string StatusNotSupported = "modes.cfsm.status_not_supported";
+        public const string Rounded = "modes.cfsm.rounded";
         public const string StatusRejected = "modes.cfsm.status_rejected";
         public const string StatusFailed = "modes.cfsm.status_failed";
         public const string ClusterScopeFormat = "modes.cfsm.cluster_scope_format";

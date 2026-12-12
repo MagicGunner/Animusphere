@@ -171,8 +171,8 @@ public static class ModesCatalog
         // K2-R3.3 cFSM Decomposition Evidence, Component Shape Display & Separate Manual Annotation
         (ModesKeys.Cfsm.SectionComputed, "1B. 计算证据 · cFSM 模态分解", "1B. Computed Evidence · cFSM Decomposition"),
         (ModesKeys.Cfsm.SectionManual, "1C. 人工标注 · 操作者判断（与计算证据分开）", "1C. Manual Annotation · Operator Judgment (Separate)"),
-        (ModesKeys.Cfsm.SolverBoundaryNotice, "普通 FSM 模态分类保持“未分类（Unclassified）”，分解与人工标注不改写求解摘要或规范准入。", "Ordinary FSM mode classification remains Unclassified; decomposition and manual annotations never alter solver summaries or design eligibility."),
-        (ModesKeys.Cfsm.ComputedDisclaimer, "以下数值为按原始选点键读取的 cFSM 计算投影证据（非人工结论，非自动规范分类）。", "Values below are computed cFSM projection evidence bound to the exact original selection key (not a manual verdict or automatic design class)."),
+        (ModesKeys.Cfsm.SolverBoundaryNotice, "普通 FSM 特征值与振型独立保留，模态保持未分类。可在下方另作人工标注。", "Ordinary FSM eigenvalues and mode shapes remain available and unclassified. Record a separate manual annotation below."),
+        (ModesKeys.Cfsm.ComputedDisclaimer, "cFSM 参与度描述所选模态或根簇的投影。当前未独立求解 L/D/G 约束子空间，无法据此给出各类临界值。", "cFSM participation describes the selected mode or cluster. Independent L/D/G constrained solves have not been run. Family critical values are unavailable."),
         (ModesKeys.Cfsm.NoSelectionNotice, "请选择已认证屈曲模态点以查看 cFSM 分解证据。", "Select a certified buckling mode point to inspect cFSM decomposition evidence."),
         (ModesKeys.Cfsm.SelectionKeyFormat, "选点键：长度 #{0}（原索引 {1}）· M{2} · 簇 {3} · {4}/{5} · SHA {6} · v{7}", "Key: Length #{0} (idx {1}) · M{2} · cluster {3} · {4}/{5} · SHA {6} · v{7}"),
         (ModesKeys.Cfsm.StatusServiceUnavailable, "未接线（等待集成）", "Not wired (pending integration)"),
@@ -181,6 +181,7 @@ public static class ModesCatalog
         (ModesKeys.Cfsm.StatusAvailable, "分解证据可用（Available）", "Decomposition Available"),
         (ModesKeys.Cfsm.StatusUnclassified, "未分类（Unclassified）", "Unclassified"),
         (ModesKeys.Cfsm.StatusNotSupported, "超出支持范围（NotSupported）", "Not Supported"),
+        (ModesKeys.Cfsm.Rounded, "当前 cFSM 基底仅验证了尖角等翼缘卷边 C 型，未覆盖圆角截面。", "The cFSM basis is verified only for sharp equal-flange lipped C sections. Rounded corners are outside its scope."),
         (ModesKeys.Cfsm.StatusRejected, "已拒收过期或不匹配结果", "Stale or Mismatched Result Rejected"),
         (ModesKeys.Cfsm.StatusFailed, "读取失败", "Read Failed"),
         (ModesKeys.Cfsm.ClusterScopeFormat, "重根/近根簇子空间（Cluster #{0} · 全部成员：{1}）— 基旋转不变簇贡献", "Repeated/near-root cluster subspace (Cluster #{0} · all members: {1}) — basis-rotation-invariant cluster participation"),

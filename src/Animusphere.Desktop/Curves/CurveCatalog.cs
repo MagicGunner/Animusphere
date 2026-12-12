@@ -195,6 +195,7 @@ public static class CurveKeys
     public const string CfsmStatusAvailable = "curves.cfsm.status_available";
     public const string CfsmStatusUnclassified = "curves.cfsm.status_unclassified";
     public const string CfsmStatusNotSupported = "curves.cfsm.status_not_supported";
+    public const string CfsmRounded = "curves.cfsm.rounded";
     public const string CfsmStatusRejected = "curves.cfsm.status_rejected";
     public const string CfsmStatusFailed = "curves.cfsm.status_failed";
     public const string CfsmClusterScopeFormat = "curves.cfsm.cluster_scope_format";
@@ -433,8 +434,8 @@ public static class CurveCatalog
 
         // K2-R3.3 cFSM Decomposition Evidence & Separate Manual Annotation
         (CurveKeys.CfsmComputedHeading, "计算证据 · cFSM 模态分解", "Computed Evidence · cFSM Mode Decomposition"),
-        (CurveKeys.CfsmSolverBoundaryNotice, "普通 FSM 模态分类保持“未分类（Unclassified）”，分解与人工标注不改写求解摘要或规范准入。", "Ordinary FSM mode classification remains Unclassified; decomposition and manual annotations never alter solver summaries or design eligibility."),
-        (CurveKeys.CfsmComputedDisclaimer, "以下数值为按原始选点键读取的 cFSM 计算投影证据（非人工结论，非自动规范分类）。", "Values below are computed cFSM projection evidence bound to the exact original selection key (not a manual verdict or automatic design class)."),
+        (CurveKeys.CfsmSolverBoundaryNotice, "普通 FSM 特征值与振型独立保留，模态保持未分类。可在下方另作人工标注。", "Ordinary FSM eigenvalues and mode shapes remain available and unclassified. Record a separate manual annotation below."),
+        (CurveKeys.CfsmComputedDisclaimer, "cFSM 参与度描述所选模态或根簇的投影。当前未独立求解 L/D/G 约束子空间，无法据此给出各类临界值。", "cFSM participation describes the selected mode or cluster. Independent L/D/G constrained solves have not been run. Family critical values are unavailable."),
         (CurveKeys.CfsmNoSelectionNotice, "请选择已认证屈曲模态点以查看 cFSM 分解证据。", "Select a certified buckling mode point to inspect cFSM decomposition evidence."),
         (CurveKeys.CfsmSelectionKeyFormat, "选点键：长度 #{0}（原索引 {1}）· M{2} · 簇 {3} · {4} · {5}/{6} · SHA {7} · v{8}", "Key: Length #{0} (idx {1}) · M{2} · cluster {3} · {4} · {5}/{6} · SHA {7} · v{8}"),
         (CurveKeys.CfsmStatusServiceUnavailable, "未接线（等待集成）", "Not wired (pending integration)"),
@@ -443,6 +444,7 @@ public static class CurveCatalog
         (CurveKeys.CfsmStatusAvailable, "分解证据可用（Available）", "Decomposition Available"),
         (CurveKeys.CfsmStatusUnclassified, "未分类（Unclassified）", "Unclassified"),
         (CurveKeys.CfsmStatusNotSupported, "超出支持范围（NotSupported）", "Not Supported"),
+        (CurveKeys.CfsmRounded, "当前 cFSM 基底仅验证了尖角等翼缘卷边 C 型，未覆盖圆角截面。", "The cFSM basis is verified only for sharp equal-flange lipped C sections. Rounded corners are outside its scope."),
         (CurveKeys.CfsmStatusRejected, "已拒收过期或不匹配结果", "Stale or Mismatched Result Rejected"),
         (CurveKeys.CfsmStatusFailed, "读取失败", "Read Failed"),
         (CurveKeys.CfsmClusterScopeFormat, "重根/近根簇子空间（Cluster #{0} · 全部成员：{1}）— 基旋转不变簇贡献", "Repeated/near-root cluster subspace (Cluster #{0} · all members: {1}) — basis-rotation-invariant cluster participation"),

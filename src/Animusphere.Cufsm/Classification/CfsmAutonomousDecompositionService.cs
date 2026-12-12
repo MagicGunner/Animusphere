@@ -33,21 +33,31 @@ public sealed class CfsmAutonomousDecompositionService : ICfsmDecompositionServi
                 index, [], null, [], null, [new("CfsmBasis." + code, DiagnosticSeverity.Warning,
                     AnalysisStage.ModeClassification, reason, input.CaseId)]);
 
-        // Bound dense work before allocation. The K2 mesh has at most 30 strips and 124 raw DOFs.
-        if (input.Mesh.Nodes.Count > 31 || result.Points.Count > 108)
-            return Reject("Budget", "The selection exceeds the K2 mesh or scan point budget.");
+        // Diagnose unsupported topology before the 31-node work guard. A larger rounded
+        // mesh is outside the basis domain regardless of how finely it was discretized.
+        if (input.Mesh.CornerStripIds.Count != 0)
+            return Reject("Rounded", "The cFSM basis has not been verified for rounded corners.", true);
+        if (input.Mesh.TopologyKind != SectionTopologyKind.Open)
+            return Reject("Topology", "Only open lipped C sections have a verified cFSM basis.", true);
+        if (input.AnalysisType != AnalysisType.SignatureCurve || input.SignatureSweep is not { } sweep)
+            return Reject("Member", "The cFSM basis requires a half-wavelength scan with S-S and m=1.", true);
+        if (input.Mesh.Nodes.Count > 31)
+            return Reject("Mesh", "The verified cFSM mesh allows at most 31 nodes (124 DOFs).", true);
+        if (result.Points.Count > 108)
+            return Reject("Budget", "The selection exceeds the cFSM scan budget of 108 points.");
 
         var material = input.Material;
-        if (input.AnalysisType != AnalysisType.SignatureCurve || input.SignatureSweep is not { } sweep ||
-            input.FixedAxialForceN.HasValue || result.FixedStress != null ||
-            material.UnitSystem != UnitSystemId.CanonicalMillimeterNewtonMpa ||
+        if (material.UnitSystem != UnitSystemId.CanonicalMillimeterNewtonMpa ||
             material.Model != MaterialModel.IsotropicLinearElastic || material.ExMpa != 210000 || material.EyMpa != 210000 ||
-            material.NuX != 0.3 || material.NuY != 0.3 || Math.Abs(material.ShearModulusMpa - 210000 / 2.6) > 1e-10 ||
-            !K2VerificationDomain.MatchesEditorMesh(input.Mesh, material.Id) ||
+            material.NuX != 0.3 || material.NuY != 0.3 || Math.Abs(material.ShearModulusMpa - 210000 / 2.6) > 1e-10)
+            return Reject("Material", "The cFSM basis requires the default isotropic steel.", true);
+        if (!K2VerificationDomain.MatchesEditorMesh(input.Mesh, material.Id))
+            return Reject("Mesh", "Requires the verified sharp equal-flange lipped C preset with 3–6 strips per plate.", true);
+        if (input.FixedAxialForceN.HasValue || result.FixedStress != null ||
             input.Loading.CentroidalLoading is not { MomentZMzNmm: 0 } load ||
             !(load.AxialForceN > 0 && load.MomentXMxNmm == 0 || load.AxialForceN == 0 && load.MomentXMxNmm > 0) ||
             !K2LoadingPreparation.IsNormalized(input.Mesh, input.Loading, null))
-            return Reject("Scope", "Requires the sharp equal-flange lipped C, normalized compression or positive Mx, default steel and a half-wavelength scan.", true);
+            return Reject("Load", "Only normalized compression or positive Mx bending without preload is supported.", true);
 
         var manifest = result.Manifest;
         if (result.ExecutionStatus != ExecutionStatus.Completed || result.CaseId != input.CaseId ||
