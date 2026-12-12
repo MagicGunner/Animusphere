@@ -115,13 +115,11 @@ internal sealed partial class InternalFsmAnalysisService(WindowsG3Backend backen
         string scope = closed ? ClosedScope : Scope;
         bool adaptive = !closed && (qualification is not null || input.SignatureSweep is { HalfWavelengthsMm.Count: > 0 } submitted &&
             (focus.HasValue || SignatureScanPlanner.IsExtended(submitted.HalfWavelengthsMm)));
-        int timeLimitMs = limits.BatchTimeoutMs;
-        if (adaptive || closed)
-        {
-            timeLimitMs = Math.Min(timeLimitMs, (int)SignatureScanPlanner.AdaptiveDeadline.TotalMilliseconds);
-            if (desktopDeadline is { } shorter)
-                timeLimitMs = Math.Min(timeLimitMs, Math.Max(1, (int)shorter.TotalMilliseconds));
-        }
+        // A short open scan must honor the same desktop deadline as a long
+        // or closed scan, including explicitly shorter verification budgets.
+        int timeLimitMs = Math.Min(limits.BatchTimeoutMs, (int)SignatureScanPlanner.AdaptiveDeadline.TotalMilliseconds);
+        if (desktopDeadline is { } shorter && shorter.TotalMilliseconds < timeLimitMs)
+            timeLimitMs = (int)Math.Max(1, shorter.TotalMilliseconds);
         deadline.CancelAfter(timeLimitMs);
         int finished = 0;
         double? solving = null;
@@ -238,6 +236,7 @@ internal sealed partial class InternalFsmAnalysisService(WindowsG3Backend backen
                 {
                     var fixedAssembly = GlobalMatrixAssembler.Assemble(input.Mesh, input.Material,
                         K2LoadingPreparation.Axial(n0), LongitudinalExpansionSpec.ForHalfWavelength(a), closed ? AssemblyConstraintSpec.St170SingleTerm : null, cancellationToken: token);
+                    token.ThrowIfCancellationRequested();
                     if (fixedAssembly.Value is null) return Response(fixedAssembly.Status, null, fixedAssembly.Diagnostics);
                     preload = fixedAssembly.Value;
                     fixedStress ??= preload.ReferenceStress;

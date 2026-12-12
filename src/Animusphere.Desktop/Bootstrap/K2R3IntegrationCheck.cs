@@ -98,6 +98,10 @@ internal static class K2R3IntegrationCheck
             AnalysisInput input = Freeze(editor);
             if (test.Name == "axial")
             {
+                var shortTimeout = ((InternalFsmAnalysisService)service).Run(input, null, default,
+                    desktopDeadline: TimeSpan.FromMilliseconds(1));
+                Require(shortTimeout.Result is null && shortTimeout.Diagnostics.Any(d => d.Code == "K2.BatchTimeout"),
+                    "Short open scan must honor the desktop deadline");
                 var sample = workspace.SaveProjectAsync(Path.Combine(output, "K2-R3-Channel.animusphere"),
                     overwriteExisting: false).GetAwaiter().GetResult();
                 Require(sample.IsSuccess, "Save blank-result sample input");

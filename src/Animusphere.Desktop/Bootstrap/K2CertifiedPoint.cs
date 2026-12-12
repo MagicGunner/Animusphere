@@ -154,9 +154,13 @@ internal static class K2CertifiedPoint
                 missing ?? precision.RequestedModeCount, diagnostics.AsReadOnly()) { BucklingStatus = status });
         }
 
-        static OperationResult<LengthAnalysisPointResult> Failure(GeneralizedEigenSolveResult r) =>
-            r.ExecutionStatus == ExecutionStatus.Cancelled ? OperationResult<LengthAnalysisPointResult>.Cancelled(r.Diagnostics)
-                : OperationResult<LengthAnalysisPointResult>.Failed(r.Diagnostics);
+        OperationResult<LengthAnalysisPointResult> Failure(GeneralizedEigenSolveResult r)
+        {
+            var detail = r.Diagnostics.Concat(diagnostics).Distinct().ToArray();
+            return r.ExecutionStatus == ExecutionStatus.Cancelled
+                ? OperationResult<LengthAnalysisPointResult>.Cancelled(detail)
+                : OperationResult<LengthAnalysisPointResult>.Failed(detail);
+        }
     }
 
     // No eigenvector or candidate value from an unsuccessful prefix may be published.
@@ -176,9 +180,10 @@ internal static class K2CertifiedPoint
 
         string? Reason(double value) => value switch
         {
-            _ when !double.IsFinite(value) => "NonFinite",
+            _ when double.IsInfinity(value) => "Infinite",
+            _ when double.IsNaN(value) => "NonFinite",
             < 0 => "Negative",
-            _ when value <= DenseVerificationMath.FloorTolerance => "AtOrBelowFloor",
+            _ when value <= DenseVerificationMath.FloorTolerance => "RoundedAtOrBelowFloor",
             _ when cert.Status == SpectrumCertificationStatus.InsufficientPositiveRoots => "InsufficientPrefix",
             _ => null
         };

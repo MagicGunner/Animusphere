@@ -575,6 +575,25 @@ public sealed class G3OnlineCertifier
         {
             var posComps = blockResults.SelectMany(b => b.Components).Where(c => c.Kind == "pos").ToList();
             var (st, pCount, ambigBlocks, groupsOut) = CheckExactBoundaryCertification(posComps, requestedModes);
+            // A tighter interval still has to contain the approximate value
+            // being published. If not, refine the block instead of assigning
+            // a nearby interval to that column or silently changing its value.
+            if (st == "Certified" && compensatedBlocks.Count != 0)
+            {
+                foreach (var component in groupsOut.SelectMany(group => group))
+                {
+                    int id = component.BlockId;
+                    var block = blockResults[id];
+                    if (!compensatedBlocks.Contains(id) || block.IsMaxRefined) continue;
+                    double lo = component.ExactLambda.LoDoubleDown(), hi = component.ExactLambda.HiDoubleUp();
+                    if (component.BlockCols!.All(col => block.Lambdas[col] >= lo && block.Lambdas[col] <= hi)) continue;
+                    st = "AmbiguousBoundary";
+                    if (ambigBlocks.Add(id))
+                        attempts.Add(new(++seq, id, block.Indices.Length, block.Tier, "CompensatedGershgorin",
+                            "Prefix", SelectionRuleVersion, "Escalated", "OutsideCompensatedEnclosure",
+                            0, 0, 0, null, null, null));
+                }
+            }
             bndStatus = st;
             prefixCount = pCount;
             pubGroups = groupsOut;
@@ -614,7 +633,7 @@ public sealed class G3OnlineCertifier
                                 old.BlockCols != null && old.BlockCols.Contains(col))));
                     attempts.Add(new(++seq, bId, ix.Length, prior.Tier, "CompensatedGershgorin",
                         "TwoSum+FMA", SelectionRuleVersion, usable ? "Certified" : "Escalated",
-                        tight.Reason, timer.Elapsed.TotalMilliseconds, 0, 0, null, null, null));
+                        tight.Certified && !usable ? "ChangedColumnClassification" : tight.Reason, timer.Elapsed.TotalMilliseconds, 0, 0, null, null, null));
                     if (usable)
                     {
                         blockResults[bId] = prior with
