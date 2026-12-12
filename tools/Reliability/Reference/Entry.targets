@@ -1,0 +1,5 @@
+<Project>
+  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'Animusphere.Desktop'">
+    <StartupObject>Animusphere.Desktop.Bootstrap.Actual</StartupObject>
+  </PropertyGroup>
+</Project>
