@@ -1,0 +1,11 @@
+963e66b0bbb1cf8c4922ab180ddc6c2e39375107 test: profile isolated Windows scans and certification stages against V1.0
+f4bee477dd764f1fe39fd4feffc6ff25e5a29f74 perf: re-enclose ambiguous symmetric clusters with compensated products before Ball288 and accelerate dense verification
+07b71c31ebe266537f18f170a8bdc00817dff5d6 feat: recommend feasible mesh presets by topology and longitudinal term count
+73535abb9df217c07848b832e6ff296c4203f7bd fix: explain unsupported cFSM selections while preserving ordinary modes and manual labels
+c83e5d870ccf17b830ffb709c70be635ebfbc5b7 fix: distinguish incomplete scans, uncertified spectra and fully tensile pencils with column diagnostics
+8a77ee285eec49fd084b9a8fd739380cd593668a chore: identify the Windows desktop candidate as V1.0.1
+544078abfd170866045d3a8322b5183aa132034a test: verify 189 stations against pinned CUFSM, independent QZ and clustered subspaces
+00b4756d9a8137604765e797ee72adf4acea11d0 fix: bind Rider to the verified desktop project and prepare the signed backend
+9bfc023b64a149afbecd22d21fd5f87ca03b8e1f fix: verify compensated prefix membership and honor short scan deadlines
+cb40ccbfb1e4f441c851911836df9a6bbe5b8b82 fix: start new projects with an admissible ST170 sweep and verify portable example linkage
+a9128adc83b3cb3b762f64d38897d9aa3a860ae1 test: verify portable examples and report per-station scan costs and certification evidence
