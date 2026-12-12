@@ -71,7 +71,7 @@ public static class ShellStringResources
             ["shell.toolbar.themeSystem"] = "系统",
 
             // Persistent Safety / Lock / Provenance / Classification Strip
-            ["shell.banner.lockTitle"] = "Animusphere V1.0 · 有限范围弹性屈曲",
+            ["shell.banner.lockTitle"] = "Animusphere V1.0.1 · 有限范围弹性屈曲",
             ["shell.banner.lockDetail"] = "计算前核对当前工况的适用范围。结果用于弹性屈曲分析，不作设计合格判定。",
             ["shell.banner.projectFormat"] = "活动工程：{0} · {1} · 版本 v{2} · {3}",
             ["shell.banner.access.editable"] = "可编辑工程",
@@ -218,7 +218,7 @@ public static class ShellStringResources
             ["shell.toolbar.themeSystem"] = "System",
 
             // Persistent Safety / Lock / Provenance / Classification Strip
-            ["shell.banner.lockTitle"] = "Animusphere V1.0 · Limited-scope elastic buckling",
+            ["shell.banner.lockTitle"] = "Animusphere V1.0.1 · Limited-scope elastic buckling",
             ["shell.banner.lockDetail"] = "Check case eligibility before calculating. Results describe elastic buckling and do not establish design compliance.",
             ["shell.banner.projectFormat"] = "Active Project: {0} · {1} · Version v{2} · {3}",
             ["shell.banner.access.editable"] = "Editable Project",
