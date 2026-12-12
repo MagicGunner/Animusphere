@@ -14,7 +14,7 @@ namespace Animusphere.Experiments.G3;
 /// </summary>
 public sealed class G3OnlineCertifier
 {
-    public const string CertifierVersion = "G3-R-OnlineCert-2.0-CertRIntegrated";
+    public const string CertifierVersion = "G3-R-OnlineCert-2.0.1-CertRIntegrated";
     public const string SelectionRuleVersion = "ADR0007-CERTR-Tiered-v2";
 
     private readonly INativeAbiRunner _native;
@@ -565,7 +565,8 @@ public sealed class G3OnlineCertifier
         }
 
         // Global cross-block assembly & EXACT CERT-R rational boundary cluster closure (fixes boundary.py!)
-        int maxBndPasses = blockIndices.Count + 2;
+        int maxBndPasses = 2 * blockIndices.Count + 2;
+        var compensatedBlocks = new HashSet<int>();
         string bndStatus = "AmbiguousBoundary";
         int prefixCount = 0;
         List<List<DenseVerificationMath.CertifiedComponentInternal>> pubGroups = [];
@@ -595,6 +596,35 @@ public sealed class G3OnlineCertifier
                 var (bGStrict, _, _) = DenseVerificationMath.AuditSymmetry(gb);
                 bool bStrict = bKStrict && bGStrict;
                 bool bNear = !bStrict && symCls == InputSymmetryClassification.NearSymmetric;
+
+                // A wide FP64 enclosure can obscure an otherwise well-separated
+                // boundary. Re-enclose the SAME full basis once before changing
+                // precision. Keep the verified inertia and all final audits.
+                var prior = blockResults[bId];
+                if (bStrict && prior.Tier == CertificationTier.Tier1SymmetricReciprocalOnline &&
+                    compensatedBlocks.Add(bId) && !ct.IsCancellationRequested && DateTime.UtcNow < deadlineUtc)
+                {
+                    var timer = Stopwatch.StartNew();
+                    var tight = DenseVerificationMath.CertifyGershgorinBlock(kb, gb, prior.Left, prior.Right,
+                        true, 0, expShift, compensated: true);
+                    var tagged = tight.Components.Select(c => c with { BlockId = bId }).ToList();
+                    bool usable = tight.Certified && tagged.Sum(c => c.Multiplicity) == ix.Length &&
+                        tagged.All(c => c.BlockCols is { } cols && cols.Length == c.Multiplicity &&
+                            cols.All(col => prior.Components.Any(old => old.Kind == c.Kind &&
+                                old.BlockCols != null && old.BlockCols.Contains(col))));
+                    attempts.Add(new(++seq, bId, ix.Length, prior.Tier, "CompensatedGershgorin",
+                        "TwoSum+FMA", SelectionRuleVersion, usable ? "Certified" : "Escalated",
+                        tight.Reason, timer.Elapsed.TotalMilliseconds, 0, 0, null, null, null));
+                    if (usable)
+                    {
+                        blockResults[bId] = prior with
+                        {
+                            Components = tagged, MaxDkSinTheta = tight.MaxDavisKahanSinTheta,
+                            Method = prior.Method + "+Compensated"
+                        };
+                        continue;
+                    }
+                }
 
                 var (bc, errStatus, errReason) = CertifySingleBlock(
                     bId, ix, kb, gb, expShift, bStrict, bNear, budget, deadlineUtc,
@@ -1175,7 +1205,9 @@ public sealed class G3OnlineCertifier
         if (n > 1)
         {
             double[] svR = DenseVerificationMath.SingularValues(rNorm);
-            double[] svL = DenseVerificationMath.SingularValues(lNorm);
+            // Tier 1 hands us the very same array for both bases. Reuse only by
+            // reference identity within this check. QZ generally has distinct bases.
+            double[] svL = ReferenceEquals(rightMat, leftMat) ? svR : DenseVerificationMath.SingularValues(lNorm);
             if (svR.Length < n || svR[0] <= 0.0 || !svR.All(double.IsFinite) || svR[^1] / svR[0] <= DenseVerificationMath.RankRatioTolerance)
                 return false;
             if (svL.Length < n || svL[0] <= 0.0 || !svL.All(double.IsFinite) || svL[^1] / svL[0] <= DenseVerificationMath.RankRatioTolerance)

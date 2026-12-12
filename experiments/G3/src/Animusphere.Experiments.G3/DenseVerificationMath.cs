@@ -1,5 +1,6 @@
 using System.Buffers.Binary;
 using System.Numerics;
+using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 
 namespace Animusphere.Experiments.G3;
@@ -41,15 +42,22 @@ public static class DenseVerificationMath
     {
         int r = m.GetLength(0), c = m.GetLength(1);
         using var hasher = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
-        Span<byte> buf = stackalloc byte[sizeof(double)];
+        Span<byte> buf = stackalloc byte[4096];
+        int used = 0;
         for (int j = 0; j < c; j++)
         {
             for (int i = 0; i < r; i++)
             {
-                BinaryPrimitives.WriteDoubleLittleEndian(buf, m[i, j]);
-                hasher.AppendData(buf);
+                BinaryPrimitives.WriteDoubleLittleEndian(buf[used..], m[i, j]);
+                used += sizeof(double);
+                if (used == buf.Length)
+                {
+                    hasher.AppendData(buf);
+                    used = 0;
+                }
             }
         }
+        hasher.AppendData(buf[..used]);
         Span<byte> hash = stackalloc byte[32];
         hasher.GetHashAndReset(hash);
         return Convert.ToHexString(hash).ToLowerInvariant();
@@ -60,15 +68,22 @@ public static class DenseVerificationMath
     {
         int r = m.GetLength(0), c = m.GetLength(1);
         using var hasher = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
-        Span<byte> buf = stackalloc byte[sizeof(double)];
+        Span<byte> buf = stackalloc byte[4096];
+        int used = 0;
         for (int i = 0; i < r; i++)
         {
             for (int j = 0; j < c; j++)
             {
-                BinaryPrimitives.WriteDoubleLittleEndian(buf, m[i, j]);
-                hasher.AppendData(buf);
+                BinaryPrimitives.WriteDoubleLittleEndian(buf[used..], m[i, j]);
+                used += sizeof(double);
+                if (used == buf.Length)
+                {
+                    hasher.AppendData(buf);
+                    used = 0;
+                }
             }
         }
+        hasher.AppendData(buf[..used]);
         Span<byte> hash = stackalloc byte[32];
         hasher.GetHashAndReset(hash);
         return Convert.ToHexString(hash).ToLowerInvariant();
@@ -241,42 +256,82 @@ public static class DenseVerificationMath
     /// <summary>
     /// Fast row-major C# matrix multiply C = A * B.
     /// </summary>
-    public static double[,] MatMul(double[,] a, double[,] b)
+    public static double[,] MatMul(double[,] a, double[,] b) => Multiply(a, b, false);
+
+    public static double[,] MatMulAbs(double[,] a, double[,] b) => Multiply(a, b, true);
+
+    private static double[,] Multiply(double[,] a, double[,] b, bool absolute)
     {
         int m = a.GetLength(0), k = a.GetLength(1), n = b.GetLength(1);
+        if (k != b.GetLength(0)) throw new ArgumentException("Incompatible matrix dimensions.");
         var c = new double[m, n];
+        if (n == 0) return c;
+
+        // Vector lanes are independent columns. Keep the original summation order in p
+        // and separate multiply/add rounding for the error bounds in TripleBound.
+        int width = Vector<double>.Count;
         for (int i = 0; i < m; i++)
         {
+            var dst = MemoryMarshal.CreateSpan(ref c[i, 0], n);
             for (int p = 0; p < k; p++)
             {
-                double aip = a[i, p];
-                if (aip == 0.0) continue;
-                for (int j = 0; j < n; j++)
+                double scalar = absolute ? Math.Abs(a[i, p]) : a[i, p];
+                if (scalar == 0.0) continue;
+                var row = MemoryMarshal.CreateReadOnlySpan(ref b[p, 0], n);
+                int j = 0;
+                if (Vector.IsHardwareAccelerated)
                 {
-                    c[i, j] += aip * b[p, j];
+                    var scale = new Vector<double>(scalar);
+                    for (; j <= n - width; j += width)
+                    {
+                        var x = new Vector<double>(row[j..]);
+                        var value = new Vector<double>(dst[j..]) + scale * (absolute ? Vector.Abs(x) : x);
+                        value.CopyTo(dst[j..]);
+                    }
                 }
+                for (; j < n; j++)
+                    dst[j] += scalar * (absolute ? Math.Abs(row[j]) : row[j]);
             }
         }
         return c;
     }
 
-    public static double[,] MatMulAbs(double[,] a, double[,] b)
+    // Dot products with error-free TwoSum and an FMA product remainder.
+    // The two lost terms per step are accumulated in a second sum. Their
+    // absolute sum bounds its rounding error (including summation of the
+    // majorant itself). Any non-finite intermediate fails the enclosure.
+    private static (double[,], double[,]) CompensatedProduct(double[,] a, double[,] b)
     {
         int m = a.GetLength(0), k = a.GetLength(1), n = b.GetLength(1);
         var c = new double[m, n];
+        var error = new double[m, n];
+        double gamma = Gamma(2 * k + 2);
+        double factor = 2 * gamma / (1 - gamma);
+        double tiny = (16 * k + 16) * EtaSubnormal;
         for (int i = 0; i < m; i++)
         {
-            for (int p = 0; p < k; p++)
+            for (int j = 0; j < n; j++)
             {
-                double aip = Math.Abs(a[i, p]);
-                if (aip == 0.0) continue;
-                for (int j = 0; j < n; j++)
+                double sum = 0, correction = 0, magnitude = 0;
+                for (int p = 0; p < k; p++)
                 {
-                    c[i, j] += aip * Math.Abs(b[p, j]);
+                    double x = a[i, p], y = b[p, j];
+                    if (x == 0 || y == 0) continue;
+                    double product = x * y;
+                    double low = Math.FusedMultiplyAdd(x, y, -product);
+                    double next = sum + product;
+                    double z = next - sum;
+                    double lost = (sum - (next - z)) + (product - z);
+                    correction = (correction + low) + lost;
+                    magnitude = (magnitude + Math.Abs(low)) + Math.Abs(lost);
+                    sum = next;
                 }
+                double value = sum + correction;
+                c[i, j] = value;
+                error[i, j] = factor * magnitude + 2 * UnitRoundoff * Math.Abs(value) + tiny;
             }
         }
-        return c;
+        return (c, error);
     }
 
     private static double Gamma(int n)
@@ -307,7 +362,7 @@ public static class DenseVerificationMath
     /// <summary>
     /// Rigorous entrywise error bound E >= |Ut * M * V - H_hat|.
     /// </summary>
-    public static (double[,] HHat, double[,] ErrorBound) TripleBound(double[,] ut, double[,] m, double[,] v)
+    public static (double[,] HHat, double[,] ErrorBound) TripleBound(double[,] ut, double[,] m, double[,] v, bool compensated = false)
     {
         int n = m.GetLength(0);
         int r = ut.GetLength(0), c = v.GetLength(1);
@@ -315,8 +370,8 @@ public static class DenseVerificationMath
         double scaleH2 = (1.0 + 16.0 * UnitRoundoff) / (1.0 - g);
         double etaH2 = (2.0 * n + 2.0) * EtaSubnormal;
 
-        var (pHat, eP) = MatMulBound(m, v);
-        var (hHat, eH1) = MatMulBound(ut, pHat);
+        var (pHat, eP) = compensated ? CompensatedProduct(m, v) : MatMulBound(m, v);
+        var (hHat, eH1) = compensated ? CompensatedProduct(ut, pHat) : MatMulBound(ut, pHat);
         double[,] absUtEp = MatMulAbs(ut, eP);
 
         var e = new double[r, c];
@@ -877,12 +932,12 @@ public static class DenseVerificationMath
         double[,] vMat,
         bool strictSym,
         int provenNullity,
-        int expShift)
+        int expShift, bool compensated = false)
     {
         int n = kBlk.GetLength(0);
         double[,] ut = Transpose(uMat);
-        var (aHat, eA) = TripleBound(ut, kBlk, vMat);
-        var (bHat, eB) = TripleBound(ut, gBlk, vMat);
+        var (aHat, eA) = TripleBound(ut, kBlk, vMat, compensated);
+        var (bHat, eB) = TripleBound(ut, gBlk, vMat, compensated);
 
         double thetaASq = 0.0;
         for (int i = 0; i < n; i++)
@@ -1165,7 +1220,8 @@ public static class DenseVerificationMath
         }
 
         // One-sided Jacobi orthogonalization on columns of A (accurate even for tiny singular values!).
-        var w = (double[,])a.Clone();
+        // Jacobi repeatedly walks pairs of columns. Pack each column contiguously once.
+        var w = ToColMajor(a);
         const int maxSweeps = 40;
         for (int sweep = 0; sweep < maxSweeps; sweep++)
         {
@@ -1174,10 +1230,11 @@ public static class DenseVerificationMath
             {
                 for (int q = p + 1; q < k; q++)
                 {
+                    int ip = p * m, iq = q * m;
                     double app = 0.0, aqq = 0.0, apq = 0.0;
                     for (int i = 0; i < m; i++)
                     {
-                        double wp = w[i, p], wq = w[i, q];
+                        double wp = w[ip + i], wq = w[iq + i];
                         app += wp * wp;
                         aqq += wq * wq;
                         apq += wp * wq;
@@ -1191,9 +1248,9 @@ public static class DenseVerificationMath
                     double s = t * c;
                     for (int i = 0; i < m; i++)
                     {
-                        double wp = w[i, p], wq = w[i, q];
-                        w[i, p] = c * wp - s * wq;
-                        w[i, q] = s * wp + c * wq;
+                        double wp = w[ip + i], wq = w[iq + i];
+                        w[ip + i] = c * wp - s * wq;
+                        w[iq + i] = s * wp + c * wq;
                     }
                 }
             }
@@ -1204,7 +1261,7 @@ public static class DenseVerificationMath
         for (int j = 0; j < k; j++)
         {
             double s = 0.0;
-            for (int i = 0; i < m; i++) s += w[i, j] * w[i, j];
+            for (int i = 0; i < m; i++) s += w[j * m + i] * w[j * m + i];
             sv[j] = Math.Sqrt(s);
         }
         Array.Sort(sv, (x, y) => y.CompareTo(x));
