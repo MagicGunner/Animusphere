@@ -56,8 +56,10 @@ public sealed class PresetSectionEditorViewModel : ObservableEditorObject
     private CornerRadiusBasis _cornerRadiusBasis = CornerRadiusBasis.OuterRadius;
 
     // Discretization controls
-    private string _straightSubdivisionsText = "8";
-    private string _cornerSubdivisionsText = "8";
+    private string _straightSubdivisionsText = "6";
+    private string _cornerSubdivisionsText = "6";
+    private int _termCount = 1;
+    private MeshDensityRecommendations _choices;
     private IReadOnlyDictionary<string, int>? _regionSubdivisions;
 
     // ST170 integer tenth-mm thickness index (20..60 => 2.0..6.0 mm)
@@ -74,9 +76,9 @@ public sealed class PresetSectionEditorViewModel : ObservableEditorObject
         _labels = labels ?? new EditorLabels();
         _labels.PropertyChanged += OnLabelsChanged;
         ApplySt170Command = new EditorRelayCommand(ApplySt170FromIndexField);
-        ApplyCoarseMeshCommand = new EditorRelayCommand(() => ApplyMeshDensityPreset(4, 4, "Coarse"));
-        ApplyStandardMeshCommand = new EditorRelayCommand(() => ApplyMeshDensityPreset(8, 8, "Standard"));
-        ApplyFineMeshCommand = new EditorRelayCommand(() => ApplyMeshDensityPreset(16, 16, "Fine"));
+        ApplyCoarseMeshCommand = DensityCommand(() => _choices.Coarse);
+        ApplyStandardMeshCommand = DensityCommand(() => _choices.Standard);
+        ApplyFineMeshCommand = DensityCommand(() => _choices.Fine);
         Revalidate(notifyParent: false, changeReason: null);
     }
 
@@ -401,8 +403,8 @@ public sealed class PresetSectionEditorViewModel : ObservableEditorObject
             return false;
         }
 
-        int straight = straightSubdivisions ?? (int.TryParse(_straightSubdivisionsText, NumberStyles.Integer, CultureInfo.InvariantCulture, out int s) && s >= 1 ? s : 8);
-        int corner = cornerSubdivisions ?? (int.TryParse(_cornerSubdivisionsText, NumberStyles.Integer, CultureInfo.InvariantCulture, out int c) && c >= 1 ? c : 8);
+        int straight = straightSubdivisions ?? (int.TryParse(_straightSubdivisionsText, NumberStyles.Integer, CultureInfo.InvariantCulture, out int s) && s >= 1 ? s : 6);
+        int corner = cornerSubdivisions ?? (int.TryParse(_cornerSubdivisionsText, NumberStyles.Integer, CultureInfo.InvariantCulture, out int c) && c >= 1 ? c : 6);
 
         RoundedCornerSquareTubeParameters st170 = RoundedCornerSquareTubeParameters.CreateStandardSt170(
             thicknessTenthsMm,
@@ -478,12 +480,50 @@ public sealed class PresetSectionEditorViewModel : ObservableEditorObject
         ApplyStandardSt170(index);
     }
 
-    private void ApplyMeshDensityPreset(int straightSubdivisions, int cornerSubdivisions, string label)
+    public string CoarseMeshLabel => MeshLabel(_labels.SectionMeshCoarse, _choices.Coarse);
+    public string StandardMeshLabel => MeshLabel(_labels.SectionMeshStandard, _choices.Standard);
+    public string FineMeshLabel => MeshLabel(_labels.SectionMeshFine, _choices.Fine);
+
+    private string MeshLabel(string name, MeshDensity? density) => density is null
+        ? $"{name} —"
+        : _labels.Format(EditorKeys.MeshChoice, name, density.Straight, density.Corner, density.Order);
+
+    internal MeshDensity? SuggestedDensity => _choices.Standard ?? _choices.Coarse;
+
+    internal void SetMeshTermCount(int count)
     {
-        bool hasCornerRadius = EditorInputParsing.TryParseFiniteDouble(_cornerRadiusText, "R", out double rVal, out _) && rVal > 0.0;
-        int effectiveCorner = hasCornerRadius || _selectedPreset == PresetSectionKind.RoundedCornerSquareTube
-            ? cornerSubdivisions
-            : 0;
+        if (_termCount == count)
+            return;
+
+        _termCount = count;
+        RefreshRecommendations();
+    }
+
+    private void RefreshRecommendations()
+    {
+        _choices = EditorInputParsing.TryParseFiniteDouble(_cornerRadiusText, "R", out double radius, out _) &&
+            (radius > 0 || (radius == 0 && !ShowSt170Helper))
+            ? MeshDensityRecommendations.For(SelectedPreset, radius > 0, _termCount, DesktopEditorViewModel.MeshOrderLimit)
+            : default;
+        RaiseMeshLabels();
+        ApplyCoarseMeshCommand.RaiseCanExecuteChanged();
+        ApplyStandardMeshCommand.RaiseCanExecuteChanged();
+        ApplyFineMeshCommand.RaiseCanExecuteChanged();
+    }
+
+    private void RaiseMeshLabels()
+    {
+        OnPropertyChanged(nameof(CoarseMeshLabel));
+        OnPropertyChanged(nameof(StandardMeshLabel));
+        OnPropertyChanged(nameof(FineMeshLabel));
+    }
+
+    private EditorRelayCommand DensityCommand(Func<MeshDensity?> getChoice) =>
+        new(() => ApplyMeshDensityPreset(getChoice()!), () => getChoice() is not null);
+
+    private void ApplyMeshDensityPreset(MeshDensity choice)
+    {
+        var (straightSubdivisions, effectiveCorner, _) = choice;
 
         _suppressChangeNotification = true;
         try
@@ -499,7 +539,7 @@ public sealed class PresetSectionEditorViewModel : ObservableEditorObject
             _suppressChangeNotification = false;
         }
 
-        Revalidate(notifyParent: true, changeReason: $"Applied {label} mesh discretization ({straightSubdivisions} straight / {effectiveCorner} corner).");
+        Revalidate(notifyParent: true, changeReason: $"Applied preset mesh discretization ({straightSubdivisions} straight / {effectiveCorner} corner).");
     }
 
     private void ApplyPresetDefaults(PresetSectionKind preset)
@@ -552,8 +592,8 @@ public sealed class PresetSectionEditorViewModel : ObservableEditorObject
                     _thicknessText = FormatFromMm(4.0);
                     _cornerRadiusText = FormatFromMm(40.0);
                     _cornerRadiusBasis = CornerRadiusBasis.OuterRadius;
-                    _straightSubdivisionsText = "8";
-                    _cornerSubdivisionsText = "8";
+                    _straightSubdivisionsText = "6";
+                    _cornerSubdivisionsText = "6";
                     _st170ThicknessTenthsText = "40";
                     break;
             }
@@ -599,6 +639,7 @@ public sealed class PresetSectionEditorViewModel : ObservableEditorObject
         OnPropertyChanged(nameof(PresetOnlyNotice));
         OnPropertyChanged(nameof(St170AssumptionNotice));
         OnPropertyChanged(nameof(MeshConvergenceNotice));
+        RaiseMeshLabels();
         OnPropertyChanged(nameof(PrimaryDimensionLabel));
         OnPropertyChanged(nameof(SecondaryDimensionLabel));
         OnPropertyChanged(nameof(MeshPreviewSummary));
@@ -752,6 +793,7 @@ public sealed class PresetSectionEditorViewModel : ObservableEditorObject
 
         _validatedSectionDefinition = mesh is not null ? definition : null;
         _builtMesh = mesh;
+        RefreshRecommendations();
         _topologyReport = topologyReport;
         _diagnostics = Array.AsReadOnly(diagnostics.ToArray());
         ReplaceErrors(fieldErrors);

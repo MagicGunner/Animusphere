@@ -188,6 +188,12 @@ public static class EditorKeys
     public const string MeshRestore = "editor.mesh.restore";
     public const string MeshEditHint = "editor.mesh.edit_hint";
     public const string MeshBudget = "editor.mesh.budget";
+    public const string MeshChoice = "editor.mesh.choice";
+    public const string MeshSuggestion = "editor.mesh.suggestion";
+    public const string MeshNoChoice = "editor.mesh.no_choice";
+    public const string MeshCustomLimit = "editor.mesh.custom_limit";
+    public const string MeshInvalidTerms = "editor.mesh.invalid_terms";
+    public const string MeshMemberScope = "editor.mesh.member_scope";
     public const string MeshOverBudget = "editor.mesh.over_budget";
     public const string MeshDefaultOverBudget = "editor.mesh.default_over_budget";
     public const string MeshMinimum = "editor.mesh.minimum";
@@ -450,8 +456,8 @@ public static class EditorCatalog
             "Positive Mx compresses +z (for Ixz = 0); positive Mz tensions +x (for Ixz = 0). " +
             "Centroidal resultants and nodal stresses are strictly mutually exclusive."),
         (EditorKeys.NoticeMeshConvergence,
-            "直段与圆角的细分数可独立加密。推荐网格密度待 P2 收敛研究后冻结。",
-            "Straight and corner subdivisions can be refined independently. Recommended mesh densities will be frozen after P2 convergence studies."),
+            "按钮显示直段/圆角细分及预计阶数。点击将替换逐区设置。粗网可能遗漏局部变形，标准网应与加密网对比，细网耗时较长，仍须核验收敛和工况范围。",
+            "Buttons show straight/corner counts and order. Applying replaces regional edits. Coarse meshes may miss local deformation. Compare standard with refined meshes. Fine meshes cost more. Check convergence and case eligibility."),
 
         (EditorKeys.MaterialHeading, "1. 材料（各向同性线弹性钢）", "1. Material (Isotropic Linear Elastic Steel)"),
         (EditorKeys.MaterialResetDefault, "重置为默认钢材（210000 MPa，ν=0.3）", "Reset Default Steel (210000 MPa, ν=0.3)"),
@@ -476,9 +482,9 @@ public static class EditorCatalog
         (EditorKeys.SectionCornerSubdivisions, "圆角细分数", "Corner Subdivisions"),
         (EditorKeys.SectionSt170Index, "ST170 厚度指数（20..60 => 2.0..6.0 mm）：", "ST170 Thickness Index (20..60 => 2.0..6.0 mm):"),
         (EditorKeys.SectionSt170Apply, "应用标准化 ST170", "Apply Standardized ST170"),
-        (EditorKeys.SectionMeshCoarse, "网格：粗（4/4）", "Mesh: Coarse (4/4)"),
-        (EditorKeys.SectionMeshStandard, "网格：标准（8/8）", "Mesh: Standard (8/8)"),
-        (EditorKeys.SectionMeshFine, "网格：细（16/16）", "Mesh: Fine (16/16)"),
+        (EditorKeys.SectionMeshCoarse, "粗", "Coarse"),
+        (EditorKeys.SectionMeshStandard, "标准", "Standard"),
+        (EditorKeys.SectionMeshFine, "细", "Fine"),
 
         (EditorKeys.LoadingHeading, "3. 参考荷载（形心合力 或 节点应力）", "3. Reference Loading (Centroidal Resultants OR Nodal Stresses)"),
         (EditorKeys.LoadingInputMode, "荷载输入方式", "Loading Input Mode"),
@@ -676,9 +682,15 @@ public static class EditorCatalog
         (EditorKeys.MeshRedo, "重做", "Redo"),
         (EditorKeys.MeshRestore, "恢复默认", "Restore Defaults"),
         (EditorKeys.MeshEditHint, "指向板件或圆角 · 左键单击 +1 · 右键单击 −1 · 右键或中键拖动平移 · 滚轮缩放", "Point at a plate or corner · Left click +1 · Right click −1 · Right or middle drag to pan · Wheel to zoom"),
-        (EditorKeys.MeshBudget, "节点 {0} · 总 DOF {1} · 约化阶数 {2}/{3}（{4} 个纵向项）", "Nodes {0} · Total DOF {1} · Reduced order {2}/{3} ({4} longitudinal terms)"),
-        (EditorKeys.MeshOverBudget, "约化阶数将从 {0} 增至 {1}，超过上限 {2}。", "Reduced order would increase from {0} to {1}, exceeding the limit of {2}."),
-        (EditorKeys.MeshDefaultOverBudget, "恢复默认将把约化阶数从 {0} 增至 {1}，超过上限 {2}。请选择更低的全局网格密度。", "Restoring defaults would increase reduced order from {0} to {1}, exceeding {2}. Select a lower global mesh density."),
+        (EditorKeys.MeshBudget, "节点 {0} · 矩阵阶数 {1}/{3} · 约化后 {2}（纵向项数 {4}）", "Nodes {0} · Order {1}/{3} · Reduced {2} ({4} longitudinal terms)"),
+        (EditorKeys.MeshChoice, "{0} {1}/{2} · {3} 阶", "{0} {1}/{2} · {3} DOFs"),
+        (EditorKeys.MeshSuggestion, "已超限。可选直段 {0}、圆角 {1}（{2} 阶）。当前分段保留。", "Over limit. Try {0} straight and {1} corner subdivisions ({2} DOFs). Current counts retained."),
+        (EditorKeys.MeshNoChoice, "已超限。当前纵向项数最多容纳 {0} 个节点，最粗预设仍超限。请复核构件的纵向项和适用范围。", "Over limit. At most {0} nodes fit these terms, fewer than the coarsest preset. Review member terms and eligibility."),
+        (EditorKeys.MeshCustomLimit, "已超限。当前纵向项数最多容纳 {0} 个节点。请复核逐板分段和纵向项。", "Over limit. These terms allow at most {0} nodes. Check plate subdivisions and longitudinal terms."),
+        (EditorKeys.MeshInvalidTerms, "请先修正实长与纵向项，再核算阶数。", "Check member length and longitudinal terms before estimating order."),
+        (EditorKeys.MeshMemberScope, "实长分析仅限已验证组合。若要查看特征曲线，请选择半波长扫描。", "Member analysis requires a verified combination. Select the half-wavelength scan for a signature curve."),
+        (EditorKeys.MeshOverBudget, "矩阵阶数将从 {0} 增至 {1}，超过上限 {2}。", "Matrix order would increase from {0} to {1}, exceeding the limit of {2}."),
+        (EditorKeys.MeshDefaultOverBudget, "恢复默认将把矩阵阶数从 {0} 增至 {1}，超过上限 {2}。请选择更低的全局网格密度。", "Restoring defaults would increase matrix order from {0} to {1}, exceeding {2}. Select a lower global mesh density."),
         (EditorKeys.MeshMinimum, "至少保留 1 段。", "At least one segment is required."),
         (EditorKeys.MeshMaximum, "每板最多 {0} 段。", "Each plate supports up to {0} segments."),
         (EditorKeys.MeshRegionSegments, "{0} · {1} 段", "{0} · {1} segments"),
@@ -903,8 +915,8 @@ public static class EditorCatalog
             "截面：尖角等翼缘等卷边 LippedChannel（R=0），H=100–180、B=50–100、D=12–25（翼缘外表面至卷边自由端）、t=0.80–2.00 mm，B/H=0.30–0.85、D/B=0.12–0.35（含端点）；中线 Hm=H−t、Bm=B−t、Dm=D−t/2。",
             "Section: sharp equal-flange/lip LippedChannel (R=0), H=100–180, B=50–100, D=12–25 (outer flange face to lip tip), t=0.80–2.00 mm, B/H=0.30–0.85, D/B=0.12–0.35 (inclusive); midline Hm=H−t, Bm=B−t, Dm=D−t/2."),
         (EditorKeys.K2R2ScopeMeshLine,
-            "网格：每块直板等分 n=3–6（5 块板，共 5n 条带、5n+1 节点，全节点 U/V/W/R 自由，单纵向项 ≤124 自由度，圆角细分 0）。",
-            "Mesh: straight subdivisions n=3–6 per plate (5 plates, 5n strips, 5n+1 nodes, all U/V/W/R free, ≤124 DOFs for m=[1], corner subdivisions = 0)."),
+            "cFSM 分解网格：每块直板等分 n=3–6（5 块板，共 5n 条带、5n+1 节点，全节点 U/V/W/R 自由，单纵向项 ≤124 自由度，圆角细分 0）。",
+            "cFSM decomposition mesh: straight subdivisions n=3–6 per plate (5 plates, 5n strips, 5n+1 nodes, all U/V/W/R free, ≤124 DOFs for m=[1], corner subdivisions = 0)."),
         (EditorKeys.K2R2ScopeCaseLine,
             "工况：S-S、m=[1]；钢材 E=210000 MPa、ν=0.30、推导 G；形心均匀轴压 σref=1 MPa（Nref=A×1 MPa，Mx=Mz=0）；λ 无量纲，Ncr=λ·Nref。",
             "Case: S-S, m=[1]; steel E=210000 MPa, ν=0.30, derived G; uniform centroidal axial compression σref=1 MPa (Nref=A×1 MPa, Mx=Mz=0); λ dimensionless, Ncr=λ·Nref."),

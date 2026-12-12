@@ -357,10 +357,13 @@
                     </StackPanel>
                   </Border>
 
+                  <TextBlock AutomationProperties.AutomationId="PresetMeshCapacity" Text="{Binding MeshBudgetSummary}"
+                             FontSize="12" FontWeight="SemiBold" TextWrapping="Wrap" />
+                  <TextBlock Text="{Binding Section.MeshConvergenceNotice}" FontSize="11" TextWrapping="Wrap" />
                   <WrapPanel Orientation="Horizontal">
-                    <Button Content="{Binding Labels.SectionMeshCoarse}" Command="{Binding Section.ApplyCoarseMeshCommand}" Padding="8,4" Margin="0,0,6,4" />
-                    <Button Content="{Binding Labels.SectionMeshStandard}" Command="{Binding Section.ApplyStandardMeshCommand}" Padding="8,4" Margin="0,0,6,4" />
-                    <Button Content="{Binding Labels.SectionMeshFine}" Command="{Binding Section.ApplyFineMeshCommand}" Padding="8,4" Margin="0,0,0,4" />
+                    <Button Content="{Binding Section.CoarseMeshLabel}" Command="{Binding Section.ApplyCoarseMeshCommand}" Padding="8,4" Margin="0,0,6,4" />
+                    <Button Content="{Binding Section.StandardMeshLabel}" Command="{Binding Section.ApplyStandardMeshCommand}" Padding="8,4" Margin="0,0,6,4" />
+                    <Button Content="{Binding Section.FineMeshLabel}" Command="{Binding Section.ApplyFineMeshCommand}" Padding="8,4" Margin="0,0,0,4" />
                   </WrapPanel>
 
                   <Border BorderBrush="Gray" BorderThickness="1" CornerRadius="4" Padding="8">
@@ -1239,12 +1242,12 @@
             <StackPanel IsVisible="{Binding IsMeshEditing}" Spacing="2">
               <TextBlock AutomationProperties.AutomationId="MeshRegionSummary"
                          Text="{Binding MeshRegionSummary}" Foreground="#FDE68A" FontWeight="SemiBold" FontSize="11" TextWrapping="Wrap" />
-              <TextBlock AutomationProperties.AutomationId="MeshBudgetSummary"
-                         Text="{Binding MeshBudgetSummary}" Foreground="#93C5FD" FontSize="11" TextWrapping="Wrap" />
               <TextBlock AutomationProperties.AutomationId="MeshEditFeedback"
                          Text="{Binding MeshEditFeedback}" IsVisible="{Binding !!MeshEditFeedback}"
                          Foreground="#FCA5A5" FontSize="11" TextWrapping="Wrap" />
             </StackPanel>
+            <TextBlock AutomationProperties.AutomationId="MeshBudgetSummary"
+                       Text="{Binding MeshBudgetSummary}" Foreground="#93C5FD" FontSize="11" TextWrapping="Wrap" />
             <TextBlock Text="{Binding LiveTopologySummary}" FontSize="10.5" Foreground="#93C5FD" TextWrapping="Wrap" />
             <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
               <Border Background="#1E3A5F" BorderBrush="#38BDF8" BorderThickness="1" CornerRadius="3" Padding="6,1" VerticalAlignment="Center">

@@ -81,7 +81,7 @@ public sealed class DesktopEditorViewModel : ObservableEditorObject, ICustomPlat
     private K2InternalAnalysisViewModel _internalAnalysis;
     private bool _ownsInternalAnalysis;
 
-    private static readonly int MeshOrderLimit = new G3BudgetV1().MaxOrder;
+    internal static readonly int MeshOrderLimit = new G3BudgetV1().MaxOrder;
     private readonly Stack<SectionDefinition> _meshUndo = new();
     private readonly Stack<SectionDefinition> _meshRedo = new();
     private bool _isMeshEditing;
@@ -270,9 +270,24 @@ public sealed class DesktopEditorViewModel : ObservableEditorObject, ICustomPlat
                 return string.Empty;
             }
 
+            if (AnalysisMode.ActiveTermCount == 0)
+                return _labels.Text(EditorKeys.MeshInvalidTerms);
+
             IReadOnlyList<int> terms = MeshBudgetTerms;
             var (nodes, total, order) = SectionMeshBuilder.CountDegreesOfFreedom(mesh, terms);
-            return _labels.Format(EditorKeys.MeshBudget, nodes, total, order, MeshOrderLimit, terms.Count);
+            string summary = _labels.Format(EditorKeys.MeshBudget, nodes, total, order, MeshOrderLimit, terms.Count);
+            if (total <= MeshOrderLimit)
+                return summary;
+
+            int maxNodes = MeshOrderLimit / (4 * terms.Count);
+            string advice = IsCustomSectionMode
+                ? _labels.Format(EditorKeys.MeshCustomLimit, maxNodes)
+                : Section.SuggestedDensity is { } choice
+                    ? _labels.Format(EditorKeys.MeshSuggestion, choice.Straight, choice.Corner, choice.Order)
+                    : _labels.Format(EditorKeys.MeshNoChoice, maxNodes);
+            if (!AnalysisMode.IsSignatureCurveMode)
+                advice += " " + _labels.Text(EditorKeys.MeshMemberScope);
+            return summary + Environment.NewLine + advice;
         }
     }
 
@@ -468,9 +483,15 @@ public sealed class DesktopEditorViewModel : ObservableEditorObject, ICustomPlat
             return false;
         }
 
+        if (AnalysisMode.ActiveTermCount == 0)
+        {
+            MeshEditFeedback = _labels.Text(EditorKeys.MeshInvalidTerms);
+            return false;
+        }
+
         IReadOnlyList<int> terms = MeshBudgetTerms;
-        int currentOrder = SectionMeshBuilder.CountDegreesOfFreedom(currentMesh, terms).ReducedOrder;
-        int candidateOrder = SectionMeshBuilder.CountDegreesOfFreedom(candidateMesh, terms).ReducedOrder;
+        int currentOrder = SectionMeshBuilder.CountDegreesOfFreedom(currentMesh, terms).TotalDofCount;
+        int candidateOrder = SectionMeshBuilder.CountDegreesOfFreedom(candidateMesh, terms).TotalDofCount;
         if (candidateOrder > MeshOrderLimit && candidateOrder > currentOrder)
         {
             MeshEditFeedback = _labels.Format(restoringDefaults ? EditorKeys.MeshDefaultOverBudget : EditorKeys.MeshOverBudget,
@@ -1229,6 +1250,7 @@ public sealed class DesktopEditorViewModel : ObservableEditorObject, ICustomPlat
 
     private void EvaluateAll(string? changeReason)
     {
+        Section.SetMeshTermCount(AnalysisMode.ActiveTermCount);
         var allDiagnostics = new List<Diagnostic>();
         var fieldErrors = new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal);
 
