@@ -109,6 +109,17 @@ internal static class K2R3IntegrationCheck
             var result = response.Result!;
             Require(result.Points.Select(p => p.BucklingStatus).SequenceEqual(new FsmBucklingPointStatus?[] { test.First, test.Second }),
                 test.Name + ": " + string.Join(", ", result.Points.Select(p => p.BucklingStatus)));
+            if (test.First != Certified)
+            {
+                string expected = test.Second == Certified ? "K2.Partial" : "K2.NoPositiveRoot";
+                Require(response.Diagnostics.Any(d => d.Code == expected) &&
+                    response.CapabilitySnapshot.CertificationStatus != VerificationStatus.Passed, test.Name + " coverage");
+                if (test.First == FsmBucklingPointStatus.NoPositiveRoot)
+                    Require(result.Points.All(p => p.ValidPositiveRootCount == 0 && p.Modes.Count == 0 &&
+                        p.Diagnostics.Any(d => d.Code == "K2.RejectedColumns" &&
+                            d.Reason.Contains($"1..{input.Mesh.Nodes.Count * 4}=Negative", StringComparison.Ordinal))),
+                        "No-root spectrum must account for every rejected column");
+            }
             var publication = workspace.TryPublishInternalResult(operation, input, response);
             Require(publication.IsSuccess && workspace.HasCurrentUsableResult, test.Name + " publication");
             var reference = result.ReferenceStress!;

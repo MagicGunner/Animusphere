@@ -123,6 +123,8 @@ internal sealed partial class InternalFsmAnalysisService(WindowsG3Backend backen
                 timeLimitMs = Math.Min(timeLimitMs, Math.Max(1, (int)shorter.TotalMilliseconds));
         }
         deadline.CancelAfter(timeLimitMs);
+        int finished = 0;
+        double? solving = null;
         bool acquired = false;
         bool opened = false;
         try
@@ -195,9 +197,17 @@ internal sealed partial class InternalFsmAnalysisService(WindowsG3Backend backen
             var result = new AnalysisResult(input.CaseId, input.CaseOrigin, input.AnalysisType, ExecutionStatus.Completed,
                 ConvergenceStatus.NotEvaluated, VerificationStatus.NotRun, VerificationStatus.NotRun, manifest, reference,
                 Array.AsReadOnly(points.Values.ToArray()), []) { FixedStress = fixedStress, SignatureScan = trace };
-            progress?.Report(new(AnalysisStage.EigenSolve, 1, "K2.Completed", $"{points.Count} sweep points"));
+            // A finished scan can contain only diagnostics. Keep the execution
+            // receipt for storage while reporting numerical coverage separately.
+            int certified = result.Points.Count(p => p.BucklingStatus == FsmBucklingPointStatus.CertifiedModes);
+            string code = certified == points.Count ? "K2.Completed" : certified > 0 ? "K2.Partial" :
+                result.Points.All(p => p.BucklingStatus == result.Points[0].BucklingStatus)
+                    ? $"K2.{result.Points[0].BucklingStatus}" : "K2.NoCertifiedModes";
+            string summary = $"{certified}/{points.Count} points with certified modes";
+            progress?.Report(new(AnalysisStage.EigenSolve, 1, code, summary));
             token.ThrowIfCancellationRequested();
-            return Response(ExecutionStatus.Completed, result, []);
+            return Response(ExecutionStatus.Completed, result, certified == points.Count ? [] :
+                [Diagnostic.Create(code, DiagnosticSeverity.Warning, AnalysisStage.EigenSolve, summary, input.CaseId)]);
 
             AnalysisExecutionResponse? SolveLengths(IReadOnlyList<double> lengths)
             {
@@ -212,6 +222,7 @@ internal sealed partial class InternalFsmAnalysisService(WindowsG3Backend backen
             AnalysisExecutionResponse? SolveLength(double a)
             {
                 token.ThrowIfCancellationRequested();
+                solving = a;
                 progress?.Report(new(AnalysisStage.Assembly, (double)points.Count / progressBudget, "K2.Assembly", $"a={a} mm"));
                 var assembled = GlobalMatrixAssembler.Assemble(input.Mesh, input.Material, input.Loading,
                     LongitudinalExpansionSpec.ForHalfWavelength(a), closed ? AssemblyConstraintSpec.St170SingleTerm : null, cancellationToken: token);
@@ -238,13 +249,16 @@ internal sealed partial class InternalFsmAnalysisService(WindowsG3Backend backen
                 if (point.Value is null)
                     return Response(point.Status, null, point.Diagnostics.Select(d => d with { Reason = $"a={a} mm: {d.Reason}" }).ToArray());
                 points.Add(a, point.Value);
+                finished++;
+                solving = null;
                 return null;
             }
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested)
         {
             return Fail(caller.IsCancellationRequested ? "K2.Cancelled" : "K2.BatchTimeout",
-                caller.IsCancellationRequested ? "Cancelled by caller." : "The guarded scan deadline expired.",
+                (caller.IsCancellationRequested ? "Cancelled by caller." : "The guarded scan deadline expired.") +
+                $" Completed points={finished}. " + (solving is double a ? $"Interrupted at a={a:R} mm." : "No point in flight."),
                 caller.IsCancellationRequested ? ExecutionStatus.Cancelled : ExecutionStatus.Failed);
         }
         catch (Exception e) when (e is not OutOfMemoryException)
@@ -270,7 +284,7 @@ internal sealed partial class InternalFsmAnalysisService(WindowsG3Backend backen
                 WindowsG3Backend.NativeSha256, RuntimeInformation.OSDescription, RuntimeInformation.RuntimeIdentifier,
                 RuntimeInformation.ProcessArchitecture.ToString(), opened, false, false, false, opened ? "Internal" : "Unavailable",
                 diagnostics.FirstOrDefault()?.Code ?? "", diagnostics.FirstOrDefault()?.Reason ?? "",
-                result?.Points.All(p => p.BucklingStatus == FsmBucklingPointStatus.CertifiedModes) == true ? VerificationStatus.Passed : VerificationStatus.NotRun, "Per-point frozen G3-R numerical certification",
+                result?.Points.All(p => p.BucklingStatus == FsmBucklingPointStatus.CertifiedModes) == true ? VerificationStatus.Passed : VerificationStatus.NotRun, "Per-point G3-R numerical certification",
             [scope], [nameof(IInternalFsmAnalysisService)], []);
         return new(status, result is null ? ResultSourceKind.None : ResultSourceKind.Autonomous, result, capability, diagnostics)
         {

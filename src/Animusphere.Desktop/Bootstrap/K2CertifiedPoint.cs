@@ -38,6 +38,7 @@ internal static class K2CertifiedPoint
             diagnostics.Add(Diagnostic.Create("K2.VariableMatrix", DiagnosticSeverity.Info, AnalysisStage.EigenSolve,
                 $"KgVariable={DenseVerificationMath.Sha256ColMajorStreaming(g.ToArray2D())}"));
             var ic = init.Certification;
+            AddSpectrumDiagnostics(init, "Preload", length, diagnostics);
             if (ic.Status is not (SpectrumCertificationStatus.CertifiedFullSpectrum or SpectrumCertificationStatus.InsufficientPositiveRoots))
             {
                 if (IsNumericalRefusal(ic)) return Empty(FsmBucklingPointStatus.InitialIndeterminate, initial.Diagnostics);
@@ -67,6 +68,7 @@ internal static class K2CertifiedPoint
         var envelope = solver.LastEnvelope ?? throw new InvalidDataException("Missing G3 certification.");
         var cert = envelope.Certification;
         diagnostics.AddRange(solved.Diagnostics);
+        AddSpectrumDiagnostics(envelope, "Variable", length, diagnostics);
         diagnostics.Add(Diagnostic.Create("K2.MatrixIdentity", DiagnosticSeverity.Info, AnalysisStage.EigenSolve,
             $"K={envelope.Provenance.KSha256ColMajor} Kg={envelope.Provenance.KgSha256ColMajor} run={envelope.RunId}"));
         if (cert.Status == SpectrumCertificationStatus.InsufficientPositiveRoots)
@@ -76,7 +78,7 @@ internal static class K2CertifiedPoint
             return Empty(none ? FsmBucklingPointStatus.NoPositiveRoot : FsmBucklingPointStatus.Uncertified, [],
                 cert.PositiveCount, cert.MissingCount);
         }
-        if (IsNumericalRefusal(cert)) return Empty(FsmBucklingPointStatus.Uncertified, []);
+        if (IsNumericalRefusal(cert)) return Empty(FsmBucklingPointStatus.Uncertified, [], cert.PositiveCount);
         if (solved.ExecutionStatus != ExecutionStatus.Completed) return Failure(solved);
 
         if (!cert.IsKPositiveDefinite)
@@ -155,6 +157,44 @@ internal static class K2CertifiedPoint
         static OperationResult<LengthAnalysisPointResult> Failure(GeneralizedEigenSolveResult r) =>
             r.ExecutionStatus == ExecutionStatus.Cancelled ? OperationResult<LengthAnalysisPointResult>.Cancelled(r.Diagnostics)
                 : OperationResult<LengthAnalysisPointResult>.Failed(r.Diagnostics);
+    }
+
+    // No eigenvector or candidate value from an unsuccessful prefix may be published.
+    // Retain the actual full-spectrum column numbers (not the sorted curve indices).
+    private static void AddSpectrumDiagnostics(G3CertificationEnvelope envelope, string phase,
+        double length, List<Diagnostic> diagnostics)
+    {
+        var cert = envelope.Certification;
+        string key = FormattableString.Invariant($"a={length:R} mm {phase} run={envelope.RunId}");
+        if (cert.FullLambdas is not { } roots)
+        {
+            var attempts = envelope.Attempts.Select(a => $"block={a.BlockId} n={a.BlockOrder} {a.MethodId} {a.Outcome} {a.ReasonCode}");
+            diagnostics.Add(Diagnostic.Create("K2.SpectrumRefused", DiagnosticSeverity.Warning, AnalysisStage.EigenSolve,
+                $"{key} {cert.ReasonCode}. No certified spectrum. {string.Join(" | ", attempts)}"));
+            return;
+        }
+
+        string? Reason(double value) => value switch
+        {
+            _ when !double.IsFinite(value) => "NonFinite",
+            < 0 => "Negative",
+            _ when value <= DenseVerificationMath.FloorTolerance => "AtOrBelowFloor",
+            _ when cert.Status == SpectrumCertificationStatus.InsufficientPositiveRoots => "InsufficientPrefix",
+            _ => null
+        };
+        var ranges = new List<string>();
+        for (int start = 0; start < roots.Length;)
+        {
+            string? reason = Reason(roots[start]);
+            int end = start + 1;
+            while (end < roots.Length && Reason(roots[end]) == reason) end++;
+            if (reason is not null)
+                ranges.Add($"{start + 1}..{end}={reason}");
+            start = end;
+        }
+        if (ranges.Count > 0)
+            diagnostics.Add(Diagnostic.Create("K2.RejectedColumns", DiagnosticSeverity.Info, AnalysisStage.EigenSolve,
+                $"{key} full spectrum (1-based) {string.Join(", ", ranges)}"));
     }
 
     private static bool IsNumericalRefusal(SpectrumCertificationRecord c) =>

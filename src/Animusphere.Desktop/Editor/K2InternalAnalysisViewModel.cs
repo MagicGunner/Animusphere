@@ -486,9 +486,16 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
                     return _labels.Format(EditorKeys.K2StatusPartialSummary, selectable, result.Points.Count,
                         lengths + (unavailable.Length > 6 ? "…" : string.Empty));
                 }
+                if (selectable == 0)
+                {
+                    if (unavailable.All(p => p.BucklingStatus == FsmBucklingPointStatus.NoPositiveRoot))
+                        return _labels.Format(EditorKeys.K2R3StatusCompletedNoModesFormat, result.Points.Count);
+                    var reasons = unavailable.GroupBy(p => p.BucklingStatus)
+                        .Select(g => $"{_labels.FormatBucklingPointStatus(g.Key)} × {g.Count()}");
+                    return _labels.Format(EditorKeys.K2R3StatusNoCertifiedModesFormat, string.Join(", ", reasons));
+                }
                 string key = attached.IsRestoredFromProject
-                    ? EditorKeys.K2StatusRestoredSummaryFormat
-                    : (selectable > 0 ? EditorKeys.K2StatusCompletedSummaryFormat : EditorKeys.K2R3StatusCompletedNoModesFormat);
+                    ? EditorKeys.K2StatusRestoredSummaryFormat : EditorKeys.K2StatusCompletedSummaryFormat;
                 return _labels.Format(key, result.Points.Count, selectable);
             }
 

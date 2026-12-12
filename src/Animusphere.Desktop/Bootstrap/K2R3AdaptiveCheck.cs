@@ -107,7 +107,9 @@ internal static class K2R3AdaptiveCheck
             if (p.Stage == AnalysisStage.Assembly && p.FractionComplete > 0)
                 cancel.Cancel();
         }), cancel.Token).GetAwaiter().GetResult();
-        Require(cancelled.ExecutionStatus == ExecutionStatus.Cancelled && cancelled.Result is null, "Cancel active adaptive scan");
+        Require(cancelled.ExecutionStatus == ExecutionStatus.Cancelled && cancelled.Result is null &&
+            cancelled.Diagnostics.Any(d => d.Code == "K2.Cancelled" && d.Reason.Contains("Completed points=1.")),
+            "Cancel active adaptive scan after the first point without publishing a partial result");
         var timeout = solver.Run(input, null, default, desktopDeadline: TimeSpan.FromMilliseconds(1));
         Require(!timeout.IsSuccess && timeout.Result is null && timeout.Diagnostics.Any(d => d.Code == "K2.BatchTimeout"),
             "Desktop adaptive deadline and zero publication");

@@ -379,6 +379,7 @@ public static class EditorKeys
     public const string K2R3PointStatusInitialIndeterminate = "editor.k2.r3_point_status_initial_indeterminate";
     public const string K2R3PointStatusNoPositiveRoot = "editor.k2.r3_point_status_no_positive_root";
     public const string K2R3PointStatusUncertified = "editor.k2.r3_point_status_uncertified";
+    public const string K2R3StatusNoCertifiedModesFormat = "editor.k2.no_certified_modes";
     public const string K2R3StatusCompletedNoModesFormat = "editor.k2.r3_status_completed_no_modes_format";
     public const string K2R3ScopeLoadLine = "editor.k2.r3_scope_load_line";
 
@@ -1036,8 +1037,11 @@ public static class EditorCatalog
         (EditorKeys.K2R3PointStatusNoPositiveRoot, "未找到有效正根", "No positive root"),
         (EditorKeys.K2R3PointStatusUncertified, "未通过认证", "Uncertified"),
         (EditorKeys.K2R3StatusCompletedNoModesFormat,
-            "已完成（Autonomous）：共 {0} 个半波长点，无可选有效正根，已展示分点状态与诊断（未绑定三维模态）。",
-            "Completed (Autonomous): {0} half-wavelength point(s), no valid positive roots; per-point status & diagnostics shown (no 3D mode bound)."),
+            "全部 {0} 个半波长点均无正根。请核对轴力正负号、加载路径和应力分布。详见分点诊断。",
+            "No positive roots at any of the {0} half-wavelengths. Check the axial sign, load path and stress distribution in the point diagnostics."),
+        (EditorKeys.K2R3StatusNoCertifiedModesFormat,
+            "没有可用的认证模态。{0}。请查看逐点诊断。",
+            "No certified modes available. {0}. See individual point diagnostics."),
         (EditorKeys.K2R3ScopeLoadLine,
             "K2-R3 加载：纯压、纯弯、压弯、拉弯；组合工况默认固定轴力 N0（可选同比例 Nref/Mref）；形心几何轴 Mx/Mz（主轴 M11/M22 保持 A-01 锁定）。",
             "K2-R3 loading: Pure Compression, Pure Bending, Compression+Bending, Tension+Bending; combined cases default to Fixed N0 (optional Proportional Nref/Mref); centroidal Mx/Mz (M11/M22 remain A-01 locked)."),
