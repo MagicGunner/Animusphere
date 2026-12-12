@@ -13,7 +13,7 @@ using Animusphere.Experiments.G3;
 internal static class Probe
 {
     internal static Dictionary<string, double> Ms = [];
-    internal static int Calls;
+    internal static int Calls, HostNativeCalls, Started, SolverCalls;
     internal static List<object> Points = [];
     private static List<object> pairs = [];
     private static long started;
@@ -33,21 +33,26 @@ internal static class Probe
     {
         Reset();
         pairs = [];
+        Started++;
         length = a;
         started = Start();
     }
     internal static void Assembled(int n) { order = n; End("assembly", started); }
     internal static void Capture(G3CertificationEnvelope env)
     {
+        SolverCalls++;
         var c = env.Certification;
         pairs.Add(new { c.ReasonCode, c.PositiveCount, c.NegativeCount, c.PublishedCount,
             c.TotalElapsedMilliseconds, c.WorkerPeakWorkingSetBytes, c.WorkerPeakJobCommitBytes,
+            outOfInterval = c.PublishedClusters?.Sum(cluster => cluster.LambdaMidValues.Count(x =>
+                !(x >= cluster.LambdaLoDown && x <= cluster.LambdaHiUp))),
             env.Profile, route = env.Attempts.Select(x => new { x.MethodId, x.ReasonCode, x.ElapsedMilliseconds }) });
     }
     internal static void Finish(LengthAnalysisPointResult point)
     {
         Points.Add(new { length, order, elapsedMs = Stopwatch.GetElapsedTime(started).TotalMilliseconds,
             hostMs = Ms, pairs, status = point.BucklingStatus.ToString(),
+            trace = point.Diagnostics.Where(d => d.Code == "K2.RejectedColumns" || d.Code == "K2.SpectrumRefused").Select(d => d.Reason),
             roots = point.Modes.Select(m => new { m.LoadFactorLambda, m.NormalizedResidual, m.ClusterId }) });
     }
 }
@@ -64,6 +69,8 @@ internal static class Benchmark
         PresetSectionParameters preset = name switch
         {
             "A" => new LippedChannelSectionParameters(121,81,15.5,1,steel.Id,0,4,0),
+            "A2" => new LippedChannelSectionParameters(200,100,20,3,steel.Id,0,4,0),
+            "B6" => new RoundedCornerSquareTubeParameters(170,40,4,steel.Id,straightSubdivisions:6,cornerSubdivisions:6),
             "D" => new LippedChannelSectionParameters(200,100,20,3,steel.Id,6,8,8),
             "T" => new RoundedCornerSquareTubeParameters(170,40,4,steel.Id,straightSubdivisions:1,cornerSubdivisions:2),
             "B" => new RoundedCornerSquareTubeParameters(170,40,4,steel.Id,straightSubdivisions:4,cornerSubdivisions:8),
@@ -75,11 +82,13 @@ internal static class Benchmark
             new FsmLoadingRequest(FsmLoadCase.PureCompression,FsmLoadingPath.Proportional,null,0,null,null);
         var prepared = K2LoadingPreparation.Prepare(mesh,loading).Value!;
         var load = prepared.VariableLoading;
+        double upper = args.Length > 6 ? double.Parse(args[6]) : 10000;
         double[] lengths = count == 1 ? [303.219] : Enumerable.Range(0,count)
-            .Select(i => i == count-1 ? 10000d : 40 * Math.Pow(250,(double)i/(count-1))).ToArray();
+            .Select(i => i == count-1 ? upper : 40 * Math.Pow(upper / 40,(double)i/(count-1))).ToArray();
         var precision = new SolverPrecisionOptions(k);
         var backend = new WindowsG3Backend();
-        bool service = k == 10 && count > 1 && !diagnostic;
+        if (name == "D" && (diagnostic || count < 2 || k != 10)) throw new InvalidDataException("Use product admission for D.");
+        bool service = k == 10 && count > 1 && args[4] == "on";
         var watch = Stopwatch.StartNew();
         string status;
         if (service)
@@ -113,7 +122,7 @@ internal static class Benchmark
         watch.Stop();
         using var process = Process.GetCurrentProcess();
         File.WriteAllText(file, JsonSerializer.Serialize(new { name, count, k, diagnostic, service, mesh.ContentHash,
-            order = 4*mesh.Nodes.Count, status, scanMs = watch.Elapsed.TotalMilliseconds,
+            order = 4*mesh.Nodes.Count, upper, Probe.Started, Probe.SolverCalls, Probe.HostNativeCalls, status, scanMs = watch.Elapsed.TotalMilliseconds,
             hostPeak = process.PeakWorkingSet64, points = Probe.Points }));
         return 0;
     }

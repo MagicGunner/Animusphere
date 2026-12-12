@@ -6,15 +6,17 @@ import sys
 
 root = Path(__file__).resolve().parents[2]
 out = root / "artifacts" / sys.argv[1]
-assert out.parent == root / "artifacts" and out.name not in (".", "..")
+if not out.name.isascii() or not out.name.replace("-", "").isalnum() or out.parent != root / "artifacts":
+    raise ValueError("Use a fresh short run name")
+out.mkdir(parents=True, exist_ok=False)
 g = Path("experiments/G3/src/Animusphere.Experiments.G3")
 d = Path("src/Animusphere.Desktop")
-files = subprocess.check_output(["git", "ls-files", "-z", "src", str(g), "docs/tasks/L/R33/reference",
-                                  "*.props", "global.json", "NuGet.Config"], cwd=root)
-for name in files.decode().split("\0"):
-    if name:
-        (out / name).parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(root / name, out / name)
+rev = sys.argv[3] if len(sys.argv) > 3 else "HEAD"
+sha = subprocess.check_output(["git", "rev-parse", "--verify", rev + "^{commit}"], text=True, cwd=root).strip()
+(out / "revision.txt").write_text(sha + "\n", encoding="ascii")
+subprocess.run(["git", "archive", "--format=tar", "-o", out / "src.tar", sha,
+                "src", str(g), "docs/tasks/L/R33/reference", "*.props", "global.json", "NuGet.Config"], cwd=root, check=True)
+subprocess.run(["tar", "-xf", "src.tar"], cwd=out, check=True)
 shutil.copyfile(Path(__file__).with_name("Benchmark.cs"), out / d / "Benchmark.cs")
 
 
@@ -38,6 +40,7 @@ patch(worker, "string envJson = JsonSerializer.Serialize(env, IpcJsonOpts);",
 patch(worker, "stageRc = NativeAbiV1Imports.RunSolver(", 'using var nativeTime = Probe.Time("lapack"); Probe.Calls++; stageRc = NativeAbiV1Imports.RunSolver(')
 patch(worker, "string envJson = JsonSerializer.Serialize(env with", 'Probe.Ms["nativeCalls"] = Probe.Calls; string envJson = JsonSerializer.Serialize(env with')
 online = g / "OnlineCertifier.cs"
+patch(worker, "nativeInvocationCount++;", "Probe.HostNativeCalls++; nativeInvocationCount++;")
 patch(online, "LastEnvelope = env;", "LastEnvelope = env; Probe.Capture(env);")
 patch(online, "var posComps = blockResults", 'long filter = Probe.Start(); var posComps = blockResults')
 patch(online, "var (st, pCount, ambigBlocks, groupsOut)", 'Probe.End("positive",filter); var (st, pCount, ambigBlocks, groupsOut)')
@@ -53,7 +56,7 @@ patch(online, "if (posCount + negCount", 'Probe.End("positive",classify); if (po
 dense = g / "DenseVerificationMath.cs"
 for method, key in [("HomogeneousResidualsScaled", "residual"), ("HomogeneousResiduals", "residual"),
                     ("CertifyGershgorinBlock", "enclosure"), ("VerifiedLdlInertia", "inertia")]:
-    src = (out / dense).read_text()
+    src = (out / dense).read_text(encoding="utf-8-sig")
     start = src.index(method + "(")
     header = src[start:src.index("{", start)+1]
     patch(dense, header, header + '\n        using var measure = Probe.Time("' + key + '");')

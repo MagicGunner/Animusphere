@@ -12,8 +12,10 @@ def compare(run, scans):
         for row in csv.DictReader(file):
             point_counts[row["id"]] = int(row["count"])
     results = {}
-    for name, points, expected in [("A", 60, 92), ("B", 48, 48)]:
-        file = scans / f"{name}-{points}-10-on.json"
+    for name, points, expected, spec in (("A", 60, 92, "A-60-10-on"),
+                                         ("B", 48, 48, "B-48-10-on"),
+                                         ("R", 48, 48, "B-48-10-on-6000")):
+        file = scans / (spec + ".json")
         data = json.loads(file.read_text(encoding="utf-8"))
         if not (data["service"] and data["status"].strip() == "Completed" and
                 not data["diagnostic"] and len(data["points"]) == expected):

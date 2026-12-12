@@ -15,7 +15,7 @@
 
 ## 同模型验收
 
-受测源码 `f4bee477dd764f1fe39fd4feffc6ff25e5a29f74`。在隔离的桌面项目副本中增加验证入口，原生产工作进程、认证、精度、正根筛选与补簇保持启用。A 为尖角卷边 C 121×81×15.5×1 mm，每直段 4 份，84 阶。B、R、B303 采用上述闭口 ST170。全部为纯压 1 MPa、S–S、m=1、k=10。表内误差均为无量纲相对值。
+首次受测源码 `f4bee477dd764f1fe39fd4feffc6ff25e5a29f74`。增加补偿区间归属检查后，以 `9bfc023b64a149afbecd22d21fd5f87ca03b8e1f` 重跑并核对，六份 CSV 一致。在隔离的桌面项目副本中增加验证入口，原生产工作进程、认证、精度、正根筛选与补簇保持启用。A 为尖角卷边 C 121×81×15.5×1 mm，每直段 4 份，84 阶。B、R、B303 采用上述闭口 ST170。全部为纯压 1 MPa、S–S、m=1、k=10。表内误差均为无量纲相对值。
 
 |组别|求解次数|认证模态|相对 CUFSM 最大差|相对独立 QZ 最大差|
 |---|---:|---:|---:|---:|
@@ -25,7 +25,7 @@
 |R，40～6000 mm|48|499|1.730×10⁻⁹|5.603×10⁻⁹|
 |B303，303.219 mm|1|11|9.637×10⁻¹⁴|1.871×10⁻¹³|
 
-合计 189 次，1927 个认证模态，含 246 个二重簇。B 和 R 各自包含 40 mm，按两次实算计数。A 的 92 点、B 的 48 点与完整服务 Benchmark 逐项核对，网格哈希、半波长、状态、根值、发布残差及簇编号一致。单点验证驱动逐次调用求解，不用于扫描计时或判定整扫成功。完整证据见[逐点表](points.csv)与[逐根表](roots.csv)。
+合计 189 次，1927 个认证模态，含 246 个二重簇。B 和 R 各自包含 40 mm，按两次实算计数。A 的 92 点、B 和 R 各 48 点与完整服务 Benchmark 逐项核对，网格哈希、半波长、状态、根值、发布残差及簇编号一致。单点验证驱动逐次调用求解，不用于扫描计时或判定整扫成功。完整证据见[逐点表](points.csv)与[逐根表](roots.csv)。
 
 V1.0 标签 `04c9841c09adbdff8e1a82e10620352938a66aad` 另做 A、B、R、B303 四组逐点复验，157 点、1607 模态通过相同独立验证，退出 0。[两版差异](versions.csv)表明原始矩阵、点状态、根数与簇编号均一致，最大相对根变化为 1.595×10⁻⁸，出现在 B47（8891.602 mm）。原版逐点复验为每站单独计时，未使用整扫 180 秒截止，不能据此认定原版整扫通过。
 
@@ -35,14 +35,14 @@ MATLAB 从名义尺寸独立生成坐标与连接，调用锁定 CUFSM `ab449cef
 
 ## 复算
 
-2026-12-12，Windows x64 10.0.26300，SDK 10.0.116，Python 3.11.2，Git 2.52.0.windows.1，MATLAB R2025b 25.2.0.2998904 PCWIN64。锁定还原、Release 宿主构建、189 点导出、MATLAB 验证、候选搜索及服务对照均退出 0。原始副本和中间证据留在本地 `artifacts/reference`。在专项根目录运行，指定新的运行名，使用[验证工具](../../../../tools/Reliability/Reference/replay.py)与原始库的只读 Git 归档。复验服务时最后一个参数为含 A 和 B 完整扫描 JSON 的目录。当前脚本会额外运行原版 F 组，跨版本表仍取 157 个共同点。复算只提取新副本，不改写冻结参考。
+2026-12-12，Windows x64 10.0.26300，SDK 10.0.116，Python 3.11.2，Git 2.52.0.windows.1，MATLAB R2025b 25.2.0.2998904 PCWIN64。锁定还原、Release 宿主构建、189 点导出、MATLAB 验证、候选搜索及服务对照均退出 0。原始副本和中间证据留在本地 `artifacts/reference`。在专项根目录运行，指定新的运行名，使用[验证工具](../../../../tools/Reliability/Reference/replay.py)与原始库的只读 Git 归档。复验服务时最后一个参数为含 A、B 和 R 完整扫描 JSON 的目录。当前脚本会额外运行原版 F 组，跨版本表仍取 157 个共同点。复算只提取新副本，不改写冻结参考。
 
 ```powershell
 $env:DOTNET_ROOT='D:/00-Code/Animusphere-Toolchain/dotnet'
 $env:PATH="$env:DOTNET_ROOT;$env:PATH"
-$native='D:/00-Code/Animusphere-Evidence/K2-ST170/3ab1fd7-core-run1/host5/native/win-x64'
-python tools/Reliability/Reference/replay.py confirm --revision f4bee477dd764f1fe39fd4feffc6ff25e5a29f74 --native $native
-python tools/Reliability/Reference/compare_scan.py artifacts/reference/confirm artifacts/try3
+$native='D:/00-Code/Animusphere-Evidence/releases/Animusphere-V1.0-Windows-x64/Editor/native/win-x64'
+python tools/Reliability/Reference/replay.py confirm --revision 9bfc023b64a149afbecd22d21fd5f87ca03b8e1f --native $native
+python tools/Reliability/Reference/compare_scan.py artifacts/reference/confirm artifacts/final
 python tools/Reliability/Reference/replay.py original --revision v1.0.0-win-x64 --native $native
 python tools/Reliability/Reference/compare_versions.py artifacts/reference/original artifacts/reference/confirm
 matlab -wait -singleCompThread -batch "addpath('tools/Reliability/Reference');identify(fullfile(pwd,'artifacts','reference','confirm'))"
