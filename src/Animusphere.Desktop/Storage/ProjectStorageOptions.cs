@@ -10,7 +10,7 @@ public sealed record ProjectStorageOptions
 
     public ProjectPackageLimits Limits { get; init; } = new();
 
-    public string CreatedByVersion { get; init; } = "Animusphere/alpha2";
+    public string CreatedByVersion { get; init; } = $"Animusphere/{typeof(ProjectStorageOptions).Assembly.GetName().Version?.ToString(3)}";
 
     public TimeProvider TimeProvider { get; init; } = TimeProvider.System;
 

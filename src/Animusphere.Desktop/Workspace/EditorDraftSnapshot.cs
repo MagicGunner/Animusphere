@@ -77,6 +77,18 @@ public sealed record EditorDraftSnapshot(
     public K2LoadingDraftState? K2Loading { get; init; }
 
 
+    // Only new, editable projects start in the verified single-term domain.
+    // Keep the legacy member template separate for batch and old-file compatibility.
+    internal static EditorDraftSnapshot CreateNewProject() => CreateCanonicalDefault() with
+    {
+        CaseId = "ST170-T40-SS-Compression",
+        SelectedAnalysisType = AnalysisType.SignatureCurve,
+        StraightSubdivisionsText = "4",
+        CornerSubdivisionsText = "8",
+        K2Loading = new(true, FsmLoadCase.PureCompression, FsmLoadingPath.Proportional,
+            null, 0, null, "10", "1", "")
+    };
+
     public static EditorDraftSnapshot CreateCanonicalDefault()
     {
         return new EditorDraftSnapshot(

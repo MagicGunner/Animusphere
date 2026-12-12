@@ -446,7 +446,7 @@ public sealed partial class ActiveProjectWorkspace : IActiveProjectWorkspace
         _suppressEditorTracking = true;
         try
         {
-            EditorDraftSnapshot.CreateCanonicalDefault().ApplyTo(_editor);
+            EditorDraftSnapshot.CreateNewProject().ApplyTo(_editor);
         }
         finally
         {
@@ -882,7 +882,7 @@ public sealed partial class ActiveProjectWorkspace : IActiveProjectWorkspace
         _suppressEditorTracking = true;
         try
         {
-            EditorDraftSnapshot.CreateCanonicalDefault().ApplyTo(_editor);
+            EditorDraftSnapshot.CreateNewProject().ApplyTo(_editor);
         }
         finally
         {

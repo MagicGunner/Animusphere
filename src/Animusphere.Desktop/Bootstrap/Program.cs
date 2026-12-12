@@ -32,6 +32,8 @@ public static class Program
             return K2R3AdaptiveCheck.Run(adaptiveEvidence);
         if (args is ["--verify-k2-r3-signature", var signatureReference, var signatureEvidence])
             return K2R3SignatureCheck.Run(signatureReference, signatureEvidence);
+        if (args is ["--verify-v101-examples", var examples, var exampleEvidence])
+            return K2R3IntegrationCheck.Run(exampleEvidence, examples);
         if (args is ["--verify-k2-r3-integration", var r3Evidence])
             return K2R3IntegrationCheck.Run(r3Evidence);
         if (args is ["--verify-k2-r2-core", var r2Evidence])

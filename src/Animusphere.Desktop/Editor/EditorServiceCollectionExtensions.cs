@@ -29,15 +29,20 @@ public static class EditorServiceCollectionExtensions
             sp.GetService<EditorLabels>(),
             sp.GetService<IInternalFsmLoadingPreviewService>() ?? sp.GetService<IInternalFsmAnalysisService>() as IInternalFsmLoadingPreviewService));
         services.AddSingleton(sp => new AnalysisModeEditorViewModel(sp.GetService<EditorLabels>()));
-        services.AddSingleton(sp => new DesktopEditorViewModel(
-            sp.GetRequiredService<MaterialEditorViewModel>(),
-            sp.GetRequiredService<PresetSectionEditorViewModel>(),
-            sp.GetRequiredService<LoadingEditorViewModel>(),
-            sp.GetRequiredService<AnalysisModeEditorViewModel>(),
-            sp.GetRequiredService<EditorResultStateTracker>(),
-            sp.GetService<EditorLabels>(),
-            sp.GetRequiredService<CustomSectionEditorViewModel>(),
-            sp.GetRequiredService<IK1SectionModelingPort>()));
+        services.AddSingleton(sp =>
+        {
+            var editor = new DesktopEditorViewModel(
+                sp.GetRequiredService<MaterialEditorViewModel>(),
+                sp.GetRequiredService<PresetSectionEditorViewModel>(),
+                sp.GetRequiredService<LoadingEditorViewModel>(),
+                sp.GetRequiredService<AnalysisModeEditorViewModel>(),
+                sp.GetRequiredService<EditorResultStateTracker>(),
+                sp.GetService<EditorLabels>(),
+                sp.GetRequiredService<CustomSectionEditorViewModel>(),
+                sp.GetRequiredService<IK1SectionModelingPort>());
+            EditorDraftSnapshot.CreateNewProject().ApplyTo(editor);
+            return editor;
+        });
         services.TryAddSingleton(sp => new K2InternalAnalysisViewModel(
             editor: sp.GetRequiredService<DesktopEditorViewModel>(),
             workspace: sp.GetService<IActiveProjectWorkspace>(),

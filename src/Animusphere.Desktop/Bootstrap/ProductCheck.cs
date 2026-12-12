@@ -62,6 +62,10 @@ internal static class ProductCheck
             image.Render(win);
             image.Save(Path.Combine(directory,name+".png"),new PngBitmapEncoderOptions());
         }
+        var first = shell.Editor.ValidateAndFreeze().FrozenSnapshot!.AnalysisInput;
+        Require(first.Mesh.Nodes.Count == 48 && first.Loading.CentroidalLoading is { AxialForceN: > 0, MomentXMxNmm: 0 } &&
+            Cufsm.Analysis.GeneralSectionDomain.Check(first, new Experiments.G3.G3BudgetV1().MaxOrder).Count == 0,
+            "Initial 192-DOF compression scan is within the verified domain");
         shell.Editor.Section.ApplySt170Command.Execute(null);
         var hash = shell.Editor.ValidateAndFreeze().FrozenSnapshot!.CanonicalInputHash;
         await shell.SetLanguageZhCnCommand.ExecuteAsync();
@@ -76,7 +80,10 @@ internal static class ProductCheck
         Require(hash==shell.Editor.ValidateAndFreeze().FrozenSnapshot!.CanonicalInputHash,"input hash");
         var project = Path.Combine(temp,"demo.animusphere");
         Require((await w.SaveProjectAsync(project)).IsSuccess,"save");
-        Require((await w.NewProjectAsync()).IsSuccess && (await w.OpenProjectAsync(project)).IsSuccess,"open");
+        Require((await w.NewProjectAsync()).IsSuccess &&
+            shell.Editor.ValidateAndFreeze().FrozenSnapshot?.AnalysisInput.InputHash == first.InputHash,
+            "New project matches startup without silently changing a saved mesh");
+        Require((await w.OpenProjectAsync(project)).IsSuccess,"open");
         Require(hash==shell.Editor.ValidateAndFreeze().FrozenSnapshot!.CanonicalInputHash,"reopen hash");
         Require((await w.StoragePort.GetRecentProjectsAsync()).Value!.Any(x=>x.FilePath==project),"recent");
         var fixture = TrustedFrozenManifestCatalog.TryLocateDefaultOfficialFixtureDirectory()!;

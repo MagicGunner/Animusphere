@@ -15,12 +15,12 @@ namespace Animusphere.Desktop.Bootstrap;
 
 internal static class K2R3IntegrationCheck
 {
-    public static int Run(string output)
+    public static int Run(string output, string? examples = null)
     {
         Directory.CreateDirectory(output);
         try
         {
-            Verify(output);
+            Verify(output, examples);
             return 0;
         }
         catch (Exception e)
@@ -30,7 +30,7 @@ internal static class K2R3IntegrationCheck
         }
     }
 
-    private static void Verify(string output)
+    private static void Verify(string output, string? examples)
     {
         var collection = new ServiceCollection();
         DesktopCompositionRoot.ConfigureServices(collection);
@@ -44,6 +44,38 @@ internal static class K2R3IntegrationCheck
         var curves = services.GetRequiredService<CurveWorkspaceViewModel>();
         Require(service is InternalFsmAnalysisService and IInternalFsmLoadingPreviewService &&
             production is LockedFsmAnalysisService, "Product registrations");
+        if (examples is not null)
+        {
+            foreach (var (file, order, initial) in new[] { ("卷边C型钢_纯压", 84, 60), ("ST170_纯压", 192, 48) })
+            {
+                Require(workspace.OpenProjectAsync(Path.Combine(examples, file + ".animusphere")).GetAwaiter().GetResult().IsSuccess &&
+                    workspace.ActiveResult is null, file + " input-only project");
+                var input = Freeze(editor);
+                Require(input.Mesh.Nodes.Count * 4 == order && input.SignatureSweep?.HalfWavelengthsMm.Count == initial &&
+                    input.Precision.RequestedModeCount == 10 && input.Precision.IncludeClusterCompletion, file + " scan");
+                var op = workspace.BeginAsyncOperation(file);
+                var clock = System.Diagnostics.Stopwatch.StartNew();
+                var response = service.RunSingleAnalysisAsync(input).GetAwaiter().GetResult();
+                clock.Stop();
+                Require(response.Result is { } scan && scan.Points.Count >= initial &&
+                    scan.Points.All(p => p.BucklingStatus == Certified && p.Modes.Count >= 10) &&
+                    workspace.TryPublishInternalResult(op, input, response).IsSuccess, file + " certified scan");
+                var result = response.Result!;
+                int index = order == 192 ? 19 : 0;
+                Require(curves.TrySelectByOriginalIndices(index, 1) &&
+                    workspace.TryResolveSelectedEigenpair().Value?.Mode == result.Points[index].Modes[0],
+                    file + " selected curve point and eigenpair");
+                File.WriteAllText(Path.Combine(output, order + ".json"), JsonSerializer.Serialize(new
+                {
+                    input.InputHash, input.Mesh.ContentHash, scanMs = clock.Elapsed.TotalMilliseconds,
+                    points = result.Points.Select(p => new { p.LengthMm, modes = p.Modes.Select(m =>
+                        new { m.LoadFactorLambda, m.NormalizedResidual, m.ClusterId }) })
+                }));
+                Require(workspace.CloseProjectAsync().GetAwaiter().GetResult().IsSuccess, file + " close");
+            }
+            return;
+        }
+
         K2R3SignatureCheck.ConfigurePreset(editor);
         editor.AnalysisMode.LogSweepMinText = "40";
         editor.AnalysisMode.LogSweepMaxText = "6000";
