@@ -15,6 +15,8 @@ internal static partial class ProductCheck
     private static async Task VerifyBending(ShellViewModel shell, string file, string directory,
         string suite, Func<string,Task> shot)
     {
+        if (suite == "saved")
+            Require(!Directory.EnumerateFileSystemEntries(directory).Any(), "Use a new evidence directory");
         var workspace = shell.Workspace;
         var editor = shell.Editor;
         var run = editor.InternalAnalysis;
@@ -23,14 +25,26 @@ internal static partial class ProductCheck
         var opened = await workspace.OpenProjectAsync(file);
         Require(opened.IsSuccess, string.Join(" ", opened.Diagnostics));
         var draft = editor.ValidateAndFreeze().FrozenSnapshot!.AnalysisInput;
+        bool savedScan = suite == "saved";
         bool channel = suite is "channel" or "channel-loads";
-        int order = channel ? 148 : suite == "limit" ? 240 : 192;
-        Require(draft.Mesh.Nodes.Count == (channel ? 37 : 48) && draft.SignatureSweep?.HalfWavelengthsMm.Count == 48 &&
+        int order = savedScan ? 4 * draft.Mesh.Nodes.Count : channel ? 148 : suite == "limit" ? 240 : 192;
+        if (savedScan)
+        {
+            Require(draft.SignatureSweep is not null, "Expected a signature scan");
+            File.WriteAllText(Path.Combine(directory,"input.txt"),
+                $"order={order} input={draft.InputHash} fixed={draft.FixedAxialForceN} {draft.Loading.CentroidalLoading} {run.AdmissionSummaryText}");
+            run.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName == nameof(run.ProgressSummaryText))
+                    File.AppendAllText(Path.Combine(directory,"steps.txt"), $"{DateTime.Now:HH:mm:ss.fff} {run.ProgressSummaryText}\n");
+            };
+        }
+        else Require(draft.Mesh.Nodes.Count == (channel ? 37 : 48) && draft.SignatureSweep?.HalfWavelengthsMm.Count == 48 &&
             draft.FixedAxialForceN is null && draft.Loading.CentroidalLoading is
             { AxialForceN: 0, MomentXMxNmm: > 0, MomentZMzNmm: 0 }, $"Expected +Mx scan, got {draft.Mesh.Nodes.Count} nodes, {draft.SignatureSweep?.HalfWavelengthsMm.Count} lengths, {draft.Loading.CentroidalLoading}");
         var tests = suite switch
         {
-            "original" or "channel" => new[] { "pure" },
+            "saved" or "original" or "channel" => new[] { "pure" },
             "main" or "limit" or "channel-loads" => ["pure", "prop", "fixed"],
             "directions" => ["pureMinus", "pureZ", "pureZMinus", "fixedMinus", "fixedZ", "fixedZMinus",
                             "propMinus", "propZ", "propZMinus"],
@@ -64,18 +78,22 @@ internal static partial class ProductCheck
             File.AppendAllText(Path.Combine(directory,"times.txt"), $"{name} {status} {watch.Elapsed.TotalSeconds:F3} s {run.ProgressSummaryText}\n");
             Require(status == ExecutionStatus.Completed && workspace.HasCurrentUsableResult, name + " " + run.ProgressSummaryText);
             var scan = workspace.ActiveResult!.AnalysisResult!;
+            if (savedScan)
+                File.WriteAllLines(Path.Combine(directory,"points.txt"), scan.Points.Select(p =>
+                    $"{p.LengthMm:R} {p.BucklingStatus} {p.Modes.Count} " +
+                    string.Join(" | ", p.Diagnostics.Where(t => t.Severity != DiagnosticSeverity.Info).Select(t => t.Reason))));
             Require(scan.Manifest.InputHash == input.InputHash &&
-                (channel ? scan.Points.Count > 48 &&
+                (channel || savedScan ? (savedScan || scan.Points.Count > 48) &&
                     scan.Points.Select(p => p.LengthMm).Distinct().Count() == scan.Points.Count &&
                     input.SignatureSweep!.HalfWavelengthsMm.All(a => scan.Points.Any(p => p.LengthMm == a)) :
                     scan.Points.Select(p => p.LengthMm).SequenceEqual(input.SignatureSweep!.HalfWavelengthsMm)) &&
-                scan.Points.All(p => p.Modes.Count >= 10 && p.Modes.All(m =>
+                scan.Points.All(p => p.Modes.Count >= input.Precision.RequestedModeCount && p.Modes.All(m =>
                     m.LoadFactorLambda > 0 && m.NormalizedResidual <= 1e-8 &&
                     m.CriticalAxialForceN == (input.FixedAxialForceN ?? m.LoadFactorLambda * refLoad.AxialForceN) &&
                     m.CriticalMomentXMxNmm == m.LoadFactorLambda * refLoad.MomentXMxNmm &&
                     m.CriticalMomentZMzNmm == m.LoadFactorLambda * refLoad.MomentZMzNmm)), name + " incomplete");
             Require(run.TrySelectPointFromCurrentRun(1,1) && workspace.TryResolveSelectedEigenpair().IsSuccess, name + " selection");
-            var output = Path.Combine(directory,name);
+            var output = Path.Combine(directory,savedScan ? "recomputed" : name);
             File.WriteAllText(output+".json",JsonSerializer.Serialize(scan.Points.Select(p => new
             {
                 p.LengthMm, modes = p.Modes.Select(m => new { m.LoadFactorLambda, m.NormalizedResidual,

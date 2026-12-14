@@ -1,23 +1,26 @@
-function m=review_geometry(name,p,q)
+function m=review_geometry(name,p,q,dims)
 if name=="A"
     t=1; tips=[80 -45;80 -60;0 -60;0 60;80 60;80 45];
     xy=interp1((0:5)',tips,(0:.25:5)');
     i=(1:20)';j=i+1;
 elseif name=="C"
-    % C200 x 75 x 20 x 2.5, R5 outside. Midline starts at the lower lip.
-    t=2.5; r=5-t/2; h=100-t/2; w=75-t;
+    % Height, width, lip, thickness and outside radius. Midline starts at the lower lip.
+    if nargin<4,dims=[200,75,20,2.5,5];end
+    t=dims(4); r=dims(5)-t/2; h=dims(1)/2-t/2; w=dims(2)-t;
+    lip=dims(1)/2-dims(3); flange=h-r;
     flat=@(a,b) a+(0:p-1)'/p.*(b-a);
     arc=@(c,a) c+r*[cos(a-(0:q-1)'*pi/(2*q)),sin(a-(0:q-1)'*pi/(2*q))];
-    xy=[flat([w,-80],[w,-95]);arc([w-r,-95],0);flat([w-r,-h],[r,-h]); ...
-        arc([r,-95],-pi/2);flat([0,-95],[0,95]);arc([r,95],pi); ...
-        flat([r,h],[w-r,h]);arc([w-r,95],pi/2);flat([w,95],[w,80]);w,80];
+    xy=[flat([w,-lip],[w,-flange]);arc([w-r,-flange],0);flat([w-r,-h],[r,-h]); ...
+        arc([r,-flange],-pi/2);flat([0,-flange],[0,flange]);arc([r,flange],pi); ...
+        flat([r,h],[w-r,h]);arc([w-r,flange],pi/2);flat([w,flange],[w,lip]);w,lip];
     i=(1:size(xy,1)-1)'; j=i+1;
 else
-    t=4;xy=[];
+    if nargin<4,dims=[170,0,0,4,40];end
+    t=dims(4);xy=[];half=dims(1)/2;span=half-dims(5);r=dims(5)-t/2;
     for side=0:3
         theta=-pi/2+(0:q-1)'*pi/(2*q);
-        flat=[-45+(0:p-1)'*90/p,repmat(t/2-85,p,1)];
-        corner=[45+(40-t/2)*cos(theta),-45+(40-t/2)*sin(theta)];
+        flat=[-span+(0:p-1)'*(2*span)/p,repmat(t/2-half,p,1)];
+        corner=[span+r*cos(theta),-span+r*sin(theta)];
         xy=[xy;[flat;corner]*[0 1;-1 0]^side]; %#ok<AGROW>
     end
     i=(1:size(xy,1))';j=[2:size(xy,1),1]';

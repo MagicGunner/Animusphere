@@ -46,6 +46,8 @@ public static class Program
             return ProductCheck.Run(bendingEvidence, project, suite);
         if (args is ["--verify-channel-bending", var channelFile, "channel" or "channel-loads", var channelEvidence])
             return ProductCheck.Run(channelEvidence, channelFile, args[2]);
+        if (args is ["--verify-saved-scan", var scanProject, var scanDirectory])
+            return ProductCheck.Run(scanDirectory, scanProject, "saved");
         if (args is ["--verify-product", var target])
             return ProductCheck.Run(target);
         if (args is ["--verify-shell", var output])
