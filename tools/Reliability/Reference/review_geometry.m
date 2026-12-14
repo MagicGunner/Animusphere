@@ -3,6 +3,15 @@ if name=="A"
     t=1; tips=[80 -45;80 -60;0 -60;0 60;80 60;80 45];
     xy=interp1((0:5)',tips,(0:.25:5)');
     i=(1:20)';j=i+1;
+elseif name=="C"
+    % C200 x 75 x 20 x 2.5, R5 outside. Midline starts at the lower lip.
+    t=2.5; r=5-t/2; h=100-t/2; w=75-t;
+    flat=@(a,b) a+(0:p-1)'/p.*(b-a);
+    arc=@(c,a) c+r*[cos(a-(0:q-1)'*pi/(2*q)),sin(a-(0:q-1)'*pi/(2*q))];
+    xy=[flat([w,-80],[w,-95]);arc([w-r,-95],0);flat([w-r,-h],[r,-h]); ...
+        arc([r,-95],-pi/2);flat([0,-95],[0,95]);arc([r,95],pi); ...
+        flat([r,h],[w-r,h]);arc([w-r,95],pi/2);flat([w,95],[w,80]);w,80];
+    i=(1:size(xy,1)-1)'; j=i+1;
 else
     t=4;xy=[];
     for side=0:3

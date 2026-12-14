@@ -61,10 +61,18 @@ public sealed class K1UiStaticGuardAndContractTests
         Assert.Contains("K1ModeOpenBtn", axamlText, StringComparison.Ordinal);
         Assert.Contains("K1ModeClosedBtn", axamlText, StringComparison.Ordinal);
         Assert.Contains("K1ModeCustomBtn", axamlText, StringComparison.Ordinal);
-        Assert.Contains("K1ProjectNewBtn", axamlText, StringComparison.Ordinal);
-        Assert.Contains("K1ProjectOpenBtn", axamlText, StringComparison.Ordinal);
-        Assert.Contains("K1ProjectSaveBtn", axamlText, StringComparison.Ordinal);
-        Assert.Contains("K1ProjectSaveAsBtn", axamlText, StringComparison.Ordinal);
+        var shell = XDocument.Load(Path.Combine(editorRoot, "..", "Shell", "Views", "ShellWorkspaceView.axaml"));
+        foreach (var action in new[] { "New", "Open", "Save", "SaveAs" })
+        {
+            string id = $"K1Project{action}Btn";
+            Assert.DoesNotContain(id, axamlText, StringComparison.Ordinal);
+            var menu = Assert.Single(shell.Descendants().Where(e =>
+                (string?)e.Attribute("AutomationProperties.AutomationId") == id));
+            Assert.Equal("MenuItem", menu.Name.LocalName);
+            Assert.Equal("{Binding MenuFileHeader}", (string?)menu.Parent?.Attribute("Header"));
+            if (action == "New") Assert.Equal("{Binding FileNewCommand}", (string?)menu.Attribute("Command"));
+            else Assert.Equal(action, (string?)menu.Attribute("Tag"));
+        }
         Assert.Contains("ShowNodeIds", axamlText, StringComparison.Ordinal);
         Assert.Contains("ShowStripIds", axamlText, StringComparison.Ordinal);
         Assert.Contains("DiagnosticItems", axamlText, StringComparison.Ordinal);

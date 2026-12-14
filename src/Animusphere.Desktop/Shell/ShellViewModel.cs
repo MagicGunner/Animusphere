@@ -346,6 +346,7 @@ public sealed class ShellViewModel : ObservableEditorObject, IDisposable
     public string MenuViewReferenceText => _localization.GetString("shell.menu.view.reference");
     public string MenuViewDiagnosticsText => _localization.GetString("shell.menu.view.diagnostics");
 
+    public string MenuSectionHeader => _localization.GetString("shell.menu.section");
     public string MenuAnalysisHeader => _localization.GetString("shell.menu.analysis");
     public string MenuAnalysisRunSingleText => _localization.GetString("shell.menu.analysis.runSingle");
     public string MenuAnalysisRunBatchText => _localization.GetString("shell.menu.analysis.runBatch");

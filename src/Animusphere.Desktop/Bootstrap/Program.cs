@@ -44,6 +44,8 @@ public static class Program
             return K1CoreCheck.Run(k1Evidence);
         if (args is ["--verify-st170-bending", var project, var suite, var bendingEvidence])
             return ProductCheck.Run(bendingEvidence, project, suite);
+        if (args is ["--verify-channel-bending", var channelFile, "channel" or "channel-loads", var channelEvidence])
+            return ProductCheck.Run(channelEvidence, channelFile, args[2]);
         if (args is ["--verify-product", var target])
             return ProductCheck.Run(target);
         if (args is ["--verify-shell", var output])

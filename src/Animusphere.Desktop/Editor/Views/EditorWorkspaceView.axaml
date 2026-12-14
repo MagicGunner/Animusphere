@@ -24,7 +24,7 @@
 
   <DockPanel LastChildFill="True">
 
-    <!-- Top K1-UI Section Mode & Project Action Bar -->
+    <!-- Section mode and validation -->
     <Border DockPanel.Dock="Top" BorderBrush="Gray" BorderThickness="0,0,0,1" Padding="10,6">
       <StackPanel Spacing="4">
         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
@@ -57,141 +57,24 @@
                       Padding="10,4" />
               <Border Height="2.5" Background="#A78BFA" CornerRadius="1" IsVisible="{Binding IsCustomSectionMode}" />
             </StackPanel>
-            <Button AutomationProperties.AutomationId="K1CopyToCustomBtn"
-                    Content="{Binding Labels.K1CopyPresetToCustom}"
-                    Command="{Binding CopyPresetToCustomCommand}"
-                    IsVisible="{Binding IsPresetMode}"
-                    FontSize="12"
-                    Padding="9,4"
-                    Margin="0,0,8,2" />
-            <Button AutomationProperties.AutomationId="K1FreezeTopBtn"
-                    Content="{Binding Labels.CaseFreeze}"
-                    Command="{Binding FreezeInputCommand}"
-                    FontSize="12"
-                    Padding="9,4"
-                    Margin="0,0,0,2" />
           </WrapPanel>
-
-          <!-- Project New / Open / Save / Save As Quick Bar -->
-          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
-            <TextBlock Text="{Binding Labels.K1ProjectBarLabel}" VerticalAlignment="Center" FontWeight="SemiBold" Opacity="0.8" Margin="0,0,4,0" />
-            <Button AutomationProperties.AutomationId="K1ProjectNewBtn"
-                    Content="{Binding Labels.K1ProjectNew}"
-                    Click="OnProjectQuickAction"
-                    Tag="New"
-                    Padding="8,4" />
-            <Button AutomationProperties.AutomationId="K1ProjectOpenBtn"
-                    Content="{Binding Labels.K1ProjectOpen}"
-                    Click="OnProjectQuickAction"
-                    Tag="Open"
-                    Padding="8,4" />
-            <Button AutomationProperties.AutomationId="K1ProjectSaveBtn"
-                    Content="{Binding Labels.K1ProjectSave}"
-                    Click="OnProjectQuickAction"
-                    Tag="Save"
-                    Padding="8,4" />
-            <Button AutomationProperties.AutomationId="K1ProjectSaveAsBtn"
-                    Content="{Binding Labels.K1ProjectSaveAs}"
-                    Click="OnProjectQuickAction"
-                    Tag="SaveAs"
-                    Padding="8,4" />
-          </StackPanel>
+          <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{Binding InputValidationBanner}"
+                     MaxWidth="340" TextWrapping="Wrap" FontSize="12" />
         </Grid>
-
-        <TextBlock Text="{Binding InputValidationBanner}" FontWeight="SemiBold" FontSize="12" TextWrapping="Wrap" />
 
         <!-- K2-R2 Scoped Internal FSM Verification Strip (Production Lock Preserved) -->
         <Border Background="#111C2D" BorderBrush="#264063" BorderThickness="1" CornerRadius="4" Padding="8,5">
           <StackPanel Spacing="4">
-            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-              <WrapPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                <Border Background="{Binding InternalAnalysis.RunStateBadgeBackground}"
-                        BorderBrush="{Binding InternalAnalysis.RunStateBadgeBorder}"
-                        BorderThickness="1"
-                        CornerRadius="3"
-                        Padding="6,2"
-                        Margin="0,0,8,2"
-                        VerticalAlignment="Center">
-                  <StackPanel Orientation="Horizontal" Spacing="5">
-                    <TextBlock Text="{Binding Labels.K2BarLabel}" FontSize="11" FontWeight="Bold" Foreground="#E0F2FE" />
-                    <TextBlock Text="·" FontSize="11" Foreground="#94A3B8" />
-                    <TextBlock AutomationProperties.AutomationId="K2RunStateBadge"
-                               Text="{Binding InternalAnalysis.RunStateBadgeText}"
-                               FontSize="11"
-                               FontWeight="Bold"
-                               Foreground="{Binding InternalAnalysis.RunStateBadgeForeground}" />
-                  </StackPanel>
-                </Border>
-                <Button AutomationProperties.AutomationId="K2RunInternalBtn"
-                        Content="{Binding Labels.K2RunInternalBtn}"
-                        Command="{Binding InternalAnalysis.RunInternalAnalysisCommand}"
-                        Background="#0F4C3A"
-                        Foreground="#ECFDF5"
-                        BorderBrush="#10B981"
-                        BorderThickness="1"
-                        FontSize="11.5"
-                        FontWeight="SemiBold"
-                        Padding="9,3"
-                        Margin="0,0,6,2" />
-                <Button AutomationProperties.AutomationId="K2CancelInternalBtn"
-                        Content="{Binding Labels.K2CancelInternalBtn}"
-                        Command="{Binding InternalAnalysis.CancelInternalAnalysisCommand}"
-                        FontSize="11.5"
-                        Padding="8,3"
-                        Margin="0,0,8,2" />
-                <Button AutomationProperties.AutomationId="K2LoadBaseline100Btn"
-                        Content="{Binding Labels.K2LoadBaseline100Btn}"
-                        Command="{Binding InternalAnalysis.ApplyK2R1Baseline100Command}"
-                        FontSize="11"
-                        Padding="7,3"
-                        Margin="0,0,4,2" />
-                <Button AutomationProperties.AutomationId="K2LoadBaseline125Btn"
-                        Content="{Binding Labels.K2LoadBaseline125Btn}"
-                        Command="{Binding InternalAnalysis.ApplyK2R1Baseline125Command}"
-                        FontSize="11"
-                        Padding="7,3"
-                        Margin="0,0,4,2" />
-                <Button AutomationProperties.AutomationId="K2SyncUnitStressBtn"
-                        Content="{Binding Labels.K2SyncUnitStressBtn}"
-                        Command="{Binding InternalAnalysis.SyncUnitStressAxialLoadCommand}"
-                        FontSize="11"
-                        Padding="7,3"
-                        Margin="0,0,0,2" />
-              </WrapPanel>
-
-              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
-                <Button AutomationProperties.AutomationId="K2OpenCurvesBtn"
-                        Content="{Binding Labels.K2OpenCurvesBtn}"
-                        Click="OnNavigateShellView"
-                        Tag="Curves"
-                        IsEnabled="{Binding InternalAnalysis.HasCurrentAutonomousResult}"
-                        FontSize="11"
-                        Padding="8,3" />
-                <Button AutomationProperties.AutomationId="K2OpenMode3DBtn"
-                        Content="{Binding Labels.K2OpenMode3DBtn}"
-                        Click="OnNavigateShellView"
-                        Tag="Mode3D"
-                        IsEnabled="{Binding InternalAnalysis.HasCurrentAutonomousResult}"
-                        FontSize="11"
-                        Padding="8,3" />
-              </StackPanel>
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+              <TextBlock AutomationProperties.AutomationId="K2RunStateBadge"
+                         Text="{Binding InternalAnalysis.RunStateBadgeText}" VerticalAlignment="Center"
+                         FontWeight="Bold" Foreground="{Binding InternalAnalysis.RunStateBadgeForeground}" FontSize="12" />
+              <TextBlock Grid.Column="1" AutomationProperties.AutomationId="K2ProgressSummaryText"
+                         Text="{Binding InternalAnalysis.ProgressSummaryText}" VerticalAlignment="Center"
+                         Foreground="#CBD5E1" TextWrapping="Wrap" FontSize="12" />
+              <TextBlock Grid.Column="2" Text="{Binding InternalAnalysis.CompactAdmissionSummaryText}"
+                         VerticalAlignment="Center" MaxWidth="400" TextWrapping="Wrap" Foreground="#93C5FD" FontSize="12" />
             </Grid>
-
-            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
-              <TextBlock Grid.Column="0"
-                         AutomationProperties.AutomationId="K2ProgressSummaryText"
-                         Text="{Binding InternalAnalysis.ProgressSummaryText}"
-                         FontSize="11"
-                         Foreground="#CBD5E1"
-                         TextWrapping="Wrap" />
-              <TextBlock Grid.Column="1"
-                         Text="{Binding InternalAnalysis.CompactAdmissionSummaryText}"
-                         FontSize="10.5"
-                         Foreground="#93C5FD"
-                         MaxWidth="440"
-                         TextWrapping="Wrap" />
-            </Grid>
-
             <TextBlock AutomationProperties.AutomationId="K2R2ScopeCompactHintText"
                        Text="{Binding AnalysisMode.CanonicalAnalysisSummary}"
                        FontSize="10.5"
@@ -1120,8 +1003,6 @@
                       </ItemsControl.ItemTemplate>
                     </ItemsControl>
                     <WrapPanel Orientation="Horizontal">
-                      <Button Content="{Binding Labels.CaseFreeze}" Command="{Binding FreezeInputCommand}" Padding="7,4" Margin="0,0,5,4" />
-                      <Button Content="{Binding Labels.K2RunInternalBtn}" Command="{Binding InternalAnalysis.RunInternalAnalysisCommand}" Padding="7,4" Margin="0,0,5,4" />
                       <Button Content="{Binding Labels.CaseClearResult}" Command="{Binding ClearAttachedResultCommand}" Padding="7,4" Margin="0,0,0,4" />
                     </WrapPanel>
                     <TextBlock Text="{Binding LastFrozenSummary}" FontSize="11" TextWrapping="Wrap" Opacity="0.85" />

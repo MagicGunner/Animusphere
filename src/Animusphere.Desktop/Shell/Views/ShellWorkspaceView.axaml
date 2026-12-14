@@ -12,11 +12,11 @@
                 AutomationProperties.AutomationId="AboutSoftware" Margin="6,2" Padding="12,3"/>
         <Menu>
         <MenuItem Header="{Binding MenuFileHeader}">
-          <MenuItem Header="{Binding MenuFileNewText}" Command="{Binding FileNewCommand}" />
-          <MenuItem Header="{Binding MenuFileOpenText}" Click="OnFileAction" Tag="Open" />
+          <MenuItem AutomationProperties.AutomationId="K1ProjectNewBtn" Header="{Binding MenuFileNewText}" Command="{Binding FileNewCommand}" />
+          <MenuItem AutomationProperties.AutomationId="K1ProjectOpenBtn" Header="{Binding MenuFileOpenText}" Click="OnFileAction" Tag="Open" />
           <MenuItem Header="{Binding RecentText}" Click="OnFileAction" Tag="Recent" />
-          <MenuItem Header="{Binding MenuFileSaveText}" Click="OnFileAction" Tag="Save" />
-          <MenuItem Header="{Binding MenuFileSaveAsText}" Click="OnFileAction" Tag="SaveAs" />
+          <MenuItem AutomationProperties.AutomationId="K1ProjectSaveBtn" Header="{Binding MenuFileSaveText}" Click="OnFileAction" Tag="Save" />
+          <MenuItem AutomationProperties.AutomationId="K1ProjectSaveAsBtn" Header="{Binding MenuFileSaveAsText}" Click="OnFileAction" Tag="SaveAs" />
           <MenuItem Header="{Binding MenuFileCloseText}" Command="{Binding FileCloseCommand}" />
           <Separator />
           <MenuItem Header="{Binding MenuFileImportReferenceText}" Click="OnFileAction" Tag="Import" />
@@ -35,12 +35,26 @@
           <MenuItem Header="{Binding MenuViewDiagnosticsText}" Command="{Binding ShowDiagnosticsCommand}" />
         </MenuItem>
 
+        <MenuItem Header="{Binding MenuSectionHeader}" IsEnabled="{Binding IsEditorInteractive}">
+          <MenuItem AutomationProperties.AutomationId="K1CopyToCustomBtn"
+                    Header="{Binding Editor.Labels.K1CopyPresetToCustom}"
+                    Command="{Binding Editor.CopyPresetToCustomCommand}" />
+          <MenuItem Header="{Binding Editor.Labels.CaseFreeze}" Command="{Binding Editor.FreezeInputCommand}" />
+          <Separator />
+          <MenuItem AutomationProperties.AutomationId="K2LoadBaseline100Btn"
+                    Header="{Binding Editor.Labels.K2LoadBaseline100Btn}" Command="{Binding Editor.InternalAnalysis.ApplyK2R1Baseline100Command}" />
+          <MenuItem AutomationProperties.AutomationId="K2LoadBaseline125Btn"
+                    Header="{Binding Editor.Labels.K2LoadBaseline125Btn}" Command="{Binding Editor.InternalAnalysis.ApplyK2R1Baseline125Command}" />
+          <MenuItem Header="{Binding Editor.Labels.K2SyncUnitStressBtn}" Command="{Binding Editor.InternalAnalysis.SyncUnitStressAxialLoadCommand}" />
+        </MenuItem>
+
         <MenuItem Header="{Binding MenuAnalysisHeader}">
           <MenuItem Header="{Binding MenuAnalysisRunSingleText}"
-                    Click="OnRunProductAnalysis" />
-          <MenuItem Name="ControlledBatchMenu" Header="{Binding MenuAnalysisRunBatchText}"
+                    Click="OnRunProductAnalysis" IsEnabled="{Binding Editor.InternalAnalysis.CanRunInternalAnalysis}" />
+          <MenuItem Name="ControlledBatchMenu" AutomationProperties.AutomationId="ControlledBatchEntry" Header="{Binding MenuAnalysisRunBatchText}"
                     Click="OnControlledBatch" IsVisible="False" />
           <Separator />
+          <MenuItem Header="{Binding ToolbarCancelOpText}" Command="{Binding CancelActiveOperationsCommand}" />
           <MenuItem Header="{Binding MenuAnalysisCapabilitiesText}" Command="{Binding InspectCapabilitiesCommand}" />
         </MenuItem>
 
@@ -59,55 +73,40 @@
       </DockPanel>
     </Border>
 
-    <!-- 2. Main Toolbar -->
-    <Border DockPanel.Dock="Top" Padding="8,6" BorderBrush="Gray" BorderThickness="0,0,0,1">
-      <WrapPanel Orientation="Horizontal">
-        <Button Content="{Binding ToolbarNewText}" Command="{Binding FileNewCommand}" Margin="0,0,6,4" />
-        <Button Content="{Binding ToolbarOpenText}" Click="OnFileAction" Tag="Open" Margin="0,0,6,4" />
-        <Button Content="{Binding ToolbarSaveText}" Click="OnFileAction" Tag="Save" Margin="0,0,6,4" />
-        <Button Content="{Binding ToolbarCloseText}" Command="{Binding FileCloseCommand}" Margin="0,0,12,4" />
-
-        <Button Content="{Binding ToolbarImportRefText}" Click="OnFileAction" Tag="Import" Margin="0,0,6,4" />
-        <Button Content="{Binding ToolbarCopyEditableText}" Command="{Binding ReferenceCopyToEditableCommand}" Margin="0,0,12,4" />
-
-        <Button Content="{Binding ToolbarRunSingleLockedText}" Click="OnRunProductAnalysis"
-                AutomationProperties.AutomationId="ProductRunAnalysis" Margin="0,0,6,4" />
-        <Button Name="ControlledBatchButton" Click="OnControlledBatch"
-                IsVisible="False" Margin="0,0,6,4"
-                AutomationProperties.AutomationId="ControlledBatchEntry" />
-        <Button Content="{Binding ToolbarCancelOpText}"
-                Command="{Binding CancelActiveOperationsCommand}"
-                Margin="0,0,12,4" />
-
-        <Button Content="{Binding ToolbarToggleLanguageText}" Command="{Binding ToggleLanguageCommand}" Margin="0,0,6,4" />
-        <Button Content="{Binding ToolbarThemeLightText}" Command="{Binding SetThemeLightCommand}" Margin="0,0,4,4" />
-        <Button Content="{Binding ToolbarThemeDarkText}" Command="{Binding SetThemeDarkCommand}" Margin="0,0,4,4" />
-        <Button Content="{Binding ToolbarThemeSystemText}" Command="{Binding SetThemeSystemCommand}" Margin="0,0,0,4" />
-      </WrapPanel>
-    </Border>
-
-    <!-- 4. Module View Host Navigation Strip -->
-    <Border DockPanel.Dock="Top" Padding="8,6" BorderBrush="Gray" BorderThickness="0,0,0,1">
+    <!-- One row for frequent commands and workspace navigation. -->
+    <Border DockPanel.Dock="Top" Padding="10,5" BorderBrush="Gray" BorderThickness="0,0,0,1">
       <DockPanel>
         <TextBlock DockPanel.Dock="Right" Text="{Binding CompactProjectStatus}" FontSize="12"
-                   MaxWidth="350" Margin="10,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                   MaxWidth="260" Margin="10,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
                    ToolTip.Tip="{Binding ProvenanceSummaryBanner}" />
         <WrapPanel Orientation="Horizontal">
-        <Button Content="{Binding MenuViewEditorText}"
-                Command="{Binding ShowEditorCommand}"
-                FontWeight="SemiBold"
-                Margin="0,0,6,0" />
-        <Button Content="{Binding MenuViewCurvesText}"
-                Command="{Binding ShowCurvesCommand}"
-                Margin="0,0,6,0" />
-        <Button Content="{Binding MenuViewMode3DText}"
-                Command="{Binding ShowMode3DCommand}"
-                Margin="0,0,6,0" />
-        <Button Content="{Binding MenuViewReferenceText}"
-                Command="{Binding ShowReferenceCommand}"
-                Margin="0,0,6,0" />
-        <Button Content="{Binding MenuViewDiagnosticsText}"
-                Command="{Binding ShowDiagnosticsCommand}" />
+          <WrapPanel.Styles>
+            <Style Selector="Button">
+              <Setter Property="Padding" Value="12,5"/>
+              <Setter Property="Margin" Value="0,0,5,0"/>
+            </Style>
+            <Style Selector="Button.selected">
+              <Setter Property="Background" Value="#154B70"/>
+              <Setter Property="Foreground" Value="White"/>
+              <Setter Property="FontWeight" Value="SemiBold"/>
+            </Style>
+          </WrapPanel.Styles>
+          <Button Content="{Binding ToolbarOpenText}" Click="OnFileAction" Tag="Open" />
+          <Button Content="{Binding ToolbarSaveText}" Click="OnFileAction" Tag="Save" />
+          <Border Width="1" Background="Gray" Margin="7,5,12,5"/>
+          <Button Content="{Binding MenuViewEditorText}" Classes.selected="{Binding IsEditorSlotActive}"
+                  Command="{Binding ShowEditorCommand}" />
+          <Button AutomationProperties.AutomationId="K2OpenCurvesBtn" Classes.selected="{Binding IsCurvesSlotActive}"
+                  Content="{Binding MenuViewCurvesText}" Command="{Binding ShowCurvesCommand}" />
+          <Button AutomationProperties.AutomationId="K2OpenMode3DBtn" Classes.selected="{Binding IsMode3DSlotActive}"
+                  Content="{Binding MenuViewMode3DText}" Command="{Binding ShowMode3DCommand}" />
+          <Border Width="1" Background="Gray" Margin="7,5,12,5"/>
+          <Button AutomationProperties.AutomationId="K2RunInternalBtn" Content="{Binding ToolbarRunSingleLockedText}"
+                  IsVisible="{Binding !Editor.InternalAnalysis.IsRunning}" IsEnabled="{Binding Editor.InternalAnalysis.CanRunInternalAnalysis}"
+                  Click="OnRunProductAnalysis" Background="#09674F" Foreground="White" FontWeight="SemiBold" Padding="22,5" />
+          <Button AutomationProperties.AutomationId="K2CancelInternalBtn" Content="{Binding Editor.Labels.K2CancelInternalBtn}"
+                  IsVisible="{Binding Editor.InternalAnalysis.IsRunning}" Command="{Binding Editor.InternalAnalysis.CancelInternalAnalysisCommand}"
+                  Background="#993E20" Foreground="White" FontWeight="SemiBold" />
         </WrapPanel>
       </DockPanel>
     </Border>

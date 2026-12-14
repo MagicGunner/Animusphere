@@ -41,6 +41,7 @@ public static class ShellStringResources
             ["shell.menu.view.reference"] = "参考数据",
             ["shell.menu.view.diagnostics"] = "计算诊断",
 
+            ["shell.menu.section"] = "截面(_S)",
             ["shell.menu.analysis"] = "分析(_A)",
             ["shell.menu.analysis.runSingle"] = "计算当前工况",
             ["shell.menu.analysis.runBatch"] = "批量计算…",
@@ -198,6 +199,7 @@ public static class ShellStringResources
             ["shell.menu.view.reference"] = "Reference Data & Eigenpairs",
             ["shell.menu.view.diagnostics"] = "Diagnostics",
 
+            ["shell.menu.section"] = "_Section",
             ["shell.menu.analysis"] = "_Analysis",
             ["shell.menu.analysis.runSingle"] = "Calculate Current Case",
             ["shell.menu.analysis.runBatch"] = "Batch Analysis…",

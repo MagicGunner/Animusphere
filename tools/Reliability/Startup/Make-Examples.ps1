@@ -42,7 +42,18 @@ function New-AnalysisExample([string]$Name, [int]$Order, [int]$Count, [int]$Maxi
         $created = $workspace.NewProjectAsync($Name, $ct).GetAwaiter().GetResult()
         if (!$created.IsSuccess) { throw "Cannot prepare $Name" }
         $section = $editor.Section
-        if ($Order -eq 84) {
+        if ($Order -eq 148) {
+            $editor.SwitchToOpenPresetCommand.Execute($null)
+            $section.SelectedPreset = 'LippedChannel'
+            $section.SectionId = 'C'
+            $section.SectionName = 'C200x75x20x2.5 R5'
+            $section.PrimaryHeightOrSideText = '200'
+            $section.SecondaryWidthText = '75'
+            $section.LipLengthText = '20'
+            $section.ThicknessText = '2.5'
+            $section.CornerRadiusText = '5'
+            $section.CornerSubdivisionsText = '4'
+        } elseif ($Order -eq 84) {
             $editor.SwitchToOpenPresetCommand.Execute($null)
             $section.SelectedPreset = 'LippedChannel'
             $section.SectionId = 'A'
@@ -140,6 +151,7 @@ try {
     [AppContext]::SetData('APP_CONTEXT_BASE_DIRECTORY', $desktop)
     New-AnalysisExample '卷边C型钢_纯压' 84 60 10000
     New-AnalysisExample 'ST170_纯压' 192 48 6000
+    New-AnalysisExample '圆角C200_纯弯' 148 48 10000 'PureBending'
     New-AnalysisExample 'ST170_纯弯' 192 48 10000 'PureBending'
     New-AnalysisExample 'ST170_等比例压弯' 192 48 10000 'CompressionBending'
 } finally {

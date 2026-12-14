@@ -51,11 +51,6 @@ public partial class ShellWorkspaceView : UserControl
         window.Show(owner);
     }
 
-    private void OnBatchLanguageChanged(object? sender, LanguageChangedEventArgs e) => SetBatchEntryText();
-
-    private void SetBatchEntryText() => ControlledBatchButton.Content =
-        _batchLocalization?.CurrentLanguage == AppLanguage.ZhCn ? "批量计算…" : "Batch Analysis…";
-
     private static readonly FilePickerFileType ProjectFile = new("Animusphere")
     {
         Patterns = ["*.animusphere"]
@@ -115,17 +110,6 @@ public partial class ShellWorkspaceView : UserControl
         _batchRunner = batchRunner;
         _batchLoadingPreview = internalService as IInternalFsmLoadingPreviewService;
         _batchLocalization = localization;
-        ControlledBatchButton.IsVisible = batchRunner is not null;
         ControlledBatchMenu.IsVisible = batchRunner is not null;
-        SetBatchEntryText();
-        if (localization is not null)
-        {
-            AttachedToVisualTree += (_, _) =>
-            {
-                SetBatchEntryText();
-                localization.LanguageChanged += OnBatchLanguageChanged;
-            };
-            DetachedFromVisualTree += (_, _) => localization.LanguageChanged -= OnBatchLanguageChanged;
-        }
     }
 }

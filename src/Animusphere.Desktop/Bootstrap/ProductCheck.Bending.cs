@@ -23,13 +23,15 @@ internal static partial class ProductCheck
         var opened = await workspace.OpenProjectAsync(file);
         Require(opened.IsSuccess, string.Join(" ", opened.Diagnostics));
         var draft = editor.ValidateAndFreeze().FrozenSnapshot!.AnalysisInput;
-        Require(draft.Mesh.Nodes.Count == 48 && draft.SignatureSweep?.HalfWavelengthsMm.Count == 48 &&
+        bool channel = suite is "channel" or "channel-loads";
+        int order = channel ? 148 : suite == "limit" ? 240 : 192;
+        Require(draft.Mesh.Nodes.Count == (channel ? 37 : 48) && draft.SignatureSweep?.HalfWavelengthsMm.Count == 48 &&
             draft.FixedAxialForceN is null && draft.Loading.CentroidalLoading is
-            { AxialForceN: 0, MomentXMxNmm: > 0, MomentZMzNmm: 0 }, "Expected 192 DOF +Mx scan");
+            { AxialForceN: 0, MomentXMxNmm: > 0, MomentZMzNmm: 0 }, $"Expected +Mx scan, got {draft.Mesh.Nodes.Count} nodes, {draft.SignatureSweep?.HalfWavelengthsMm.Count} lengths, {draft.Loading.CentroidalLoading}");
         var tests = suite switch
         {
-            "original" => new[] { "pure" },
-            "main" or "limit" => ["pure", "prop", "fixed"],
+            "original" or "channel" => new[] { "pure" },
+            "main" or "limit" or "channel-loads" => ["pure", "prop", "fixed"],
             "directions" => ["pureMinus", "pureZ", "pureZMinus", "fixedMinus", "fixedZ", "fixedZMinus",
                             "propMinus", "propZ", "propZMinus"],
             _ => throw new ArgumentException("Unknown bending suite")
@@ -54,7 +56,7 @@ internal static partial class ProductCheck
             }
             var input = editor.ValidateAndFreeze().FrozenSnapshot!.AnalysisInput;
             var refLoad = input.Loading.CentroidalLoading!;
-            Require(input.Mesh.Nodes.Count * 4 == (suite == "limit" ? 240 : 192) &&
+            Require(input.Mesh.Nodes.Count * 4 == order &&
                 run.CanRunInternalAnalysis, name + " " + run.AdmissionSummaryText);
             var watch = Stopwatch.StartNew();
             var status = await run.RunInternalAnalysisAsync();
@@ -63,7 +65,10 @@ internal static partial class ProductCheck
             Require(status == ExecutionStatus.Completed && workspace.HasCurrentUsableResult, name + " " + run.ProgressSummaryText);
             var scan = workspace.ActiveResult!.AnalysisResult!;
             Require(scan.Manifest.InputHash == input.InputHash &&
-                scan.Points.Select(p => p.LengthMm).SequenceEqual(input.SignatureSweep!.HalfWavelengthsMm) &&
+                (channel ? scan.Points.Count > 48 &&
+                    scan.Points.Select(p => p.LengthMm).Distinct().Count() == scan.Points.Count &&
+                    input.SignatureSweep!.HalfWavelengthsMm.All(a => scan.Points.Any(p => p.LengthMm == a)) :
+                    scan.Points.Select(p => p.LengthMm).SequenceEqual(input.SignatureSweep!.HalfWavelengthsMm)) &&
                 scan.Points.All(p => p.Modes.Count >= 10 && p.Modes.All(m =>
                     m.LoadFactorLambda > 0 && m.NormalizedResidual <= 1e-8 &&
                     m.CriticalAxialForceN == (input.FixedAxialForceN ?? m.LoadFactorLambda * refLoad.AxialForceN) &&

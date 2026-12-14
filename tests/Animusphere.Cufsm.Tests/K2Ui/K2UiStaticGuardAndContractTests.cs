@@ -104,7 +104,12 @@ public sealed class K2UiStaticGuardAndContractTests
             (
                 Path.Combine("Editor", "Views", "EditorWorkspaceView.axaml"),
                 "editor:DesktopEditorViewModel",
-                ["K2RunInternalBtn", "K2CancelInternalBtn", "K2ProgressBar", "K2TabRunStatus", "K2LoadBaseline100Btn", "K2LoadBaseline125Btn", "K2OpenCurvesBtn", "K2OpenMode3DBtn"]
+                ["K2ProgressBar", "K2TabRunStatus", "K2RunStateBadge", "K2ProgressSummaryText"]
+            ),
+            (
+                Path.Combine("Shell", "Views", "ShellWorkspaceView.axaml"),
+                "shell:ShellViewModel",
+                ["K2RunInternalBtn", "K2CancelInternalBtn", "K2LoadBaseline100Btn", "K2LoadBaseline125Btn", "K2OpenCurvesBtn", "K2OpenMode3DBtn", "ControlledBatchEntry"]
             ),
             (
                 Path.Combine("Curves", "Views", "CurvesWorkspaceView.axaml"),

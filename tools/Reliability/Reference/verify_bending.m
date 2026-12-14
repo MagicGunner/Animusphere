@@ -1,16 +1,20 @@
-function verify_bending(folder,upstream)
-% Derived ST170x4 R40. Independent nominal geometry, +compression in N/mm/MPa.
+function verify_bending(folder,upstream,channel)
+% Derived ST170x4 R40 or C200x75x20x2.5 R5. Independent nominal geometry, +compression in N/mm/MPa.
 addpath(genpath(upstream));
 addpath(fullfile(upstream,'examples','fcFSM_examples','C_120X80X15X1'),'-begin');
 [prop,~,~,~,bc]=modelData(upstream);
 assert(strcmp(bc,'S-S') && norm(prop-[100 210000 210000 .3 .3 210000/2.6],inf)<1e-8);
 rows={};
-for suite=["main","limit","directions"]
+if nargin<3,channel=false;end
+suites=["main","limit","directions"];
+if channel,suites="channel";end
+for suite=suites
     p=4; if suite=="limit",p=7;end
-    m=review_geometry("B",p,8);
+    if channel,m=review_geometry("C",4,4);else,m=review_geometry("B",p,8);end
     files=dir(fullfile(folder,suite,'*.json'));
     expected=3; if suite=="directions",expected=9;end
     assert(length(files)==expected,"Missing scans in "+suite);
+    if channel,assert(isequal(sort(string({files.name})),["fixed.json","prop.json","pure.json"]));end
     for f=files'
         d=jsondecode(fileread(fullfile(f.folder,f.name)));
         name=string(erase(f.name,'.json'));
@@ -22,11 +26,14 @@ for suite=["main","limit","directions"]
         if propLoad, moment=direction*1e6;end
         sigma=arm*moment/inertia+propLoad*1e4/m.area;
         n=4*m.n;
-        if suite=="directions",assert(length(d)==4);else,assert(length(d)==48);end
+        if channel
+            assert(length(d)>=48 && all(diff([d.LengthMm])>0));
+            for a=logspace(log10(40),4,48),assert(min(abs([d.LengthMm]-a))<1e-7);end
+        elseif suite=="directions",assert(length(d)==4);else,assert(length(d)==48);end
         for point=d'
             a=point.LengthMm;
             K=zeros(n);G=K;
-            for j=1:m.n
+            for j=1:size(m.elem,1)
                 w=m.el(j,2); i=m.elem(j,2); h=m.elem(j,3);
                 kl=klocal(prop(2),prop(3),prop(4),prop(5),prop(6),m.t,a,w,bc,1);
                 if fixed,kl=kl-kglocal(a,w,m.t*1e4/m.area,m.t*1e4/m.area,bc,1);end

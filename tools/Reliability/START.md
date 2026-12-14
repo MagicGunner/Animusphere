@@ -1,8 +1,14 @@
-# Animusphere V1.0.1 · Windows x64 弯曲修订版
+# Animusphere V1.0.1 · Windows x64 圆角 C 型钢修订版
 
 完整解压 ZIP，在 Windows x64 双击 `Editor/Animusphere.Desktop.exe`。便携包已带 .NET 和原生后端，系统需提供 Microsoft Visual C++ x64 Runtime。保留 native、cfsm、benchmarks 和 notices。构建提交见 SOURCE.txt，校验清单见 SHA256SUMS。
 
 右上角「关于软件」汇总适用范围、当前工程与结果来源。输入改变后，旧结果会标为过期，需点击「计算」重新求解。
+
+## 圆角 C 型钢与快捷操作
+
+打开 [圆角 C200 纯弯](examples/圆角C200_纯弯.animusphere) 并点击「计算」。该示例为卷边 C200×75×20×2.5，外 R5，直段和圆角各 4 等分，148 阶。输入 48 个半波长点，开口截面按曲线自动加密。计算过程中「计算」切换为「取消计算」。
+
+常用操作保留在一行。新建、另存为、关闭与参考导入在「文件」，参考数据与计算诊断在「视图」，复制预设、冻结输入与示例在「截面」，批量计算在「分析」，语言和主题在「设置」。
 
 ## ST170 弯曲示例
 
