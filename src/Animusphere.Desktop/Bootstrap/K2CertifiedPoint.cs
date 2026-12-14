@@ -3,6 +3,7 @@ using Animusphere.Cufsm.Contracts;
 using Animusphere.Cufsm.Engineering;
 using Animusphere.Cufsm.Elements;
 using Animusphere.Cufsm.MatrixAssembly;
+using Animusphere.Desktop.Storage;
 using Animusphere.Experiments.G3;
 
 namespace Animusphere.Desktop.Bootstrap;
@@ -11,7 +12,7 @@ internal static class K2CertifiedPoint
 {
     internal static OperationResult<LengthAnalysisPointResult> Solve(AssembledSystemMatrices system,
         double length, SolverPrecisionOptions precision, G3GeneralizedEigenSolverAdapter solver, CancellationToken token,
-        AssembledSystemMatrices? preload = null)
+        AssembledSystemMatrices? preload = null, AnalysisFailureLog.Point? sample = null)
     {
         var reduced = system.ReducedSystem;
         var k = reduced.ReducedElasticStiffness;
@@ -19,6 +20,7 @@ internal static class K2CertifiedPoint
         if (k.StorageOrder != g.StorageOrder)
             throw new InvalidDataException("Matrix storage orders differ.");
         var diagnostics = system.Diagnostics.ToList();
+        if (sample is not null) sample.Diagnostics = diagnostics;
         double? fixedN = preload?.ReferenceStress!.ReferenceAxialForceN;
         if (preload is not null)
         {
@@ -63,6 +65,7 @@ internal static class K2CertifiedPoint
             if (k.ComputeSymmetryMetrics().RelativeFrobeniusAsymmetry > precision.SymmetryTolerance)
                 throw new InvalidDataException("Shifted stiffness exceeds requested symmetry tolerance.");
         }
+        sample?.Variable(k);
         var problem = new GeneralizedEigenProblem(k.RowCount, k.Values, g.Values, k.StorageOrder, precision);
         var solved = solver.Solve(problem, token);
         var envelope = solver.LastEnvelope ?? throw new InvalidDataException("Missing G3 certification.");

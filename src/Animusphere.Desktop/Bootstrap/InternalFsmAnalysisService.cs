@@ -8,11 +8,12 @@ using Animusphere.Cufsm.MatrixAssembly;
 using Animusphere.Cufsm.Loading;
 using Animusphere.Desktop.Editor;
 using Animusphere.Desktop.Workspace;
+using Animusphere.Desktop.Storage;
 using Animusphere.Experiments.G3;
 
 namespace Animusphere.Desktop.Bootstrap;
 
-internal sealed partial class InternalFsmAnalysisService(WindowsG3Backend backend) : IInternalFsmAnalysisService, IInternalFsmLoadingPreviewService, IInternalFsmSignatureRefinement
+internal sealed partial class InternalFsmAnalysisService(WindowsG3Backend backend, ProjectStorageOptions? storage = null) : IInternalFsmAnalysisService, IInternalFsmLoadingPreviewService, IInternalFsmSignatureRefinement
 {
     private readonly WindowsG3Backend _backend = backend;
     private const string GeneralScope = "K2 Windows x64 internal verification, open or single-loop closed, S-S m=1, per-point certification; mesh convergence evaluated separately";
@@ -105,9 +106,17 @@ internal sealed partial class InternalFsmAnalysisService(WindowsG3Backend backen
         CancellationToken caller, AnalysisResult? previous = null, double? focus = null, TimeSpan? desktopDeadline = null,
         K2R32Qualification? qualification = null)
     {
-        if (input.AnalysisType == AnalysisType.GeneralBoundaryMember && previous is null && !focus.HasValue && qualification is null)
-            return RunMember(input, progress, caller, desktopDeadline);
+        var log = new AnalysisFailureLog(input, storage ?? ProjectStorageOptions.CreateDefault());
+        var response = input.AnalysisType == AnalysisType.GeneralBoundaryMember && previous is null && !focus.HasValue && qualification is null
+            ? RunMember(input, progress, caller, desktopDeadline, log)
+            : RunSweep(input, progress, caller, previous, focus, desktopDeadline, qualification, log);
+        return log.Finish(response, caller);
+    }
 
+    private AnalysisExecutionResponse RunSweep(AnalysisInput input, IProgress<AnalysisProgressReport>? progress,
+        CancellationToken caller, AnalysisResult? previous, double? focus, TimeSpan? desktopDeadline,
+        K2R32Qualification? qualification, AnalysisFailureLog log)
+    {
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(caller);
         var token = deadline.Token;
         var limits = new G3BudgetV1();
@@ -124,6 +133,7 @@ internal sealed partial class InternalFsmAnalysisService(WindowsG3Backend backen
         int timeLimitMs = Math.Min(limits.BatchTimeoutMs, (int)SignatureScanPlanner.AdaptiveDeadline.TotalMilliseconds);
         if (desktopDeadline is { } shorter && shorter.TotalMilliseconds < timeLimitMs)
             timeLimitMs = (int)Math.Max(1, shorter.TotalMilliseconds);
+        log.DeadlineMs = timeLimitMs;
         deadline.CancelAfter(timeLimitMs);
         int finished = 0;
         double? solving = null;
@@ -226,9 +236,11 @@ internal sealed partial class InternalFsmAnalysisService(WindowsG3Backend backen
             {
                 token.ThrowIfCancellationRequested();
                 solving = a;
+                var sample = log.Begin(a);
                 progress?.Report(new(AnalysisStage.Assembly, (double)points.Count / progressBudget, "K2.Assembly", $"a={a} mm"));
                 var assembled = GlobalMatrixAssembler.Assemble(input.Mesh, input.Material, input.Loading,
                     LongitudinalExpansionSpec.ForHalfWavelength(a), assembly, cancellationToken: token);
+                sample.Assembled(assembled.Value);
                 token.ThrowIfCancellationRequested();
                 if (assembled.Value is not { } system) return Response(assembled.Status, null, assembled.Diagnostics);
                 reference ??= system.ReferenceStress;
@@ -239,20 +251,23 @@ internal sealed partial class InternalFsmAnalysisService(WindowsG3Backend backen
                 AssembledSystemMatrices? preload = null;
                 if (input.FixedAxialForceN is double n0)
                 {
+                    sample.Preload(null);
                     var fixedAssembly = GlobalMatrixAssembler.Assemble(input.Mesh, input.Material,
                         K2LoadingPreparation.Axial(n0), LongitudinalExpansionSpec.ForHalfWavelength(a), assembly, cancellationToken: token);
+                    sample.Preload(fixedAssembly.Value);
                     token.ThrowIfCancellationRequested();
                     if (fixedAssembly.Value is null) return Response(fixedAssembly.Status, null, fixedAssembly.Diagnostics);
                     preload = fixedAssembly.Value;
                     fixedStress ??= preload.ReferenceStress;
                 }
-                var point = K2CertifiedPoint.Solve(system, a, input.Precision, solver, token, preload);
+                var point = K2CertifiedPoint.Solve(system, a, input.Precision, solver, token, preload, sample);
                 token.ThrowIfCancellationRequested();
                 qualification?.Record(a, point.Value, solver.LastEnvelope?.Certification.WorkerPeakWorkingSetBytes,
                     solver.LastEnvelope?.Certification.WorkerPeakJobCommitBytes);
                 if (point.Value is null)
                     return Response(point.Status, null, point.Diagnostics.Select(d => d with { Reason = $"a={a} mm: {d.Reason}" }).ToArray());
                 points.Add(a, point.Value);
+                log.Complete(point.Value);
                 finished++;
                 solving = null;
                 return null;

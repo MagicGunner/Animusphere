@@ -1,5 +1,6 @@
 using Animusphere.Desktop.Batch;
 using Animusphere.Desktop.Localization;
+using Animusphere.Desktop.Storage;
 using Animusphere.Desktop.Workspace;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
@@ -13,6 +14,27 @@ public partial class ShellWorkspaceView : UserControl
     private IInternalFsmLoadingPreviewService? _batchLoadingPreview;
     private ILocalizationService? _batchLocalization;
     private BatchWorkspaceWindow? _batchWindow;
+
+    private readonly ProjectStorageOptions _storage = ProjectStorageOptions.CreateDefault();
+
+    private async void OnOpenLog(object? sender, RoutedEventArgs e)
+    {
+        if (TopLevel.GetTopLevel(this) is not Window window || DataContext is not ShellViewModel shell) return;
+        string path = _storage.AnalysisLogDirectory;
+        try
+        {
+            if (await window.Launcher.LaunchDirectoryInfoAsync(Directory.CreateDirectory(path))) return;
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            // The directory may be inaccessible or the OS may not provide a launcher.
+        }
+        await new Window
+        {
+            Title = shell.OpenLogText, SizeToContent = SizeToContent.WidthAndHeight,
+            Content = new TextBox { Text = path, IsReadOnly = true, Margin = new(16) }
+        }.ShowDialog(window);
+    }
 
     private async void OnAbout(object? sender, RoutedEventArgs e)
     {
@@ -102,10 +124,12 @@ public partial class ShellWorkspaceView : UserControl
     }
 
     public ShellWorkspaceView(ShellViewModel viewModel, InternalBatchRunner? batchRunner = null,
-        IInternalFsmAnalysisService? internalService = null, ILocalizationService? localization = null)
+        IInternalFsmAnalysisService? internalService = null, ILocalizationService? localization = null,
+        ProjectStorageOptions? storage = null)
         : this()
     {
         ArgumentNullException.ThrowIfNull(viewModel);
+        if (storage is not null) _storage = storage;
         DataContext = viewModel;
         _batchRunner = batchRunner;
         _batchLoadingPreview = internalService as IInternalFsmLoadingPreviewService;

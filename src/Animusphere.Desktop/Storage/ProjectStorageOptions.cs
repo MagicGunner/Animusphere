@@ -6,6 +6,8 @@ public sealed record ProjectStorageOptions
     /// <summary>Directory holding the recent-projects list. Required; the host chooses a per-user location.</summary>
     public required string RecentFilesDirectory { get; init; }
 
+    public string AnalysisLogDirectory => Path.Combine(RecentFilesDirectory, "log");
+
     public int MaxRecentCount { get; init; } = 10;
 
     public ProjectPackageLimits Limits { get; init; } = new();

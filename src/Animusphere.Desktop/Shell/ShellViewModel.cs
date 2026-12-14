@@ -237,6 +237,7 @@ public sealed class ShellViewModel : ObservableEditorObject, IDisposable
 
     public bool IsReadOnlyReference => _workspace.IsReadOnlyReference;
     public bool IsHostedControlInteractive => !IsEditorSlotActive || IsEditorInteractive;
+    public string OpenLogText => _localization.CurrentCultureCode == "en" ? "Open calculation logs" : "打开计算日志文件夹";
     public string RecentText => _localization.CurrentCultureCode == "en" ? "Recent projects" : "最近工程";
     public bool IsEditorInteractive => !_workspace.IsReadOnlyReference;
     public bool IsAnalysisUnlocked => _workspace.AnalysisService.GetCapabilityReport().IsRunnable;

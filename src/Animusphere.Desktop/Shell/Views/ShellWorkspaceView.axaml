@@ -33,6 +33,7 @@
           <MenuItem Header="{Binding MenuViewReferenceText}" Command="{Binding ShowReferenceCommand}" />
           <Separator />
           <MenuItem Header="{Binding MenuViewDiagnosticsText}" Command="{Binding ShowDiagnosticsCommand}" />
+          <MenuItem Name="OpenLogMenu" Header="{Binding OpenLogText}" Click="OnOpenLog" />
         </MenuItem>
 
         <MenuItem Header="{Binding MenuSectionHeader}" IsEnabled="{Binding IsEditorInteractive}">

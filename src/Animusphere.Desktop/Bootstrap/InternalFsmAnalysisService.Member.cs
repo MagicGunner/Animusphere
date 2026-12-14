@@ -7,6 +7,7 @@ using Animusphere.Cufsm.Loading;
 using Animusphere.Cufsm.MatrixAssembly;
 using Animusphere.Desktop.Editor;
 using Animusphere.Desktop.Workspace;
+using Animusphere.Desktop.Storage;
 using Animusphere.Experiments.G3;
 
 namespace Animusphere.Desktop.Bootstrap;
@@ -105,12 +106,13 @@ internal sealed partial class InternalFsmAnalysisService
     }
 
     private AnalysisExecutionResponse RunMember(AnalysisInput input, IProgress<AnalysisProgressReport>? progress,
-        CancellationToken caller, TimeSpan? desktopDeadline)
+        CancellationToken caller, TimeSpan? desktopDeadline, AnalysisFailureLog log)
     {
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(caller);
         int timeoutMs = new G3BudgetV1().FullPairTimeoutMs;
         if (desktopDeadline is { } shorter)
             timeoutMs = (int)Math.Clamp(shorter.TotalMilliseconds, 1, timeoutMs);
+        log.DeadlineMs = timeoutMs;
         deadline.CancelAfter(timeoutMs);
         var token = deadline.Token;
         bool acquired = false, opened = false;
@@ -131,11 +133,14 @@ internal sealed partial class InternalFsmAnalysisService
             opened = true;
             var solver = new G3GeneralizedEigenSolverAdapter(session.Certifier, session.Budget);
             var member = input.MemberAnalysis!;
+            var sample = log.Begin(member.MemberLengthMm);
             ReferenceStressResult? reference = null, fixedStress = null;
             progress?.Report(new(AnalysisStage.Assembly, 0, "K2.Assembly", $"L={member.MemberLengthMm} mm"));
             var outcome = PhysicalMemberAnalysis.Solve(input.Mesh, input.Material, member, input.Loading, input.FixedAxialForceN,
                 (variable, preload, cancellation) =>
                 {
+                    sample.Assembled(variable);
+                    if (preload is not null) sample.Preload(preload);
                     cancellation.ThrowIfCancellationRequested();
                     reference = variable.ReferenceStress;
                     fixedStress = preload?.ReferenceStress;
@@ -144,12 +149,13 @@ internal sealed partial class InternalFsmAnalysisService
                         reduced.ReducedGeometricSymmetry.RelativeFrobeniusAsymmetry) > input.Precision.SymmetryTolerance)
                         throw new InvalidDataException("Member pencil exceeds requested symmetry tolerance.");
                     progress?.Report(new(AnalysisStage.EigenSolve, 0.5, "K2.EigenSolve", $"L={member.MemberLengthMm} mm"));
-                    return K2CertifiedPoint.Solve(variable, member.MemberLengthMm, input.Precision, solver, cancellation, preload);
+                    return K2CertifiedPoint.Solve(variable, member.MemberLengthMm, input.Precision, solver, cancellation, preload, sample);
                 }, token);
             token.ThrowIfCancellationRequested();
             if (outcome.Value is not { } point)
                 return ServiceResponse(outcome.Status, null, outcome.Diagnostics, opened, MemberScope);
 
+            log.Complete(point);
             string version = typeof(PhysicalMemberAnalysis).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion;
             var manifest = new RunManifest(input.SchemaVersion, input.InputHash!, input.Mesh.ContentHash!, version.Split('+')[0],
                 version.Split('+').Last(), ContractMetadata.PinnedUpstreamCommit, GlobalMatrixAssembler.PhysicalMemberMethodVersion,
