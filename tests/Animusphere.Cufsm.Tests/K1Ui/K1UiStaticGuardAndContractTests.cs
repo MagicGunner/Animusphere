@@ -66,8 +66,8 @@ public sealed class K1UiStaticGuardAndContractTests
         {
             string id = $"K1Project{action}Btn";
             Assert.DoesNotContain(id, axamlText, StringComparison.Ordinal);
-            var menu = Assert.Single(shell.Descendants().Where(e =>
-                (string?)e.Attribute("AutomationProperties.AutomationId") == id));
+            var menu = Assert.Single(shell.Descendants(), e =>
+                (string?)e.Attribute("AutomationProperties.AutomationId") == id);
             Assert.Equal("MenuItem", menu.Name.LocalName);
             Assert.Equal("{Binding MenuFileHeader}", (string?)menu.Parent?.Attribute("Header"));
             if (action == "New") Assert.Equal("{Binding FileNewCommand}", (string?)menu.Attribute("Command"));
