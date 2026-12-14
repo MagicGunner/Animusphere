@@ -1,8 +1,14 @@
-# Animusphere V1.0.1 · Windows x64 候选版
+# Animusphere V1.0.1 · Windows x64 弯曲修订版
 
 完整解压 ZIP，在 Windows x64 双击 `Editor/Animusphere.Desktop.exe`。便携包已带 .NET 和原生后端，系统需提供 Microsoft Visual C++ x64 Runtime。保留 native、cfsm、benchmarks 和 notices。构建提交见 SOURCE.txt，校验清单见 SHA256SUMS。
 
-## 第一次计算
+右上角「关于软件」汇总适用范围、当前工程与结果来源。输入改变后，旧结果会标为过期，需点击「计算」重新求解。
+
+## ST170 弯曲示例
+
+打开 [纯弯](examples/ST170_纯弯.animusphere) 或 [等比例压弯](examples/ST170_等比例压弯.animusphere)，点击「计算」。二者均为 170×170×4 mm 外 R40，4/8 网格，半波长 40～10000 mm，48 点，10 模态。纯弯按最大绝对参考应力 1 MPa 归一化。比例压弯用 10 kN 和 1 kN·m 同时放大。要保持轴力不变，请在压弯中选固定轴力路径。两种路径的 λ 含义不同，比较时请核对临界内力。
+
+## 纯压示例
 
 1. 新建工程从闭口 ST170、t=4 mm、R40、直段 4、圆角 8 开始。采用 S–S、单项 m=1、7 个半波长及 1 MPa 纯压。工具栏选择「计算」。
 2. 也可以打开 [卷边 C 纯压](examples/卷边C型钢_纯压.animusphere) 或 [ST170 纯压](examples/ST170_纯压.animusphere)，再点「计算」。两份输入均无预存结果。前者从 40～10000 mm 的 60 点开始并自适应加密，后者固定为 40～6000 mm 的 48 点。均请求 10 模态，边界根簇会自动补齐。

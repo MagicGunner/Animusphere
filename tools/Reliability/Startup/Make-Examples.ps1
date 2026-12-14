@@ -32,7 +32,7 @@ function New-ExampleServices {
     return [ServiceCollectionContainerBuilderExtensions]::BuildServiceProvider($services)
 }
 
-function New-CompressionExample([string]$Name, [int]$Order, [int]$Count, [int]$Maximum) {
+function New-AnalysisExample([string]$Name, [int]$Order, [int]$Count, [int]$Maximum, [string]$Case='PureCompression') {
     $file = Join-Path $destination "$Name.animusphere"
     if (Test-Path -LiteralPath $file) { throw "Refusing to replace $file" }
     $services = New-ExampleServices
@@ -66,7 +66,17 @@ function New-CompressionExample([string]$Name, [int]$Order, [int]$Count, [int]$M
         $editor.CaseId = $section.SectionId
         $editor.CaseOrigin = 'Derived'
         $editor.Loading.UseK2LoadCaseMode = $true
-        $editor.Loading.SelectedLoadCase = 'PureCompression'
+        $bending = $Case -ne 'PureCompression'
+        $editor.Loading.SelectedLoadCase = $Case
+        if ($bending) {
+            $editor.Loading.SelectedLoadingPath = 'Proportional'
+            $editor.Loading.SelectedBendingAxis = 'SectionHorizontalX'
+            $editor.Loading.BendingDirection = 1
+            $editor.Loading.ForceUnit = 'Kilonewton'
+            $editor.Loading.MomentUnit = 'KilonewtonMeter'
+            $editor.Loading.K2AxialForceText = '10'
+            $editor.Loading.K2ReferenceMomentMagnitudeText = '1'
+        }
         $mode = $editor.AnalysisMode
         $mode.SelectedAnalysisType = 'SignatureCurve'
         $mode.RequestedModeCountText = '10'
@@ -75,10 +85,11 @@ function New-CompressionExample([string]$Name, [int]$Order, [int]$Count, [int]$M
         $mode.LogSweepMaxText = "$Maximum"
         $mode.LogSweepPointCountText = "$Count"
         $mode.GenerateLogHalfWavelengths()
-        # Keep the same unrounded points as Benchmark.cs in the editable list.
+        # Compression uses Benchmark.cs points. Bending uses the editor precision.
+        $format = if ($bending) { 'G12' } else { 'R' }
         $lengths = for ($i = 0; $i -lt $Count; $i++) {
             $a = if ($i -eq $Count - 1) { [double]$Maximum } else { 40 * [Math]::Pow($Maximum / 40.0, $i / ($Count - 1)) }
-            $a.ToString('R', [Globalization.CultureInfo]::InvariantCulture)
+            $a.ToString($format, [Globalization.CultureInfo]::InvariantCulture)
         }
         $mode.HalfWavelengthsText = $lengths -join ', '
         $before = $editor.ValidateAndFreeze()
@@ -107,8 +118,11 @@ function New-CompressionExample([string]$Name, [int]$Order, [int]$Count, [int]$M
             $request.Mesh.Nodes.Count * 4 -ne $Order -or $request.Precision.RequestedModeCount -ne 10 -or
             $sweep.EndCondition -ne 'SimplySupported' -or ($sweep.LongitudinalTerms -join ',') -ne '1' -or
             $a.Count -ne $Count -or $a[0] -ne 40 -or $a[$Count - 1] -ne $Maximum -or
-            [Math]::Abs($load.AxialForceN / $area - 1) -gt 1e-12 -or $load.MomentXMxNmm -or $load.MomentZMzNmm -or
-            ($Order -eq 192 -and [Math]::Abs($a[19] - 303.219032552149) -gt 1e-7)) {
+            $load.MomentZMzNmm -or
+            ($Case -eq 'PureBending' -and ($load.AxialForceN -ne 0 -or $load.MomentXMxNmm -le 0)) -or
+            ($Case -eq 'CompressionBending' -and ($load.AxialForceN -ne 10000 -or $load.MomentXMxNmm -ne 1000000)) -or
+            (!$bending -and ([Math]::Abs($load.AxialForceN / $area - 1) -gt 1e-12 -or $load.MomentXMxNmm)) -or
+            (!$bending -and $Order -eq 192 -and [Math]::Abs($a[19] - 303.219032552149) -gt 1e-7)) {
             throw "Unexpected round trip for $Name. $($request | Out-String)"
         }
         for ($i = 0; $i -lt $Count; $i++) {
@@ -124,8 +138,10 @@ function New-CompressionExample([string]$Name, [int]$Order, [int]$Count, [int]$M
 $oldBase = [AppContext]::GetData('APP_CONTEXT_BASE_DIRECTORY')
 try {
     [AppContext]::SetData('APP_CONTEXT_BASE_DIRECTORY', $desktop)
-    New-CompressionExample '卷边C型钢_纯压' 84 60 10000
-    New-CompressionExample 'ST170_纯压' 192 48 6000
+    New-AnalysisExample '卷边C型钢_纯压' 84 60 10000
+    New-AnalysisExample 'ST170_纯压' 192 48 6000
+    New-AnalysisExample 'ST170_纯弯' 192 48 10000 'PureBending'
+    New-AnalysisExample 'ST170_等比例压弯' 192 48 10000 'CompressionBending'
 } finally {
     [AppContext]::SetData('APP_CONTEXT_BASE_DIRECTORY', $oldBase)
 }

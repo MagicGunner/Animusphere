@@ -13,7 +13,7 @@ if ~isfolder(out),mkdir(out);end
 rows={}; roots={};
 for i=1:height(cases)
     id=cases.id(i); a=cases.halfWave(i);
-    model=geometry(cases.section(i),4,8);
+    model=review_geometry(cases.section(i),4,8);
     [K,G,lambda,V]=reference(model,a,prop,bc);
     [lq,Vq]=fullQz(K,G);
     d=jsondecode(fileread(fullfile(folder,id+".json")));
@@ -67,32 +67,6 @@ meshStudy(out,prop,bc);
 fprintf('%d stations, %d modes passed. MATLAB %s, %s\n',height(cases),size(roots,1),version,computer);
 end
 
-function m=geometry(name,p,q)
-if name=="A"
-    t=1; tips=[80 -45;80 -60;0 -60;0 60;80 60;80 45];
-    xy=interp1((0:5)',tips,(0:.25:5)');
-    i=(1:20)';j=i+1;
-else
-    t=4;xy=[];
-    for side=0:3
-        theta=-pi/2+(0:q-1)'*pi/(2*q);
-        flat=[-45+(0:p-1)'*90/p,repmat(t/2-85,p,1)];
-        corner=[45+(40-t/2)*cos(theta),-45+(40-t/2)*sin(theta)];
-        xy=[xy;[flat;corner]*[0 1;-1 0]^side]; %#ok<AGROW>
-    end
-    i=(1:size(xy,1))';j=[2:size(xy,1),1]';
-end
-n=size(xy,1);node=[(1:n)' xy ones(n,5)];elem=[i i j t*ones(size(i)) 100*ones(size(i))];
-el=elemprop(node,elem,n,numel(i)); da=t*el(:,2);area=sum(da);
-center=da'*(xy(i,:)+xy(j,:))/(2*area);
-% Midline integration with two Gauss points, exact for quadratic products.
-u=(1-1/sqrt(3))/2;
-v=(1-u)*xy(i,:)+u*xy(j,:)-center;
-w=u*xy(i,:)+(1-u)*xy(j,:)-center;
-H=(v'*(da.*v)+w'*(da.*w))/2;
-m=struct('n',n,'t',t,'xy',xy,'el',el,'elem',elem,'center',center,'area',area,'I',[H(2,2),H(1,1),H(1,2)]);
-end
-
 function [K,G,lambda,V]=reference(m,a,prop,bc)
 K=zeros(4*m.n);G=K;
 for k=1:size(m.elem,1)
@@ -137,7 +111,7 @@ for a=[102.38114748554268,303.219,632.4555320336759]
     base=[];prev=NaN;
     for i=1:size(grids,1)
         p=grids(i,1);q=grids(i,2);
-        m=geometry("B",p,q);
+        m=review_geometry("B",p,q);
         [K,G,lambda,V]=reference(m,a,prop,bc);
         ix=find(abs(lambda/lambda(1)-1)<=1e-6);
         field=st170_common_field(m.xy,V(:,ix),p,q);
@@ -150,7 +124,7 @@ for a=[102.38114748554268,303.219,632.4555320336759]
     end
 end
 writetable(cell2table(rows,'VariableNames',{'mm','straight','corner','order','CUFSM','change','MAC192','dimension','residual'}),fullfile(out,'mesh.csv'));
-m=geometry("B",4,8); rows={};
+m=review_geometry("B",4,8); rows={};
 for a=[296:2:302,303.219,304:2:320]
     [K,G,lambda,V]=reference(m,a,prop,bc);
     rows(end+1,:)={a,lambda(1),residual(K,G,V(:,1),lambda(1))}; %#ok<AGROW>

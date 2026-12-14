@@ -9,14 +9,14 @@ from zipfile import ZipFile, ZIP_DEFLATED
 base = Path(sys.argv[1]).resolve()
 name = "Animusphere-V1.0.1-Windows-x64"
 app = base / name
-archive = base / (name + ".zip")
+archive = base / (name + "-Bending.zip")
 unpack = base / "readback"
 if archive.exists() or unpack.exists() or not (app / "SOURCE.txt").is_file():
     raise RuntimeError("Expected a fresh release folder with a source receipt")
 checks = [json.loads(line) for line in (base / "evidence/commands.jsonl").read_text(encoding="utf-8-sig").splitlines()]
 if not {"restore", "build", "test", "publish", "backend", "screenshots"} <= {c["name"] for c in checks if c["exit"] == 0}:
     raise RuntimeError("Missing release verification")
-for case in ("卷边C型钢_纯压", "ST170_纯压"):
+for case in ("卷边C型钢_纯压", "ST170_纯压", "ST170_纯弯", "ST170_等比例压弯"):
     if not (app / "examples" / (case + ".animusphere")).is_file():
         raise RuntimeError(case)
 shutil.copyfile(Path(__file__).with_name("START.md"), app / "START.md")

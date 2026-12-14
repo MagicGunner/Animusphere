@@ -1,5 +1,7 @@
 # Animusphere V1.0.1 Windows x64 候选验收
 
+后续修订见 [12 月 14 日 ST170 纯弯、压弯与界面验收](bending.md)。以下为上一候选的历史记录。
+
 2026-12-12 · 仅限已验算范围内的普通 FSM 线弹性屈曲分析。**A、B 均在 180 秒内完整完成，独立同模型对照通过。ST170 的网格收敛未通过，工程适用性待人工审定。** 原工程、IDE 内 Run 和未验证的平台保留各自的状态。
 
 [运行说明](../../../tools/Reliability/START.md) · [启动入口与 Rider](startup.md) · [独立复算与误差](reference/README.md) · [扫描表](benchmark.csv) · [逐点表](stations.csv) · [修改文件](changes.txt) · [分阶段提交（不含报告自身）](commits.txt)
