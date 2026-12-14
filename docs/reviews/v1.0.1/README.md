@@ -1,6 +1,6 @@
 # Animusphere V1.0.1 Windows x64 候选验收
 
-最新修订见 [手动修改截面失效排查与通用弯曲验证](generality.md)。前次修订见 [圆角 C 型钢纯弯与精简菜单](channel.md)。
+最新修订见 [计算失败时的本地矩阵日志](failure-log.md)。上版见 [手动修改截面失效排查与通用弯曲验证](generality.md)。前次修订见 [圆角 C 型钢纯弯与精简菜单](channel.md)。
 
 后续修订见 [12 月 14 日 ST170 纯弯、压弯与界面验收](bending.md)。以下为上一候选的历史记录。
 
