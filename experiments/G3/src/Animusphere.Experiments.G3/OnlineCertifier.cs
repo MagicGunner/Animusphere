@@ -1375,6 +1375,11 @@ public sealed class G3OnlineCertifier
         double[,]? seedU = null;
         double[,]? seedV = null;
         int provenNullity = 0;
+        // A reflection proves only a lower bound. Selecting the nearest
+        // reciprocal columns supplies candidates. Require the original
+        // pencil's certified disk multiplicity and column set to match.
+        int nullityBound = nearSym && budget.AllowInvolutionDecomp && nb > budget.MaxExactBlockOrder
+            ? ReflectedNullity.LowerBound(gBlk) : 0;
 
         // -------------------------------------------------------------------
         // TIER 1: Native DSYGVD (op=1) + Exact-Interval Gershgorin + Verified LDL^T
@@ -1465,6 +1470,9 @@ public sealed class G3OnlineCertifier
 
                     if (!forceTier3)
                     {
+                        if (nullityBound > 0)
+                            foreach (int col in Enumerable.Range(0, nb).OrderBy(i => Math.Abs(mu[i])).Take(nullityBound))
+                                lamScaled[col] = lamCand[col] = double.PositiveInfinity;
                         double[] rRight = DenseVerificationMath.HomogeneousResidualsScaled(kBlk, gBlk, lamScaled, vMat);
                         double[] rLeft = strictSym ? rRight : DenseVerificationMath.HomogeneousResidualsScaled(kBlkT, gBlkT, lamScaled, vMat);
                         double maxRR = rRight.All(double.IsFinite) ? rRight.Max() : double.PositiveInfinity;
@@ -1479,7 +1487,9 @@ public sealed class G3OnlineCertifier
                         }
                         else
                         {
-                            var gRes = DenseVerificationMath.CertifyGershgorinBlock(kBlk, gBlk, vMat, vMat, strictSym, 0, expShift);
+                            var gRes = DenseVerificationMath.CertifyGershgorinBlock(kBlk, gBlk, vMat, vMat, strictSym, nullityBound, expShift, compensated: nullityBound > 0);
+                            if (nullityBound > 0 && gRes.Certified && !ReflectedNullity.Matches(gRes, lamCand, nullityBound))
+                                gRes = gRes with { Certified = false, Reason = "ReflectionColumnMismatch" };
                             bool refined = false;
                             if (!gRes.Certified && strictSym && nb > 32 && budget.AllowTier3 &&
                                 budget.MaxCertPrecisionBits >= 288 && budget.VerifyLdlInertia &&
@@ -1546,14 +1556,14 @@ public sealed class G3OnlineCertifier
                                 else
                                 {
                                     var tagged = gRes.Components.Select(c => c with { BlockId = blockId }).ToList();
-                                    string mTag = refined ? "DSYGVD+SmallReciprocals288+Gershgorin+IntervalLDL" :
+                                    string mTag = nullityBound > 0 ? "DSYGVD+ExactAntiReflection+Gershgorin" : refined ? "DSYGVD+SmallReciprocals288+Gershgorin+IntervalLDL" :
                                         ldlChecks.Count > 0 ? "DSYGVD+Gershgorin+VerifiedLDL" : "DSYGVD+Gershgorin";
                                     attempts.Add(new(++seq, blockId, nb, CertificationTier.Tier1SymmetricReciprocalOnline, mTag,
                                         "ITYPE=1,JOBZ=V,UPLO=L,Pow2DiagScale", SelectionRuleVersion, "Certified",
                                         gRes.Reason, sw.Elapsed.TotalMilliseconds,
                                         res1.WorkBytes, res1.WorkerPeakWorkingSetBytes, res1.ReturnCode, res1.LapackInfo, null));
                                     return (new BlockCertInternal(blockId, indices, CertificationTier.Tier1SymmetricReciprocalOnline, mTag,
-                                        lamCand, vMat, vMat, tagged, maxRR, maxRL, gRes.MaxDavisKahanSinTheta, ldlChecks, IsMaxRefined: false, TightEnclosure: refined),
+                                        lamCand, vMat, vMat, tagged, maxRR, maxRL, gRes.MaxDavisKahanSinTheta, ldlChecks, IsMaxRefined: false, TightEnclosure: refined || nullityBound > 0),
                                         SpectrumCertificationStatus.CertifiedFullSpectrum, "OK");
                                 }
                             }
@@ -1725,6 +1735,13 @@ public sealed class G3OnlineCertifier
                                     seedV = vr;
                                 }
                             }
+                            else if (nullityBound > 0)
+                            {
+                                foreach (int col in Enumerable.Range(0, nb)
+                                    .OrderBy(j => ar[j] == 0 ? double.PositiveInfinity : Math.Abs(be[j] / ar[j]))
+                                    .Take(nullityBound))
+                                    lamScaled[col] = lamCand[col] = double.PositiveInfinity;
+                            }
                             else
                             {
                                 nullOk = false;
@@ -1774,20 +1791,24 @@ public sealed class G3OnlineCertifier
                                     // Enclose on the biorthogonal basis before the original QZ
                                     // columns may be selected for their lower residuals.
                                     var gRes = DenseVerificationMath.CertifyGershgorinBlock(kBlk, gBlk, uBio, vBio,
-                                        strictSym, provenNullity, expShift, compensated: strictSym && nb > 32);
-                                    if (gRes.Certified && strictSym && nb > 32 && budget.AllowTier3 &&
+                                        strictSym, Math.Max(provenNullity, nullityBound), expShift,
+                                        compensated: (strictSym || nearSym) && nb > 32);
+                                    if (nullityBound > 0 && gRes.Certified && !ReflectedNullity.Matches(gRes, lamCand, nullityBound))
+                                        gRes = gRes with { Certified = false, Reason = "ReflectionColumnMismatch" };
+                                    if (gRes.Certified && (strictSym || nearSym) && nb > 32 && budget.AllowTier3 &&
                                         budget.MaxCertPrecisionBits >= 288 && provenNullity == 0)
                                     {
                                         bool changed = false;
                                         foreach (var component in gRes.Components)
                                         {
+                                            if (component.Kind == "inf") continue;
                                             double lo = component.ExactLambda.LoDoubleDown();
                                             double hi = component.ExactLambda.HiDoubleUp();
                                             foreach (int j in component.BlockCols!)
                                             {
                                                 if (lamCand[j] >= lo && lamCand[j] <= hi) continue;
                                                 if (ct.IsCancellationRequested || DateTime.UtcNow > deadlineUtc) break;
-                                                double trial = HighPrecisionCertifier.ReciprocalRayleigh(kBlk, gBlk, vr, j);
+                                                double trial = HighPrecisionCertifier.ReciprocalRayleigh(kBlk, gBlk, vr, j, strictSym ? null : vl);
                                                 double candidate = Math.ScaleB(trial, expShift);
                                                 if (!double.IsFinite(candidate) || candidate < lo || candidate > hi) continue;
                                                 lamScaled[j] = trial;
@@ -1858,13 +1879,14 @@ public sealed class G3OnlineCertifier
                                         if (chosenU is not null && chosenV is not null)
                                         {
                                             string mTag = provenNullity > 0 ? "DGGEVX-N+ExactNullity+Gershgorin" : "DGGEVX-N+Gershgorin";
-                                            if (strictSym && nb > 32) mTag += "+Compensated";
+                                            if ((strictSym || nearSym) && nb > 32) mTag += "+Compensated";
+                                            if (nullityBound > 0) mTag += "+ExactAntiReflection";
                                             attempts.Add(new(++seq, blockId, nb, CertificationTier.Tier2HomogeneousQzOnline, mTag,
                                                 $"BALANC=N,SENSE=B,ilo={res2.Ilo},ihi={res2.Ihi},nullity={provenNullity}",
                                                 SelectionRuleVersion, "Certified", whyG, sw2.Elapsed.TotalMilliseconds,
                                                 res2.WorkBytes, res2.WorkerPeakWorkingSetBytes, res2.ReturnCode, res2.LapackInfo, null));
                                             return (new BlockCertInternal(blockId, indices, CertificationTier.Tier2HomogeneousQzOnline, mTag,
-                                                lamCand, chosenU, chosenV, tagged, finalRR, finalRL, gRes.MaxDavisKahanSinTheta, [], IsMaxRefined: false, TightEnclosure: strictSym && nb > 32),
+                                                lamCand, chosenU, chosenV, tagged, finalRR, finalRL, gRes.MaxDavisKahanSinTheta, [], IsMaxRefined: false, TightEnclosure: (strictSym || nearSym) && nb > 32),
                                                 SpectrumCertificationStatus.CertifiedFullSpectrum, "OK");
                                         }
                                         else

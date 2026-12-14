@@ -13,6 +13,28 @@ foreach ($assembly in 'MathNet.Numerics', 'Animusphere.Cufsm', 'Animusphere.Desk
     [void][Reflection.Assembly]::LoadFrom((Resolve-Path (Join-Path $DesktopDirectory "$assembly.dll")).Path)
 }
 
+# Two independent odd components with a paired reversal, plus a pair
+# of joined components which cannot give a kernel lower bound.
+$witness = [DenseVerificationMath].Assembly.GetType('Animusphere.Experiments.G3.ReflectedNullity', $true)
+$check = $witness.GetMethod('LowerBound', [Reflection.BindingFlags]'Static,NonPublic')
+$matrix = [double[,]]::new(12,12)
+foreach ($i in 0,1,6,7) {
+    $matrix[$i,$i] = 1
+    $matrix[($i+4),($i+4)] = -1
+    $matrix[$i,($i+2)] = 2
+    $matrix[($i+4),($i+2)] = -2
+}
+# Join the last two odd components into a single even component.
+$matrix[6,7] = 1
+$matrix[10,11] = -1
+if ($check.Invoke($null, (,$matrix)) -ne 2) { throw 'Wrong reflected kernel bound.' }
+$matrix[10,11] = [Math]::BitIncrement(-1.0)
+if ($check.Invoke($null, (,$matrix)) -ne 0) { throw 'One-ulp perturbation must invalidate reflection.' }
+$matrix[10,11] = -1
+$matrix[0,2] = $matrix[4,2] = 0
+$matrix[2,2] = [double]::Epsilon
+if ($check.Invoke($null, (,$matrix)) -ne 0) { throw 'A tiny nonzero diagonal cannot be discarded.' }
+
 # Preserve all bits (including subnormals and signed zero) across the process boundary.
 function ConvertTo-MatrixPayload([double[,]]$Matrix) {
     $bytes = [byte[]]::new([Buffer]::ByteLength($Matrix))

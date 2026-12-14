@@ -5,19 +5,20 @@ namespace Animusphere.Experiments.G3;
 
 public static partial class HighPrecisionCertifier
 {
-    // Re-estimate a QZ candidate on its original right vector. No clamping
+    // Re-estimate a QZ candidate on its original vectors. No clamping
     // to the enclosure. Both sides are checked again after this step.
-    internal static double ReciprocalRayleigh(double[,] k, double[,] g, double[,] v, int col)
+    internal static double ReciprocalRayleigh(double[,] k, double[,] g, double[,] v, int col, double[,]? left = null)
     {
         int n = k.GetLength(0);
         var x = new F[n];
         for (int i = 0; i < n; i++) x[i] = F.FromDouble(v[i,col]);
+        var y = left is null ? x : Enumerable.Range(0, n).Select(i => F.FromDouble(left[i,col])).ToArray();
         F a = F.Zero, b = F.Zero;
         for (int i = 0; i < n; i++)
             for (int j = 0; j < n; j++)
             {
                 if (k[i,j] == 0 && g[i,j] == 0) continue;
-                var product = F.Mul(x[i],x[j]);
+                var product = F.Mul(y[i],x[j]);
                 a = F.Add(a, F.Mul(product, F.FromDouble(k[i,j])));
                 b = F.Add(b, F.Mul(product, F.FromDouble(g[i,j])));
             }
