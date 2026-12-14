@@ -25,6 +25,59 @@ public static partial class HighPrecisionCertifier
         return b.IsZero ? double.NaN : F.Div(a,b).ToDouble();
     }
 
+    // Re-orthogonalize and diagonalize a projected symmetric pencil.
+    // No division through clustered gaps. This only constructs a new seed,
+    // never a certificate. All residuals and enclosures are recomputed.
+    internal static double[,] CorrectSeed(double[,] k, double[,] g, double[,] v, double[] mu, CancellationToken ct)
+    {
+        int n = mu.Length;
+        var vt = Transpose(v);
+        var a = TripleBound(vt, k, v, true).HHat;
+        var b = TripleBound(vt, g, v, true).HHat;
+        // First order K-normalisation, W = I - (A-I)/2.
+        for (int i = 0; i < n; i++)
+            for (int j = 0; j < n; j++)
+                a[i,j] = (i == j ? 1.5 : 0) - 0.5 * a[i,j];
+        var change = MatMul(v, a);
+        b = MatMul(Transpose(a), MatMul(b, a));
+        // Cyclic Jacobi uses relative local gaps rather than a tolerance
+        // based on the largest root of the complete reciprocal spectrum.
+        for (int pass = 0; pass < 5; pass++)
+        {
+            ct.ThrowIfCancellationRequested();
+            bool changed = false;
+            for (int j = 1; j < n; j++)
+            for (int i = 0; i < j; i++)
+            {
+                double off = b[i,j];
+                if (off == 0 || Math.Abs(off) <= 4 * UnitRoundoff *
+                    Math.Sqrt(Math.Abs(b[i,i])) * Math.Sqrt(Math.Abs(b[j,j]))) continue;
+                double gap = b[j,j] - b[i,i];
+                double t = 2 * off / (gap + Math.CopySign(double.Hypot(gap, 2 * off), gap));
+                double c = 1 / Math.Sqrt(1 + t*t);
+                b[i,i] -= t * off;
+                b[j,j] += t * off;
+                b[i,j] = b[j,i] = 0;
+                for (int r = 0; r < n; r++)
+                {
+                    if (r != i && r != j)
+                    {
+                        double x = b[r,i], y = b[r,j];
+                        b[r,i] = b[i,r] = c * (x - t*y);
+                        b[r,j] = b[j,r] = c * (y + t*x);
+                    }
+                    double u = change[r,i], w = change[r,j];
+                    change[r,i] = c * (u - t*w);
+                    change[r,j] = c * (w + t*u);
+                }
+                changed = true;
+            }
+            if (!changed) break;
+        }
+        for (int i = 0; i < n; i++) mu[i] = b[i,i];
+        return change;
+    }
+
     // A bending pencil may have a handful of extremely small, but NONZERO,
     // reciprocal eigenvalues. Refine only their span. The cutoff chooses
     // work, never the sign, multiplicity or finiteness of a root.
@@ -37,7 +90,16 @@ public static partial class HighPrecisionCertifier
         int n = mu.Length;
         double peak = mu.Max(Math.Abs);
         if (!double.IsFinite(peak) || peak == 0) return null;
-        int[] cols = Enumerable.Range(0, n).Where(i => Math.Abs(mu[i]) < peak * 1e-10).ToArray();
+        // At long half-wavelengths the largest reciprocal can grow by
+        // orders of magnitude. Isolate a gap at the small end instead of
+        // accidentally including most of the spectrum in a local solve.
+        var first = Enumerable.Range(0, n).OrderBy(i => Math.Abs(mu[i])).Take(9).ToArray();
+        int cut = 0;
+        for (int j = 1; j < first.Length; j++)
+            if (Math.Abs(mu[first[j-1]]) < peak * 1e-10 &&
+                Math.Abs(mu[first[j-1]]) < Math.Abs(mu[first[j]]) * 1e-3)
+                cut = j;
+        int[] cols = first[..cut];
         int m = cols.Length;
         if (m is < 1 or > 8 || m >= n) return null;
 
@@ -94,7 +156,7 @@ public static partial class HighPrecisionCertifier
             var correction = MatMul(vt, residual);
             for (int i = 0; i < n; i++)
                 for (int c = 0; c < m; c++)
-                    correction[i,c] = Math.Abs(mu[i]) < peak * 1e-10 ? 0 : correction[i,c] / mu[i];
+                    correction[i,c] = cols.Contains(i) ? 0 : correction[i,c] / mu[i];
             var dy = MatMul(seed, correction);
             for (int i = 0; i < n; i++)
                 for (int c = 0; c < m; c++)

@@ -1,22 +1,36 @@
 namespace Animusphere.Experiments.G3;
 
-// A candidate permutation reverses pairs within each half of the DOF list.
-// The ordering only suggests a witness. Check every entry (including zeros)
-// before using it. No tolerance, section metadata or loading sign is used.
+// Search the cyclic reflections of the paired DOFs. A candidate ordering
+// is only a witness: every entry, including every zero, must agree exactly.
 internal static class ReflectedNullity
 {
     internal static int LowerBound(double[,] g)
     {
         int n = g.GetLength(0);
         if (n % 4 != 0 || n == 0 || g.GetLength(1) != n) return 0;
-        int half = n / 2;
-        int Reverse(int i)
+        int nodes = n / 4;
+        int best = 0;
+        for (int offset = nodes - 1; offset >= 0; offset--)
         {
-            int pair = i % half / 2;
-            int opposite = half / 2 - 1 - pair;
-            return i / half * half + 2 * opposite + i % 2;
+            // The usual open ordering is tested first. Closed paths can
+            // start at any corner, so the mirror index is not fixed.
+            if (g[0,0] != -g[2*offset,2*offset]) continue;
+            int Reverse(int i)
+            {
+                int node = (i / 2) % nodes;
+                int opposite = (offset - node + nodes) % nodes;
+                return i / (2 * nodes) * (2 * nodes) + 2 * opposite + i % 2;
+            }
+            int[] indices = Enumerable.Range(0, n).Select(Reverse).ToArray();
+            best = Math.Max(best, Check(g, indices));
         }
-        var indices = Enumerable.Range(0, n).Select(Reverse).ToArray();
+        return best;
+    }
+
+    private static int Check(double[,] g, int[] indices)
+    {
+        int n = indices.Length;
+        int half = n / 2;
         var seen = new bool[n];
         int lower = 0;
         var queue = new Queue<int>();
@@ -25,10 +39,10 @@ internal static class ReflectedNullity
             if (seen[start]) continue;
             seen[start] = true;
             queue.Enqueue(start);
-            var members = new HashSet<int>();
+            int trace = 0;
             while (queue.TryDequeue(out int i))
             {
-                members.Add(i);
+                if (indices[i] == i) trace += i < half ? 1 : -1;
                 for (int j = 0; j < n; ++j)
                 {
                     // Signs of a reflection in the paired coordinate basis.
@@ -40,10 +54,11 @@ internal static class ReflectedNullity
                     queue.Enqueue(j);
                 }
             }
-            // On an invariant odd component S'GS = -G and det(S)^2 = 1
-            // imply det(G) = -det(G). Distinct components give independent
-            // kernel vectors. The disk count must still prove equality.
-            if (members.Count % 2 == 1 && members.All(i => members.Contains(indices[i]))) lower++;
+            // A connected component containing a fixed index is invariant.
+            // The signed involution S maps the + and - eigenspaces into
+            // one another under G (SG = -GS). Their dimension difference
+            // |tr S| is therefore a lower bound for nullity on this block.
+            lower += Math.Abs(trace);
         }
         return lower;
     }

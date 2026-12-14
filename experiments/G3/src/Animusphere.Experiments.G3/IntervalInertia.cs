@@ -27,7 +27,7 @@ internal static class IntervalInertia
         }
     }
 
-    internal static (bool, int, int, double, string) Check(double[,] g, DateTime deadline, CancellationToken ct)
+    internal static (bool, int, int, double, string) Check(double[,] g, DateTime deadline, CancellationToken ct, int nullityLowerBound = 0)
     {
         int n = g.GetLength(0);
         var failed = (false, 0, 0, double.PositiveInfinity, "IntervalPivotUnverified");
@@ -42,7 +42,11 @@ internal static class IntervalInertia
                 a[i,j] = a[j,i] = new(new BigInteger(Math.Floor(v)), new BigInteger(Math.Ceiling(v)));
             }
         int neg = 0;
-        while (active.Count > 0)
+        // Each pivot proves one dimension of rank by congruence. Once
+        // n - bound pivots are certified, the remaining Schur complement
+        // has rank zero by the independently verified kernel lower bound.
+        if (nullityLowerBound < 0 || nullityLowerBound > n) return failed;
+        while (active.Count > nullityLowerBound)
         {
             if (ct.IsCancellationRequested || DateTime.UtcNow > deadline) return failed;
             int p = active[0], q = p;
@@ -80,6 +84,6 @@ internal static class IntervalInertia
         }
         // The exact Schur complements are enclosed throughout, no
         // approximate congruence or residual correction is used.
-        return (true, neg, n - neg, 0, "IntervalLDL240");
+        return (true, neg, n - neg - nullityLowerBound, 0, nullityLowerBound == 0 ? "IntervalLDL240" : "IntervalLDL240+Reflection");
     }
 }

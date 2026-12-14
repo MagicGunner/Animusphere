@@ -14,7 +14,7 @@ foreach ($assembly in 'MathNet.Numerics', 'Animusphere.Cufsm', 'Animusphere.Desk
 }
 
 # Two independent odd components with a paired reversal, plus a pair
-# of joined components which cannot give a kernel lower bound.
+# of joined components. The latter contribute two more fixed indices.
 $witness = [DenseVerificationMath].Assembly.GetType('Animusphere.Experiments.G3.ReflectedNullity', $true)
 $check = $witness.GetMethod('LowerBound', [Reflection.BindingFlags]'Static,NonPublic')
 $matrix = [double[,]]::new(12,12)
@@ -27,7 +27,7 @@ foreach ($i in 0,1,6,7) {
 # Join the last two odd components into a single even component.
 $matrix[6,7] = 1
 $matrix[10,11] = -1
-if ($check.Invoke($null, (,$matrix)) -ne 2) { throw 'Wrong reflected kernel bound.' }
+if ($check.Invoke($null, (,$matrix)) -ne 4) { throw 'Wrong reflected kernel bound.' }
 $matrix[10,11] = [Math]::BitIncrement(-1.0)
 if ($check.Invoke($null, (,$matrix)) -ne 0) { throw 'One-ulp perturbation must invalidate reflection.' }
 $matrix[10,11] = -1
