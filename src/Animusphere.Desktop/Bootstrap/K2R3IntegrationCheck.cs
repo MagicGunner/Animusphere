@@ -2,6 +2,8 @@ using System.Text.Json;
 using Animusphere.Cufsm.Contracts;
 using Animusphere.Cufsm.Engineering;
 using Animusphere.Cufsm.Elements;
+using Animusphere.Cufsm.Geometry;
+using Animusphere.Cufsm.Loading;
 using Animusphere.Cufsm.Longitudinal;
 using Animusphere.Cufsm.MatrixAssembly;
 using Animusphere.Desktop.Curves;
@@ -132,11 +134,34 @@ internal static class K2R3IntegrationCheck
             {
                 var shortTimeout = ((InternalFsmAnalysisService)service).Run(input, null, default,
                     desktopDeadline: TimeSpan.FromMilliseconds(1));
+                Require(shortTimeout.Diagnostics.Any(d => d.Code == "K2.FailureLog"), "Timeout archive");
                 Require(shortTimeout.Result is null && shortTimeout.Diagnostics.Any(d => d.Code == "K2.BatchTimeout"),
                     "Short open scan must honor the desktop deadline");
+                var inFlight = ((InternalFsmAnalysisService)service).Run(input, new DelaySecondPoint(), default,
+                    desktopDeadline: TimeSpan.FromSeconds(2));
+                Require(inFlight.Result is null && inFlight.Diagnostics.Any(d => d.Code == "K2.BatchTimeout") &&
+                    inFlight.Diagnostics.Any(d => d.Code == "K2.FailureLog"), "In-flight timeout archive");
                 var sample = workspace.SaveProjectAsync(Path.Combine(output, "K2-R3-Channel.animusphere"),
                     overwriteExisting: false).GetAwaiter().GetResult();
                 Require(sample.IsSuccess, "Save blank-result sample input");
+            }
+
+            if (test.Name == "fixedCompression")
+            {
+                editor.AnalysisMode.NormalizedResidualToleranceText = "1e-30";
+                var strict = Freeze(editor);
+                editor.AnalysisMode.NormalizedResidualToleranceText = "1e-8";
+                var failed = ((InternalFsmAnalysisService)service).Run(strict, null, default);
+                Require(failed.ExecutionStatus == ExecutionStatus.Failed && failed.Result is null &&
+                    failed.Diagnostics[0].Reason.Contains("residual", StringComparison.OrdinalIgnoreCase) &&
+                    failed.Diagnostics.Any(d => d.Code == "K2.FailureLog"), "Fixed-load residual failure archive");
+
+                // Use an existing file as parent to exercise a real I/O error even as administrator.
+                var blocked = new InternalFsmAnalysisService(new WindowsG3Backend(), new ProjectStorageOptions
+                    { RecentFilesDirectory = Path.Combine(output, "K2-R3-Channel.animusphere") }).Run(strict, null, default);
+                Require(blocked.ExecutionStatus == failed.ExecutionStatus && blocked.Result is null &&
+                    blocked.Diagnostics[0].Code == failed.Diagnostics[0].Code &&
+                    blocked.Diagnostics.Any(d => d.Code == "K2.FailureLogUnavailable"), "Retain failure on log write error");
             }
 
             var operation = workspace.BeginAsyncOperation(test.Name);
@@ -145,6 +170,8 @@ internal static class K2R3IntegrationCheck
             var result = response.Result!;
             Require(result.Points.Select(p => p.BucklingStatus).SequenceEqual(new FsmBucklingPointStatus?[] { test.First, test.Second }),
                 test.Name + ": " + string.Join(", ", result.Points.Select(p => p.BucklingStatus)));
+            Require(response.Diagnostics.Any(d => d.Code == "K2.FailureLog") == (test.First != Certified),
+                test.Name + " log only incomplete coverage");
             if (test.First != Certified)
             {
                 string expected = test.Second == Certified ? "K2.Partial" : "K2.NoPositiveRoot";
@@ -220,7 +247,9 @@ internal static class K2R3IntegrationCheck
         cancelled.Cancel();
         var cancellation = service.RunSingleAnalysisAsync(Freeze(editor), cancellationToken: cancelled.Token).GetAwaiter().GetResult();
         Require(cancellation.ExecutionStatus == ExecutionStatus.Cancelled && cancellation.Result is null, "Cancellation");
+        Require(!cancellation.Diagnostics.Any(d => d.Stage == AnalysisStage.Storage), "No cancellation archive");
         VerifyExactlyCritical(Freeze(editor));
+        VerifyMemberLog((InternalFsmAnalysisService)service, Freeze(editor).Material);
         File.WriteAllText(Path.Combine(output, "summary.json"), JsonSerializer.Serialize(new
         {
             service = service.GetType().FullName, production = production.GetType().FullName,
@@ -252,6 +281,35 @@ internal static class K2R3IntegrationCheck
         if (selection is not null)
             Require(workspace.TryResolveSelectedEigenpair().Value?.Mode.RawEigenvector.Span.SequenceEqual(
                 result.Points[1].Modes[1].RawEigenvector.Span) == true, name + " reopened exact vector");
+    }
+
+    private sealed class DelaySecondPoint : IProgress<AnalysisProgressReport>
+    {
+        private int _count;
+
+        public void Report(AnalysisProgressReport report)
+        {
+            // Cross the actual guarded timer after assembly, without changing solver code or budgets.
+            if (report.StatusKey == "K2.EigenSolve" && ++_count == 2)
+                Thread.Sleep(TimeSpan.FromMilliseconds(2200));
+        }
+    }
+
+    private static void VerifyMemberLog(InternalFsmAnalysisService service, MaterialDefinition material)
+    {
+        var preset = new LippedChannelSectionParameters(121, 81, 15.5, 1, material.Id, straightSubdivisions: 2);
+        var mesh = SectionMeshBuilder.BuildMesh(SectionDefinition.FromPreset("member", "Member", preset)).Value!;
+        var load = K2LoadingPreparation.Prepare(mesh, new(FsmLoadCase.CompressionBending, FsmLoadingPath.FixedAxialForce,
+            CoordinateAxis.SectionHorizontalX, 1, 1e9, null)).Value!.VariableLoading;
+        var spec = new MemberAnalysisSpecification(600, EndConditionKind.SimplySupported, [1, 2, 3]);
+        var precision = new SolverPrecisionOptions(requestedModeCount: 3);
+        string hash = EditorInputFingerprint.Compute("member", CaseOriginKind.Derived, material, mesh, load,
+            AnalysisType.GeneralBoundaryMember, null, spec, precision, "Check", 1e9);
+        var input = AnalysisInput.CreateMemberAnalysis("member", CaseOriginKind.Derived, material, mesh, load,
+            spec, precision, "Check", hash, 1e9);
+        var outcome = service.Run(input, null, default);
+        Require(outcome.Result?.Points.Single().BucklingStatus == FsmBucklingPointStatus.InitialUnstable &&
+            outcome.Diagnostics.Any(d => d.Code == "K2.FailureLog"), "Physical length preload archive");
     }
 
     private static void VerifyExactlyCritical(AnalysisInput input)

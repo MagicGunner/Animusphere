@@ -1,8 +1,16 @@
-# Animusphere V1.0.1 · Windows x64 通用弯曲修订版
+# Animusphere V1.0.1 · Windows x64 计算日志版
 
 完整解压 ZIP，在 Windows x64 双击 `Editor/Animusphere.Desktop.exe`。便携包已带 .NET 和原生后端，系统需提供 Microsoft Visual C++ x64 Runtime。保留 native、cfsm、benchmarks 和 notices。构建提交见 SOURCE.txt，校验清单见 SHA256SUMS。
 
 右上角「关于软件」汇总适用范围、当前工程与结果来源。输入改变后，旧结果会标为过期，需点击「计算」重新求解。
+
+## 计算失败时
+
+在「视图 → 打开计算日志文件夹」查看本机 `%LOCALAPPDATA%\Animusphere\log`。每次失败、超时或存在未取得认证模态的点时，软件保存一份 ZIP。按修改时间选最新的一份，计算诊断中也有对应文件名。全部点成功、主动取消、仅在编辑时未通过准入都不会写日志。
+
+日志内的 run.json 记录原因、时限和已完成的长度，input.json 包含网格、材料和荷载。每个问题点单独保存可用的约束消元后矩阵 K、Kg，固定轴力时另存 KgFixed，进入可变荷载求解时还会保存 Keff。矩阵均为 CSV。组装前退出时只有输入及诊断。无正根和初态失稳也会留档，需结合原因判断。
+
+日志只保存在本机，可能含工程数据。排查时只需提供对应 ZIP，分享前请检查内容。可自行删除不再需要的日志，不影响工程。
 
 ## 手动修改模型
 

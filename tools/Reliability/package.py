@@ -9,7 +9,7 @@ from zipfile import ZipFile, ZIP_DEFLATED
 base = Path(sys.argv[1]).resolve()
 name = "Animusphere-V1.0.1-Windows-x64"
 app = base / name
-archive = base / (name + "-General.zip")
+archive = base / (name + "-Log.zip")
 unpack = base / "readback"
 if archive.exists() or unpack.exists() or not (app / "SOURCE.txt").is_file():
     raise RuntimeError("Expected a fresh release folder with a source receipt")

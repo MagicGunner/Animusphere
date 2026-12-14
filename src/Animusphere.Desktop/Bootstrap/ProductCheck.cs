@@ -76,6 +76,8 @@ internal static partial class ProductCheck
         var hash = shell.Editor.ValidateAndFreeze().FrozenSnapshot!.CanonicalInputHash;
         await shell.SetLanguageZhCnCommand.ExecuteAsync();
         await Shot("editor-zh");
+        var logMenu = ((Shell.Views.ShellWorkspaceView)win.Content!).OpenLogMenu;
+        Require(logMenu.Header as string == "打开计算日志文件夹" && logMenu.IsEnabled, "Calculation log menu");
         var about = new Shell.Views.AboutWindow { DataContext = shell };
         about.Show(win);
         await Dispatcher.UIThread.InvokeAsync(about.UpdateLayout, DispatcherPriority.Background);
@@ -91,6 +93,7 @@ internal static partial class ProductCheck
         await Shot("analysis-lock");
         shell.Editor.Section.ThicknessText = "-";
         await shell.SetLanguageEnCommand.ExecuteAsync();
+        Require(logMenu.Header as string == "Open calculation logs", "English log menu");
         Require(shell.Editor.Section.ThicknessText=="-" && !shell.Editor.IsInputValid,"draft");
         shell.Editor.Section.ApplySt170Command.Execute(null);
         Require(hash==shell.Editor.ValidateAndFreeze().FrozenSnapshot!.CanonicalInputHash,"input hash");
