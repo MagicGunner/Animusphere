@@ -1,0 +1,36 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="using:Animusphere.Desktop.Shell"
+        x:Class="Animusphere.Desktop.Shell.Views.AboutWindow" x:DataType="shell:ShellViewModel"
+        Title="{Binding AboutText}" Width="630" Height="560" MinWidth="400" MinHeight="320"
+        WindowStartupLocation="CenterOwner">
+  <Grid RowDefinitions="Auto,*,Auto" Margin="22" RowSpacing="16">
+    <StackPanel Spacing="6">
+      <TextBlock Text="{Binding LockBannerTitle}" FontWeight="SemiBold" FontSize="21" TextWrapping="Wrap"/>
+      <TextBlock Text="{Binding LockBannerDetail}" TextWrapping="Wrap"/>
+    </StackPanel>
+    <ScrollViewer Grid.Row="1">
+      <StackPanel Spacing="9" Margin="0,0,14,0">
+        <TextBlock Text="{Binding AboutAnalysis}" FontWeight="SemiBold" FontSize="16"/>
+        <TextBlock Text="{Binding AboutScope}" TextWrapping="Wrap"/>
+        <TextBlock Text="{Binding Editor.Labels.K2ProductionLockNotice}" TextWrapping="Wrap"/>
+        <TextBlock Text="{Binding AboutModes}" FontWeight="SemiBold" FontSize="16" Margin="0,6,0,0"/>
+        <TextBlock Text="{Binding AboutClassification}" TextWrapping="Wrap"/>
+        <Expander Header="{Binding AboutDomain}" HorizontalAlignment="Stretch">
+          <StackPanel Spacing="6">
+            <TextBlock Text="{Binding Editor.Labels.K2R2ScopeSectionLine}" TextWrapping="Wrap"/>
+            <TextBlock Text="{Binding Editor.Labels.K2R2ScopeMeshLine}" TextWrapping="Wrap"/>
+          </StackPanel>
+        </Expander>
+        <TextBlock Text="{Binding AboutProject}" FontWeight="SemiBold" FontSize="16" Margin="0,6,0,0"/>
+        <TextBlock Text="{Binding ProjectSummaryBanner}" TextWrapping="Wrap"/>
+        <TextBlock Text="{Binding ProvenanceSummaryBanner}" TextWrapping="Wrap"/>
+        <TextBlock Text="{Binding ClassificationSummaryBanner}" TextWrapping="Wrap"/>
+        <TextBlock Text="{Binding Editor.ProjectPersistenceNotice}" TextWrapping="Wrap"/>
+        <TextBlock Text="{Binding HashStatusBarText}" TextWrapping="Wrap"/>
+      </StackPanel>
+    </ScrollViewer>
+    <Button Grid.Row="2" Content="{Binding ToolbarCloseText}" Click="OnClose" IsCancel="True"
+            HorizontalAlignment="Right" Padding="24,6"/>
+  </Grid>
+</Window>

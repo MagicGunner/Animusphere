@@ -252,6 +252,25 @@ public sealed class ShellViewModel : ObservableEditorObject, IDisposable
         }
     }
 
+    public string AboutText => _localization.GetString("about.title");
+    public string AboutAnalysis => _localization.GetString("about.analysis");
+    public string AboutScope => _localization.GetString("about.scope");
+    public string AboutModes => _localization.GetString("about.modes");
+    public string AboutClassification => _localization.GetString("about.classification");
+    public string AboutDomain => _localization.GetString("about.domain");
+    public string AboutProject => _localization.GetString("about.project");
+
+    public string CompactProjectStatus
+    {
+        get
+        {
+            var snap = _workspace.CurrentSnapshot;
+            string status = snap.ActiveResult is null ? "about.empty" :
+                snap.ResultStaleness == ResultStalenessState.Current ? "about.current" : "about.stale";
+            return $"{_localization.GetString(status)}  ·  {snap.ProjectName}{(snap.IsDirty ? " *" : "")}";
+        }
+    }
+
     public string LockBannerTitle => _localization.GetString("shell.banner.lockTitle");
     public string LockBannerDetail => _localization.GetString("shell.banner.lockDetail");
     public string ReadOnlyEditorBannerText => _localization.GetString("shell.banner.readonlyEditorNotice");

@@ -42,6 +42,8 @@ public static class Program
             return K2CoreCheck.Run(k2Evidence);
         if (args is ["--verify-k1-core", var k1Evidence])
             return K1CoreCheck.Run(k1Evidence);
+        if (args is ["--verify-st170-bending", var project, var suite, var bendingEvidence])
+            return ProductCheck.Run(bendingEvidence, project, suite);
         if (args is ["--verify-product", var target])
             return ProductCheck.Run(target);
         if (args is ["--verify-shell", var output])

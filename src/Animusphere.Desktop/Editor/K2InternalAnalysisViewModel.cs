@@ -418,7 +418,8 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
         _ => "#CBD5E1"
     };
 
-    public string CompactAdmissionSummaryText => AdmissionSummaryText;
+    public string CompactAdmissionSummaryText => IsAdmissionAllowed
+        ? _labels.Text(EditorKeys.K2ReadyShort) : AdmissionSummaryText;
 
     public string AdmissionSummaryText
     {
@@ -496,7 +497,8 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
                 }
                 string key = attached.IsRestoredFromProject
                     ? EditorKeys.K2StatusRestoredSummaryFormat : EditorKeys.K2StatusCompletedSummaryFormat;
-                return _labels.Format(key, result.Points.Count, selectable);
+                int modeCount = result.Points.Sum(p => p.Modes.Count(m => K2StressSummaryHelper.IsModeSelectable(p, m)));
+                return _labels.Format(key, result.Points.Count, modeCount);
             }
 
             if (!string.IsNullOrWhiteSpace(detail))
@@ -1437,10 +1439,10 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
                     input.Precision == new SolverPrecisionOptions(requestedModeCount: 3) &&
                     Animusphere.Cufsm.Analysis.K2VerificationDomain.MatchesEditorMesh(input.Mesh, input.Material.Id);
                 if (!coveredPrecision ||
-                    input.Loading.CentroidalLoading is not { MomentZMzNmm: 0, MomentXMxNmm: >= 0 })
+                    !Animusphere.Cufsm.Analysis.GeneralSectionDomain.SupportsDirection(input))
                 {
-                    const string reason = "V1 半波长分析使用归一化纯压或正 Mx 工况及默认认证设置。卷边 C 型已验证子域可请求 3 个模态。";
-                    const string english = "V1 signature analysis requires normalized axial compression or positive Mx and default certification settings. The verified lipped C domain also supports three requested modes.";
+                    const string reason = "V1 半波长分析使用归一化纯压或正 Mx 工况（ST170 R40 纯弯、压弯另支持 ±Mx、±Mz）及默认认证设置。卷边 C 型已验证子域可请求 3 个模态。";
+                    const string english = "V1 signature analysis requires normalized axial compression or positive Mx (also ±Mx or ±Mz for ST170 R40 bending with optional compression) and default certification settings. The verified lipped C domain also supports three requested modes.";
                     return new(false, AnalysisInvocationOrigin.EditorPanelCommand, NotSupportedCode, $"{reason} {english}",
                         [Diagnostic.Create(NotSupportedCode, DiagnosticSeverity.Error, AnalysisStage.InputValidation,
                             $"{reason} {english}", input.CaseId)]);

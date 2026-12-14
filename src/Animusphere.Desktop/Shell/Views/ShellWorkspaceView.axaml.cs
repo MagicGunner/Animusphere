@@ -14,6 +14,12 @@ public partial class ShellWorkspaceView : UserControl
     private ILocalizationService? _batchLocalization;
     private BatchWorkspaceWindow? _batchWindow;
 
+    private async void OnAbout(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is ShellViewModel shell && TopLevel.GetTopLevel(this) is Window owner)
+            await new AboutWindow { DataContext = shell }.ShowDialog(owner);
+    }
+
     private async void OnRunProductAnalysis(object? sender, RoutedEventArgs e)
     {
         if (DataContext is not ShellViewModel shell)

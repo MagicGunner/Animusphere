@@ -63,7 +63,6 @@
               <TextBlock Text="{Binding MeshSummaryLineText}" FontSize="11" Foreground="#9DB0CC" TextWrapping="Wrap" />
               <TextBlock Text="{Binding ClusterLineText}" FontSize="11" Foreground="#FCD34D" TextWrapping="Wrap" />
               <TextBlock Text="{Binding ClassificationLineText}" FontSize="11" Foreground="#FDE68A" TextWrapping="Wrap" FontWeight="SemiBold" />
-              <TextBlock Text="{Binding DesignLockNoticeText}" FontSize="10" Foreground="#FCA5A5" TextWrapping="Wrap" />
             </StackPanel>
           </Border>
 
@@ -74,8 +73,6 @@
             <TextBlock Text="{Binding CfsmEvidence.SectionComputedTitle}" FontWeight="Bold" FontSize="13" Foreground="#7CC4FA" TextWrapping="Wrap" />
             <Border Background="#1B2230" BorderBrush="#2563EB" BorderThickness="1" CornerRadius="6" Padding="10,8">
               <StackPanel Spacing="5">
-                <TextBlock Text="{Binding CfsmEvidence.SolverBoundaryNoticeText}" FontSize="10" Foreground="#FCD34D" TextWrapping="Wrap" />
-                <TextBlock Text="{Binding CfsmEvidence.ComputedDisclaimerText}" FontSize="10" Foreground="#9DB0CC" TextWrapping="Wrap" />
                 <TextBlock Text="{Binding CfsmEvidence.SelectionKeySummaryText}" FontSize="10" Foreground="#A8D5FF" FontFamily="Consolas, Menlo, monospace" TextWrapping="Wrap" />
 
                 <Border Background="#172554" BorderBrush="#38BDF8" BorderThickness="1" CornerRadius="4" Padding="6,3">
@@ -213,7 +210,6 @@
                     CornerRadius="6"
                     Padding="10,8">
               <StackPanel Spacing="5">
-                <TextBlock Text="{Binding CfsmEvidence.ManualDisclaimerText}" FontSize="10" Foreground="#CBD5E1" TextWrapping="Wrap" />
 
                 <Border Background="#251C3A" BorderBrush="#A855F7" BorderThickness="1" CornerRadius="4" Padding="6,4">
                   <StackPanel Spacing="2">

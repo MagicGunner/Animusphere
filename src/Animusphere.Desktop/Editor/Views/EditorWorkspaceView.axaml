@@ -98,16 +98,7 @@
           </StackPanel>
         </Grid>
 
-        <!-- Validation Status, Contract Schema, Persistence & Core Scope Strip -->
-        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
-          <StackPanel Grid.Column="0" Spacing="2">
-            <TextBlock Text="{Binding InputValidationBanner}" FontWeight="SemiBold" FontSize="12" TextWrapping="Wrap" />
-            <TextBlock Text="{Binding Labels.K1CoreContractBanner}" FontSize="11" Opacity="0.8" TextWrapping="Wrap" />
-          </StackPanel>
-          <Border Grid.Column="1" VerticalAlignment="Center" BorderBrush="DarkGoldenrod" BorderThickness="1" CornerRadius="4" Padding="8,3">
-            <TextBlock Text="{Binding ProjectPersistenceNotice}" FontSize="11" MaxWidth="420" TextWrapping="Wrap" />
-          </Border>
-        </Grid>
+        <TextBlock Text="{Binding InputValidationBanner}" FontWeight="SemiBold" FontSize="12" TextWrapping="Wrap" />
 
         <!-- K2-R2 Scoped Internal FSM Verification Strip (Production Lock Preserved) -->
         <Border Background="#111C2D" BorderBrush="#264063" BorderThickness="1" CornerRadius="4" Padding="8,5">
@@ -375,8 +366,6 @@
                           IsVisible="{Binding InternalAnalysis.IsLippedChannelPresetActive}">
                     <StackPanel Spacing="4">
                       <TextBlock Text="{Binding InternalAnalysis.R2LiveSectionParametersSummary}" FontSize="10.5" FontWeight="SemiBold" TextWrapping="Wrap" />
-                      <TextBlock Text="{Binding Labels.K2R2ScopeSectionLine}" FontSize="10.5" Opacity="0.85" TextWrapping="Wrap" />
-                      <TextBlock Text="{Binding Labels.K2R2ScopeMeshLine}" FontSize="10.5" Opacity="0.85" TextWrapping="Wrap" />
                       <TextBlock Text="{Binding InternalAnalysis.UnitStressSyncNotice}"
                                  IsVisible="{Binding InternalAnalysis.NeedsUnitStressSync}"
                                  FontSize="10.5"
@@ -1456,10 +1445,6 @@
           <TabItem Header="{Binding Labels.K2TabRunStatus}" AutomationProperties.AutomationId="K2TabRunStatus">
             <ScrollViewer Padding="8,8,10,12">
               <StackPanel Spacing="9">
-                <Border BorderBrush="DarkGoldenrod" BorderThickness="1" CornerRadius="6" Padding="8">
-                  <TextBlock Text="{Binding Labels.K2ProductionLockNotice}" FontSize="11" TextWrapping="Wrap" />
-                </Border>
-
                 <Expander AutomationProperties.AutomationId="K2R2ScopeCard" Header="{Binding Labels.K2R2ScopeHeading}" HorizontalAlignment="Stretch">
                   <StackPanel Spacing="4">
                     <TextBlock Text="{Binding Labels.K2R2ScopeSectionLine}" FontSize="10.5" TextWrapping="Wrap" />

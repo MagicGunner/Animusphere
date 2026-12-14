@@ -13,19 +13,19 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Animusphere.Desktop.Bootstrap;
 
-internal static class ProductCheck
+internal static partial class ProductCheck
 {
     private static void Require(bool condition, string step)
     {
         if (!condition) throw new InvalidOperationException(step);
     }
 
-    public static int Run(string directory)
+    public static int Run(string directory, string? projectFile = null, string suite = "main")
     {
         try
         {
             Program.BuildAvaloniaApp().SetupWithoutStarting();
-            var work = Verify(Path.GetFullPath(directory));
+            var work = Verify(Path.GetFullPath(directory), projectFile, suite);
             var frame = new DispatcherFrame();
             _ = work.ContinueWith(_ => Dispatcher.UIThread.Post(() => frame.Continue = false),
                 TaskScheduler.Default);
@@ -41,7 +41,7 @@ internal static class ProductCheck
         }
     }
 
-    private static async Task Verify(string directory)
+    private static async Task Verify(string directory, string? projectFile, string suite)
     {
         Directory.CreateDirectory(directory);
         var temp = Directory.CreateTempSubdirectory("Animusphere-verify-").FullName;
@@ -62,6 +62,12 @@ internal static class ProductCheck
             image.Render(win);
             image.Save(Path.Combine(directory,name+".png"),new PngBitmapEncoderOptions());
         }
+        if (projectFile != null)
+        {
+            await VerifyBending(shell, projectFile, directory, suite, Shot);
+            win.Hide();
+            return;
+        }
         var first = shell.Editor.ValidateAndFreeze().FrozenSnapshot!.AnalysisInput;
         Require(first.Mesh.Nodes.Count == 48 && first.Loading.CentroidalLoading is { AxialForceN: > 0, MomentXMxNmm: 0 } &&
             Cufsm.Analysis.GeneralSectionDomain.Check(first, new Experiments.G3.G3BudgetV1().MaxOrder).Count == 0,
@@ -70,6 +76,16 @@ internal static class ProductCheck
         var hash = shell.Editor.ValidateAndFreeze().FrozenSnapshot!.CanonicalInputHash;
         await shell.SetLanguageZhCnCommand.ExecuteAsync();
         await Shot("editor-zh");
+        var about = new Shell.Views.AboutWindow { DataContext = shell };
+        about.Show(win);
+        await Dispatcher.UIThread.InvokeAsync(about.UpdateLayout, DispatcherPriority.Background);
+        Require(about.Title == "关于软件", "localized About window");
+        using (var image = new RenderTargetBitmap(new PixelSize((int)about.ClientSize.Width, (int)about.ClientSize.Height)))
+        {
+            image.Render(about);
+            image.Save(Path.Combine(directory, "about.png"), new PngBitmapEncoderOptions());
+        }
+        about.Close();
         await shell.InspectCapabilitiesCommand.ExecuteAsync();
         Require(!shell.CapabilityReport.IsRunnable, "shell calculation entry locked");
         await Shot("analysis-lock");

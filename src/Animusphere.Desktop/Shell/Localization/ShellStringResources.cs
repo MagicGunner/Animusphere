@@ -35,11 +35,11 @@ public static class ShellStringResources
             ["shell.menu.file.exit"] = "退出(_X)",
 
             ["shell.menu.view"] = "视图(_V)",
-            ["shell.menu.view.editor"] = "输入编辑器 (H)",
-            ["shell.menu.view.curves"] = "屈曲特征曲线 (ALPHA-UI)",
-            ["shell.menu.view.mode3d"] = "三维模态振型 (ALPHA-M)",
-            ["shell.menu.view.reference"] = "参考数据与同源特征对 (ALPHA-REF)",
-            ["shell.menu.view.diagnostics"] = "分析锁与能力诊断",
+            ["shell.menu.view.editor"] = "输入编辑器",
+            ["shell.menu.view.curves"] = "屈曲特征曲线",
+            ["shell.menu.view.mode3d"] = "三维模态振型",
+            ["shell.menu.view.reference"] = "参考数据",
+            ["shell.menu.view.diagnostics"] = "计算诊断",
 
             ["shell.menu.analysis"] = "分析(_A)",
             ["shell.menu.analysis.runSingle"] = "计算当前工况",
@@ -71,7 +71,17 @@ public static class ShellStringResources
             ["shell.toolbar.themeSystem"] = "系统",
 
             // Persistent Safety / Lock / Provenance / Classification Strip
-            ["shell.banner.lockTitle"] = "Animusphere V1.0.1 · 有限范围弹性屈曲",
+            ["about.title"] = "关于软件",
+            ["about.analysis"] = "计算范围",
+            ["about.scope"] = "采用有限条法计算线弹性屈曲。半波长扫描按简支、单纵向项求解，与构件实长分析分开。矩阵上限为 240 阶，通过数值认证后仍需校核网格收敛。",
+            ["about.modes"] = "振型与分类",
+            ["about.classification"] = "普通 FSM 振型可供人工判断。cFSM 参与度只描述所选振型，不代表独立的局部、畸变或整体临界值。圆角和闭口截面保持未分类。人工标注不改变求解结果。",
+            ["about.project"] = "当前工程与结果来源",
+            ["about.domain"] = "cFSM 适用截面与网格",
+            ["about.empty"] = "尚未计算",
+            ["about.current"] = "结果有效",
+            ["about.stale"] = "结果已过期，请重算",
+            ["shell.banner.lockTitle"] = "Animusphere V1.0.1 · 弯曲修订版",
             ["shell.banner.lockDetail"] = "计算前核对当前工况的适用范围。结果用于弹性屈曲分析，不作设计合格判定。",
             ["shell.banner.projectFormat"] = "活动工程：{0} · {1} · 版本 v{2} · {3}",
             ["shell.banner.access.editable"] = "可编辑工程",
@@ -112,8 +122,8 @@ public static class ShellStringResources
             ["shell.module.reasonLabel"] = "不可用说明：",
             ["workspace.module.storage.unavailable"] = "项目包存储模块 (Task I / IProjectStoragePort) 尚未由集成人在 Bootstrap 接线，打开/保存暂不可用。",
             ["workspace.module.reference.unavailable"] = "冻结参考数据模块 (ALPHA-REF / IReferenceDataPort) 尚未由集成人在 Bootstrap 接线，参考导入与特征对解析暂不可用（禁止补合成向量）。",
-            ["workspace.module.curves.unavailable"] = "屈曲特征曲线模块 (ALPHA-UI) 尚未由集成人在 Bootstrap 接线；A1 签发后将消费 IWorkspaceResultAccessor 与 ModeSelectionKey。",
-            ["workspace.module.mode3d.unavailable"] = "三维模态振型模块 (ALPHA-M) 尚未由集成人在 Bootstrap 接线；A1 签发后将消费同一 ModeSelectionKey 返回的 ResolvedEigenpair。",
+            ["workspace.module.curves.unavailable"] = "屈曲特征曲线模块 尚未由集成人在 Bootstrap 接线；A1 签发后将消费 IWorkspaceResultAccessor 与 ModeSelectionKey。",
+            ["workspace.module.mode3d.unavailable"] = "三维模态振型模块 尚未由集成人在 Bootstrap 接线；A1 签发后将消费同一 ModeSelectionKey 返回的 ResolvedEigenpair。",
 
             // Analysis Diagnostics View
             ["shell.diag.header"] = "普通 FSM 分析服务边界、能力说明与多入口准入锁",
@@ -182,11 +192,11 @@ public static class ShellStringResources
             ["shell.menu.file.exit"] = "E_xit",
 
             ["shell.menu.view"] = "_View",
-            ["shell.menu.view.editor"] = "Input Editor (H)",
-            ["shell.menu.view.curves"] = "Buckling Curve (ALPHA-UI)",
-            ["shell.menu.view.mode3d"] = "3D Mode Shape (ALPHA-M)",
-            ["shell.menu.view.reference"] = "Reference Data & Eigenpairs (ALPHA-REF)",
-            ["shell.menu.view.diagnostics"] = "Analysis Lock & Diagnostics",
+            ["shell.menu.view.editor"] = "Input Editor",
+            ["shell.menu.view.curves"] = "Buckling Curve",
+            ["shell.menu.view.mode3d"] = "3D Mode Shape",
+            ["shell.menu.view.reference"] = "Reference Data & Eigenpairs",
+            ["shell.menu.view.diagnostics"] = "Diagnostics",
 
             ["shell.menu.analysis"] = "_Analysis",
             ["shell.menu.analysis.runSingle"] = "Calculate Current Case",
@@ -218,7 +228,17 @@ public static class ShellStringResources
             ["shell.toolbar.themeSystem"] = "System",
 
             // Persistent Safety / Lock / Provenance / Classification Strip
-            ["shell.banner.lockTitle"] = "Animusphere V1.0.1 · Limited-scope elastic buckling",
+            ["about.title"] = "About",
+            ["about.analysis"] = "Analysis scope",
+            ["about.scope"] = "Finite strip analysis of elastic buckling. Simply supported single-term half-wave scans are separate from member-length analysis. The limit is 240 DOFs. Check mesh convergence separately.",
+            ["about.modes"] = "Modes and classification",
+            ["about.classification"] = "Ordinary modes can be reviewed manually. cFSM participation describes a selected mode and gives no independent local, distortional or global critical values. Rounded and closed sections remain unclassified. Manual labels do not affect results.",
+            ["about.project"] = "Current project and provenance",
+            ["about.domain"] = "cFSM section and mesh limits",
+            ["about.empty"] = "No result",
+            ["about.current"] = "Current result",
+            ["about.stale"] = "Stale result, recalculate",
+            ["shell.banner.lockTitle"] = "Animusphere V1.0.1 · Bending update",
             ["shell.banner.lockDetail"] = "Check case eligibility before calculating. Results describe elastic buckling and do not establish design compliance.",
             ["shell.banner.projectFormat"] = "Active Project: {0} · {1} · Version v{2} · {3}",
             ["shell.banner.access.editable"] = "Editable Project",
@@ -259,8 +279,8 @@ public static class ShellStringResources
             ["shell.module.reasonLabel"] = "Reason: ",
             ["workspace.module.storage.unavailable"] = "Project package storage module (Task I / IProjectStoragePort) is not wired in Bootstrap yet; Open/Save are unavailable.",
             ["workspace.module.reference.unavailable"] = "Frozen reference data module (ALPHA-REF / IReferenceDataPort) is not wired in Bootstrap yet; reference import and eigenpair resolution are unavailable (no synthetic fallback).",
-            ["workspace.module.curves.unavailable"] = "Buckling curve module (ALPHA-UI) is not wired in Bootstrap yet; after A1 sign-off it consumes IWorkspaceResultAccessor and ModeSelectionKey.",
-            ["workspace.module.mode3d.unavailable"] = "3D mode shape module (ALPHA-M) is not wired in Bootstrap yet; after A1 sign-off it consumes ResolvedEigenpair from the same ModeSelectionKey.",
+            ["workspace.module.curves.unavailable"] = "Buckling curve module is not wired in Bootstrap yet; after A1 sign-off it consumes IWorkspaceResultAccessor and ModeSelectionKey.",
+            ["workspace.module.mode3d.unavailable"] = "3D mode shape module is not wired in Bootstrap yet; after A1 sign-off it consumes ResolvedEigenpair from the same ModeSelectionKey.",
 
             // Analysis Diagnostics View
             ["shell.diag.header"] = "Ordinary FSM Analysis Boundary, Capability Report & Multi-Entry Admission Lock",

@@ -288,6 +288,7 @@ public static class EditorKeys
     public const string K2ServiceUnavailable = "editor.k2.service_unavailable";
     public const string K2ReadOnlyBlocked = "editor.k2.read_only_blocked";
     public const string K2InputInvalidNotice = "editor.k2.input_invalid_notice";
+    public const string K2ReadyShort = "editor.k2.ready_short";
     public const string K2AdmissionAllowedFormat = "editor.k2.admission_allowed_format";
     public const string K2AdmissionRejectedFormat = "editor.k2.admission_rejected_format";
     public const string K2MemberAdmissionRejectedFormat = "editor.k2.member_admission_rejected_format";
@@ -845,6 +846,7 @@ public static class EditorCatalog
         (EditorKeys.K2InputInvalidNotice,
             "当前编辑器输入无效，请先修正校验错误。",
             "Current editor input is invalid; fix validation errors first."),
+        (EditorKeys.K2ReadyShort, "可计算", "Ready"),
         (EditorKeys.K2AdmissionAllowedFormat,
             "准入通过（{0}）：{1}",
             "Admitted ({0}): {1}"),
@@ -876,10 +878,10 @@ public static class EditorCatalog
             "K2 internal verification completed (Autonomous)."),
         (EditorKeys.K2StatusRestoredSummaryFormat,
             "已恢复工程结果。共 {0} 个长度点，{1} 个可查看模态。",
-            "Restored project results. {1} of {0} length points have a viewable mode."),
+            "Restored project results. {0} length points, {1} viewable modes."),
         (EditorKeys.K2StatusCompletedSummaryFormat,
             "计算完成。共 {0} 个长度点，{1} 个可查看模态。",
-            "Analysis complete. {1} of {0} length points have a viewable mode."),
+            "Analysis complete. {0} length points, {1} viewable modes."),
         (EditorKeys.K2StatusPartialSummary,
             "部分完成。{0}/{1} 个长度点有认证模态；无可用模态的长度（mm）：{2}。逐点原因见结果表。",
             "Partially completed. {0}/{1} stations have certified modes; unavailable lengths (mm): {2}. See the results table for each status."),

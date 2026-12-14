@@ -7,7 +7,10 @@
 
     <!-- 1. Top Menu Bar -->
     <Border DockPanel.Dock="Top" BorderBrush="Gray" BorderThickness="0,0,0,1">
-      <Menu>
+      <DockPanel>
+        <Button DockPanel.Dock="Right" Content="{Binding AboutText}" Click="OnAbout"
+                AutomationProperties.AutomationId="AboutSoftware" Margin="6,2" Padding="12,3"/>
+        <Menu>
         <MenuItem Header="{Binding MenuFileHeader}">
           <MenuItem Header="{Binding MenuFileNewText}" Command="{Binding FileNewCommand}" />
           <MenuItem Header="{Binding MenuFileOpenText}" Click="OnFileAction" Tag="Open" />
@@ -52,7 +55,8 @@
             <MenuItem Header="{Binding MenuPreferencesThemeSystemText}" Command="{Binding SetThemeSystemCommand}" />
           </MenuItem>
         </MenuItem>
-      </Menu>
+        </Menu>
+      </DockPanel>
     </Border>
 
     <!-- 2. Main Toolbar -->
@@ -82,48 +86,13 @@
       </WrapPanel>
     </Border>
 
-    <!-- 3. Persistent High-Contrast Safety / Lock / Provenance / Classification Strip (Always Visible Across Themes) -->
-    <Border DockPanel.Dock="Top" Padding="10,8" BorderBrush="#B45309" BorderThickness="0,0,0,2" Background="#2B1A08">
-      <StackPanel Spacing="6">
-        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-          <StackPanel Spacing="2">
-            <TextBlock Text="{Binding LockBannerTitle}"
-                       Foreground="#FDE68A"
-                       FontWeight="Bold"
-                       FontSize="13"
-                       TextWrapping="Wrap" />
-            <TextBlock Text="{Binding LockBannerDetail}"
-                       Foreground="#FEF3C7"
-                       FontSize="12"
-                       TextWrapping="Wrap" />
-          </StackPanel>
-          <Button Grid.Column="1"
-                  VerticalAlignment="Center"
-                  Background="#78350F"
-                  Foreground="#FEF3C7"
-                  BorderBrush="#F59E0B"
-                  BorderThickness="1"
-                  Content="{Binding MenuAnalysisCapabilitiesText}"
-                  Command="{Binding InspectCapabilitiesCommand}" />
-        </Grid>
-
-        <WrapPanel Orientation="Horizontal">
-          <Border Background="#1E293B" BorderBrush="#64748B" BorderThickness="1" CornerRadius="4" Padding="8,3" Margin="0,0,8,4">
-            <TextBlock Text="{Binding ProjectSummaryBanner}" Foreground="#F8FAFC" FontSize="12" FontWeight="SemiBold" />
-          </Border>
-          <Border Background="#172554" BorderBrush="#3B82F6" BorderThickness="1" CornerRadius="4" Padding="8,3" Margin="0,0,8,4">
-            <TextBlock Text="{Binding ProvenanceSummaryBanner}" Foreground="#EFF6FF" FontSize="12" FontWeight="SemiBold" />
-          </Border>
-          <Border Background="#451A03" BorderBrush="#F59E0B" BorderThickness="1" CornerRadius="4" Padding="8,3" Margin="0,0,0,4">
-            <TextBlock Text="{Binding ClassificationSummaryBanner}" Foreground="#FEF3C7" FontSize="12" FontWeight="SemiBold" />
-          </Border>
-        </WrapPanel>
-      </StackPanel>
-    </Border>
-
     <!-- 4. Module View Host Navigation Strip -->
     <Border DockPanel.Dock="Top" Padding="8,6" BorderBrush="Gray" BorderThickness="0,0,0,1">
-      <WrapPanel Orientation="Horizontal">
+      <DockPanel>
+        <TextBlock DockPanel.Dock="Right" Text="{Binding CompactProjectStatus}" FontSize="12"
+                   MaxWidth="350" Margin="10,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                   ToolTip.Tip="{Binding ProvenanceSummaryBanner}" />
+        <WrapPanel Orientation="Horizontal">
         <Button Content="{Binding MenuViewEditorText}"
                 Command="{Binding ShowEditorCommand}"
                 FontWeight="SemiBold"
@@ -139,7 +108,8 @@
                 Margin="0,0,6,0" />
         <Button Content="{Binding MenuViewDiagnosticsText}"
                 Command="{Binding ShowDiagnosticsCommand}" />
-      </WrapPanel>
+        </WrapPanel>
+      </DockPanel>
     </Border>
 
     <!-- 5. Bottom Status Bar -->

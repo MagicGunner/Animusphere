@@ -9,7 +9,13 @@
     <!-- Left main plot column -->
     <Grid Grid.Column="0" RowDefinitions="Auto,Auto,Auto,*" RowSpacing="6">
       <StackPanel Grid.Row="0" Spacing="1">
-        <TextBlock Text="{Binding Labels.Title}" FontSize="18" FontWeight="SemiBold" />
+        <StackPanel Orientation="Horizontal" Spacing="10">
+          <TextBlock Text="{Binding Labels.Title}" FontSize="18" FontWeight="SemiBold" />
+          <Border IsVisible="{Binding IsAutonomousBannerVisible}" ToolTip.Tip="{Binding AutonomousBanner}"
+                  Padding="7,2" CornerRadius="4" Background="#064E3B" VerticalAlignment="Center">
+            <TextBlock Text="FSM" Foreground="#A7F3D0" FontSize="11" FontWeight="SemiBold"/>
+          </Border>
+        </StackPanel>
         <TextBlock Text="{Binding Labels.Hint}" FontSize="12" Opacity="0.75" TextWrapping="Wrap" />
         <TextBlock Text="{Binding SignatureSweepSummary}" IsVisible="{Binding CanShowSignature}" FontSize="12" TextWrapping="Wrap" />
         <TextBlock Text="{Binding SignaturePassSummary}" IsVisible="{Binding CanShowSignature}" FontSize="12" TextWrapping="Wrap" />
@@ -19,9 +25,6 @@
         <Border IsVisible="{Binding IsSyntheticBannerVisible}" Background="Firebrick" CornerRadius="4" Padding="8,4">
           <TextBlock Text="{Binding SyntheticBanner}" Foreground="White" FontWeight="Bold" FontSize="12" TextWrapping="Wrap" />
         </Border>
-        <Border IsVisible="{Binding IsAutonomousBannerVisible}" Background="#064E3B" BorderBrush="#10B981" BorderThickness="1" CornerRadius="4" Padding="8,4">
-          <TextBlock Text="{Binding AutonomousBanner}" Foreground="#A7F3D0" FontWeight="SemiBold" FontSize="12" TextWrapping="Wrap" />
-        </Border>
         <Border IsVisible="{Binding IsInternalRunBannerVisible}" Background="#172554" BorderBrush="#38BDF8" BorderThickness="1" CornerRadius="4" Padding="8,4">
           <StackPanel Spacing="4">
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
@@ -30,12 +33,6 @@
             </Grid>
             <ProgressBar IsVisible="{Binding IsInternalRunRunning}" Minimum="0" Maximum="100" Value="{Binding InternalRunProgressPercent}" Height="5" />
           </StackPanel>
-        </Border>
-        <Border IsVisible="{Binding IsSolverLockedBannerVisible}" BorderBrush="DarkGoldenrod" BorderThickness="1" CornerRadius="4" Padding="8,3">
-          <TextBlock Text="{Binding SolverLockedBanner}" FontSize="12" TextWrapping="Wrap" />
-        </Border>
-        <Border IsVisible="{Binding IsUnclassifiedBannerVisible}" BorderBrush="Gray" BorderThickness="1" CornerRadius="4" Padding="8,3">
-          <TextBlock Text="{Binding UnclassifiedBanner}" FontSize="12" TextWrapping="Wrap" />
         </Border>
         <Border IsVisible="{Binding HasAvailabilityText}" BorderBrush="DarkOrange" BorderThickness="1" CornerRadius="4" Padding="8,4">
           <StackPanel Spacing="2">
@@ -136,7 +133,6 @@
             <StackPanel Spacing="5">
               <TextBlock Text="{Binding Labels.CfsmComputedHeading}" FontWeight="Bold" FontSize="12" Foreground="#38BDF8" TextWrapping="Wrap" />
               <TextBlock Text="{Binding CfsmEvidence.SolverClassificationBoundaryText}" FontSize="10" Foreground="DarkOrange" TextWrapping="Wrap" />
-              <TextBlock Text="{Binding CfsmEvidence.ComputedEvidenceDisclaimerText}" FontSize="10" Opacity="0.82" TextWrapping="Wrap" />
               <TextBlock Text="{Binding CfsmEvidence.SelectionKeySummaryText}" FontSize="10" FontFamily="Consolas, Menlo, monospace" Opacity="0.9" TextWrapping="Wrap" />
 
               <Border BorderBrush="#38BDF8" BorderThickness="1" CornerRadius="4" Padding="6,3">
@@ -246,7 +242,6 @@
                   IsVisible="{Binding CfsmEvidence.IsPanelVisible}">
             <StackPanel Spacing="5">
               <TextBlock Text="{Binding Labels.CfsmManualHeading}" FontWeight="Bold" FontSize="12" Foreground="#C084FC" TextWrapping="Wrap" />
-              <TextBlock Text="{Binding CfsmEvidence.ManualAnnotationDisclaimerText}" FontSize="10" Opacity="0.82" TextWrapping="Wrap" />
 
               <Border BorderBrush="#A855F7" BorderThickness="1" CornerRadius="4" Padding="6,4">
                 <StackPanel Spacing="2">
@@ -389,7 +384,6 @@
                   IsVisible="{Binding HasLongWavelengthBranches}">
             <StackPanel Spacing="5">
               <TextBlock Text="{Binding Labels.LongWaveBranchesHeading}" FontWeight="SemiBold" FontSize="12" TextWrapping="Wrap" />
-              <TextBlock Text="{Binding Labels.LongWaveClassificationDisclaimer}" FontSize="10" Opacity="0.8" TextWrapping="Wrap" />
               <ScrollViewer MaxHeight="260" VerticalScrollBarVisibility="Auto">
                 <ItemsControl ItemsSource="{Binding LongWavelengthBranches}">
                   <ItemsControl.ItemTemplate>
