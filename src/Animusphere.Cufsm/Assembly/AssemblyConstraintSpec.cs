@@ -43,6 +43,10 @@ public sealed record AssemblyConstraintSpec
 
     // The qualified ST170 single-term path assembles the reciprocal element energy in pairs.
     public static AssemblyConstraintSpec St170SingleTerm { get; } = new() { PairSingleTermEnergy = true };
+    // Reciprocal element energy for the variable and preload matrices of
+    // an open S-S bending path. Keep a distinct method ID for replay.
+    public static AssemblyConstraintSpec OpenBendingSingleTerm { get; } = new() { PairSingleTermEnergy = true, OpenBending = true };
+    internal bool OpenBending { get; private init; }
     internal static AssemblyConstraintSpec PhysicalMemberEnergy { get; } = new() { PairMemberTerms = true };
     internal bool PairMemberTerms { get; private init; }
     internal bool PairSingleTermEnergy { get; init; }

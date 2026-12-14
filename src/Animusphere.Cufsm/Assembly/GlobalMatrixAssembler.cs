@@ -30,6 +30,7 @@ public static class GlobalMatrixAssembler
 {
     public const string MethodVersion = "1.0.0";
     public const string PhysicalMemberMethodVersion = "1.2.0-member";
+    public const string OpenBendingMethodVersion = "1.3.0-paired-ss";
     public const string St170MethodVersion = "1.1.0-st170";
     public const string UpstreamReference =
         "cufsm-git@ab449cef8d05bb489df591d2e5b4e74571a793f5 (analysis/stripmain.m:164-325, analysis/assemble.m, analysis/constr_BCFlag.m, analysis/cFSM/constr_user.m)";
@@ -480,7 +481,7 @@ public static class GlobalMatrixAssembler
         int termCount = expansion.Terms.Count;
         if (constraintSpec.PairSingleTermEnergy &&
             (termCount != 1 || expansion.Terms[0] != 1 || expansion.EndCondition != EndConditionKind.SimplySupported))
-            throw new ArgumentException("ST170 paired element energy requires S-S, m=1.", nameof(expansion));
+            throw new ArgumentException("Paired element energy requires S-S, m=1.", nameof(expansion));
 
         var stripTermDofs = new int[termCount * StripLocalStiffnessCalculator.LocalDofsPerTerm];
         Span<double> kLocalBlock = stackalloc double[64];
@@ -718,7 +719,8 @@ public static class GlobalMatrixAssembler
             GlobalElasticSymmetry: kSym,
             GlobalGeometricSymmetry: kgSym,
             ReducedSystem: reduceResult.Value,
-            MethodVersion: constraintSpec.PairMemberTerms ? PhysicalMemberMethodVersion : constraintSpec.PairSingleTermEnergy ? St170MethodVersion : MethodVersion,
+            MethodVersion: constraintSpec.PairMemberTerms ? PhysicalMemberMethodVersion :
+                constraintSpec.OpenBending ? OpenBendingMethodVersion : constraintSpec.PairSingleTermEnergy ? St170MethodVersion : MethodVersion,
             UpstreamReference: UpstreamReference,
             Diagnostics: Array.AsReadOnly(diagnostics.ToArray()));
 

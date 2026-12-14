@@ -21,16 +21,39 @@ public sealed class St170ReciprocityTests
         var length = LongitudinalExpansionSpec.ForHalfWavelength(40);
         var original = GlobalMatrixAssembler.Assemble(mesh,steel,load,length).Value!;
         var paired = GlobalMatrixAssembler.Assemble(mesh,steel,load,length,AssemblyConstraintSpec.St170SingleTerm).Value!;
+        Assert.Equal(48, paired.GlobalElasticStiffness.RowCount);
         Check(original.GlobalElasticStiffness,paired.GlobalElasticStiffness);
         Check(original.GlobalGeometricStiffness,paired.GlobalGeometricStiffness);
     }
 
+    [Theory]
+    [InlineData(4, 3, 40)]
+    [InlineData(5, 5, 10000)]
+    [InlineData(7, 6, 6000)]
+    public void PairedOpenBendingPreservesElementEnergyAndPreload(int flats, int arcs, double a)
+    {
+        var steel = MaterialDefinition.CreateDefaultSteel();
+        var template = new LippedChannelSectionParameters(210,100,50,2,steel.Id,4,flats,arcs);
+        var mesh = SectionMeshBuilder.BuildMesh(SectionDefinition.FromPreset("C","Channel",template)).Value!;
+        var length = LongitudinalExpansionSpec.ForHalfWavelength(a);
+        var moment = LoadingDefinition.FromCentroidalResultants("Mx",new(0,1e6,0),"Derived");
+        foreach (var load in new[] { moment, K2LoadingPreparation.Axial(10000) })
+        {
+            var original = GlobalMatrixAssembler.Assemble(mesh,steel,load,length).Value!;
+            var paired = GlobalMatrixAssembler.Assemble(mesh,steel,load,length,AssemblyConstraintSpec.OpenBendingSingleTerm).Value!;
+            Assert.Equal(4 * (5 * flats + 4 * arcs + 1),paired.GlobalElasticStiffness.RowCount);
+            Assert.Equal(GlobalMatrixAssembler.OpenBendingMethodVersion,paired.MethodVersion);
+            Check(original.GlobalElasticStiffness, paired.GlobalElasticStiffness);
+            Check(original.GlobalGeometricStiffness, paired.GlobalGeometricStiffness);
+        }
+    }
+
     private static void Check(DenseMatrixBuffer original, DenseMatrixBuffer paired)
     {
-        Assert.Equal(48,paired.RowCount);
+        Assert.Equal(original.RowCount,paired.RowCount);
         double norm = 0, delta = 0;
-        for (int i=0; i<48; i++)
-        for (int j=0; j<48; j++)
+        for (int i=0; i<paired.RowCount; i++)
+        for (int j=0; j<paired.RowCount; j++)
         {
             Assert.Equal(paired[i,j],paired[j,i]);
             norm += Math.Pow(original[i,j],2);

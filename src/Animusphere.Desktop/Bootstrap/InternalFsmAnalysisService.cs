@@ -112,6 +112,10 @@ internal sealed partial class InternalFsmAnalysisService(WindowsG3Backend backen
         var token = deadline.Token;
         var limits = new G3BudgetV1();
         bool closed = input.Mesh.TopologyKind == SectionTopologyKind.ClosedSingleLoop;
+        bool openBending = !closed && input.Loading.CentroidalLoading is { } forces &&
+            (forces.MomentXMxNmm != 0 || forces.MomentZMzNmm != 0);
+        var assembly = closed ? AssemblyConstraintSpec.St170SingleTerm :
+            openBending ? AssemblyConstraintSpec.OpenBendingSingleTerm : null;
         string scope = closed ? ClosedScope : Scope;
         bool adaptive = !closed && (qualification is not null || input.SignatureSweep is { HalfWavelengthsMm.Count: > 0 } submitted &&
             (focus.HasValue || SignatureScanPlanner.IsExtended(submitted.HalfWavelengthsMm)));
@@ -189,7 +193,8 @@ internal sealed partial class InternalFsmAnalysisService(WindowsG3Backend backen
                 trace = trace with { LongWavelength = K2R32Tracking.Analyze(input.Mesh, points.Values.ToArray(), trace, runId, token) };
             var manifest = new RunManifest(input.SchemaVersion, input.InputHash!, input.Mesh.ContentHash!, version.Split('+')[0],
                 version.Split('+').Last(), ContractMetadata.PinnedUpstreamCommit,
-                closed ? GlobalMatrixAssembler.St170MethodVersion : GlobalMatrixAssembler.MethodVersion,
+                closed ? GlobalMatrixAssembler.St170MethodVersion :
+                    openBending ? GlobalMatrixAssembler.OpenBendingMethodVersion : GlobalMatrixAssembler.MethodVersion,
                 input.Precision.ToleranceVersion, RuntimeInformation.OSDescription, RuntimeInformation.ProcessArchitecture.ToString(),
                 solver.BackendName, solver.BackendVersion, 1, runId, qualification is null ? scope : K2R32ProductCases.Scope);
             var result = new AnalysisResult(input.CaseId, input.CaseOrigin, input.AnalysisType, ExecutionStatus.Completed,
@@ -223,7 +228,7 @@ internal sealed partial class InternalFsmAnalysisService(WindowsG3Backend backen
                 solving = a;
                 progress?.Report(new(AnalysisStage.Assembly, (double)points.Count / progressBudget, "K2.Assembly", $"a={a} mm"));
                 var assembled = GlobalMatrixAssembler.Assemble(input.Mesh, input.Material, input.Loading,
-                    LongitudinalExpansionSpec.ForHalfWavelength(a), closed ? AssemblyConstraintSpec.St170SingleTerm : null, cancellationToken: token);
+                    LongitudinalExpansionSpec.ForHalfWavelength(a), assembly, cancellationToken: token);
                 token.ThrowIfCancellationRequested();
                 if (assembled.Value is not { } system) return Response(assembled.Status, null, assembled.Diagnostics);
                 reference ??= system.ReferenceStress;
@@ -235,7 +240,7 @@ internal sealed partial class InternalFsmAnalysisService(WindowsG3Backend backen
                 if (input.FixedAxialForceN is double n0)
                 {
                     var fixedAssembly = GlobalMatrixAssembler.Assemble(input.Mesh, input.Material,
-                        K2LoadingPreparation.Axial(n0), LongitudinalExpansionSpec.ForHalfWavelength(a), closed ? AssemblyConstraintSpec.St170SingleTerm : null, cancellationToken: token);
+                        K2LoadingPreparation.Axial(n0), LongitudinalExpansionSpec.ForHalfWavelength(a), assembly, cancellationToken: token);
                     token.ThrowIfCancellationRequested();
                     if (fixedAssembly.Value is null) return Response(fixedAssembly.Status, null, fixedAssembly.Diagnostics);
                     preload = fixedAssembly.Value;
