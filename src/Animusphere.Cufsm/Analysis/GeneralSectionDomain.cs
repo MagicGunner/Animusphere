@@ -57,11 +57,20 @@ public static class GeneralSectionDomain
                 return Reject("Lengths", "Supply strictly increasing half-wavelengths within 40 to 10000 mm.");
             previous = a;
         }
-        if (input.Loading.CentroidalLoading is not { MomentZMzNmm: 0, MomentXMxNmm: >= 0 } ||
+        if (!SupportsDirection(input) ||
             !K2LoadingPreparation.IsNormalized(input.Mesh, input.Loading, input.FixedAxialForceN))
             return Reject("Loading", "Expected a supported centroidal loading and preload path.");
         return [];
     }
+
+    // Keep the original general-section scope. Signed uniaxial bending
+    // about either centroidal axis is verified separately for ST170 R40.
+    public static bool SupportsDirection(AnalysisInput input) =>
+        input.Loading.CentroidalLoading is { } c &&
+        (c is { MomentZMzNmm: 0, MomentXMxNmm: >= 0 } ||
+         ((c.MomentXMxNmm == 0) != (c.MomentZMzNmm == 0)) &&
+         c.AxialForceN >= 0 && input.FixedAxialForceN is null or >= 0 &&
+         St170ParametricMesh.Matches(input.Mesh, input.Material.Id, 240));
 
     private static Diagnostic[] Reject(string code, string reason) =>
         [Diagnostic.Create("K2.General." + code, DiagnosticSeverity.Error, AnalysisStage.InputValidation, reason)];

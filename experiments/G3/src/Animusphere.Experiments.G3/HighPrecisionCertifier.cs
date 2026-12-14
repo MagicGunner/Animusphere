@@ -13,7 +13,7 @@ namespace Animusphere.Experiments.G3;
 ///   - Rigorous 288-bit 4-similarity Gershgorin enclosure with outward-rounded ExactIntervals
 /// Strictly blind: zero file I/O, zero case names, zero third-party dependencies.
 /// </summary>
-public static class HighPrecisionCertifier
+public static partial class HighPrecisionCertifier
 {
     public sealed record HighPrecisionBlockOutcome(
         bool Certified,

@@ -938,6 +938,13 @@ public static class DenseVerificationMath
         double[,] ut = Transpose(uMat);
         var (aHat, eA) = TripleBound(ut, kBlk, vMat, compensated);
         var (bHat, eB) = TripleBound(ut, gBlk, vMat, compensated);
+        return CertifyProjected(aHat, eA, bHat, eB, strictSym, provenNullity, expShift);
+    }
+
+    internal static GershgorinResult CertifyProjected(double[,] aHat, double[,] eA, double[,] bHat,
+        double[,] eB, bool strictSym, int provenNullity, int expShift)
+    {
+        int n = aHat.GetLength(0);
 
         double thetaASq = 0.0;
         for (int i = 0; i < n; i++)

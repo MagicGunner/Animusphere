@@ -41,6 +41,25 @@ public sealed class GeneralSectionDomainTests
         Assert.Equal("K2.General.Material",Assert.Single(GeneralSectionDomain.CheckMesh(bound,other,240)).Code);
     }
 
+    [Theory]
+    [InlineData(170, 7, true)]
+    [InlineData(170, 8, false)]
+    [InlineData(180, 7, false)]
+    public void SignedBendingExtensionChecksSectionIdentityAndOrder(int side, int flat, bool admitted)
+    {
+        var section = new RoundedCornerSquareTubeParameters(side, 40, 4, Steel.Id,
+            straightSubdivisions: flat, cornerSubdivisions: 8);
+        var mesh = SectionMeshBuilder.BuildMesh(SectionDefinition.FromPreset("tube", "tube", section)).Value!;
+        foreach (var axis in new[] { CoordinateAxis.SectionVerticalZ, CoordinateAxis.SectionHorizontalX })
+        {
+            var load = K2LoadingPreparation.Prepare(mesh, new(FsmLoadCase.CompressionBending,
+                FsmLoadingPath.Proportional, axis, -1, 10000, 1000000)).Value!;
+            var input = AnalysisInput.CreateSignatureSweep("tube", CaseOriginKind.Derived, Steel,
+                mesh, load.VariableLoading, new([40, 10000]));
+            Assert.Equal(admitted, GeneralSectionDomain.Check(input, 240).Count == 0);
+        }
+    }
+
     [Fact]
     public void InvalidPathsAreRejectedBeforeAssembly()
     {

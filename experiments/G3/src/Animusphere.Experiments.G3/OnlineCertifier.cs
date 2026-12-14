@@ -14,7 +14,7 @@ namespace Animusphere.Experiments.G3;
 /// </summary>
 public sealed class G3OnlineCertifier
 {
-    public const string CertifierVersion = "G3-R-OnlineCert-2.0.1-CertRIntegrated";
+    public const string CertifierVersion = "G3-R-OnlineCert-2.0.2-CertRIntegrated";
     public const string SelectionRuleVersion = "ADR0007-CERTR-Tiered-v2";
 
     private readonly INativeAbiRunner _native;
@@ -566,7 +566,8 @@ public sealed class G3OnlineCertifier
 
         // Global cross-block assembly & EXACT CERT-R rational boundary cluster closure (fixes boundary.py!)
         int maxBndPasses = 2 * blockIndices.Count + 2;
-        var compensatedBlocks = new HashSet<int>();
+        var compensatedBlocks = blockResults.Where(x => x.TightEnclosure)
+            .Select(x => x.BlockId).ToHashSet();
         string bndStatus = "AmbiguousBoundary";
         int prefixCount = 0;
         List<List<DenseVerificationMath.CertifiedComponentInternal>> pubGroups = [];
@@ -1296,7 +1297,7 @@ public sealed class G3OnlineCertifier
         double MaxLeftRes,
         double MaxDkSinTheta,
         List<LdlInertiaCheckRecord> LdlChecks,
-        bool IsMaxRefined);
+        bool IsMaxRefined, bool TightEnclosure = false);
 
     private (BlockCertInternal? Result, SpectrumCertificationStatus ErrorStatus, string ErrorReason) CertifySingleBlock(
         int blockId,
@@ -1479,6 +1480,24 @@ public sealed class G3OnlineCertifier
                         else
                         {
                             var gRes = DenseVerificationMath.CertifyGershgorinBlock(kBlk, gBlk, vMat, vMat, strictSym, 0, expShift);
+                            bool refined = false;
+                            if (!gRes.Certified && strictSym && nb > 32 && budget.AllowTier3 &&
+                                budget.MaxCertPrecisionBits >= 288 && budget.VerifyLdlInertia &&
+                                checkManagedMemoryBudget(12UL * 48 * (ulong)nb * (ulong)nb) &&
+                                HighPrecisionCertifier.RefineSmallReciprocals(kBlk, gBlk, mu, vMat, expShift,
+                                    deadlineUtc, ct, out var improved, out var roots) is { } proof)
+                            {
+                                var scaled = roots.Select(x => Math.ScaleB(x, -expShift)).ToArray();
+                                var residuals = DenseVerificationMath.HomogeneousResidualsScaled(kBlk, gBlk, scaled, improved);
+                                if (residuals.All(r => double.IsFinite(r) && r <= DenseVerificationMath.ResidualTolerance))
+                                {
+                                    refined = true;
+                                    gRes = proof;
+                                    vMat = improved;
+                                    lamCand = roots;
+                                    maxRR = maxRL = residuals.Max();
+                                }
+                            }
                             if (!gRes.Certified)
                             {
                                 attempts.Add(new(++seq, blockId, nb, CertificationTier.Tier1SymmetricReciprocalOnline, "DSYGVD+Gershgorin",
@@ -1492,7 +1511,9 @@ public sealed class G3OnlineCertifier
                                 var ldlChecks = new List<LdlInertiaCheckRecord>();
                                 if (strictSym && budget.VerifyLdlInertia)
                                 {
-                                    var (v0, nn0, np0, b0, m0) = DenseVerificationMath.VerifiedLdlInertia(kBlk, gBlk, 0.0);
+                                    var (v0, nn0, np0, b0, m0) = refined
+                                        ? IntervalInertia.Check(gBlk, deadlineUtc, ct)
+                                        : DenseVerificationMath.VerifiedLdlInertia(kBlk, gBlk, 0.0);
                                     int expNeg = gRes.Components.Where(c => c.Kind == "neg").Sum(c => c.Multiplicity);
                                     int expPos = gRes.Components.Where(c => c.Kind is "pos" or "floor").Sum(c => c.Multiplicity);
                                     ldlChecks.Add(new(blockId, "zero", 0.0, v0, nn0, np0, expNeg, expPos, b0, m0));
@@ -1525,13 +1546,14 @@ public sealed class G3OnlineCertifier
                                 else
                                 {
                                     var tagged = gRes.Components.Select(c => c with { BlockId = blockId }).ToList();
-                                    string mTag = ldlChecks.Count > 0 ? "DSYGVD+Gershgorin+VerifiedLDL" : "DSYGVD+Gershgorin";
+                                    string mTag = refined ? "DSYGVD+SmallReciprocals288+Gershgorin+IntervalLDL" :
+                                        ldlChecks.Count > 0 ? "DSYGVD+Gershgorin+VerifiedLDL" : "DSYGVD+Gershgorin";
                                     attempts.Add(new(++seq, blockId, nb, CertificationTier.Tier1SymmetricReciprocalOnline, mTag,
                                         "ITYPE=1,JOBZ=V,UPLO=L,Pow2DiagScale", SelectionRuleVersion, "Certified",
                                         gRes.Reason, sw.Elapsed.TotalMilliseconds,
                                         res1.WorkBytes, res1.WorkerPeakWorkingSetBytes, res1.ReturnCode, res1.LapackInfo, null));
                                     return (new BlockCertInternal(blockId, indices, CertificationTier.Tier1SymmetricReciprocalOnline, mTag,
-                                        lamCand, vMat, vMat, tagged, maxRR, maxRL, gRes.MaxDavisKahanSinTheta, ldlChecks, IsMaxRefined: false),
+                                        lamCand, vMat, vMat, tagged, maxRR, maxRL, gRes.MaxDavisKahanSinTheta, ldlChecks, IsMaxRefined: false, TightEnclosure: refined),
                                         SpectrumCertificationStatus.CertifiedFullSpectrum, "OK");
                                 }
                             }
@@ -1749,7 +1771,38 @@ public sealed class G3OnlineCertifier
                                         seedV = vBio;
                                     }
 
-                                    var gRes = DenseVerificationMath.CertifyGershgorinBlock(kBlk, gBlk, uBio, vBio, strictSym, provenNullity, expShift);
+                                    // Enclose on the biorthogonal basis before the original QZ
+                                    // columns may be selected for their lower residuals.
+                                    var gRes = DenseVerificationMath.CertifyGershgorinBlock(kBlk, gBlk, uBio, vBio,
+                                        strictSym, provenNullity, expShift, compensated: strictSym && nb > 32);
+                                    if (gRes.Certified && strictSym && nb > 32 && budget.AllowTier3 &&
+                                        budget.MaxCertPrecisionBits >= 288 && provenNullity == 0)
+                                    {
+                                        bool changed = false;
+                                        foreach (var component in gRes.Components)
+                                        {
+                                            double lo = component.ExactLambda.LoDoubleDown();
+                                            double hi = component.ExactLambda.HiDoubleUp();
+                                            foreach (int j in component.BlockCols!)
+                                            {
+                                                if (lamCand[j] >= lo && lamCand[j] <= hi) continue;
+                                                if (ct.IsCancellationRequested || DateTime.UtcNow > deadlineUtc) break;
+                                                double trial = HighPrecisionCertifier.ReciprocalRayleigh(kBlk, gBlk, vr, j);
+                                                double candidate = Math.ScaleB(trial, expShift);
+                                                if (!double.IsFinite(candidate) || candidate < lo || candidate > hi) continue;
+                                                lamScaled[j] = trial;
+                                                lamCand[j] = candidate;
+                                                changed = true;
+                                            }
+                                        }
+                                        if (changed)
+                                        {
+                                            rRight = DenseVerificationMath.HomogeneousResidualsScaled(kBlk, gBlk, lamScaled, vr);
+                                            rLeft = DenseVerificationMath.HomogeneousResidualsScaled(kBlkT, gBlkT, lamScaled, vl);
+                                            maxRR = rRight.All(double.IsFinite) ? rRight.Max() : double.PositiveInfinity;
+                                            maxRL = rLeft.All(double.IsFinite) ? rLeft.Max() : double.PositiveInfinity;
+                                        }
+                                    }
                                     bool okG = gRes.Certified;
                                     string whyG = gRes.Reason;
                                     if (okG)
@@ -1805,12 +1858,13 @@ public sealed class G3OnlineCertifier
                                         if (chosenU is not null && chosenV is not null)
                                         {
                                             string mTag = provenNullity > 0 ? "DGGEVX-N+ExactNullity+Gershgorin" : "DGGEVX-N+Gershgorin";
+                                            if (strictSym && nb > 32) mTag += "+Compensated";
                                             attempts.Add(new(++seq, blockId, nb, CertificationTier.Tier2HomogeneousQzOnline, mTag,
                                                 $"BALANC=N,SENSE=B,ilo={res2.Ilo},ihi={res2.Ihi},nullity={provenNullity}",
                                                 SelectionRuleVersion, "Certified", whyG, sw2.Elapsed.TotalMilliseconds,
                                                 res2.WorkBytes, res2.WorkerPeakWorkingSetBytes, res2.ReturnCode, res2.LapackInfo, null));
                                             return (new BlockCertInternal(blockId, indices, CertificationTier.Tier2HomogeneousQzOnline, mTag,
-                                                lamCand, chosenU, chosenV, tagged, finalRR, finalRL, gRes.MaxDavisKahanSinTheta, [], IsMaxRefined: false),
+                                                lamCand, chosenU, chosenV, tagged, finalRR, finalRL, gRes.MaxDavisKahanSinTheta, [], IsMaxRefined: false, TightEnclosure: strictSym && nb > 32),
                                                 SpectrumCertificationStatus.CertifiedFullSpectrum, "OK");
                                         }
                                         else
