@@ -1,6 +1,10 @@
 # Animusphere 项目状态
 
-## V1.0（Windows 受限范围版）已本地封版
+## V1.0.1 Windows x64
+
+[版本变更与使用范围](../CHANGELOG.md) · [通用弯曲数值验收](reviews/v1.0.1/generality.md) · [失败日志验收](reviews/v1.0.1/failure-log.md)。
+
+## V1.0（Windows 受限范围版）已封版
 
 本地标签 `v1.0.0-win-x64` 指向构建源码 `04c9841c09adbdff8e1a82e10620352938a66aad`。[验收摘要](V1-WINDOWS-ACCEPTANCE.md)记录本机 Windows x64 通过项，[使用说明](V1-WINDOWS-USER.md)列有开放范围。普通工具栏可运行已验证的弹性屈曲组合；240 阶和冻结 G3-R 继续生效，实际构件仍按已取证组合准入。已认证普通 FSM 模态可查看，L/D/G 族临界值尚无自动汇总。干净断网 Windows、macOS 和 Linux 为 NotRun。
 

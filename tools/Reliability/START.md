@@ -1,4 +1,4 @@
-# Animusphere V1.0.1 · Windows x64 计算日志版
+# Animusphere V1.0.1 · Windows x64 正式版
 
 完整解压 ZIP，在 Windows x64 双击 `Editor/Animusphere.Desktop.exe`。便携包已带 .NET 和原生后端，系统需提供 Microsoft Visual C++ x64 Runtime。保留 native、cfsm、benchmarks 和 notices。构建提交见 SOURCE.txt，校验清单见 SHA256SUMS。
 
