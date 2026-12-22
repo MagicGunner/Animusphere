@@ -1,0 +1,92 @@
+name: V1.0.1 release asset assembly
+on:
+  push:
+    branches: [release/v1.0.1-transfer]
+permissions:
+  contents: write
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Reconstruct and verify the staged official archive
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+          import subprocess
+          import tempfile
+          import zipfile
+
+          repo = "MagicGunner/Animusphere"
+          release_id = 492477993
+          tag = "v1.0.1-win-x64"
+          source = "424a5021edde26fe07b640ca620b73c0ba45f43f"
+          name = "Animusphere-V1.0.1-Windows-x64.zip"
+          expected = "35d2e984a9f5bef4157ca58c44bb56216e2714de8f2385bbb4950978b9e2ad1c"
+          parts = [{"name":"v101-transfer-part-00","size":5242880,"sha256":"e33ca140efbc12033575be14b0cb7b232e15cc6c970371a6cfde04726fab76c8"},{"name":"v101-transfer-part-01","size":5242880,"sha256":"1d1f7e09d0d08c2a96d6e9547719b43ef3b233b3872cae311a58b1d01651cfbf"},{"name":"v101-transfer-part-02","size":5242880,"sha256":"b82f644e0eac172b764e916553cd2d201cce8e5ce4599a1a4f735330e01c08d5"},{"name":"v101-transfer-part-03","size":5242880,"sha256":"9b89d39bfae772aaefb4886ae8481b122bf3ecb27c91527c9d0ac3663da3daba"},{"name":"v101-transfer-part-04","size":5242880,"sha256":"11ec6c203fd13f1d0e3278fd008f1ce0d5c44f9cc9ced158a141dc0265a34eb3"},{"name":"v101-transfer-part-05","size":5242880,"sha256":"a405ea27ba319ce63335b958260518c2fd3517b5a455ddcf39d4a87d5662f18a"},{"name":"v101-transfer-part-06","size":5242880,"sha256":"6d4d5626f5fef41aa5ecdfe628287645c2a5009edd6777c61306525c546c83b6"},{"name":"v101-transfer-part-07","size":5242880,"sha256":"b1032722d31ba8310abdfc89f03832445fee8f63f3c65125baf5b6f054708d72"},{"name":"v101-transfer-part-08","size":5242880,"sha256":"e04eaa058740e28f116cfa89a3b5d5334abcaaba7614e833b16840caeac67913"},{"name":"v101-transfer-part-09","size":5242880,"sha256":"68fd51beb109e29860e6d93f4bd01805a0df05d2a448f1706c78a95f57d96369"},{"name":"v101-transfer-part-10","size":5242880,"sha256":"f1b740488596ec800125a7dbd867cd1432c2224eecaf6f27c6e8e84a4366da14"},{"name":"v101-transfer-part-11","size":5242880,"sha256":"ef121963bb91a62d1ec4e091ca69f082b3593c1d7a27865590c142758491ed24"},{"name":"v101-transfer-part-12","size":5242880,"sha256":"1df55c2c917595b5ea7f95a724b0e07a327bca453a4e8602fabe192d010197da"},{"name":"v101-transfer-part-13","size":5242880,"sha256":"d1e0c7cf65412bad4786a8731d5ac1782bc81a7327bf30c0910c09c54a5c4a80"},{"name":"v101-transfer-part-14","size":5242880,"sha256":"7fd38541c2288e2fdc4995131555428d682059c56e567b4a2a5fc989dcc0186c"},{"name":"v101-transfer-part-15","size":1643855,"sha256":"1ecb782d8689da498c57a01e349b3aa4b1564d60b9f0eee13e8f0a2db88a6b41"}]
+          assert os.environ["GITHUB_REPOSITORY"] == repo
+          token = os.environ["GH_TOKEN"]
+          api = f"repos/{repo}"
+          release_api = f"{api}/releases/{release_id}"
+          def gh(path, *args):
+              return subprocess.check_output(["gh", "api", *args, path])
+          def digest(path):
+              return hashlib.file_digest(path.open("rb"), "sha256").hexdigest()
+          def curl(url, *args):
+              config = f'header = "Authorization: Bearer {token}"\n'
+              subprocess.run(["curl", "--config", "-", "--fail", "--silent", "--show-error",
+                              "--location", "--connect-timeout", "30", "--max-time", "300", *args, url],
+                             input=config.encode(), check=True)
+          def download(asset, destination):
+              curl(f"https://api.github.com/{api}/releases/assets/{asset['id']}",
+                   "--header", "Accept: application/octet-stream", "--output", str(destination))
+              assert destination.stat().st_size == asset["size"]
+              assert "sha256:" + digest(destination) == asset["digest"]
+
+          rel = json.loads(gh(release_api))
+          assert rel["draft"] and rel["tag_name"] == tag
+          assert json.loads(gh(f"{api}/branches/master"))["commit"]["sha"] == source
+          tag_ref = json.loads(gh(f"{api}/git/ref/tags/{tag}"))
+          assert json.loads(gh(f"{api}/git/tags/{tag_ref['object']['sha']}"))["object"]["sha"] == source
+          assets = {a["name"]: a for a in rel["assets"]}
+          assert set(assets) == {p["name"] for p in parts} | {name + ".sha256"}
+          with tempfile.TemporaryDirectory() as temp:
+              folder = Path(temp)
+              archive = folder / name
+              with archive.open("wb") as out:
+                  for p in parts:
+                      asset = assets[p["name"]]
+                      assert asset["state"] == "uploaded" and asset["size"] == p["size"]
+                      assert asset["digest"] == "sha256:" + p["sha256"]
+                      file = folder / p["name"]
+                      download(asset, file)
+                      out.write(file.read_bytes())
+              assert archive.stat().st_size == 80287055 and digest(archive) == expected
+              sidecar = folder / (name + ".sha256")
+              download(assets[sidecar.name], sidecar)
+              assert sidecar.read_text().strip() == f"{expected}  {name}"
+              with zipfile.ZipFile(archive) as zipped:
+                  assert zipped.testzip() is None
+                  assert zipped.read("SOURCE.txt").decode().strip() == source
+              response = folder / "upload.json"
+              curl(f"https://uploads.github.com/{api}/releases/{release_id}/assets?name={name}",
+                   "--request", "POST", "--header", "Content-Type: application/octet-stream",
+                   "--data-binary", f"@{archive}", "--output", str(response))
+              full = json.loads(response.read_bytes())
+              assert full["name"] == name and full["state"] == "uploaded"
+              assert full["size"] == archive.stat().st_size and full["digest"] == "sha256:" + expected
+              download(full, folder / "readback.zip")
+              print(f"Full release ZIP downloaded and verified: {expected}")
+              for part in parts:
+                  gh(f"{api}/releases/assets/{assets[part['name']]['id']}", "--method", "DELETE")
+              final = json.loads(gh(release_api))
+              assert final["draft"]
+              assert {asset["name"] for asset in final["assets"]} == {name, name + ".sha256"}
+              print("Verified final two assets; temporary draft transfer parts removed.")
+          PY
