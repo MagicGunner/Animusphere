@@ -1,0 +1,204 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- Typography & Metrics -->
+  <FontFamily x:Key="AppFontFamily">Segoe UI Variable, Segoe UI, Microsoft YaHei UI, Inter, sans-serif</FontFamily>
+  <FontFamily x:Key="AppMonoFontFamily">Cascadia Mono, Consolas, Menlo, monospace</FontFamily>
+
+  <x:Double x:Key="FontSizeCaption">11</x:Double>
+  <x:Double x:Key="FontSizeBody">12</x:Double>
+  <x:Double x:Key="FontSizeSubheading">13</x:Double>
+  <x:Double x:Key="FontSizeHeading">15</x:Double>
+  <x:Double x:Key="FontSizeTitle">18</x:Double>
+
+  <CornerRadius x:Key="RadiusXs">2</CornerRadius>
+  <CornerRadius x:Key="RadiusSm">3</CornerRadius>
+  <CornerRadius x:Key="RadiusMd">4</CornerRadius>
+  <CornerRadius x:Key="RadiusLg">6</CornerRadius>
+
+  <ResourceDictionary.ThemeDictionaries>
+    <!-- Light Theme: Crisp Commercial CAD/CAE Daylight -->
+    <ResourceDictionary x:Key="Light">
+      <Color x:Key="AppChromeColor">#EEF1F5</Color>
+      <Color x:Key="ToolbarBgColor">#F6F8FA</Color>
+      <Color x:Key="WorkspaceBgColor">#E5E9F0</Color>
+      <Color x:Key="PanelBgColor">#F7F9FB</Color>
+      <Color x:Key="SurfaceBgColor">#FFFFFF</Color>
+      <Color x:Key="SurfaceSubtleColor">#F1F4F8</Color>
+      <Color x:Key="SurfaceElevatedColor">#FFFFFF</Color>
+      <Color x:Key="HoverBgColor">#E4EBF3</Color>
+      <Color x:Key="PressedBgColor">#D4E0EE</Color>
+      <Color x:Key="SelectedBgColor">#DCEBFA</Color>
+      <Color x:Key="BorderSubtleColor">#D8DFE8</Color>
+      <Color x:Key="BorderStrongColor">#BFC9D6</Color>
+      <Color x:Key="SplitterColor">#D5DCE6</Color>
+
+      <Color x:Key="TextPrimaryColor">#1A202C</Color>
+      <Color x:Key="TextSecondaryColor">#4A5568</Color>
+      <Color x:Key="TextMutedColor">#6B778C</Color>
+
+      <Color x:Key="AccentColor">#0067C0</Color>
+      <Color x:Key="AccentHoverColor">#00559E</Color>
+      <Color x:Key="AccentSubtleColor">#E8F3FC</Color>
+      <Color x:Key="AccentTextColor">#005096</Color>
+
+      <Color x:Key="SuccessColor">#0F7B47</Color>
+      <Color x:Key="SuccessHoverColor">#0C653A</Color>
+      <Color x:Key="SuccessSubtleColor">#E6F4EC</Color>
+
+      <Color x:Key="WarningColor">#B45309</Color>
+      <Color x:Key="WarningBgColor">#FEF6E4</Color>
+      <Color x:Key="WarningBorderColor">#D97706</Color>
+      <Color x:Key="WarningTextColor">#8A3D06</Color>
+
+      <Color x:Key="DangerColor">#C42B1C</Color>
+      <Color x:Key="DangerHoverColor">#A62216</Color>
+      <Color x:Key="DangerBgColor">#FDECEE</Color>
+      <Color x:Key="DangerBorderColor">#D13438</Color>
+      <Color x:Key="DangerTextColor">#9B1C1C</Color>
+
+      <Color x:Key="StatusBarBgColor">#E9EDF3</Color>
+      <Color x:Key="StatusBarFgColor">#2D3748</Color>
+      <Color x:Key="OverlayBgColor">#EBF8FAFC</Color>
+      <Color x:Key="OverlayBorderColor">#CBD5E1</Color>
+      <Color x:Key="TooltipBgColor">#FFFFFF</Color>
+      <Color x:Key="TooltipBorderColor">#C3CDD9</Color>
+
+      <SolidColorBrush x:Key="AppChromeBrush" Color="{StaticResource AppChromeColor}" />
+      <SolidColorBrush x:Key="ToolbarBgBrush" Color="{StaticResource ToolbarBgColor}" />
+      <SolidColorBrush x:Key="WorkspaceBgBrush" Color="{StaticResource WorkspaceBgColor}" />
+      <SolidColorBrush x:Key="PanelBgBrush" Color="{StaticResource PanelBgColor}" />
+      <SolidColorBrush x:Key="SurfaceBgBrush" Color="{StaticResource SurfaceBgColor}" />
+      <SolidColorBrush x:Key="SurfaceSubtleBrush" Color="{StaticResource SurfaceSubtleColor}" />
+      <SolidColorBrush x:Key="SurfaceElevatedBrush" Color="{StaticResource SurfaceElevatedColor}" />
+      <SolidColorBrush x:Key="HoverBgBrush" Color="{StaticResource HoverBgColor}" />
+      <SolidColorBrush x:Key="PressedBgBrush" Color="{StaticResource PressedBgColor}" />
+      <SolidColorBrush x:Key="SelectedBgBrush" Color="{StaticResource SelectedBgColor}" />
+      <SolidColorBrush x:Key="BorderSubtleBrush" Color="{StaticResource BorderSubtleColor}" />
+      <SolidColorBrush x:Key="BorderStrongBrush" Color="{StaticResource BorderStrongColor}" />
+      <SolidColorBrush x:Key="SplitterBrush" Color="{StaticResource SplitterColor}" />
+
+      <SolidColorBrush x:Key="TextPrimaryBrush" Color="{StaticResource TextPrimaryColor}" />
+      <SolidColorBrush x:Key="TextSecondaryBrush" Color="{StaticResource TextSecondaryColor}" />
+      <SolidColorBrush x:Key="TextMutedBrush" Color="{StaticResource TextMutedColor}" />
+
+      <SolidColorBrush x:Key="AccentBrush" Color="{StaticResource AccentColor}" />
+      <SolidColorBrush x:Key="AccentHoverBrush" Color="{StaticResource AccentHoverColor}" />
+      <SolidColorBrush x:Key="AccentSubtleBrush" Color="{StaticResource AccentSubtleColor}" />
+      <SolidColorBrush x:Key="AccentTextBrush" Color="{StaticResource AccentTextColor}" />
+
+      <SolidColorBrush x:Key="SuccessBrush" Color="{StaticResource SuccessColor}" />
+      <SolidColorBrush x:Key="SuccessHoverBrush" Color="{StaticResource SuccessHoverColor}" />
+      <SolidColorBrush x:Key="SuccessSubtleBrush" Color="{StaticResource SuccessSubtleColor}" />
+
+      <SolidColorBrush x:Key="WarningBrush" Color="{StaticResource WarningColor}" />
+      <SolidColorBrush x:Key="WarningBgBrush" Color="{StaticResource WarningBgColor}" />
+      <SolidColorBrush x:Key="WarningBorderBrush" Color="{StaticResource WarningBorderColor}" />
+      <SolidColorBrush x:Key="WarningTextBrush" Color="{StaticResource WarningTextColor}" />
+
+      <SolidColorBrush x:Key="DangerBrush" Color="{StaticResource DangerColor}" />
+      <SolidColorBrush x:Key="DangerHoverBrush" Color="{StaticResource DangerHoverColor}" />
+      <SolidColorBrush x:Key="DangerBgBrush" Color="{StaticResource DangerBgColor}" />
+      <SolidColorBrush x:Key="DangerBorderBrush" Color="{StaticResource DangerBorderColor}" />
+      <SolidColorBrush x:Key="DangerTextBrush" Color="{StaticResource DangerTextColor}" />
+
+      <SolidColorBrush x:Key="StatusBarBgBrush" Color="{StaticResource StatusBarBgColor}" />
+      <SolidColorBrush x:Key="StatusBarFgBrush" Color="{StaticResource StatusBarFgColor}" />
+      <SolidColorBrush x:Key="OverlayBgBrush" Color="{StaticResource OverlayBgColor}" />
+      <SolidColorBrush x:Key="OverlayBorderBrush" Color="{StaticResource OverlayBorderColor}" />
+      <SolidColorBrush x:Key="TooltipBgBrush" Color="{StaticResource TooltipBgColor}" />
+      <SolidColorBrush x:Key="TooltipBorderBrush" Color="{StaticResource TooltipBorderColor}" />
+    </ResourceDictionary>
+
+    <!-- Dark Theme: Restrained Graphite-Slate Engineering CAD (No Pure Black) -->
+    <ResourceDictionary x:Key="Dark">
+      <Color x:Key="AppChromeColor">#1C2028</Color>
+      <Color x:Key="ToolbarBgColor">#212630</Color>
+      <Color x:Key="WorkspaceBgColor">#161920</Color>
+      <Color x:Key="PanelBgColor">#212631</Color>
+      <Color x:Key="SurfaceBgColor">#282E3B</Color>
+      <Color x:Key="SurfaceSubtleColor">#242A36</Color>
+      <Color x:Key="SurfaceElevatedColor">#2E3544</Color>
+      <Color x:Key="HoverBgColor">#313949</Color>
+      <Color x:Key="PressedBgColor">#3A4458</Color>
+      <Color x:Key="SelectedBgColor">#1F3954</Color>
+      <Color x:Key="BorderSubtleColor">#2F3645</Color>
+      <Color x:Key="BorderStrongColor">#404A5E</Color>
+      <Color x:Key="SplitterColor">#2B3240</Color>
+
+      <Color x:Key="TextPrimaryColor">#E6EBF3</Color>
+      <Color x:Key="TextSecondaryColor">#A7B2C5</Color>
+      <Color x:Key="TextMutedColor">#7B879B</Color>
+
+      <Color x:Key="AccentColor">#3B8EEA</Color>
+      <Color x:Key="AccentHoverColor">#549EF2</Color>
+      <Color x:Key="AccentSubtleColor">#1A2F47</Color>
+      <Color x:Key="AccentTextColor">#7BC0FF</Color>
+
+      <Color x:Key="SuccessColor">#168A55</Color>
+      <Color x:Key="SuccessHoverColor">#1B9F63</Color>
+      <Color x:Key="SuccessSubtleColor">#143326</Color>
+
+      <Color x:Key="WarningColor">#F59E0B</Color>
+      <Color x:Key="WarningBgColor">#33240E</Color>
+      <Color x:Key="WarningBorderColor">#B45309</Color>
+      <Color x:Key="WarningTextColor">#FDE68A</Color>
+
+      <Color x:Key="DangerColor">#DC3838</Color>
+      <Color x:Key="DangerHoverColor">#E84C4C</Color>
+      <Color x:Key="DangerBgColor">#3B191C</Color>
+      <Color x:Key="DangerBorderColor">#B91C1C</Color>
+      <Color x:Key="DangerTextColor">#FECACA</Color>
+
+      <Color x:Key="StatusBarBgColor">#1A1E26</Color>
+      <Color x:Key="StatusBarFgColor">#C4CEDE</Color>
+      <Color x:Key="OverlayBgColor">#E61C222D</Color>
+      <Color x:Key="OverlayBorderColor">#374357</Color>
+      <Color x:Key="TooltipBgColor">#262C38</Color>
+      <SolidColorBrush x:Key="TooltipBorderBrush" Color="#434E63" />
+
+      <SolidColorBrush x:Key="AppChromeBrush" Color="{StaticResource AppChromeColor}" />
+      <SolidColorBrush x:Key="ToolbarBgBrush" Color="{StaticResource ToolbarBgColor}" />
+      <SolidColorBrush x:Key="WorkspaceBgBrush" Color="{StaticResource WorkspaceBgColor}" />
+      <SolidColorBrush x:Key="PanelBgBrush" Color="{StaticResource PanelBgColor}" />
+      <SolidColorBrush x:Key="SurfaceBgBrush" Color="{StaticResource SurfaceBgColor}" />
+      <SolidColorBrush x:Key="SurfaceSubtleBrush" Color="{StaticResource SurfaceSubtleColor}" />
+      <SolidColorBrush x:Key="SurfaceElevatedBrush" Color="{StaticResource SurfaceElevatedColor}" />
+      <SolidColorBrush x:Key="HoverBgBrush" Color="{StaticResource HoverBgColor}" />
+      <SolidColorBrush x:Key="PressedBgBrush" Color="{StaticResource PressedBgColor}" />
+      <SolidColorBrush x:Key="SelectedBgBrush" Color="{StaticResource SelectedBgColor}" />
+      <SolidColorBrush x:Key="BorderSubtleBrush" Color="{StaticResource BorderSubtleColor}" />
+      <SolidColorBrush x:Key="BorderStrongBrush" Color="{StaticResource BorderStrongColor}" />
+      <SolidColorBrush x:Key="SplitterBrush" Color="{StaticResource SplitterColor}" />
+
+      <SolidColorBrush x:Key="TextPrimaryBrush" Color="{StaticResource TextPrimaryColor}" />
+      <SolidColorBrush x:Key="TextSecondaryBrush" Color="{StaticResource TextSecondaryColor}" />
+      <SolidColorBrush x:Key="TextMutedBrush" Color="{StaticResource TextMutedColor}" />
+
+      <SolidColorBrush x:Key="AccentBrush" Color="{StaticResource AccentColor}" />
+      <SolidColorBrush x:Key="AccentHoverBrush" Color="{StaticResource AccentHoverColor}" />
+      <SolidColorBrush x:Key="AccentSubtleBrush" Color="{StaticResource AccentSubtleColor}" />
+      <SolidColorBrush x:Key="AccentTextBrush" Color="{StaticResource AccentTextColor}" />
+
+      <SolidColorBrush x:Key="SuccessBrush" Color="{StaticResource SuccessColor}" />
+      <SolidColorBrush x:Key="SuccessHoverBrush" Color="{StaticResource SuccessHoverColor}" />
+      <SolidColorBrush x:Key="SuccessSubtleBrush" Color="{StaticResource SuccessSubtleColor}" />
+
+      <SolidColorBrush x:Key="WarningBrush" Color="{StaticResource WarningColor}" />
+      <SolidColorBrush x:Key="WarningBgBrush" Color="{StaticResource WarningBgColor}" />
+      <SolidColorBrush x:Key="WarningBorderBrush" Color="{StaticResource WarningBorderColor}" />
+      <SolidColorBrush x:Key="WarningTextBrush" Color="{StaticResource WarningTextColor}" />
+
+      <SolidColorBrush x:Key="DangerBrush" Color="{StaticResource DangerColor}" />
+      <SolidColorBrush x:Key="DangerHoverBrush" Color="{StaticResource DangerHoverColor}" />
+      <SolidColorBrush x:Key="DangerBgBrush" Color="{StaticResource DangerBgColor}" />
+      <SolidColorBrush x:Key="DangerBorderBrush" Color="{StaticResource DangerBorderColor}" />
+      <SolidColorBrush x:Key="DangerTextBrush" Color="{StaticResource DangerTextColor}" />
+
+      <SolidColorBrush x:Key="StatusBarBgBrush" Color="{StaticResource StatusBarBgColor}" />
+      <SolidColorBrush x:Key="StatusBarFgBrush" Color="{StaticResource StatusBarFgColor}" />
+      <SolidColorBrush x:Key="OverlayBgBrush" Color="{StaticResource OverlayBgColor}" />
+      <SolidColorBrush x:Key="OverlayBorderBrush" Color="{StaticResource OverlayBorderColor}" />
+      <SolidColorBrush x:Key="TooltipBgBrush" Color="{StaticResource TooltipBgColor}" />
+    </ResourceDictionary>
+  </ResourceDictionary.ThemeDictionaries>
+</ResourceDictionary>

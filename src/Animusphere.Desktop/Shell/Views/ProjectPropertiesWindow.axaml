@@ -1,0 +1,42 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="using:Animusphere.Desktop.Shell"
+        x:Class="Animusphere.Desktop.Shell.Views.ProjectPropertiesWindow"
+        x:DataType="shell:ShellViewModel"
+        Width="520"
+        SizeToContent="Height"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False">
+  <StackPanel Margin="18" Spacing="12">
+    <TextBlock Name="HeadingText" FontSize="15" FontWeight="SemiBold" />
+
+    <Border Background="{DynamicResource SurfaceBgBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}"
+            BorderThickness="1" CornerRadius="4" Padding="12,10">
+      <Grid ColumnDefinitions="130,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="8">
+        <TextBlock Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Text="{Binding Editor.Labels.SectionId}" />
+        <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding Editor.Section.SectionId}" IsVisible="{Binding Editor.IsPresetMode}" />
+        <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding Editor.CustomSection.SectionId}" IsVisible="{Binding Editor.IsCustomSectionMode}" />
+
+        <TextBlock Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" Text="{Binding Editor.Labels.SectionName}" />
+        <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Editor.Section.SectionName}" IsVisible="{Binding Editor.IsPresetMode}" />
+        <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Editor.CustomSection.SectionName}" IsVisible="{Binding Editor.IsCustomSectionMode}" />
+
+        <TextBlock Grid.Row="2" Grid.Column="0" VerticalAlignment="Center" Text="{Binding Editor.Labels.CaseId}" />
+        <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding Editor.CaseId}" />
+
+        <TextBlock Grid.Row="3" Grid.Column="0" VerticalAlignment="Center" Text="{Binding Editor.Labels.CaseOrigin}" />
+        <ComboBox Grid.Row="3" Grid.Column="1" ItemsSource="{Binding Editor.AvailableCaseOrigins}"
+                  SelectedItem="{Binding Editor.CaseOrigin}" HorizontalAlignment="Stretch" />
+
+        <TextBlock Grid.Row="4" Grid.Column="0" VerticalAlignment="Center" Text="{Binding Editor.Labels.CaseInputSource}" />
+        <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding Editor.InputSource}" />
+
+        <TextBlock Grid.Row="5" Grid.Column="0" VerticalAlignment="Center" Name="FilePathLabel" />
+        <TextBox Grid.Row="5" Grid.Column="1" Name="FilePathValue" IsReadOnly="True" />
+      </Grid>
+    </Border>
+
+    <Button Name="CloseButton" HorizontalAlignment="Right" MinWidth="84" IsDefault="True" IsCancel="True" Click="OnClose" />
+  </StackPanel>
+</Window>

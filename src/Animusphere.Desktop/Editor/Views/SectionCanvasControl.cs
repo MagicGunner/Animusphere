@@ -71,6 +71,12 @@ public sealed class SectionCanvasControl : Control
     public static readonly StyledProperty<int> FitRequestTokenProperty =
         AvaloniaProperty.Register<SectionCanvasControl, int>(nameof(FitRequestToken));
 
+    public static readonly StyledProperty<int> ZoomInRequestTokenProperty =
+        AvaloniaProperty.Register<SectionCanvasControl, int>(nameof(ZoomInRequestToken));
+
+    public static readonly StyledProperty<int> ZoomOutRequestTokenProperty =
+        AvaloniaProperty.Register<SectionCanvasControl, int>(nameof(ZoomOutRequestToken));
+
     public static readonly StyledProperty<bool> ShowStressPreviewProperty =
         AvaloniaProperty.Register<SectionCanvasControl, bool>(nameof(ShowStressPreview));
 
@@ -80,28 +86,83 @@ public sealed class SectionCanvasControl : Control
     public static readonly StyledProperty<ReferenceStressResult?> PreviewFixedStressProperty =
         AvaloniaProperty.Register<SectionCanvasControl, ReferenceStressResult?>(nameof(PreviewFixedStress));
 
-    private static readonly IBrush CanvasBackground = new SolidColorBrush(Color.Parse("#0E1520"));
-    private static readonly IPen MinorGridPen = new Pen(new SolidColorBrush(Color.Parse("#172233")), 1.0);
-    private static readonly IPen MajorGridPen = new Pen(new SolidColorBrush(Color.Parse("#23334B")), 1.0);
-    private static readonly IPen AxisXPen = new Pen(new SolidColorBrush(Color.Parse("#EF4444")), 1.2);
-    private static readonly IPen AxisZPen = new Pen(new SolidColorBrush(Color.Parse("#22C55E")), 1.2);
-    private static readonly IPen DimLinePen = new Pen(new SolidColorBrush(Color.Parse("#64748B")), 1.0, new DashStyle([4, 3], 0));
-    private static readonly IPen MeshHighlightPen = new Pen(Brushes.Gold, 4.0);
+    private sealed record CanvasPalette(
+        IBrush Background,
+        IPen MinorGridPen,
+        IPen MajorGridPen,
+        IPen AxisXPen,
+        IPen AxisZPen,
+        IPen DimLinePen,
+        IBrush GridTextBrush,
+        IBrush DimTextBrush,
+        IBrush CentroidBrush,
+        IBrush NodeOutlineBrush,
+        IBrush NodeLabelBg,
+        IBrush NodeLabelFg,
+        IBrush StripLabelBg,
+        IBrush StripLabelFg,
+        IBrush TriadXBrush,
+        IBrush TriadZBrush);
+
+    private static readonly CanvasPalette DarkPalette = new(
+        Background: new SolidColorBrush(Color.Parse("#151A23")),
+        MinorGridPen: new Pen(new SolidColorBrush(Color.Parse("#1D2533")), 1.0),
+        MajorGridPen: new Pen(new SolidColorBrush(Color.Parse("#293447")), 1.0),
+        AxisXPen: new Pen(new SolidColorBrush(Color.Parse("#DC5A5A")), 1.15),
+        AxisZPen: new Pen(new SolidColorBrush(Color.Parse("#3DB870")), 1.15),
+        DimLinePen: new Pen(new SolidColorBrush(Color.Parse("#7487A3")), 1.0, new DashStyle([4, 3], 0)),
+        GridTextBrush: new SolidColorBrush(Color.Parse("#7589A6")),
+        DimTextBrush: new SolidColorBrush(Color.Parse("#D0DCEB")),
+        CentroidBrush: new SolidColorBrush(Color.Parse("#34D399")),
+        NodeOutlineBrush: new SolidColorBrush(Color.Parse("#11161F")),
+        NodeLabelBg: new SolidColorBrush(Color.Parse("#DD192230")),
+        NodeLabelFg: new SolidColorBrush(Color.Parse("#F1F5F9")),
+        StripLabelBg: new SolidColorBrush(Color.Parse("#DD1B293F")),
+        StripLabelFg: new SolidColorBrush(Color.Parse("#93C5FD")),
+        TriadXBrush: new SolidColorBrush(Color.Parse("#F87171")),
+        TriadZBrush: new SolidColorBrush(Color.Parse("#4ADE80")));
+
+    private static readonly CanvasPalette LightPalette = new(
+        Background: new SolidColorBrush(Color.Parse("#F8FAFC")),
+        MinorGridPen: new Pen(new SolidColorBrush(Color.Parse("#EAEFF5")), 1.0),
+        MajorGridPen: new Pen(new SolidColorBrush(Color.Parse("#D4DCE7")), 1.0),
+        AxisXPen: new Pen(new SolidColorBrush(Color.Parse("#D94A4A")), 1.15),
+        AxisZPen: new Pen(new SolidColorBrush(Color.Parse("#1B9A59")), 1.15),
+        DimLinePen: new Pen(new SolidColorBrush(Color.Parse("#64748B")), 1.0, new DashStyle([4, 3], 0)),
+        GridTextBrush: new SolidColorBrush(Color.Parse("#64748B")),
+        DimTextBrush: new SolidColorBrush(Color.Parse("#1E293B")),
+        CentroidBrush: new SolidColorBrush(Color.Parse("#0D8A5A")),
+        NodeOutlineBrush: new SolidColorBrush(Color.Parse("#FFFFFF")),
+        NodeLabelBg: new SolidColorBrush(Color.Parse("#E8FFFFFF")),
+        NodeLabelFg: new SolidColorBrush(Color.Parse("#1E293B")),
+        StripLabelBg: new SolidColorBrush(Color.Parse("#E8EFF6FF")),
+        StripLabelFg: new SolidColorBrush(Color.Parse("#1D4ED8")),
+        TriadXBrush: new SolidColorBrush(Color.Parse("#DC2626")),
+        TriadZBrush: new SolidColorBrush(Color.Parse("#15803D")));
+
+    private CanvasPalette ActivePalette => ActualThemeVariant == Avalonia.Styling.ThemeVariant.Light ? LightPalette : DarkPalette;
+
+    private static readonly IPen MeshHighlightPen = new Pen(new SolidColorBrush(Color.Parse("#F59E0B")), 4.0);
     private static readonly IPen RubberBandPen = new Pen(new SolidColorBrush(Color.Parse("#38BDF8")), 1.8, new DashStyle([5, 3], 0));
-    private static readonly IBrush GridTextBrush = new SolidColorBrush(Color.Parse("#7B93B2"));
-    private static readonly IBrush DimTextBrush = new SolidColorBrush(Color.Parse("#CBD5E1"));
-    private static readonly IBrush CentroidBrush = new SolidColorBrush(Color.Parse("#34D399"));
     private static readonly IBrush NodeFillBrush = new SolidColorBrush(Color.Parse("#F97316"));
-    private static readonly IBrush NodeSelectedBrush = new SolidColorBrush(Color.Parse("#FDE047"));
+    private static readonly IBrush NodeSelectedBrush = new SolidColorBrush(Color.Parse("#EAB308"));
     private static readonly IBrush NodeErrorBrush = new SolidColorBrush(Color.Parse("#EF4444"));
-    private static readonly IBrush NodeOutlineBrush = new SolidColorBrush(Color.Parse("#0B111A"));
-    private static readonly IBrush RestraintBrush = new SolidColorBrush(Color.Parse("#22D3EE"));
-    private static readonly IBrush NodeLabelBg = new SolidColorBrush(Color.Parse("#D0121C2C"));
-    private static readonly IBrush NodeLabelFg = new SolidColorBrush(Color.Parse("#F8FAFC"));
-    private static readonly IBrush StripLabelBg = new SolidColorBrush(Color.Parse("#D016243A"));
-    private static readonly IBrush StripLabelFg = new SolidColorBrush(Color.Parse("#93C5FD"));
-    private static readonly IBrush ErrorLabelBg = new SolidColorBrush(Color.Parse("#E67F1D1D"));
-    private static readonly IBrush SelectedLabelBg = new SolidColorBrush(Color.Parse("#E6713F12"));
+    private static readonly IBrush RestraintBrush = new SolidColorBrush(Color.Parse("#0891B2"));
+    private static readonly IBrush ErrorLabelBg = new SolidColorBrush(Color.Parse("#E6991B1B"));
+    private static readonly IBrush SelectedLabelBg = new SolidColorBrush(Color.Parse("#E6854D0E"));
+    private static readonly IBrush NodeLabelBg = DarkPalette.NodeLabelBg;
+    private static readonly IBrush NodeLabelFg = DarkPalette.NodeLabelFg;
+    private static readonly IBrush DimTextBrush = DarkPalette.DimTextBrush;
+    private static readonly IBrush CentroidBrush = DarkPalette.CentroidBrush;
+    private static readonly IBrush GridTextBrush = DarkPalette.GridTextBrush;
+    private static readonly IBrush StripLabelBg = DarkPalette.StripLabelBg;
+    private static readonly IBrush StripLabelFg = DarkPalette.StripLabelFg;
+    private static readonly IBrush NodeOutlineBrush = DarkPalette.NodeOutlineBrush;
+    private static readonly IPen MinorGridPen = DarkPalette.MinorGridPen;
+    private static readonly IPen MajorGridPen = DarkPalette.MajorGridPen;
+    private static readonly IPen AxisXPen = DarkPalette.AxisXPen;
+    private static readonly IPen AxisZPen = DarkPalette.AxisZPen;
+    private static readonly IPen DimLinePen = DarkPalette.DimLinePen;
 
     private static readonly Typeface MonoTypeface = new("Consolas, Cascadia Mono, Segoe UI, sans-serif");
     private static readonly Typeface LabelTypeface = new("Segoe UI, Inter, sans-serif", FontStyle.Normal, FontWeight.SemiBold);
@@ -140,6 +201,8 @@ public sealed class SectionCanvasControl : Control
             CentroidZMmProperty,
             SnapStepMmProperty,
             FitRequestTokenProperty,
+            ZoomInRequestTokenProperty,
+            ZoomOutRequestTokenProperty,
             ShowStressPreviewProperty,
             PreviewVariableStressProperty,
             PreviewFixedStressProperty);
@@ -150,6 +213,7 @@ public sealed class SectionCanvasControl : Control
         ClipToBounds = true;
         Focusable = true;
         ContextRequested += (_, args) => args.Handled |= IsMeshEditing;
+        ActualThemeVariantChanged += (_, _) => InvalidateVisual();
     }
 
     public event Action<int?>? NodeSelected;
@@ -277,6 +341,30 @@ public sealed class SectionCanvasControl : Control
         set => SetValue(FitRequestTokenProperty, value);
     }
 
+    public int ZoomInRequestToken
+    {
+        get => GetValue(ZoomInRequestTokenProperty);
+        set => SetValue(ZoomInRequestTokenProperty, value);
+    }
+
+    public int ZoomOutRequestToken
+    {
+        get => GetValue(ZoomOutRequestTokenProperty);
+        set => SetValue(ZoomOutRequestTokenProperty, value);
+    }
+
+    public void ZoomBy(double factor)
+    {
+        double newZoom = Math.Clamp(_zoom * factor, 0.15, 25.0);
+        double ratio = newZoom / _zoom;
+        _panX *= ratio;
+        _panY *= ratio;
+        _zoom = newZoom;
+        _hasManualCamera = true;
+        InvalidateVisual();
+        TelemetryUpdated?.Invoke(null, null, _zoom * 100.0);
+    }
+
     public bool ShowStressPreview
     {
         get => GetValue(ShowStressPreviewProperty);
@@ -312,6 +400,14 @@ public sealed class SectionCanvasControl : Control
         if (change.Property == FitRequestTokenProperty)
         {
             FitToView();
+        }
+        else if (change.Property == ZoomInRequestTokenProperty)
+        {
+            ZoomBy(1.25);
+        }
+        else if (change.Property == ZoomOutRequestTokenProperty)
+        {
+            ZoomBy(1.0 / 1.25);
         }
         else if (change.Property == ActiveToolProperty || change.Property == IsCustomEditableProperty ||
             change.Property == IsMeshEditingProperty)
@@ -407,7 +503,8 @@ public sealed class SectionCanvasControl : Control
             return;
         }
 
-        context.FillRectangle(CanvasBackground, new Rect(Bounds.Size));
+        CanvasPalette pal = ActivePalette;
+        context.FillRectangle(pal.Background, new Rect(Bounds.Size));
 
         (IReadOnlyList<SectionCanvasDraftNode> nodes, IReadOnlyList<SectionCanvasDraftStrip> strips) = GetActiveGeometry();
         (double scale, double centerX, double centerZ, double minX, double maxX, double minZ, double maxZ) = ComputeTransform(nodes);
@@ -465,13 +562,15 @@ public sealed class SectionCanvasControl : Control
             }
         }
 
-        // 3. Centroid & bounding box dimensions
+        var occupiedLabels = new List<Rect>(64);
+
+        // 3. Centroid & bounding box dimensions (reserve label rects so node/strip IDs never collide with dims)
         if (ShowCentroidAndDims && nodes.Count >= 2)
         {
-            DrawBoundingDimensions(context, minX, maxX, minZ, maxZ, scale, centerX, centerZ);
+            DrawBoundingDimensions(context, minX, maxX, minZ, maxZ, scale, centerX, centerZ, occupiedLabels);
             if (CentroidXMm is double gx && CentroidZMm is double gz && double.IsFinite(gx) && double.IsFinite(gz))
             {
-                DrawCentroidMarker(context, WorldToScreen(gx, gz, scale, centerX, centerZ), gx, gz);
+                DrawCentroidMarker(context, WorldToScreen(gx, gz, scale, centerX, centerZ), gx, gz, occupiedLabels);
             }
         }
 
@@ -481,34 +580,11 @@ public sealed class SectionCanvasControl : Control
             DrawStressPreviewOverlay(context, nodeMap, varStress, PreviewFixedStress);
         }
 
-        // 4. Strip ID labels
-        if (ShowStripIds && strips.Count > 0)
-        {
-            int stripStep = ComputeLabelStride(strips.Count, scale);
-            for (int i = 0; i < strips.Count; i++)
-            {
-                SectionCanvasDraftStrip strip = strips[i];
-                bool alwaysShow = strip.IsSelected || strip.HasError;
-                if (!alwaysShow && i % stripStep != 0)
-                {
-                    continue;
-                }
-
-                if (!nodeMap.TryGetValue(strip.StartNodeId, out var a) || !nodeMap.TryGetValue(strip.EndNodeId, out var b))
-                {
-                    continue;
-                }
-
-                DrawStripLabel(context, a.Screen, b.Screen, strip);
-            }
-        }
-
-        // 5. Nodes, restraints, and Node ID labels
+        // 4. Nodes, restraints, and collision-free Node ID labels
         if (nodes.Count > 0)
         {
             Point geomCenter = WorldToScreen(centerX, centerZ, scale, centerX, centerZ);
-            int nodeStep = ComputeLabelStride(nodes.Count, scale);
-
+            // Draw node markers first
             for (int i = 0; i < nodes.Count; i++)
             {
                 SectionCanvasDraftNode node = nodes[i];
@@ -520,24 +596,56 @@ public sealed class SectionCanvasControl : Control
                 }
 
                 bool isPendingStart = _pendingStripStartNodeId == node.NodeId;
-                double radius = node.IsSelected || node.HasError || isPendingStart ? 5.5 : 3.8;
+                double radius = node.IsSelected || node.HasError || isPendingStart ? 5.2 : 3.5;
 
                 if (node.HasError)
                 {
-                    context.DrawEllipse(null, new Pen(NodeErrorBrush, 2.0), pt, radius + 4.5, radius + 4.5);
+                    context.DrawEllipse(null, new Pen(NodeErrorBrush, 2.0), pt, radius + 4.0, radius + 4.0);
                 }
                 else if (node.IsSelected || isPendingStart)
                 {
-                    context.DrawEllipse(null, new Pen(NodeSelectedBrush, 2.0), pt, radius + 3.5, radius + 3.5);
+                    context.DrawEllipse(null, new Pen(NodeSelectedBrush, 2.0), pt, radius + 3.2, radius + 3.2);
                 }
 
                 IBrush fill = node.HasError ? NodeErrorBrush : node.IsSelected || isPendingStart ? NodeSelectedBrush : NodeFillBrush;
-                context.DrawEllipse(fill, new Pen(NodeOutlineBrush, 1.3), pt, radius, radius);
+                context.DrawEllipse(fill, new Pen(pal.NodeOutlineBrush, 1.3), pt, radius, radius);
+            }
 
-                bool alwaysShow = node.IsSelected || node.HasError || isPendingStart;
-                if (ShowNodeIds && (alwaysShow || i % nodeStep == 0))
+            // Priority pass: always draw selected / error / pending labels first, then non-colliding labels
+            if (ShowNodeIds)
+            {
+                foreach (SectionCanvasDraftNode node in nodes.Where(n => n.IsSelected || n.HasError || _pendingStripStartNodeId == n.NodeId))
                 {
-                    DrawNodeLabel(context, pt, geomCenter, node);
+                    DrawNodeLabel(context, nodeMap[node.NodeId].Screen, geomCenter, node, pal, occupiedLabels, force: true);
+                }
+
+                for (int i = 0; i < nodes.Count; i++)
+                {
+                    SectionCanvasDraftNode node = nodes[i];
+                    if (node.IsSelected || node.HasError || _pendingStripStartNodeId == node.NodeId) continue;
+                    DrawNodeLabel(context, nodeMap[node.NodeId].Screen, geomCenter, node, pal, occupiedLabels, force: false);
+                }
+            }
+        }
+
+        // 5. Collision-free Strip ID labels
+        if (ShowStripIds && strips.Count > 0)
+        {
+            foreach (SectionCanvasDraftStrip strip in strips.Where(s => s.IsSelected || s.HasError))
+            {
+                if (nodeMap.TryGetValue(strip.StartNodeId, out var a) && nodeMap.TryGetValue(strip.EndNodeId, out var b))
+                {
+                    DrawStripLabel(context, a.Screen, b.Screen, strip, pal, occupiedLabels, force: true);
+                }
+            }
+
+            for (int i = 0; i < strips.Count; i++)
+            {
+                SectionCanvasDraftStrip strip = strips[i];
+                if (strip.IsSelected || strip.HasError) continue;
+                if (nodeMap.TryGetValue(strip.StartNodeId, out var a) && nodeMap.TryGetValue(strip.EndNodeId, out var b))
+                {
+                    DrawStripLabel(context, a.Screen, b.Screen, strip, pal, occupiedLabels, force: false);
                 }
             }
         }
@@ -569,6 +677,7 @@ public sealed class SectionCanvasControl : Control
         (double worldLeft, double worldTop) = ScreenToWorld(new Point(0, 0), scale, centerX, centerZ);
         (double worldRight, double worldBottom) = ScreenToWorld(new Point(Bounds.Width, Bounds.Height), scale, centerX, centerZ);
 
+        CanvasPalette pal = ActivePalette;
         // Minor grid
         if (minorStep * scale >= 10.0)
         {
@@ -576,14 +685,14 @@ public sealed class SectionCanvasControl : Control
             for (double x = startX; x <= worldRight; x += minorStep)
             {
                 double sx = WorldToScreen(x, 0, scale, centerX, centerZ).X;
-                context.DrawLine(MinorGridPen, new Point(sx, 0), new Point(sx, Bounds.Height));
+                context.DrawLine(pal.MinorGridPen, new Point(sx, 0), new Point(sx, Bounds.Height));
             }
 
             double startZ = Math.Floor(worldBottom / minorStep) * minorStep;
             for (double z = startZ; z <= worldTop; z += minorStep)
             {
                 double sy = WorldToScreen(0, z, scale, centerX, centerZ).Y;
-                context.DrawLine(MinorGridPen, new Point(0, sy), new Point(Bounds.Width, sy));
+                context.DrawLine(pal.MinorGridPen, new Point(0, sy), new Point(Bounds.Width, sy));
             }
         }
 
@@ -592,10 +701,10 @@ public sealed class SectionCanvasControl : Control
         for (double x = startMajorX; x <= worldRight; x += majorStep)
         {
             double sx = WorldToScreen(x, 0, scale, centerX, centerZ).X;
-            context.DrawLine(MajorGridPen, new Point(sx, 0), new Point(sx, Bounds.Height));
+            context.DrawLine(pal.MajorGridPen, new Point(sx, 0), new Point(sx, Bounds.Height));
             if (sx > 44 && sx < Bounds.Width - 24)
             {
-                var ft = CreateText(FormatTick(x), 10, GridTextBrush, MonoTypeface);
+                var ft = CreateText(FormatTick(x), 10, pal.GridTextBrush, MonoTypeface);
                 context.DrawText(ft, new Point(sx + 3, Bounds.Height - ft.Height - 4));
             }
         }
@@ -604,10 +713,10 @@ public sealed class SectionCanvasControl : Control
         for (double z = startMajorZ; z <= worldTop; z += majorStep)
         {
             double sy = WorldToScreen(0, z, scale, centerX, centerZ).Y;
-            context.DrawLine(MajorGridPen, new Point(0, sy), new Point(Bounds.Width, sy));
+            context.DrawLine(pal.MajorGridPen, new Point(0, sy), new Point(Bounds.Width, sy));
             if (sy > 12 && sy < Bounds.Height - 24)
             {
-                var ft = CreateText(FormatTick(z), 10, GridTextBrush, MonoTypeface);
+                var ft = CreateText(FormatTick(z), 10, pal.GridTextBrush, MonoTypeface);
                 context.DrawText(ft, new Point(6, sy - ft.Height - 2));
             }
         }
@@ -616,12 +725,12 @@ public sealed class SectionCanvasControl : Control
         Point origin = WorldToScreen(0, 0, scale, centerX, centerZ);
         if (origin.Y >= 0 && origin.Y <= Bounds.Height)
         {
-            context.DrawLine(AxisXPen, new Point(0, origin.Y), new Point(Bounds.Width, origin.Y));
+            context.DrawLine(pal.AxisXPen, new Point(0, origin.Y), new Point(Bounds.Width, origin.Y));
         }
 
         if (origin.X >= 0 && origin.X <= Bounds.Width)
         {
-            context.DrawLine(AxisZPen, new Point(origin.X, 0), new Point(origin.X, Bounds.Height));
+            context.DrawLine(pal.AxisZPen, new Point(origin.X, 0), new Point(origin.X, Bounds.Height));
         }
     }
 
@@ -698,7 +807,10 @@ public sealed class SectionCanvasControl : Control
         DrawingContext context,
         Point pt,
         Point geomCenter,
-        SectionCanvasDraftNode node)
+        SectionCanvasDraftNode node,
+        CanvasPalette pal,
+        List<Rect> occupiedLabels,
+        bool force)
     {
         double ox = pt.X - geomCenter.X;
         double oy = pt.Y - geomCenter.Y;
@@ -706,11 +818,19 @@ public sealed class SectionCanvasControl : Control
         double ux = dist > 1.0 ? ox / dist : 0.7;
         double uy = dist > 1.0 ? oy / dist : -0.7;
 
-        var ft = CreateText($"N{node.NodeId}", 10, NodeLabelFg, LabelTypeface);
-        double lx = pt.X + (ux * 13.0) - (ft.Width * 0.5);
-        double ly = pt.Y + (uy * 13.0) - (ft.Height * 0.5);
-        IBrush bg = node.HasError ? ErrorLabelBg : node.IsSelected ? SelectedLabelBg : NodeLabelBg;
+        IBrush fg = node.HasError || node.IsSelected ? Brushes.White : pal.NodeLabelFg;
+        var ft = CreateText($"N{node.NodeId}", 10, fg, LabelTypeface);
+        double lx = pt.X + (ux * 14.0) - (ft.Width * 0.5);
+        double ly = pt.Y + (uy * 14.0) - (ft.Height * 0.5);
         var rect = new Rect(lx - 3, ly - 1, ft.Width + 6, ft.Height + 2);
+        var guard = rect.Inflate(3);
+        if (!force && occupiedLabels.Any(r => r.Intersects(guard)))
+        {
+            return;
+        }
+
+        occupiedLabels.Add(rect);
+        IBrush bg = node.HasError ? ErrorLabelBg : node.IsSelected ? SelectedLabelBg : pal.NodeLabelBg;
         context.FillRectangle(bg, rect, 3);
         context.DrawText(ft, new Point(lx, ly));
     }
@@ -719,12 +839,15 @@ public sealed class SectionCanvasControl : Control
         DrawingContext context,
         Point a,
         Point b,
-        SectionCanvasDraftStrip strip)
+        SectionCanvasDraftStrip strip,
+        CanvasPalette pal,
+        List<Rect> occupiedLabels,
+        bool force)
     {
         double dx = b.X - a.X;
         double dy = b.Y - a.Y;
         double len = double.Hypot(dx, dy);
-        if (len < 12.0 && !strip.IsSelected && !strip.HasError)
+        if (len < 16.0 && !force)
         {
             return;
         }
@@ -733,9 +856,17 @@ public sealed class SectionCanvasControl : Control
         double ny = len > 1e-3 ? dx / len : -1.0;
         Point mid = new((a.X + b.X) * 0.5 + (nx * 12.0), (a.Y + b.Y) * 0.5 + (ny * 12.0));
 
-        var ft = CreateText($"S{strip.StripId}", 9.5, strip.HasError ? NodeLabelFg : StripLabelFg, MonoTypeface);
-        IBrush bg = strip.HasError ? ErrorLabelBg : strip.IsSelected ? SelectedLabelBg : StripLabelBg;
+        IBrush fg = strip.HasError || strip.IsSelected ? Brushes.White : pal.StripLabelFg;
+        var ft = CreateText($"S{strip.StripId}", 9.5, fg, MonoTypeface);
         var rect = new Rect(mid.X - (ft.Width * 0.5) - 3, mid.Y - (ft.Height * 0.5) - 1, ft.Width + 6, ft.Height + 2);
+        var guard = rect.Inflate(3);
+        if (!force && occupiedLabels.Any(r => r.Intersects(guard)))
+        {
+            return;
+        }
+
+        occupiedLabels.Add(rect);
+        IBrush bg = strip.HasError ? ErrorLabelBg : strip.IsSelected ? SelectedLabelBg : pal.StripLabelBg;
         context.FillRectangle(bg, rect, 3);
         context.DrawText(ft, new Point(rect.X + 3, rect.Y + 1));
     }
@@ -768,16 +899,19 @@ public sealed class SectionCanvasControl : Control
         }
     }
 
-    private void DrawCentroidMarker(DrawingContext context, Point pt, double xMm, double zMm)
+    private void DrawCentroidMarker(DrawingContext context, Point pt, double xMm, double zMm, List<Rect> occupiedLabels)
     {
-        var pen = new Pen(CentroidBrush, 1.6);
+        CanvasPalette pal = ActivePalette;
+        var pen = new Pen(pal.CentroidBrush, 1.6);
         context.DrawLine(pen, new Point(pt.X - 7, pt.Y), new Point(pt.X + 7, pt.Y));
         context.DrawLine(pen, new Point(pt.X, pt.Y - 7), new Point(pt.X, pt.Y + 7));
         context.DrawEllipse(null, pen, pt, 4.5, 4.5);
 
         string label = $"C({xMm.ToString("F1", CultureInfo.InvariantCulture)}, {zMm.ToString("F1", CultureInfo.InvariantCulture)})";
-        var ft = CreateText(label, 10, CentroidBrush, MonoTypeface);
-        context.FillRectangle(NodeLabelBg, new Rect(pt.X + 8, pt.Y - ft.Height - 4, ft.Width + 6, ft.Height + 2), 3);
+        var ft = CreateText(label, 10, pal.CentroidBrush, MonoTypeface);
+        var rect = new Rect(pt.X + 8, pt.Y - ft.Height - 4, ft.Width + 6, ft.Height + 2);
+        occupiedLabels.Add(rect.Inflate(4));
+        context.FillRectangle(pal.NodeLabelBg, rect, 3);
         context.DrawText(ft, new Point(pt.X + 11, pt.Y - ft.Height - 3));
     }
 
@@ -789,7 +923,8 @@ public sealed class SectionCanvasControl : Control
         double maxZ,
         double scale,
         double centerX,
-        double centerZ)
+        double centerZ,
+        List<Rect> occupiedLabels)
     {
         double widthMm = maxX - minX;
         double heightMm = maxZ - minZ;
@@ -798,32 +933,37 @@ public sealed class SectionCanvasControl : Control
             return;
         }
 
+        CanvasPalette pal = ActivePalette;
         Point bl = WorldToScreen(minX, minZ, scale, centerX, centerZ);
         Point tr = WorldToScreen(maxX, maxZ, scale, centerX, centerZ);
 
         // Width annotation along top
         if (widthMm > 1e-6)
         {
-            double dimY = Math.Max(18.0, tr.Y - 26.0);
-            context.DrawLine(DimLinePen, new Point(bl.X, dimY), new Point(tr.X, dimY));
-            context.DrawLine(DimLinePen, new Point(bl.X, dimY - 4), new Point(bl.X, dimY + 4));
-            context.DrawLine(DimLinePen, new Point(tr.X, dimY - 4), new Point(tr.X, dimY + 4));
-            var ft = CreateText($"Δx = {widthMm.ToString("F1", CultureInfo.InvariantCulture)} mm", 10.5, DimTextBrush, MonoTypeface);
+            double dimY = Math.Max(52.0, tr.Y - 30.0);
+            context.DrawLine(pal.DimLinePen, new Point(bl.X, dimY), new Point(tr.X, dimY));
+            context.DrawLine(pal.DimLinePen, new Point(bl.X, dimY - 4), new Point(bl.X, dimY + 4));
+            context.DrawLine(pal.DimLinePen, new Point(tr.X, dimY - 4), new Point(tr.X, dimY + 4));
+            var ft = CreateText($"Δx = {widthMm.ToString("F1", CultureInfo.InvariantCulture)} mm", 10.5, pal.DimTextBrush, MonoTypeface);
             double tx = (0.5 * (bl.X + tr.X)) - (ft.Width * 0.5);
-            context.FillRectangle(NodeLabelBg, new Rect(tx - 4, dimY - ft.Height - 3, ft.Width + 8, ft.Height + 2), 3);
+            var rect = new Rect(tx - 4, dimY - ft.Height - 3, ft.Width + 8, ft.Height + 2);
+            occupiedLabels.Add(rect.Inflate(4));
+            context.FillRectangle(pal.NodeLabelBg, rect, 3);
             context.DrawText(ft, new Point(tx, dimY - ft.Height - 2));
         }
 
         // Height annotation along right
         if (heightMm > 1e-6)
         {
-            double dimX = Math.Min(Bounds.Width - 88.0, tr.X + 26.0);
-            context.DrawLine(DimLinePen, new Point(dimX, tr.Y), new Point(dimX, bl.Y));
-            context.DrawLine(DimLinePen, new Point(dimX - 4, tr.Y), new Point(dimX + 4, tr.Y));
-            context.DrawLine(DimLinePen, new Point(dimX - 4, bl.Y), new Point(dimX + 4, bl.Y));
-            var ft = CreateText($"Δz = {heightMm.ToString("F1", CultureInfo.InvariantCulture)} mm", 10.5, DimTextBrush, MonoTypeface);
+            var ft = CreateText($"Δz = {heightMm.ToString("F1", CultureInfo.InvariantCulture)} mm", 10.5, pal.DimTextBrush, MonoTypeface);
+            double dimX = Math.Min(Bounds.Width - ft.Width - 22.0, tr.X + 40.0);
+            context.DrawLine(pal.DimLinePen, new Point(dimX, tr.Y), new Point(dimX, bl.Y));
+            context.DrawLine(pal.DimLinePen, new Point(dimX - 4, tr.Y), new Point(dimX + 4, tr.Y));
+            context.DrawLine(pal.DimLinePen, new Point(dimX - 4, bl.Y), new Point(dimX + 4, bl.Y));
             double ty = (0.5 * (tr.Y + bl.Y)) - (ft.Height * 0.5);
-            context.FillRectangle(NodeLabelBg, new Rect(dimX + 6, ty - 1, ft.Width + 8, ft.Height + 2), 3);
+            var rect = new Rect(dimX + 6, ty - 1, ft.Width + 8, ft.Height + 2);
+            occupiedLabels.Add(rect.Inflate(4));
+            context.FillRectangle(pal.NodeLabelBg, rect, 3);
             context.DrawText(ft, new Point(dimX + 10, ty));
         }
     }
@@ -857,12 +997,13 @@ public sealed class SectionCanvasControl : Control
 
     private void DrawOrientationTriad(DrawingContext context)
     {
+        CanvasPalette pal = ActivePalette;
         const double ox = 36.0;
         double oy = Bounds.Height - 34.0;
-        context.DrawLine(new Pen(new SolidColorBrush(Color.Parse("#F87171")), 2.0), new Point(ox, oy), new Point(ox + 26, oy));
-        context.DrawLine(new Pen(new SolidColorBrush(Color.Parse("#4ADE80")), 2.0), new Point(ox, oy), new Point(ox, oy - 26));
-        context.DrawText(CreateText("+x", 10, new SolidColorBrush(Color.Parse("#FCA5A5")), MonoTypeface), new Point(ox + 29, oy - 7));
-        context.DrawText(CreateText("+z", 10, new SolidColorBrush(Color.Parse("#86EFAC")), MonoTypeface), new Point(ox - 7, oy - 40));
+        context.DrawLine(new Pen(pal.TriadXBrush, 2.0), new Point(ox, oy), new Point(ox + 26, oy));
+        context.DrawLine(new Pen(pal.TriadZBrush, 2.0), new Point(ox, oy), new Point(ox, oy - 26));
+        context.DrawText(CreateText("+x", 10, pal.TriadXBrush, MonoTypeface), new Point(ox + 29, oy - 7));
+        context.DrawText(CreateText("+z", 10, pal.TriadZBrush, MonoTypeface), new Point(ox - 7, oy - 40));
     }
 
     protected override void OnPointerWheelChanged(PointerWheelEventArgs e)

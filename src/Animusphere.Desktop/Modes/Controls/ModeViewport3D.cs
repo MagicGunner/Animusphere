@@ -21,7 +21,9 @@ namespace Animusphere.Desktop.Modes.Controls;
 /// </summary>
 public sealed class ModeViewport3D : Control, IDisposable
 {
-    private static readonly IBrush ClearedBackgroundBrush = new SolidColorBrush(Color.FromRgb(18, 22, 30));
+    private static readonly IBrush DarkClearedBackgroundBrush = new SolidColorBrush(Color.FromRgb(22, 26, 34));
+    private static readonly IBrush LightClearedBackgroundBrush = new SolidColorBrush(Color.FromRgb(236, 240, 246));
+    private IBrush ClearedBackgroundBrush => ActualThemeVariant == Avalonia.Styling.ThemeVariant.Light ? LightClearedBackgroundBrush : DarkClearedBackgroundBrush;
     private static readonly IBrush ExportBannerBackgroundBrush = new SolidColorBrush(Color.FromArgb(238, 12, 17, 26));
     private static readonly IBrush ExportBannerBorderBrush = new SolidColorBrush(Color.FromRgb(217, 119, 6));
     private static readonly IBrush ExportBannerLine2Brush = new SolidColorBrush(Color.FromRgb(253, 230, 138));
@@ -72,6 +74,18 @@ public sealed class ModeViewport3D : Control, IDisposable
     {
         ClipToBounds = true;
         Focusable = true;
+        ActualThemeVariantChanged += (_, _) =>
+        {
+            _options = _options with { UseLightBackground = ActualThemeVariant == Avalonia.Styling.ThemeVariant.Light };
+            if (_scene is not null)
+            {
+                RequestRenderNow();
+            }
+            else
+            {
+                InvalidateVisual();
+            }
+        };
     }
 
     public void SetScene(ModeRenderScene scene, bool fitCamera)
@@ -112,7 +126,7 @@ public sealed class ModeViewport3D : Control, IDisposable
     public void SetOptions(ModeRenderOptions options)
     {
         ArgumentNullException.ThrowIfNull(options);
-        _options = options;
+        _options = options with { UseLightBackground = ActualThemeVariant == Avalonia.Styling.ThemeVariant.Light };
         if (_scene is not null)
         {
             RequestRenderNow();

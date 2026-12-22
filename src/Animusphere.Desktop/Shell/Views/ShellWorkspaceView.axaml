@@ -2,242 +2,477 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:shell="using:Animusphere.Desktop.Shell"
              x:Class="Animusphere.Desktop.Shell.Views.ShellWorkspaceView"
-             x:DataType="shell:ShellViewModel">
+             x:DataType="shell:ShellViewModel"
+             Background="{DynamicResource WorkspaceBgBrush}">
   <DockPanel LastChildFill="True">
 
-    <!-- 1. Top Menu Bar -->
-    <Border DockPanel.Dock="Top" BorderBrush="Gray" BorderThickness="0,0,0,1">
-      <DockPanel>
-        <Button DockPanel.Dock="Right" Content="{Binding AboutText}" Click="OnAbout"
-                AutomationProperties.AutomationId="AboutSoftware" Margin="6,2" Padding="12,3"/>
-        <Menu>
-        <MenuItem Header="{Binding MenuFileHeader}">
-          <MenuItem AutomationProperties.AutomationId="K1ProjectNewBtn" Header="{Binding MenuFileNewText}" Command="{Binding FileNewCommand}" />
-          <MenuItem AutomationProperties.AutomationId="K1ProjectOpenBtn" Header="{Binding MenuFileOpenText}" Click="OnFileAction" Tag="Open" />
-          <MenuItem Header="{Binding RecentText}" Click="OnFileAction" Tag="Recent" />
-          <MenuItem AutomationProperties.AutomationId="K1ProjectSaveBtn" Header="{Binding MenuFileSaveText}" Click="OnFileAction" Tag="Save" />
-          <MenuItem AutomationProperties.AutomationId="K1ProjectSaveAsBtn" Header="{Binding MenuFileSaveAsText}" Click="OnFileAction" Tag="SaveAs" />
-          <MenuItem Header="{Binding MenuFileCloseText}" Command="{Binding FileCloseCommand}" />
-          <Separator />
-          <MenuItem Header="{Binding MenuFileImportReferenceText}" Click="OnFileAction" Tag="Import" />
-          <MenuItem Header="{Binding MenuFileReloadReferenceText}" Command="{Binding ReferenceReloadCommand}" />
-          <MenuItem Header="{Binding MenuFileCopyReferenceToEditableText}" Command="{Binding ReferenceCopyToEditableCommand}" />
-          <Separator />
-          <MenuItem Header="{Binding MenuFileExitText}" Command="{Binding FileExitCommand}" />
-        </MenuItem>
+    <!-- 1. Integrated Custom Window Title Bar (Logo + Main Menu + Project Name Drag Strip + Window Controls) -->
+    <Border DockPanel.Dock="Top"
+            Height="34"
+            Background="{DynamicResource AppChromeBrush}"
+            BorderBrush="{DynamicResource BorderSubtleBrush}"
+            BorderThickness="0,0,0,1">
+      <Grid ColumnDefinitions="Auto,Auto,*,Auto">
+        <!-- App Logo -->
+        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="7" Margin="10,0,8,0"
+                    VerticalAlignment="Center" Background="Transparent"
+                    PointerPressed="OnTitleBarPointerPressed"
+                    DoubleTapped="OnTitleBarDoubleTapped">
+          <Path Data="{StaticResource Icon.AppLogo}" Width="17" Height="17" Stretch="Uniform"
+                Fill="{DynamicResource AccentBrush}" VerticalAlignment="Center" />
+          <TextBlock Text="Animusphere" FontSize="12" FontWeight="SemiBold"
+                     Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
+        </StackPanel>
 
-        <MenuItem Header="{Binding MenuViewHeader}">
-          <MenuItem Header="{Binding MenuViewEditorText}" Command="{Binding ShowEditorCommand}" />
-          <MenuItem Header="{Binding MenuViewCurvesText}" Command="{Binding ShowCurvesCommand}" />
-          <MenuItem Header="{Binding MenuViewMode3DText}" Command="{Binding ShowMode3DCommand}" />
-          <MenuItem Header="{Binding MenuViewReferenceText}" Command="{Binding ShowReferenceCommand}" />
-          <Separator />
-          <MenuItem Header="{Binding MenuViewDiagnosticsText}" Command="{Binding ShowDiagnosticsCommand}" />
-          <MenuItem Name="OpenLogMenu" Header="{Binding OpenLogText}" Click="OnOpenLog" />
-        </MenuItem>
-
-        <MenuItem Header="{Binding MenuSectionHeader}" IsEnabled="{Binding IsEditorInteractive}">
-          <MenuItem AutomationProperties.AutomationId="K1CopyToCustomBtn"
-                    Header="{Binding Editor.Labels.K1CopyPresetToCustom}"
-                    Command="{Binding Editor.CopyPresetToCustomCommand}" />
-          <MenuItem Header="{Binding Editor.Labels.CaseFreeze}" Command="{Binding Editor.FreezeInputCommand}" />
-          <Separator />
-          <MenuItem AutomationProperties.AutomationId="K2LoadBaseline100Btn"
-                    Header="{Binding Editor.Labels.K2LoadBaseline100Btn}" Command="{Binding Editor.InternalAnalysis.ApplyK2R1Baseline100Command}" />
-          <MenuItem AutomationProperties.AutomationId="K2LoadBaseline125Btn"
-                    Header="{Binding Editor.Labels.K2LoadBaseline125Btn}" Command="{Binding Editor.InternalAnalysis.ApplyK2R1Baseline125Command}" />
-          <MenuItem Header="{Binding Editor.Labels.K2SyncUnitStressBtn}" Command="{Binding Editor.InternalAnalysis.SyncUnitStressAxialLoadCommand}" />
-        </MenuItem>
-
-        <MenuItem Header="{Binding MenuAnalysisHeader}">
-          <MenuItem Header="{Binding MenuAnalysisRunSingleText}"
-                    Click="OnRunProductAnalysis" IsEnabled="{Binding Editor.InternalAnalysis.CanRunInternalAnalysis}" />
-          <MenuItem Name="ControlledBatchMenu" AutomationProperties.AutomationId="ControlledBatchEntry" Header="{Binding MenuAnalysisRunBatchText}"
-                    Click="OnControlledBatch" IsVisible="False" />
-          <Separator />
-          <MenuItem Header="{Binding ToolbarCancelOpText}" Command="{Binding CancelActiveOperationsCommand}" />
-          <MenuItem Header="{Binding MenuAnalysisCapabilitiesText}" Command="{Binding InspectCapabilitiesCommand}" />
-        </MenuItem>
-
-        <MenuItem Header="{Binding MenuPreferencesHeader}">
-          <MenuItem Header="{Binding MenuPreferencesLanguageHeader}">
-            <MenuItem Header="{Binding MenuPreferencesZhCnText}" Command="{Binding SetLanguageZhCnCommand}" />
-            <MenuItem Header="{Binding MenuPreferencesEnText}" Command="{Binding SetLanguageEnCommand}" />
+        <!-- Integrated Main Menu -->
+        <Menu Grid.Column="1" Classes="TitleBarMenu">
+          <!-- File -->
+          <MenuItem Header="{Binding MenuFileHeader}">
+            <MenuItem AutomationProperties.AutomationId="K1ProjectNewBtn"
+                      Header="{Binding MenuFileNewText}"
+                      InputGesture="Ctrl+N"
+                      Command="{Binding FileNewCommand}" />
+            <MenuItem AutomationProperties.AutomationId="K1ProjectOpenBtn"
+                      Header="{Binding MenuFileOpenText}"
+                      InputGesture="Ctrl+O"
+                      Click="OnFileAction" Tag="Open" />
+            <MenuItem Header="{Binding RecentText}" Click="OnFileAction" Tag="Recent" />
+            <Separator />
+            <MenuItem AutomationProperties.AutomationId="K1ProjectSaveBtn"
+                      Header="{Binding MenuFileSaveText}"
+                      InputGesture="Ctrl+S"
+                      Click="OnFileAction" Tag="Save" />
+            <MenuItem AutomationProperties.AutomationId="K1ProjectSaveAsBtn"
+                      Header="{Binding MenuFileSaveAsText}"
+                      InputGesture="Ctrl+Shift+S"
+                      Click="OnFileAction" Tag="SaveAs" />
+            <MenuItem Header="{Binding MenuFileCloseText}" Command="{Binding FileCloseCommand}" />
+            <Separator />
+            <MenuItem Header="{Binding MenuFileImportReferenceText}" Click="OnFileAction" Tag="Import" />
+            <MenuItem Header="{Binding MenuFileReloadReferenceText}" Command="{Binding ReferenceReloadCommand}" />
+            <MenuItem Header="{Binding MenuFileCopyReferenceToEditableText}" Command="{Binding ReferenceCopyToEditableCommand}" />
+            <Separator />
+            <MenuItem Header="{Binding MenuFilePropertiesText}" Click="OnProjectProperties" />
+            <Separator />
+            <MenuItem Header="{Binding MenuFileExitText}" Command="{Binding FileExitCommand}" />
           </MenuItem>
-          <MenuItem Header="{Binding MenuPreferencesThemeHeader}">
-            <MenuItem Header="{Binding MenuPreferencesThemeLightText}" Command="{Binding SetThemeLightCommand}" />
-            <MenuItem Header="{Binding MenuPreferencesThemeDarkText}" Command="{Binding SetThemeDarkCommand}" />
-            <MenuItem Header="{Binding MenuPreferencesThemeSystemText}" Command="{Binding SetThemeSystemCommand}" />
+
+          <!-- Edit -->
+          <MenuItem Header="{Binding MenuEditHeader}" IsEnabled="{Binding IsEditorInteractive}">
+            <MenuItem Header="{Binding MenuEditUndoText}" InputGesture="Ctrl+Z" Command="{Binding Editor.UndoMeshEditCommand}" />
+            <MenuItem Header="{Binding MenuEditRedoText}" InputGesture="Ctrl+Y" Command="{Binding Editor.RedoMeshEditCommand}" />
+            <Separator />
+            <MenuItem AutomationProperties.AutomationId="K1CopyToCustomBtn"
+                      Header="{Binding MenuEditCopyCustomText}"
+                      Command="{Binding Editor.CopyPresetToCustomCommand}" />
+            <MenuItem Header="{Binding MenuEditDeleteText}" InputGesture="Delete" Click="OnDeleteSelected" />
           </MenuItem>
-        </MenuItem>
+
+          <!-- View -->
+          <MenuItem Header="{Binding MenuViewHeader}">
+            <MenuItem Header="{Binding MenuViewEditorText}" InputGesture="Ctrl+1" Command="{Binding ShowEditorCommand}" />
+            <MenuItem Header="{Binding MenuViewCurvesText}" InputGesture="Ctrl+2" Command="{Binding ShowCurvesCommand}" />
+            <MenuItem Header="{Binding MenuViewMode3DText}" InputGesture="Ctrl+3" Command="{Binding ShowMode3DCommand}" />
+            <MenuItem Header="{Binding MenuViewReferenceText}" Command="{Binding ShowReferenceCommand}" />
+            <Separator />
+            <MenuItem Header="{Binding MenuViewToolbarText}" ToggleType="CheckBox" IsChecked="{Binding ShowToolbar, Mode=TwoWay}" />
+            <MenuItem Header="{Binding MenuViewLeftPanelText}" ToggleType="CheckBox" IsChecked="{Binding IsEditorLeftPanelVisible, Mode=TwoWay}" />
+            <MenuItem Header="{Binding MenuViewRightPanelText}" ToggleType="CheckBox" IsChecked="{Binding IsEditorRightPanelVisible, Mode=TwoWay}" />
+            <MenuItem Header="{Binding MenuViewStatusBarText}" ToggleType="CheckBox" IsChecked="{Binding ShowStatusBar, Mode=TwoWay}" />
+            <Separator />
+            <MenuItem Header="{Binding MenuViewDetailsText}" Click="OnCalculationDetails" />
+            <MenuItem Header="{Binding MenuViewDiagnosticsText}" Command="{Binding ShowDiagnosticsCommand}" />
+            <Separator />
+            <MenuItem Header="{Binding MenuViewResetLayoutText}" Click="OnResetDefaultLayout" />
+          </MenuItem>
+
+          <!-- Section -->
+          <MenuItem Header="{Binding MenuSectionHeader}" IsEnabled="{Binding IsEditorInteractive}">
+            <MenuItem Header="{Binding Editor.Labels.K1ModeOpenPreset}" Command="{Binding Editor.SwitchToOpenPresetCommand}" />
+            <MenuItem Header="{Binding Editor.Labels.K1ModeClosedPreset}" Command="{Binding Editor.SwitchToClosedPresetCommand}" />
+            <MenuItem Header="{Binding Editor.Labels.K1ModeCustom}" Command="{Binding Editor.SwitchToCustomSectionCommand}" />
+            <Separator />
+            <MenuItem Header="{Binding Editor.Labels.MeshEditMode}" ToggleType="CheckBox"
+                      IsChecked="{Binding Editor.IsMeshEditing, Mode=TwoWay}" IsEnabled="{Binding Editor.CanEditMesh}" />
+            <MenuItem Header="{Binding Editor.Labels.MeshRestore}" Command="{Binding Editor.RestoreMeshDefaultsCommand}" />
+            <Separator />
+            <MenuItem AutomationProperties.AutomationId="K2LoadBaseline100Btn"
+                      Header="{Binding Editor.Labels.K2LoadBaseline100Btn}"
+                      Command="{Binding Editor.InternalAnalysis.ApplyK2R1Baseline100Command}" />
+            <MenuItem AutomationProperties.AutomationId="K2LoadBaseline125Btn"
+                      Header="{Binding Editor.Labels.K2LoadBaseline125Btn}"
+                      Command="{Binding Editor.InternalAnalysis.ApplyK2R1Baseline125Command}" />
+            <MenuItem Header="{Binding Editor.Labels.K2SyncUnitStressBtn}"
+                      Command="{Binding Editor.InternalAnalysis.SyncUnitStressAxialLoadCommand}" />
+          </MenuItem>
+
+          <!-- Analysis -->
+          <MenuItem Header="{Binding MenuAnalysisHeader}">
+            <MenuItem Header="{Binding MenuAnalysisRunSingleText}" InputGesture="F5"
+                      Click="OnRunProductAnalysis" IsEnabled="{Binding Editor.InternalAnalysis.CanRunInternalAnalysis}" />
+            <MenuItem Header="{Binding Editor.Labels.K2CancelInternalBtn}" InputGesture="Shift+F5"
+                      Command="{Binding Editor.InternalAnalysis.CancelInternalAnalysisCommand}"
+                      IsEnabled="{Binding Editor.InternalAnalysis.IsRunning}" />
+            <MenuItem Name="ControlledBatchMenu" AutomationProperties.AutomationId="ControlledBatchEntry"
+                      Header="{Binding MenuAnalysisRunBatchText}"
+                      Click="OnControlledBatch" IsVisible="False" />
+            <Separator />
+            <MenuItem Header="{Binding MenuViewDetailsText}" Click="OnCalculationDetails" />
+            <MenuItem Header="{Binding MenuAnalysisCapabilitiesText}" Command="{Binding InspectCapabilitiesCommand}" />
+          </MenuItem>
+
+          <!-- Tools -->
+          <MenuItem Header="{Binding MenuToolsHeader}">
+            <MenuItem Header="{Binding MenuToolsCustomizeToolbarText}" Click="OnCustomizeToolbar" />
+            <Separator />
+            <MenuItem Name="OpenLogMenu" Header="{Binding OpenLogText}" Click="OnOpenLog" />
+            <MenuItem Header="{Binding Editor.Labels.CaseFreeze}" Command="{Binding Editor.FreezeInputCommand}" />
+          </MenuItem>
+
+          <!-- Settings -->
+          <MenuItem Header="{Binding MenuPreferencesHeader}">
+            <MenuItem Header="{Binding MenuPreferencesThemeHeader}">
+              <MenuItem Header="{Binding MenuPreferencesThemeLightText}" ToggleType="Radio" GroupName="ThemeMenu"
+                        IsChecked="{Binding IsThemeLightSelected, Mode=OneWay}" Command="{Binding SetThemeLightCommand}" />
+              <MenuItem Header="{Binding MenuPreferencesThemeDarkText}" ToggleType="Radio" GroupName="ThemeMenu"
+                        IsChecked="{Binding IsThemeDarkSelected, Mode=OneWay}" Command="{Binding SetThemeDarkCommand}" />
+              <MenuItem Header="{Binding MenuPreferencesThemeSystemText}" ToggleType="Radio" GroupName="ThemeMenu"
+                        IsChecked="{Binding IsThemeSystemSelected, Mode=OneWay}" Command="{Binding SetThemeSystemCommand}" />
+            </MenuItem>
+            <MenuItem Header="{Binding MenuPreferencesLanguageHeader}">
+              <MenuItem Header="{Binding MenuPreferencesZhCnText}" ToggleType="Radio" GroupName="LangMenu"
+                        IsChecked="{Binding IsLanguageZhSelected, Mode=OneWay}" Command="{Binding SetLanguageZhCnCommand}" />
+              <MenuItem Header="{Binding MenuPreferencesEnText}" ToggleType="Radio" GroupName="LangMenu"
+                        IsChecked="{Binding IsLanguageEnSelected, Mode=OneWay}" Command="{Binding SetLanguageEnCommand}" />
+            </MenuItem>
+          </MenuItem>
+
+          <!-- Help -->
+          <MenuItem Header="{Binding MenuHelpHeader}">
+            <MenuItem Header="{Binding MenuHelpShortcutsText}" InputGesture="F1" Click="OnShowShortcuts" />
+            <MenuItem Header="{Binding MenuHelpScopeText}" Click="OnAbout" />
+            <Separator />
+            <MenuItem AutomationProperties.AutomationId="AboutSoftware" Header="{Binding AboutText}" Click="OnAbout" />
+          </MenuItem>
         </Menu>
-      </DockPanel>
-    </Border>
 
-    <!-- One row for frequent commands and workspace navigation. -->
-    <Border DockPanel.Dock="Top" Padding="10,5" BorderBrush="Gray" BorderThickness="0,0,0,1">
-      <DockPanel>
-        <TextBlock DockPanel.Dock="Right" Text="{Binding CompactProjectStatus}" FontSize="12"
-                   MaxWidth="260" Margin="10,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
-                   ToolTip.Tip="{Binding ProvenanceSummaryBanner}" />
-        <WrapPanel Orientation="Horizontal">
-          <WrapPanel.Styles>
-            <Style Selector="Button">
-              <Setter Property="Padding" Value="12,5"/>
-              <Setter Property="Margin" Value="0,0,5,0"/>
-            </Style>
-            <Style Selector="Button.selected">
-              <Setter Property="Background" Value="#154B70"/>
-              <Setter Property="Foreground" Value="White"/>
-              <Setter Property="FontWeight" Value="SemiBold"/>
-            </Style>
-          </WrapPanel.Styles>
-          <Button Content="{Binding ToolbarOpenText}" Click="OnFileAction" Tag="Open" />
-          <Button Content="{Binding ToolbarSaveText}" Click="OnFileAction" Tag="Save" />
-          <Border Width="1" Background="Gray" Margin="7,5,12,5"/>
-          <Button Content="{Binding MenuViewEditorText}" Classes.selected="{Binding IsEditorSlotActive}"
-                  Command="{Binding ShowEditorCommand}" />
-          <Button AutomationProperties.AutomationId="K2OpenCurvesBtn" Classes.selected="{Binding IsCurvesSlotActive}"
-                  Content="{Binding MenuViewCurvesText}" Command="{Binding ShowCurvesCommand}" />
-          <Button AutomationProperties.AutomationId="K2OpenMode3DBtn" Classes.selected="{Binding IsMode3DSlotActive}"
-                  Content="{Binding MenuViewMode3DText}" Command="{Binding ShowMode3DCommand}" />
-          <Border Width="1" Background="Gray" Margin="7,5,12,5"/>
-          <Button AutomationProperties.AutomationId="K2RunInternalBtn" Content="{Binding ToolbarRunSingleLockedText}"
-                  IsVisible="{Binding !Editor.InternalAnalysis.IsRunning}" IsEnabled="{Binding Editor.InternalAnalysis.CanRunInternalAnalysis}"
-                  Click="OnRunProductAnalysis" Background="#09674F" Foreground="White" FontWeight="SemiBold" Padding="22,5" />
-          <Button AutomationProperties.AutomationId="K2CancelInternalBtn" Content="{Binding Editor.Labels.K2CancelInternalBtn}"
-                  IsVisible="{Binding Editor.InternalAnalysis.IsRunning}" Command="{Binding Editor.InternalAnalysis.CancelInternalAnalysisCommand}"
-                  Background="#993E20" Foreground="White" FontWeight="SemiBold" />
-        </WrapPanel>
-      </DockPanel>
-    </Border>
+        <!-- Center Draggable Title Area with Project Name & Dirty Indicator -->
+        <Border Grid.Column="2"
+                Background="Transparent"
+                PointerPressed="OnTitleBarPointerPressed"
+                DoubleTapped="OnTitleBarDoubleTapped">
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="5"
+                      IsHitTestVisible="False">
+            <TextBlock Text="{Binding ProjectDisplayName}"
+                       FontSize="12"
+                       FontWeight="Medium"
+                       Foreground="{DynamicResource TextSecondaryBrush}"
+                       TextTrimming="CharacterEllipsis"
+                       MaxWidth="320" />
+            <Ellipse Width="6" Height="6"
+                     Fill="{DynamicResource AccentBrush}"
+                     IsVisible="{Binding IsProjectDirty}"
+                     VerticalAlignment="Center" />
+          </StackPanel>
+        </Border>
 
-    <!-- 5. Bottom Status Bar -->
-    <Border DockPanel.Dock="Bottom" Padding="10,6" BorderBrush="Gray" BorderThickness="0,1,0,0">
-      <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="14">
-        <TextBlock Grid.Column="0"
-                   Text="{Binding SelectionStatusBarText}"
-                   VerticalAlignment="Center"
-                   TextTrimming="CharacterEllipsis" />
-        <TextBlock Grid.Column="1"
-                   Text="{Binding HashStatusBarText}"
-                   VerticalAlignment="Center"
-                   Opacity="0.85" />
-        <TextBlock Grid.Column="2"
-                   Text="{Binding StaleAsyncStatusBarText}"
-                   VerticalAlignment="Center"
-                   Opacity="0.85" />
-        <TextBlock Grid.Column="3"
-                   Text="{Binding PreferencesStatusBarText}"
-                   VerticalAlignment="Center"
-                   FontWeight="SemiBold" />
+        <!-- Right Native-Style Caption Controls -->
+        <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
+          <Button Name="MinimizeButton" Classes="CaptionButton" Click="OnMinimizeClick"
+                  AutomationProperties.Name="Minimize">
+            <Border Width="10" Height="1.3" Background="{Binding $parent[Button].Foreground}" VerticalAlignment="Center" />
+          </Button>
+          <Button Name="MaxRestoreButton" Classes="CaptionButton" Click="OnMaximizeRestoreClick"
+                  AutomationProperties.Name="Maximize">
+            <Path Name="MaxRestoreIcon" Data="{StaticResource Icon.WinMaximize}" Width="11" Height="11" Stretch="Uniform"
+                  StrokeThickness="1.35" Stroke="{Binding $parent[Button].Foreground}" />
+          </Button>
+          <Button Name="CloseButton" Classes="CloseCaptionButton" Click="OnCloseClick"
+                  AutomationProperties.Name="Close">
+            <Path Data="{StaticResource Icon.WinClose}" Width="11" Height="11" Stretch="Uniform"
+                  StrokeThickness="1.4" Stroke="{Binding $parent[Button].Foreground}" />
+          </Button>
+        </StackPanel>
       </Grid>
     </Border>
 
-    <!-- 6. Central View Host -->
+    <!-- 2. Customizable & Persistent Toolbar with Overflow Support -->
+    <Border Name="ToolbarHostBorder"
+            DockPanel.Dock="Top"
+            IsVisible="{Binding ShowToolbar}"
+            Background="{DynamicResource ToolbarBgBrush}"
+            BorderBrush="{DynamicResource BorderSubtleBrush}"
+            BorderThickness="0,0,0,1"
+            Padding="6,3"
+            PointerPressed="OnToolbarBackgroundPointerPressed">
+      <Grid ColumnDefinitions="*,Auto,Auto">
+        <!-- Dynamic Toolbar Items Container -->
+        <StackPanel Name="ToolbarItemsPanel"
+                    Grid.Column="0"
+                    Orientation="Horizontal"
+                    Spacing="2"
+                    VerticalAlignment="Center"
+                    ClipToBounds="True" />
+
+        <!-- Overflow Button (Visible automatically when width is constrained) -->
+        <Button Name="ToolbarOverflowButton"
+                Grid.Column="1"
+                Classes="ToolbarBtn"
+                IsVisible="False"
+                Click="OnToolbarOverflowClick"
+                Margin="2,0"
+                AutomationProperties.Name="More Toolbar Commands">
+          <Path Data="{StaticResource Icon.Overflow}" Classes="VecIconSm" />
+        </Button>
+
+        <!-- Right Quick Controls: Theme toggle + Language toggle + Customize Toolbar gear -->
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center" Margin="4,0,2,0">
+          <Border Width="1" Height="18" Background="{DynamicResource BorderSubtleBrush}" Margin="2,0,4,0" />
+          <Button Name="QuickThemeButton" Classes="ToolbarBtn" Click="OnQuickThemeToggle"
+                  AutomationProperties.Name="Toggle Theme">
+            <Path Name="QuickThemeIcon" Data="{StaticResource Icon.Moon}" Classes="VecIcon" />
+          </Button>
+          <Button Name="QuickLanguageButton" Classes="ToolbarBtn" Command="{Binding ToggleLanguageCommand}"
+                  Padding="6,3" FontSize="11" FontWeight="SemiBold"
+                  AutomationProperties.Name="Switch Language">
+            <TextBlock Name="QuickLanguageLabel" Text="EN" VerticalAlignment="Center" />
+          </Button>
+          <Button Name="CustomizeToolbarButton" Classes="ToolbarBtn" Click="OnCustomizeToolbar"
+                  AutomationProperties.Name="Customize Toolbar">
+            <Path Data="{StaticResource Icon.Settings}" Classes="VecIcon" />
+          </Button>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <!-- 3. Compact Workspace Tab Bar & Quiet Contextual Status -->
+    <Border DockPanel.Dock="Top"
+            Background="{DynamicResource PanelBgBrush}"
+            BorderBrush="{DynamicResource BorderSubtleBrush}"
+            BorderThickness="0,0,0,1"
+            Padding="8,0">
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="2">
+          <Button Classes="WorkspaceTab" Classes.selected="{Binding IsEditorSlotActive}"
+                  Command="{Binding ShowEditorCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <Path Data="{StaticResource Icon.SectionClosed}" Classes="VecIconSm" />
+              <TextBlock Text="{Binding MenuViewEditorText}" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+          <Button AutomationProperties.AutomationId="K2OpenCurvesBtn"
+                  Classes="WorkspaceTab" Classes.selected="{Binding IsCurvesSlotActive}"
+                  Command="{Binding ShowCurvesCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <Path Data="{StaticResource Icon.Curve}" Classes="VecIconSm" />
+              <TextBlock Text="{Binding MenuViewCurvesText}" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+          <Button AutomationProperties.AutomationId="K2OpenMode3DBtn"
+                  Classes="WorkspaceTab" Classes.selected="{Binding IsMode3DSlotActive}"
+                  Command="{Binding ShowMode3DCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <Path Data="{StaticResource Icon.Mode3D}" Classes="VecIconSm" />
+              <TextBlock Text="{Binding MenuViewMode3DText}" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
+
+        <!-- Right Contextual Action & Status Strip (Quiet when idle/valid) -->
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <!-- Stale Result Indicator (only shown when results are out-of-date) -->
+          <Border IsVisible="{Binding IsResultStale}"
+                  Background="{DynamicResource WarningBgBrush}"
+                  BorderBrush="{DynamicResource WarningBorderBrush}"
+                  BorderThickness="1" CornerRadius="3" Padding="7,2" VerticalAlignment="Center">
+            <TextBlock Text="{Binding CleanStatusText}" FontSize="11" FontWeight="Medium"
+                       Foreground="{DynamicResource WarningTextBrush}" />
+          </Border>
+
+          <!-- Primary Run / Cancel Button (always reachable even if user customizes toolbar) -->
+          <Button AutomationProperties.AutomationId="K2RunInternalBtn"
+                  Classes="ToolbarRunBtn"
+                  IsVisible="{Binding !Editor.InternalAnalysis.IsRunning}"
+                  IsEnabled="{Binding Editor.InternalAnalysis.CanRunInternalAnalysis}"
+                  Click="OnRunProductAnalysis"
+                  MinHeight="24" Padding="11,2">
+            <StackPanel Orientation="Horizontal" Spacing="5">
+              <Path Data="{StaticResource Icon.Play}" Width="12" Height="12" Stretch="Uniform"
+                    Fill="White" Stroke="White" StrokeThickness="1.2" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding ToolbarRunSingleLockedText}" FontSize="11.5" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+          <Button AutomationProperties.AutomationId="K2CancelInternalBtn"
+                  Classes="ToolbarCancelBtn"
+                  IsVisible="{Binding Editor.InternalAnalysis.IsRunning}"
+                  Command="{Binding Editor.InternalAnalysis.CancelInternalAnalysisCommand}"
+                  MinHeight="24" Padding="11,2">
+            <StackPanel Orientation="Horizontal" Spacing="5">
+              <Path Data="{StaticResource Icon.Stop}" Width="11" Height="11" Stretch="Uniform"
+                    Fill="White" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding Editor.Labels.K2CancelInternalBtn}" FontSize="11.5" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <!-- 4. Clean Bottom Status Bar -->
+    <Border DockPanel.Dock="Bottom"
+            Height="26"
+            IsVisible="{Binding ShowStatusBar}"
+            Background="{DynamicResource StatusBarBgBrush}"
+            BorderBrush="{DynamicResource BorderSubtleBrush}"
+            BorderThickness="0,1,0,0"
+            Padding="10,0">
+      <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="14">
+        <!-- Left: Quiet Status + Live Progress -->
+        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <Ellipse Name="StatusDot" Width="7" Height="7" Fill="{DynamicResource SuccessBrush}" VerticalAlignment="Center" />
+          <TextBlock Text="{Binding CleanStatusText}"
+                     FontSize="11"
+                     Foreground="{DynamicResource StatusBarFgBrush}"
+                     TextTrimming="CharacterEllipsis"
+                     VerticalAlignment="Center" />
+          <ProgressBar IsVisible="{Binding IsCalculationRunning}"
+                       Minimum="0" Maximum="100"
+                       Value="{Binding Editor.InternalAnalysis.ProgressPercent}"
+                       Width="96" Height="5" VerticalAlignment="Center" />
+        </StackPanel>
+
+        <!-- Center: Nodes / Strips / Matrix Order -->
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+          <TextBlock Text="{Binding StatusNodesText}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+          <TextBlock Text="{Binding StatusStripsText}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+          <TextBlock Name="StatusOrderBlock" Text="{Binding StatusOrderText}" FontSize="11"
+                     FontFamily="{StaticResource AppMonoFontFamily}"
+                     Foreground="{DynamicResource TextSecondaryBrush}" />
+        </StackPanel>
+
+        <Border Grid.Column="2" Width="1" Height="13" Background="{DynamicResource BorderSubtleBrush}" VerticalAlignment="Center" />
+
+        <!-- Right: Cursor Coordinates -->
+        <TextBlock Grid.Column="3"
+                   Text="{Binding Editor.CursorCoordsText}"
+                   FontSize="11"
+                   FontFamily="{StaticResource AppMonoFontFamily}"
+                   Foreground="{DynamicResource TextSecondaryBrush}"
+                   VerticalAlignment="Center" />
+
+        <!-- Units -->
+        <TextBlock Grid.Column="4"
+                   Text="{Binding StatusUnitsText}"
+                   FontSize="11"
+                   Foreground="{DynamicResource TextMutedBrush}"
+                   VerticalAlignment="Center" />
+
+        <!-- Zoom % -->
+        <TextBlock Grid.Column="5"
+                   Text="{Binding Editor.CanvasZoomText}"
+                   FontSize="11"
+                   FontFamily="{StaticResource AppMonoFontFamily}"
+                   Foreground="{DynamicResource TextSecondaryBrush}"
+                   MinWidth="38"
+                   TextAlignment="Right"
+                   VerticalAlignment="Center" />
+      </Grid>
+    </Border>
+
+    <!-- 5. Central View Host -->
     <Grid RowDefinitions="Auto,*">
-      <!-- Read-Only Reference Warning Strip (only visible when viewing a read-only reference in Editor) -->
+      <!-- Read-Only Reference Banner (only visible when viewing a read-only reference) -->
       <Border Grid.Row="0"
               IsVisible="{Binding IsReadOnlyReference}"
-              Background="#1E3A5F"
-              BorderBrush="#38BDF8"
+              Background="{DynamicResource AccentSubtleBrush}"
+              BorderBrush="{DynamicResource AccentBrush}"
               BorderThickness="0,0,0,1"
-              Padding="12,8">
+              Padding="12,6">
         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
           <TextBlock Text="{Binding ReadOnlyEditorBannerText}"
-                     Foreground="#E0F2FE"
+                     Foreground="{DynamicResource TextPrimaryBrush}"
+                     FontSize="11.5"
                      TextWrapping="Wrap"
                      VerticalAlignment="Center" />
           <Button Grid.Column="1"
-                  Background="#0369A1"
-                  Foreground="#F0F9FF"
-                  BorderBrush="#38BDF8"
-                  BorderThickness="1"
                   Content="{Binding MenuFileCopyReferenceToEditableText}"
                   Command="{Binding ReferenceCopyToEditableCommand}" />
         </Grid>
       </Border>
 
-      <!-- Active Hosted Control (e.g., Task H EditorWorkspaceView or wired A1+ module) -->
+      <!-- Active Hosted Module -->
       <ContentControl Grid.Row="1"
                       IsVisible="{Binding ShowHostedControl}"
                       IsEnabled="{Binding IsHostedControlInteractive}"
                       Content="{Binding ActiveHostedControl}" />
 
-      <!-- Explicit Module Unavailable Card for Unwired Modules (ALPHA-UI / ALPHA-M / ALPHA-REF) -->
-      <ScrollViewer Grid.Row="1"
-                    IsVisible="{Binding ShowUnavailableModuleCard}"
-                    Padding="24">
-        <Border BorderBrush="#B45309"
-                BorderThickness="2"
-                CornerRadius="8"
-                Padding="20"
-                MaxWidth="780"
-                HorizontalAlignment="Left"
-                VerticalAlignment="Top">
-          <StackPanel Spacing="10">
-            <TextBlock Text="{Binding UnavailableCardTitle}"
-                       FontSize="18"
-                       FontWeight="Bold"
-                       TextWrapping="Wrap" />
-            <TextBlock Text="{Binding UnavailableOwnerLine}" FontWeight="SemiBold" TextWrapping="Wrap" />
-            <TextBlock Text="{Binding UnavailableStatusLine}" FontWeight="SemiBold" TextWrapping="Wrap" />
-            <TextBlock Text="{Binding UnavailablePortLine}" TextWrapping="Wrap" />
-            <TextBlock Text="{Binding UnavailableReasonLine}" TextWrapping="Wrap" Opacity="0.9" />
+      <!-- Module Unavailable Notice (only if an unwired slot is opened) -->
+      <ScrollViewer Grid.Row="1" IsVisible="{Binding ShowUnavailableModuleCard}" Padding="24">
+        <Border Background="{DynamicResource SurfaceBgBrush}"
+                BorderBrush="{DynamicResource WarningBorderBrush}"
+                BorderThickness="1" CornerRadius="4" Padding="20"
+                MaxWidth="720" HorizontalAlignment="Left" VerticalAlignment="Top">
+          <StackPanel Spacing="8">
+            <TextBlock Text="{Binding UnavailableCardTitle}" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding UnavailableOwnerLine}" FontSize="12" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding UnavailableStatusLine}" FontSize="12" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding UnavailablePortLine}" FontSize="12" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding UnavailableReasonLine}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
           </StackPanel>
         </Border>
       </ScrollViewer>
 
-      <!-- Analysis Lock, Capability Report & Command Routing Diagnostics View -->
-      <ScrollViewer Grid.Row="1"
-                    IsVisible="{Binding IsDiagnosticsSlotActive}"
-                    Padding="18">
-        <StackPanel Spacing="14">
-          <Border BorderBrush="#B45309" BorderThickness="1" CornerRadius="6" Padding="14">
-            <StackPanel Spacing="6">
-              <TextBlock Text="{Binding DiagnosticsHeaderText}" FontSize="17" FontWeight="Bold" TextWrapping="Wrap" />
-              <TextBlock Text="{Binding DiagBackendIdLabel}" TextWrapping="Wrap" />
-              <TextBlock Text="{Binding DiagBackendVersionLabel}" TextWrapping="Wrap" />
-              <TextBlock Text="{Binding DiagPlatformLabel}" TextWrapping="Wrap" />
+      <!-- Solver Diagnostics Slot View -->
+      <ScrollViewer Grid.Row="1" IsVisible="{Binding IsDiagnosticsSlotActive}" Padding="18">
+        <StackPanel Spacing="12" MaxWidth="920">
+          <Border Background="{DynamicResource SurfaceBgBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}"
+                  BorderThickness="1" CornerRadius="4" Padding="14">
+            <StackPanel Spacing="5">
+              <TextBlock Text="{Binding DiagnosticsHeaderText}" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding DiagBackendIdLabel}" FontFamily="{StaticResource AppMonoFontFamily}" FontSize="12" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding DiagBackendVersionLabel}" FontFamily="{StaticResource AppMonoFontFamily}" FontSize="12" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding DiagPlatformLabel}" FontFamily="{StaticResource AppMonoFontFamily}" FontSize="12" TextWrapping="Wrap" />
               <TextBlock Text="{Binding DiagRunnableLabel}" FontWeight="SemiBold" TextWrapping="Wrap" />
-              <TextBlock Text="{Binding DiagSettingsUnlockLabel}" FontWeight="SemiBold" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding DiagSettingsUnlockLabel}" TextWrapping="Wrap" />
               <TextBlock Text="{Binding DiagCertificationLabel}" TextWrapping="Wrap" />
             </StackPanel>
           </Border>
 
-          <Border BorderBrush="Gray" BorderThickness="1" CornerRadius="6" Padding="14">
-            <StackPanel Spacing="6">
-              <TextBlock Text="{Binding DiagConstraintsHeader}" FontSize="15" FontWeight="SemiBold" />
+          <Border Background="{DynamicResource SurfaceBgBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}"
+                  BorderThickness="1" CornerRadius="4" Padding="14">
+            <StackPanel Spacing="5">
+              <TextBlock Text="{Binding DiagConstraintsHeader}" FontSize="13.5" FontWeight="SemiBold" />
               <ItemsControl ItemsSource="{Binding CapabilityConstraints}">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="x:String">
-                    <TextBlock Text="{Binding StringFormat='• {0}'}" TextWrapping="Wrap" Margin="0,2" />
+                    <TextBlock Text="{Binding StringFormat='• {0}'}" FontSize="12" TextWrapping="Wrap" Margin="0,2" />
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
             </StackPanel>
           </Border>
 
-          <Border BorderBrush="Gray" BorderThickness="1" CornerRadius="6" Padding="14">
-            <StackPanel Spacing="6">
-              <TextBlock Text="{Binding DiagAttemptsHeader}" FontSize="15" FontWeight="SemiBold" />
+          <Border Background="{DynamicResource SurfaceBgBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}"
+                  BorderThickness="1" CornerRadius="4" Padding="14">
+            <StackPanel Spacing="5">
+              <TextBlock Text="{Binding DiagAttemptsHeader}" FontSize="13.5" FontWeight="SemiBold" />
               <ItemsControl ItemsSource="{Binding CapabilityAttemptLines}">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="x:String">
-                    <TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="0,2" />
+                    <TextBlock Text="{Binding}" FontFamily="{StaticResource AppMonoFontFamily}" FontSize="11.5" TextWrapping="Wrap" Margin="0,2" />
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
             </StackPanel>
           </Border>
 
-          <Border BorderBrush="Gray" BorderThickness="1" CornerRadius="6" Padding="14">
-            <StackPanel Spacing="6">
-              <TextBlock Text="{Binding DiagLogHeader}" FontSize="15" FontWeight="SemiBold" />
+          <Border Background="{DynamicResource SurfaceBgBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}"
+                  BorderThickness="1" CornerRadius="4" Padding="14">
+            <StackPanel Spacing="5">
+              <TextBlock Text="{Binding DiagLogHeader}" FontSize="13.5" FontWeight="SemiBold" />
               <ItemsControl ItemsSource="{Binding DiagnosticLog}">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="shell:ShellDiagnosticLogEntry">
-                    <TextBlock Text="{Binding SummaryLine}" TextWrapping="Wrap" Margin="0,2" />
+                    <TextBlock Text="{Binding SummaryLine}" FontFamily="{StaticResource AppMonoFontFamily}" FontSize="11.5" TextWrapping="Wrap" Margin="0,2" />
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>

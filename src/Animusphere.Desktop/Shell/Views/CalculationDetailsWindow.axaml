@@ -1,0 +1,145 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="using:Animusphere.Desktop.Shell"
+        xmlns:editor="using:Animusphere.Desktop.Editor"
+        x:Class="Animusphere.Desktop.Shell.Views.CalculationDetailsWindow"
+        x:DataType="shell:ShellViewModel"
+        Width="740"
+        Height="560"
+        MinWidth="580"
+        MinHeight="420"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False">
+  <Grid RowDefinitions="*,Auto" Margin="14" RowSpacing="10">
+    <TabControl Classes="InspectorTabs">
+      <!-- Tab 1: Provenance & Hashes -->
+      <TabItem Name="TabProvenance">
+        <ScrollViewer Padding="6,10">
+          <StackPanel Spacing="10">
+            <Border Background="{DynamicResource SurfaceBgBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}"
+                    BorderThickness="1" CornerRadius="4" Padding="12,10">
+              <StackPanel Spacing="6">
+                <TextBlock Name="HeaderProjectProvenance" FontWeight="SemiBold" FontSize="13" />
+                <SelectableTextBlock Text="{Binding ProjectSummaryBanner}" FontSize="12" TextWrapping="Wrap" />
+                <SelectableTextBlock Text="{Binding ProvenanceSummaryBanner}" FontSize="12" TextWrapping="Wrap" />
+                <SelectableTextBlock Text="{Binding ClassificationSummaryBanner}" FontSize="12" TextWrapping="Wrap" />
+                <SelectableTextBlock Text="{Binding SelectionStatusBarText}" FontFamily="{StaticResource AppMonoFontFamily}" FontSize="11.5" TextWrapping="Wrap" />
+              </StackPanel>
+            </Border>
+
+            <Border Background="{DynamicResource SurfaceBgBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}"
+                    BorderThickness="1" CornerRadius="4" Padding="12,10">
+              <StackPanel Spacing="6">
+                <TextBlock Name="HeaderHashes" FontWeight="SemiBold" FontSize="13" />
+                <SelectableTextBlock Text="{Binding HashStatusBarText}" FontFamily="{StaticResource AppMonoFontFamily}" FontSize="11.5" TextWrapping="Wrap" />
+                <SelectableTextBlock Text="{Binding StaleAsyncStatusBarText}" FontFamily="{StaticResource AppMonoFontFamily}" FontSize="11.5" TextWrapping="Wrap" />
+                <SelectableTextBlock Text="{Binding Editor.InternalAnalysis.RunIdentitySummaryText}" FontFamily="{StaticResource AppMonoFontFamily}" FontSize="11.5" TextWrapping="Wrap" />
+                <SelectableTextBlock Text="{Binding Editor.LastFrozenSummary}" FontFamily="{StaticResource AppMonoFontFamily}" FontSize="11.5" TextWrapping="Wrap" />
+                <SelectableTextBlock Text="{Binding Editor.LiveTopologySummary}" FontFamily="{StaticResource AppMonoFontFamily}" FontSize="11.5" TextWrapping="Wrap" />
+              </StackPanel>
+            </Border>
+
+            <Border Background="{DynamicResource SurfaceBgBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}"
+                    BorderThickness="1" CornerRadius="4" Padding="12,10">
+              <StackPanel Spacing="6">
+                <TextBlock Name="HeaderSolverScope" FontWeight="SemiBold" FontSize="13" />
+                <TextBlock Text="{Binding Editor.InternalAnalysis.AdmissionSummaryText}" FontSize="12" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding Editor.Labels.K2R2ScopeSectionLine}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding Editor.Labels.K2R2ScopeMeshLine}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding Editor.Labels.K2R2ScopeCaseLine}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding Editor.Labels.K2R3ScopeLoadLine}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+
+      <!-- Tab 2: Backend Capability & Constraints -->
+      <TabItem Name="TabBackend">
+        <ScrollViewer Padding="6,10">
+          <StackPanel Spacing="10">
+            <Border Background="{DynamicResource SurfaceBgBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}"
+                    BorderThickness="1" CornerRadius="4" Padding="12,10">
+              <StackPanel Spacing="5">
+                <TextBlock Text="{Binding DiagnosticsHeaderText}" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" />
+                <SelectableTextBlock Text="{Binding DiagBackendIdLabel}" FontFamily="{StaticResource AppMonoFontFamily}" FontSize="11.5" TextWrapping="Wrap" />
+                <SelectableTextBlock Text="{Binding DiagBackendVersionLabel}" FontFamily="{StaticResource AppMonoFontFamily}" FontSize="11.5" TextWrapping="Wrap" />
+                <SelectableTextBlock Text="{Binding DiagPlatformLabel}" FontFamily="{StaticResource AppMonoFontFamily}" FontSize="11.5" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding DiagRunnableLabel}" FontSize="12" FontWeight="Medium" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding DiagSettingsUnlockLabel}" FontSize="12" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding DiagCertificationLabel}" FontSize="12" TextWrapping="Wrap" />
+              </StackPanel>
+            </Border>
+
+            <Border Background="{DynamicResource SurfaceBgBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}"
+                    BorderThickness="1" CornerRadius="4" Padding="12,10">
+              <StackPanel Spacing="4">
+                <TextBlock Text="{Binding DiagConstraintsHeader}" FontSize="13" FontWeight="SemiBold" />
+                <ItemsControl ItemsSource="{Binding CapabilityConstraints}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="x:String">
+                      <TextBlock Text="{Binding StringFormat='• {0}'}" FontSize="11.5" TextWrapping="Wrap" Margin="0,2" />
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </Border>
+
+            <Border Background="{DynamicResource SurfaceBgBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}"
+                    BorderThickness="1" CornerRadius="4" Padding="12,10">
+              <StackPanel Spacing="4">
+                <TextBlock Text="{Binding DiagAttemptsHeader}" FontSize="13" FontWeight="SemiBold" />
+                <ItemsControl ItemsSource="{Binding CapabilityAttemptLines}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="x:String">
+                      <SelectableTextBlock Text="{Binding}" FontFamily="{StaticResource AppMonoFontFamily}" FontSize="11" TextWrapping="Wrap" Margin="0,2" />
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+
+      <!-- Tab 3: Diagnostics & Event Log -->
+      <TabItem Name="TabLog">
+        <ScrollViewer Padding="6,10">
+          <StackPanel Spacing="10">
+            <Border Background="{DynamicResource SurfaceBgBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}"
+                    BorderThickness="1" CornerRadius="4" Padding="12,10">
+              <StackPanel Spacing="4">
+                <TextBlock Text="{Binding Editor.Labels.DiagnosticsHeading}" FontSize="13" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding Editor.Labels.K1DiagnosticNone}" IsVisible="{Binding Editor.HasNoDiagnostics}"
+                           FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" />
+                <ItemsControl ItemsSource="{Binding Editor.DiagnosticItems}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="editor:EditorDiagnosticDisplayItem">
+                      <SelectableTextBlock Text="{Binding SummaryLine}" FontFamily="{StaticResource AppMonoFontFamily}" FontSize="11" TextWrapping="Wrap" Margin="0,2" />
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </Border>
+
+            <Border Background="{DynamicResource SurfaceBgBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}"
+                    BorderThickness="1" CornerRadius="4" Padding="12,10">
+              <StackPanel Spacing="4">
+                <TextBlock Text="{Binding DiagLogHeader}" FontSize="13" FontWeight="SemiBold" />
+                <ItemsControl ItemsSource="{Binding DiagnosticLog}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="shell:ShellDiagnosticLogEntry">
+                      <SelectableTextBlock Text="{Binding SummaryLine}" FontFamily="{StaticResource AppMonoFontFamily}" FontSize="11" TextWrapping="Wrap" Margin="0,2" />
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+    </TabControl>
+
+    <Button Grid.Row="1" Name="CloseButton" HorizontalAlignment="Right" MinWidth="88" IsCancel="True" Click="OnClose" />
+  </Grid>
+</Window>

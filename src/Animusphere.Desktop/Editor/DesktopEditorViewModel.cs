@@ -67,9 +67,13 @@ public sealed class DesktopEditorViewModel : ObservableEditorObject, ICustomPlat
     private bool _showRestraints = true;
     private bool _showStressPreview;
     private int _fitRequestToken;
+    private int _zoomInRequestToken;
+    private int _zoomOutRequestToken;
     private int? _selectedNodeId;
     private int? _selectedStripId;
     private string _canvasCursorText = "x = — mm, z = — mm | Zoom 100%";
+    private string _cursorCoordsText = "x = —, z = — mm";
+    private string _canvasZoomText = "100%";
 
     private EditorValidationSummary _validationSummary;
     private EditorResultLifecycleSnapshot _resultLifecycle;
@@ -150,6 +154,8 @@ public sealed class DesktopEditorViewModel : ObservableEditorObject, ICustomPlat
         SelectToolAddStripCommand = new EditorRelayCommand(() => ActiveCanvasTool = SectionCanvasTool.AddStrip, () => IsCustomSectionMode);
         SelectToolDeleteCommand = new EditorRelayCommand(() => ActiveCanvasTool = SectionCanvasTool.Delete, () => IsCustomSectionMode);
         FitCanvasCommand = new EditorRelayCommand(RequestCanvasFit);
+        ZoomInCanvasCommand = new EditorRelayCommand(() => { _zoomInRequestToken++; OnPropertyChanged(nameof(ZoomInRequestToken)); });
+        ZoomOutCanvasCommand = new EditorRelayCommand(() => { _zoomOutRequestToken++; OnPropertyChanged(nameof(ZoomOutRequestToken)); });
         UndoMeshEditCommand = new EditorRelayCommand(() => ReplayMeshEdit(_meshUndo, _meshRedo),
             () => IsMeshEditing && _meshUndo.Count > 0 && CanEditMesh);
         RedoMeshEditCommand = new EditorRelayCommand(() => ReplayMeshEdit(_meshRedo, _meshUndo),
@@ -236,6 +242,37 @@ public sealed class DesktopEditorViewModel : ObservableEditorObject, ICustomPlat
     public EditorRelayCommand SelectToolAddStripCommand { get; }
     public EditorRelayCommand SelectToolDeleteCommand { get; }
     public EditorRelayCommand FitCanvasCommand { get; }
+    public EditorRelayCommand ZoomInCanvasCommand { get; }
+    public EditorRelayCommand ZoomOutCanvasCommand { get; }
+
+    public int ZoomInRequestToken => _zoomInRequestToken;
+    public int ZoomOutRequestToken => _zoomOutRequestToken;
+    public string CursorCoordsText { get => _cursorCoordsText; private set => SetProperty(ref _cursorCoordsText, value); }
+    public string CanvasZoomText { get => _canvasZoomText; private set => SetProperty(ref _canvasZoomText, value); }
+
+    public int ActiveNodeCount => ActiveBuiltMesh?.Nodes.Count ?? (IsCustomSectionMode ? CustomSection.Nodes.Count : 0);
+    public int ActiveStripCount => ActiveBuiltMesh?.Strips.Count ?? (IsCustomSectionMode ? CustomSection.Strips.Count : 0);
+    public int ActiveMatrixOrder => ActiveBuiltMesh is { } mesh && AnalysisMode.ActiveTermCount > 0
+        ? SectionMeshBuilder.CountDegreesOfFreedom(mesh, MeshBudgetTerms).TotalDofCount
+        : ActiveNodeCount * 4;
+    public bool IsMatrixOrderExceeded => ActiveMatrixOrder > MeshOrderLimit;
+    public bool HasAnyDiagnostics => DiagnosticItems.Count > 0;
+    public int ErrorCount => DiagnosticItems.Count(d => d.IsError);
+    public int WarningCount => DiagnosticItems.Count(d => d.IsWarning);
+
+    public string LiveAreaText => _livePreviewData is { HasProperties: true } d
+        ? $"{d.AreaMm2.ToString("F2", CultureInfo.InvariantCulture)} mm²" : "—";
+    public string LiveCentroidText => _livePreviewData is { HasProperties: true } d
+        ? $"({d.CentroidXMm.ToString("F2", CultureInfo.InvariantCulture)}, {d.CentroidZMm.ToString("F2", CultureInfo.InvariantCulture)}) mm" : "—";
+    public string LiveIxxText => _livePreviewData is { HasProperties: true } d
+        ? $"{d.IxxMm4.ToString("N0", CultureInfo.InvariantCulture)} mm⁴" : "—";
+    public string LiveIzzText => _livePreviewData is { HasProperties: true } d
+        ? $"{d.IzzMm4.ToString("N0", CultureInfo.InvariantCulture)} mm⁴" : "—";
+    public string LiveStressRangeText => _livePreviewData is { HasStress: true } d
+        ? $"{d.MinStressMpa.ToString("F3", CultureInfo.InvariantCulture)} … {d.MaxStressMpa.ToString("F3", CultureInfo.InvariantCulture)} MPa" : "—";
+    public string LiveBoxText => ActiveBuiltMesh is { Nodes.Count: > 0 } m
+        ? $"{(m.Nodes.Max(n => n.XMm) - m.Nodes.Min(n => n.XMm)).ToString("F1", CultureInfo.InvariantCulture)} × {(m.Nodes.Max(n => n.ZMm) - m.Nodes.Min(n => n.ZMm)).ToString("F1", CultureInfo.InvariantCulture)} mm"
+        : "—";
 
     public EditorRelayCommand UndoMeshEditCommand { get; }
     public EditorRelayCommand RedoMeshEditCommand { get; }
@@ -1086,12 +1123,15 @@ public sealed class DesktopEditorViewModel : ObservableEditorObject, ICustomPlat
     public void UpdateCanvasTelemetry(double? xMm, double? zMm, double zoomPercent)
     {
         string zoomStr = Math.Round(zoomPercent).ToString("F0", CultureInfo.InvariantCulture);
+        CanvasZoomText = $"{zoomStr}%";
         if (xMm is double x && zMm is double z && double.IsFinite(x) && double.IsFinite(z))
         {
+            CursorCoordsText = $"x = {x.ToString("F1", CultureInfo.InvariantCulture)}, z = {z.ToString("F1", CultureInfo.InvariantCulture)} mm";
             CanvasCursorText = $"x = {x.ToString("F1", CultureInfo.InvariantCulture)} mm, z = {z.ToString("F1", CultureInfo.InvariantCulture)} mm | Zoom {zoomStr}%";
         }
         else
         {
+            CursorCoordsText = "x = —, z = — mm";
             CanvasCursorText = $"x = — mm, z = — mm | Zoom {zoomStr}%";
         }
     }
@@ -1431,6 +1471,19 @@ public sealed class DesktopEditorViewModel : ObservableEditorObject, ICustomPlat
         OnPropertyChanged(nameof(LivePropertiesSummary));
         OnPropertyChanged(nameof(LiveTopologySummary));
         OnPropertyChanged(nameof(HasNoDiagnostics));
+        OnPropertyChanged(nameof(HasAnyDiagnostics));
+        OnPropertyChanged(nameof(ErrorCount));
+        OnPropertyChanged(nameof(WarningCount));
+        OnPropertyChanged(nameof(ActiveNodeCount));
+        OnPropertyChanged(nameof(ActiveStripCount));
+        OnPropertyChanged(nameof(ActiveMatrixOrder));
+        OnPropertyChanged(nameof(IsMatrixOrderExceeded));
+        OnPropertyChanged(nameof(LiveAreaText));
+        OnPropertyChanged(nameof(LiveCentroidText));
+        OnPropertyChanged(nameof(LiveIxxText));
+        OnPropertyChanged(nameof(LiveIzzText));
+        OnPropertyChanged(nameof(LiveStressRangeText));
+        OnPropertyChanged(nameof(LiveBoxText));
         OnPropertyChanged(nameof(ActiveNodesTabHeader));
         OnPropertyChanged(nameof(ActiveStripsTabHeader));
         OnPropertyChanged(nameof(ActiveDiagnosticsTabHeader));

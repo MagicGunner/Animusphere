@@ -38,6 +38,7 @@ public sealed record ModeRenderOptions
     public bool EnableParallelTriangleSetup { get; init; } = true;
     public bool EnableInteractiveHalfRes { get; init; }
     public int SelectedStripId { get; init; } = -1;
+    public bool UseLightBackground { get; init; }
 
     public int EffectiveDirectionSign => ModeDirectionSign < 0 ? -1 : 1;
 }

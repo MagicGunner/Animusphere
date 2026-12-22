@@ -1,0 +1,25 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Animusphere.Desktop.Shell.Views.ShortcutsWindow"
+        Width="540"
+        Height="500"
+        MinWidth="460"
+        MinHeight="380"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False">
+  <Grid RowDefinitions="Auto,*,Auto" Margin="18" RowSpacing="12">
+    <StackPanel Spacing="3">
+      <TextBlock Name="HeaderTitle" FontSize="16" FontWeight="SemiBold" />
+      <TextBlock Name="HeaderSubtitle" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
+    </StackPanel>
+
+    <Border Grid.Row="1" Background="{DynamicResource SurfaceBgBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}"
+            BorderThickness="1" CornerRadius="4" Padding="10">
+      <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Name="ShortcutRows" Spacing="6" />
+      </ScrollViewer>
+    </Border>
+
+    <Button Grid.Row="2" Name="CloseButton" HorizontalAlignment="Right" MinWidth="84" IsDefault="True" IsCancel="True" Click="OnClose" />
+  </Grid>
+</Window>

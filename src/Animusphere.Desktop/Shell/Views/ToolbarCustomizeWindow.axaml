@@ -1,0 +1,67 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Animusphere.Desktop.Shell.Views.ToolbarCustomizeWindow"
+        Width="680"
+        Height="520"
+        MinWidth="580"
+        MinHeight="440"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False">
+  <Grid RowDefinitions="Auto,*,Auto" Margin="16" RowSpacing="12">
+    <!-- Top Display & Size Options -->
+    <Border Grid.Row="0" Background="{DynamicResource PanelBgBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}"
+            BorderThickness="1" CornerRadius="4" Padding="12,10">
+      <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="20" RowSpacing="8">
+        <StackPanel Grid.Row="0" Grid.Column="0" Spacing="5">
+          <TextBlock Name="DisplayStyleHeader" FontWeight="SemiBold" FontSize="12" />
+          <StackPanel Orientation="Horizontal" Spacing="14">
+            <RadioButton Name="IconOnlyRadio" GroupName="TbDisplayStyle" />
+            <RadioButton Name="IconAndTextRadio" GroupName="TbDisplayStyle" />
+          </StackPanel>
+        </StackPanel>
+
+        <StackPanel Grid.Row="0" Grid.Column="1" Spacing="5">
+          <TextBlock Name="IconSizeHeader" FontWeight="SemiBold" FontSize="12" />
+          <StackPanel Orientation="Horizontal" Spacing="14">
+            <RadioButton Name="CompactSizeRadio" GroupName="TbIconSize" />
+            <RadioButton Name="StandardSizeRadio" GroupName="TbIconSize" />
+          </StackPanel>
+        </StackPanel>
+
+        <StackPanel Grid.Row="1" Grid.ColumnSpan="2" Spacing="5">
+          <TextBlock Name="GroupsHeader" FontWeight="SemiBold" FontSize="12" />
+          <WrapPanel Name="GroupsWrap" Orientation="Horizontal" />
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <!-- Middle Command Order & Visibility Editor -->
+    <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="10">
+      <Border Grid.Column="0" Background="{DynamicResource SurfaceBgBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}"
+              BorderThickness="1" CornerRadius="4" Padding="6">
+        <Grid RowDefinitions="Auto,*" RowSpacing="4">
+          <TextBlock Name="CommandsHeader" FontWeight="SemiBold" FontSize="12" Margin="4,2,4,4" />
+          <ListBox Name="EntriesList" Grid.Row="1" Background="Transparent" />
+        </Grid>
+      </Border>
+
+      <StackPanel Grid.Column="1" Width="136" Spacing="6" VerticalAlignment="Top">
+        <Button Name="MoveUpButton" HorizontalAlignment="Stretch" Click="OnMoveUp" />
+        <Button Name="MoveDownButton" HorizontalAlignment="Stretch" Click="OnMoveDown" />
+        <Separator Margin="0,4" />
+        <Button Name="ToggleVisibleButton" HorizontalAlignment="Stretch" Click="OnToggleVisible" />
+        <Button Name="AddSeparatorButton" HorizontalAlignment="Stretch" Click="OnAddSeparator" />
+        <Button Name="RemoveSeparatorButton" HorizontalAlignment="Stretch" Click="OnRemoveSeparator" />
+        <Separator Margin="0,4" />
+        <Button Name="ResetDefaultButton" HorizontalAlignment="Stretch" Click="OnResetDefault" />
+      </StackPanel>
+    </Grid>
+
+    <!-- Footer Buttons -->
+    <Grid Grid.Row="2" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+      <TextBlock Name="HintText" VerticalAlignment="Center" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" />
+      <Button Grid.Column="1" Name="CancelButton" MinWidth="84" IsCancel="True" Click="OnCancel" />
+      <Button Grid.Column="2" Name="SaveButton" MinWidth="84" IsDefault="True" Classes="ToolbarRunBtn" Click="OnSave" />
+    </Grid>
+  </Grid>
+</Window>

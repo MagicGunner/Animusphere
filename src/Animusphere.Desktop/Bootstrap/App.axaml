@@ -2,7 +2,16 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="Animusphere.Desktop.Bootstrap.App"
              RequestedThemeVariant="Default">
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://Animusphere.Desktop/Themes/DesignTokens.axaml" />
+        <ResourceInclude Source="avares://Animusphere.Desktop/Themes/Icons.axaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </Application.Resources>
   <Application.Styles>
     <FluentTheme />
+    <StyleInclude Source="avares://Animusphere.Desktop/Themes/ControlStyles.axaml" />
   </Application.Styles>
 </Application>

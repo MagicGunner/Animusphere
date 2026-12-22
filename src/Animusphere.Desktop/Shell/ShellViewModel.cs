@@ -79,8 +79,11 @@ public sealed class ShellViewModel : ObservableEditorObject, IDisposable
     private readonly IShellLocalizationService _localization;
     private readonly IShellThemeService _themeService;
     private readonly IShellSettingsStore _settingsStore;
+    private readonly IUiPreferencesStore _uiPreferencesStore;
 
     private ShellSettings _currentSettings;
+    private ToolbarConfiguration _toolbarConfiguration;
+    private WorkspaceLayoutSettings _layoutSettings;
     private ShellModuleSlot _activeSlot = ShellModuleSlot.Editor;
     private Control? _activeHostedControl;
     private ShellModuleSlotDescriptor _activeSlotDescriptor;
@@ -93,7 +96,8 @@ public sealed class ShellViewModel : ObservableEditorObject, IDisposable
         IShellModuleHostRegistry hostRegistry,
         IShellLocalizationService localization,
         IShellThemeService themeService,
-        IShellSettingsStore settingsStore)
+        IShellSettingsStore settingsStore,
+        IUiPreferencesStore? uiPreferencesStore = null)
     {
         ArgumentNullException.ThrowIfNull(workspace);
         ArgumentNullException.ThrowIfNull(commandRouter);
@@ -108,6 +112,11 @@ public sealed class ShellViewModel : ObservableEditorObject, IDisposable
         _localization = localization;
         _themeService = themeService;
         _settingsStore = settingsStore;
+        _uiPreferencesStore = uiPreferencesStore ?? new JsonUiPreferencesStore();
+
+        UiPreferencesSnapshot uiPrefs = _uiPreferencesStore.Load();
+        _toolbarConfiguration = uiPrefs.Toolbar;
+        _layoutSettings = uiPrefs.Layout;
 
         // Load persisted preferences (language + theme only; never unlocks solver).
         ShellSettingsLoadResult loaded = _settingsStore.Load();
@@ -169,6 +178,8 @@ public sealed class ShellViewModel : ObservableEditorObject, IDisposable
 
         _workspace.WorkspaceChanged += OnWorkspaceChanged;
         _workspace.SelectionChanged += OnSelectionChanged;
+        _workspace.Editor.PropertyChanged += OnEditorPropertyChanged;
+        _workspace.Editor.InternalAnalysis.PropertyChanged += OnAnalysisPropertyChanged;
         _localization.CultureChanged += OnCultureChanged;
         _themeService.ThemeChanged += OnThemeChanged;
         _commandRouter.CommandExecuted += OnCommandExecuted;
@@ -177,9 +188,161 @@ public sealed class ShellViewModel : ObservableEditorObject, IDisposable
     }
 
     public event EventHandler? ExitApproved;
+    public event EventHandler? UiPreferencesChanged;
 
     public IActiveProjectWorkspace Workspace => _workspace;
     public DesktopEditorViewModel Editor => _workspace.Editor;
+    public IUiPreferencesStore UiPreferencesStore => _uiPreferencesStore;
+    public ToolbarConfiguration ToolbarConfiguration => _toolbarConfiguration;
+    public WorkspaceLayoutSettings LayoutSettings => _layoutSettings;
+
+    public bool IsEnglish => _localization.CurrentCultureCode == ShellStringResources.En;
+
+    public bool ShowToolbar
+    {
+        get => _layoutSettings.ShowToolbar;
+        set
+        {
+            if (_layoutSettings.ShowToolbar != value)
+            {
+                _layoutSettings = _layoutSettings with { ShowToolbar = value };
+                PersistUiPreferences();
+            }
+        }
+    }
+
+    public bool ShowStatusBar
+    {
+        get => _layoutSettings.ShowStatusBar;
+        set
+        {
+            if (_layoutSettings.ShowStatusBar != value)
+            {
+                _layoutSettings = _layoutSettings with { ShowStatusBar = value };
+                PersistUiPreferences();
+            }
+        }
+    }
+
+    public bool IsEditorLeftPanelVisible
+    {
+        get => _layoutSettings.IsEditorLeftPanelVisible;
+        set
+        {
+            if (_layoutSettings.IsEditorLeftPanelVisible != value)
+            {
+                _layoutSettings = _layoutSettings with { IsEditorLeftPanelVisible = value };
+                PersistUiPreferences();
+            }
+        }
+    }
+
+    public bool IsEditorRightPanelVisible
+    {
+        get => _layoutSettings.IsEditorRightPanelVisible;
+        set
+        {
+            if (_layoutSettings.IsEditorRightPanelVisible != value)
+            {
+                _layoutSettings = _layoutSettings with { IsEditorRightPanelVisible = value };
+                PersistUiPreferences();
+            }
+        }
+    }
+
+    public void UpdateToolbarConfiguration(ToolbarConfiguration configuration)
+    {
+        ArgumentNullException.ThrowIfNull(configuration);
+        _toolbarConfiguration = configuration;
+        PersistUiPreferences();
+    }
+
+    public void UpdateLayoutSettings(Func<WorkspaceLayoutSettings, WorkspaceLayoutSettings> updater)
+    {
+        ArgumentNullException.ThrowIfNull(updater);
+        WorkspaceLayoutSettings next = updater(_layoutSettings);
+        if (next != _layoutSettings)
+        {
+            _layoutSettings = next;
+            PersistUiPreferences();
+        }
+    }
+
+    public void ResetDefaultLayout()
+    {
+        _layoutSettings = WorkspaceLayoutSettings.Default;
+        PersistUiPreferences();
+    }
+
+    private void PersistUiPreferences()
+    {
+        _uiPreferencesStore.Save(new UiPreferencesSnapshot(_toolbarConfiguration, _layoutSettings));
+        OnPropertyChanged(nameof(ToolbarConfiguration));
+        OnPropertyChanged(nameof(LayoutSettings));
+        OnPropertyChanged(nameof(ShowToolbar));
+        OnPropertyChanged(nameof(ShowStatusBar));
+        OnPropertyChanged(nameof(IsEditorLeftPanelVisible));
+        OnPropertyChanged(nameof(IsEditorRightPanelVisible));
+        UiPreferencesChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    // Clean Titlebar & Status Bar Properties
+    public string ProjectDisplayName => _workspace.CurrentSnapshot.ProjectName;
+    public bool IsProjectDirty => _workspace.CurrentSnapshot.IsDirty;
+    public bool IsResultStale => _workspace.CurrentSnapshot.ActiveResult is not null && _workspace.CurrentSnapshot.ResultStaleness != ResultStalenessState.Current;
+    public bool HasCurrentResult => _workspace.CurrentSnapshot.ActiveResult is not null && _workspace.CurrentSnapshot.ResultStaleness == ResultStalenessState.Current;
+    public bool IsCalculationRunning => _workspace.Editor.InternalAnalysis.IsRunning;
+
+    public string CleanStatusText
+    {
+        get
+        {
+            if (IsCalculationRunning)
+                return $"{_localization.GetString("shell.status.running")} {_workspace.Editor.InternalAnalysis.ProgressPercent:F0}%";
+            if (_workspace.Editor.IsMeshEditing)
+                return _workspace.Editor.MeshRegionSummary;
+            if (_workspace.Editor.IsMatrixOrderExceeded)
+                return _localization.GetString("shell.status.orderExceeded");
+            if (!_workspace.Editor.IsInputValid)
+                return _localization.GetString("shell.status.invalid");
+            if (IsResultStale)
+                return _localization.GetString("shell.status.stale");
+            if (HasCurrentResult)
+                return _localization.GetString("shell.status.completed");
+            return _localization.GetString("shell.status.ready");
+        }
+    }
+
+    public string StatusNodesText => _localization.Format("shell.status.nodesFormat", _workspace.Editor.ActiveNodeCount);
+    public string StatusStripsText => _localization.Format("shell.status.stripsFormat", _workspace.Editor.ActiveStripCount);
+    public string StatusOrderText => _localization.Format("shell.status.orderFormat", _workspace.Editor.ActiveMatrixOrder, DesktopEditorViewModel.MeshOrderLimit);
+    public bool IsStatusOrderExceeded => _workspace.Editor.IsMatrixOrderExceeded;
+    public string StatusUnitsText => "N · mm · MPa";
+
+    // Additional Localized Menu Labels
+    public string MenuFilePropertiesText => _localization.GetString("shell.menu.file.properties");
+    public string MenuEditHeader => _localization.GetString("shell.menu.edit");
+    public string MenuEditUndoText => _localization.GetString("shell.menu.edit.undo");
+    public string MenuEditRedoText => _localization.GetString("shell.menu.edit.redo");
+    public string MenuEditCopyCustomText => _localization.GetString("shell.menu.edit.copyCustom");
+    public string MenuEditDeleteText => _localization.GetString("shell.menu.edit.delete");
+    public string MenuToolsHeader => _localization.GetString("shell.menu.tools");
+    public string MenuToolsCustomizeToolbarText => _localization.GetString("shell.menu.tools.customizeToolbar");
+    public string MenuHelpHeader => _localization.GetString("shell.menu.help");
+    public string MenuHelpShortcutsText => _localization.GetString("shell.menu.help.shortcuts");
+    public string MenuHelpScopeText => _localization.GetString("shell.menu.help.scope");
+    public string MenuViewToolbarText => _localization.GetString("shell.menu.view.toolbar");
+    public string MenuViewLeftPanelText => _localization.GetString("shell.menu.view.leftPanel");
+    public string MenuViewRightPanelText => _localization.GetString("shell.menu.view.rightPanel");
+    public string MenuViewStatusBarText => _localization.GetString("shell.menu.view.statusBar");
+    public string MenuViewDetailsText => _localization.GetString("shell.menu.view.details");
+    public string MenuViewResetLayoutText => _localization.GetString("shell.menu.view.resetLayout");
+
+    public bool IsThemeLightSelected => _themeService.CurrentTheme == ShellThemePreference.Light;
+    public bool IsThemeDarkSelected => _themeService.CurrentTheme == ShellThemePreference.Dark;
+    public bool IsThemeSystemSelected => _themeService.CurrentTheme == ShellThemePreference.System;
+    public bool IsLanguageZhSelected => _localization.CurrentCultureCode == ShellStringResources.ZhCn;
+    public bool IsLanguageEnSelected => _localization.CurrentCultureCode == ShellStringResources.En;
     public IShellCommandRouter CommandRouter => _commandRouter;
     public IShellModuleHostRegistry HostRegistry => _hostRegistry;
     public IShellLocalizationService Localization => _localization;
@@ -464,6 +627,8 @@ public sealed class ShellViewModel : ObservableEditorObject, IDisposable
         _disposed = true;
         _workspace.WorkspaceChanged -= OnWorkspaceChanged;
         _workspace.SelectionChanged -= OnSelectionChanged;
+        _workspace.Editor.PropertyChanged -= OnEditorPropertyChanged;
+        _workspace.Editor.InternalAnalysis.PropertyChanged -= OnAnalysisPropertyChanged;
         _localization.CultureChanged -= OnCultureChanged;
         _themeService.ThemeChanged -= OnThemeChanged;
         _commandRouter.CommandExecuted -= OnCommandExecuted;
@@ -756,6 +921,43 @@ public sealed class ShellViewModel : ObservableEditorObject, IDisposable
     private void OnSelectionChanged(object? sender, ModeSelectionChangedEventArgs e)
     {
         RefreshCollectionsAndDerivedState();
+    }
+
+    private void OnEditorPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(DesktopEditorViewModel.ActiveNodeCount)
+            or nameof(DesktopEditorViewModel.ActiveStripCount)
+            or nameof(DesktopEditorViewModel.ActiveMatrixOrder)
+            or nameof(DesktopEditorViewModel.IsMatrixOrderExceeded)
+            or nameof(DesktopEditorViewModel.IsInputValid)
+            or nameof(DesktopEditorViewModel.IsMeshEditing)
+            or nameof(DesktopEditorViewModel.MeshRegionSummary)
+            or nameof(DesktopEditorViewModel.ActiveSectionMode)
+            or nameof(DesktopEditorViewModel.ShowGrid)
+            or nameof(DesktopEditorViewModel.ShowNodeIds)
+            or nameof(DesktopEditorViewModel.ShowStripIds)
+            or nameof(DesktopEditorViewModel.ShowCentroidAndDims)
+            or nameof(DesktopEditorViewModel.ShowStressPreview))
+        {
+            OnPropertyChanged(nameof(CleanStatusText));
+            OnPropertyChanged(nameof(StatusNodesText));
+            OnPropertyChanged(nameof(StatusStripsText));
+            OnPropertyChanged(nameof(StatusOrderText));
+            OnPropertyChanged(nameof(IsStatusOrderExceeded));
+            UiPreferencesChanged?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
+    private void OnAnalysisPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(K2InternalAnalysisViewModel.IsRunning)
+            or nameof(K2InternalAnalysisViewModel.ProgressPercent)
+            or nameof(K2InternalAnalysisViewModel.CanRunInternalAnalysis))
+        {
+            OnPropertyChanged(nameof(IsCalculationRunning));
+            OnPropertyChanged(nameof(CleanStatusText));
+            UiPreferencesChanged?.Invoke(this, EventArgs.Empty);
+        }
     }
 
     private void OnCultureChanged(object? sender, ShellCultureChangedEventArgs e)

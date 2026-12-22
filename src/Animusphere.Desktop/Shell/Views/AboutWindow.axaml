@@ -1,36 +1,67 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:shell="using:Animusphere.Desktop.Shell"
-        x:Class="Animusphere.Desktop.Shell.Views.AboutWindow" x:DataType="shell:ShellViewModel"
-        Title="{Binding AboutText}" Width="630" Height="560" MinWidth="400" MinHeight="320"
-        WindowStartupLocation="CenterOwner">
-  <Grid RowDefinitions="Auto,*,Auto" Margin="22" RowSpacing="16">
-    <StackPanel Spacing="6">
-      <TextBlock Text="{Binding LockBannerTitle}" FontWeight="SemiBold" FontSize="21" TextWrapping="Wrap"/>
-      <TextBlock Text="{Binding LockBannerDetail}" TextWrapping="Wrap"/>
-    </StackPanel>
-    <ScrollViewer Grid.Row="1">
-      <StackPanel Spacing="9" Margin="0,0,14,0">
-        <TextBlock Text="{Binding AboutAnalysis}" FontWeight="SemiBold" FontSize="16"/>
-        <TextBlock Text="{Binding AboutScope}" TextWrapping="Wrap"/>
-        <TextBlock Text="{Binding Editor.Labels.K2ProductionLockNotice}" TextWrapping="Wrap"/>
-        <TextBlock Text="{Binding AboutModes}" FontWeight="SemiBold" FontSize="16" Margin="0,6,0,0"/>
-        <TextBlock Text="{Binding AboutClassification}" TextWrapping="Wrap"/>
-        <Expander Header="{Binding AboutDomain}" HorizontalAlignment="Stretch">
-          <StackPanel Spacing="6">
-            <TextBlock Text="{Binding Editor.Labels.K2R2ScopeSectionLine}" TextWrapping="Wrap"/>
-            <TextBlock Text="{Binding Editor.Labels.K2R2ScopeMeshLine}" TextWrapping="Wrap"/>
+        x:Class="Animusphere.Desktop.Shell.Views.AboutWindow"
+        x:DataType="shell:ShellViewModel"
+        Title="{Binding AboutText}"
+        Width="560"
+        Height="490"
+        MinWidth="440"
+        MinHeight="360"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False">
+  <Grid RowDefinitions="Auto,*,Auto" Margin="20" RowSpacing="14">
+    <!-- Brand Header -->
+    <Grid Grid.Row="0" ColumnDefinitions="Auto,*" ColumnSpacing="14">
+      <Border Width="44" Height="44" CornerRadius="6"
+              Background="{DynamicResource AccentSubtleBrush}"
+              BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1">
+        <Path Data="{StaticResource Icon.AppLogo}" Width="24" Height="24" Stretch="Uniform"
+              Fill="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+      </Border>
+      <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+        <TextBlock Text="{Binding LockBannerTitle}" FontWeight="SemiBold" FontSize="17" TextWrapping="Wrap" />
+        <TextBlock Text="{Binding LockBannerDetail}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
+      </StackPanel>
+    </Grid>
+
+    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+      <StackPanel Spacing="10" Margin="0,0,6,0">
+        <Border Background="{DynamicResource SurfaceBgBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}"
+                BorderThickness="1" CornerRadius="4" Padding="12,10">
+          <StackPanel Spacing="5">
+            <TextBlock Text="{Binding AboutAnalysis}" FontWeight="SemiBold" FontSize="13" />
+            <TextBlock Text="{Binding AboutScope}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
+          </StackPanel>
+        </Border>
+
+        <Border Background="{DynamicResource SurfaceBgBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}"
+                BorderThickness="1" CornerRadius="4" Padding="12,10">
+          <StackPanel Spacing="5">
+            <TextBlock Text="{Binding AboutModes}" FontWeight="SemiBold" FontSize="13" />
+            <TextBlock Text="{Binding AboutClassification}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
+          </StackPanel>
+        </Border>
+
+        <Expander Classes="PropertyGroup" Header="{Binding AboutDomain}">
+          <StackPanel Spacing="5" Margin="0,4,0,0">
+            <TextBlock Text="{Binding Editor.Labels.K2R2ScopeSectionLine}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding Editor.Labels.K2R2ScopeMeshLine}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding Editor.Labels.K2ProductionLockNotice}" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" />
           </StackPanel>
         </Expander>
-        <TextBlock Text="{Binding AboutProject}" FontWeight="SemiBold" FontSize="16" Margin="0,6,0,0"/>
-        <TextBlock Text="{Binding ProjectSummaryBanner}" TextWrapping="Wrap"/>
-        <TextBlock Text="{Binding ProvenanceSummaryBanner}" TextWrapping="Wrap"/>
-        <TextBlock Text="{Binding ClassificationSummaryBanner}" TextWrapping="Wrap"/>
-        <TextBlock Text="{Binding Editor.ProjectPersistenceNotice}" TextWrapping="Wrap"/>
-        <TextBlock Text="{Binding HashStatusBarText}" TextWrapping="Wrap"/>
+
+        <Expander Classes="PropertyGroup" Header="{Binding AboutProject}">
+          <StackPanel Spacing="4" Margin="0,4,0,0">
+            <TextBlock Text="{Binding ProjectSummaryBanner}" FontSize="11.5" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding ProvenanceSummaryBanner}" FontSize="11.5" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding HashStatusBarText}" FontFamily="{StaticResource AppMonoFontFamily}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
+          </StackPanel>
+        </Expander>
       </StackPanel>
     </ScrollViewer>
-    <Button Grid.Row="2" Content="{Binding ToolbarCloseText}" Click="OnClose" IsCancel="True"
-            HorizontalAlignment="Right" Padding="24,6"/>
+
+    <Button Grid.Row="2" Content="{Binding ToolbarCloseText}" Click="OnClose" IsCancel="True" IsDefault="True"
+            HorizontalAlignment="Right" MinWidth="88" />
   </Grid>
 </Window>

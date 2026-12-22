@@ -177,8 +177,8 @@ public sealed class ModeCpuSoftwareRasterizer
                     ? scene.FineMeshEdges
                     : scene.StripMeshEdges;
                 int wireColor = options.DisplayMode == ModeSurfaceDisplayMode.WireframeOnly
-                    ? ModeFrameBuffers.PackBgra(102, 204, 255)
-                    : ModeFrameBuffers.PackBgra(18, 24, 34);
+                    ? (options.UseLightBackground ? ModeFrameBuffers.PackBgra(24, 102, 180) : ModeFrameBuffers.PackBgra(102, 204, 255))
+                    : (options.UseLightBackground ? ModeFrameBuffers.PackBgra(40, 48, 60) : ModeFrameBuffers.PackBgra(18, 24, 34));
                 bool blend = options.DisplayMode != ModeSurfaceDisplayMode.WireframeOnly;
                 AppendEdges(
                     edges,
@@ -200,7 +200,9 @@ public sealed class ModeCpuSoftwareRasterizer
 
             if (options.ShowUndeformedOverlay)
             {
-                int ghostColor = ModeFrameBuffers.PackBgra(175, 214, 245);
+                int ghostColor = options.UseLightBackground
+                    ? ModeFrameBuffers.PackBgra(105, 122, 146)
+                    : ModeFrameBuffers.PackBgra(175, 214, 245);
                 AppendEdges(
                     scene.UndeformedOverlayEdges,
                     useUndeformed: true,
@@ -283,14 +285,14 @@ public sealed class ModeCpuSoftwareRasterizer
             {
                 Parallel.For(0, bandCount, band =>
                 {
-                    RasterizeBand(band, renderWidth, renderHeight, buffers, lut);
+                    RasterizeBand(band, renderWidth, renderHeight, buffers, lut, options.UseLightBackground);
                 });
             }
             else
             {
                 for (int band = 0; band < bandCount; band++)
                 {
-                    RasterizeBand(band, renderWidth, renderHeight, buffers, lut);
+                    RasterizeBand(band, renderWidth, renderHeight, buffers, lut, options.UseLightBackground);
                 }
             }
 
@@ -1312,7 +1314,8 @@ public sealed class ModeCpuSoftwareRasterizer
         int width,
         int height,
         ModeFrameBuffers buffers,
-        (byte R, byte G, byte B)[] lut)
+        (byte R, byte G, byte B)[] lut,
+        bool useLightBackground)
     {
         int yStart = band * BandHeight;
         int yEnd = Math.Min(height, yStart + BandHeight);
@@ -1324,9 +1327,19 @@ public sealed class ModeCpuSoftwareRasterizer
         for (int y = yStart; y < yEnd; y++)
         {
             float gy = (float)y / Math.Max(1, height - 1);
-            byte bgR = (byte)(18 + gy * 10);
-            byte bgG = (byte)(22 + gy * 12);
-            byte bgB = (byte)(30 + gy * 14);
+            byte bgR, bgG, bgB;
+            if (useLightBackground)
+            {
+                bgR = (byte)(240 - gy * 14);
+                bgG = (byte)(243 - gy * 14);
+                bgB = (byte)(248 - gy * 12);
+            }
+            else
+            {
+                bgR = (byte)(22 + gy * 10);
+                bgG = (byte)(26 + gy * 12);
+                bgB = (byte)(35 + gy * 14);
+            }
             int bgColor = ModeFrameBuffers.PackBgra(bgR, bgG, bgB);
 
             int rowOffset = y * width;

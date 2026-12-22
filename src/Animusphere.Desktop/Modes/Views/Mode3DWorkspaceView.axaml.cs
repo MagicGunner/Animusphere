@@ -5,6 +5,7 @@ using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
+using Animusphere.Desktop.Controls;
 using Animusphere.Desktop.Modes.Controls;
 using Animusphere.Desktop.Modes.Rendering;
 using Animusphere.Desktop.Modes.Scene;
@@ -76,6 +77,14 @@ public sealed partial class Mode3DWorkspaceView : UserControl
 
         Viewport3D.SetOptions(viewModel.BuildRenderOptions());
         UpdateLegendGradient(viewModel.SelectedColorMapOption.Value);
+        viewModel.PropertyChanged += (_, e) =>
+        {
+            if (string.IsNullOrEmpty(e.PropertyName) || e.PropertyName == nameof(Mode3DViewModel.ResetViewText))
+            {
+                ApplyLocalizedChromeAndToolTips();
+            }
+        };
+        ApplyLocalizedChromeAndToolTips();
         if (viewModel.ActiveScene is { } initialScene)
         {
             Viewport3D.SetScene(initialScene, fitCamera: true);
@@ -273,6 +282,45 @@ public sealed partial class Mode3DWorkspaceView : UserControl
     private void OnPresetCloseEnd(object? sender, RoutedEventArgs e) => Viewport3D.ApplyCameraPreset(ModeCameraPreset.CloseEndView);
 
     private void OnToggleModeDirection(object? sender, RoutedEventArgs e) => _viewModel?.ToggleModeDirection();
+    private void OnPrevMode(object? sender, RoutedEventArgs e) => _viewModel?.StepMode(-1);
+    private void OnNextMode(object? sender, RoutedEventArgs e) => _viewModel?.StepMode(+1);
+
+    private void OnToggleRightPane(object? sender, RoutedEventArgs e)
+    {
+        bool next = !Mode3DRightPane.IsVisible;
+        Mode3DRightPane.IsVisible = next;
+        Mode3DSplitter.IsVisible = next;
+        Mode3DMainGrid.ColumnDefinitions[2].Width = next ? new GridLength(272) : new GridLength(0);
+        Mode3DMainGrid.ColumnDefinitions[1].Width = next ? new GridLength(3) : new GridLength(0);
+    }
+
+    private void ApplyLocalizedChromeAndToolTips()
+    {
+        bool isEn = _viewModel?.Localization.CurrentLanguage == Animusphere.Desktop.Localization.AppLanguage.En;
+        ModeResultCardTitle.Text = isEn ? "Mode Summary" : "模态结果";
+        ModeDisplayExpander.Header = isEn ? "Display Settings" : "显示设置";
+        ModeDensityLabel.Text = isEn ? "Sampling Density" : "网格采样密度";
+        ModeExportViewportBtn.Content = isEn ? "Viewport PNG" : "导出视口";
+        ModeExportPanelBtn.Content = isEn ? "Full View PNG" : "导出视图";
+        ModeDetailsExpander.Header = isEn ? "Calculation Details & Notes" : "计算详情与人工标注";
+
+        RichToolTipBuilder.Apply(PresetIsoBtn, isEn ? "Isometric View" : "等轴测视图");
+        RichToolTipBuilder.Apply(PresetFrontBtn, isEn ? "Front Section View" : "截面正视图");
+        RichToolTipBuilder.Apply(PresetSideBtn, isEn ? "Side Elevation View" : "侧视图");
+        RichToolTipBuilder.Apply(PresetTopBtn, isEn ? "Top Plan View" : "俯视图");
+        RichToolTipBuilder.Apply(PresetEndBtn, isEn ? "End Close-Up View" : "端部特写");
+        RichToolTipBuilder.Apply(ResetViewBtn, isEn ? "Reset 3D View" : "重置三维视角", "R");
+        RichToolTipBuilder.Apply(ToggleUndeformedBtn, isEn ? "Undeformed Outline" : "显示原始未变形轮廓");
+        RichToolTipBuilder.Apply(ToggleNodesBtn, isEn ? "Section Nodes" : "显示截面节点");
+        RichToolTipBuilder.Apply(ToggleAxesBtn, isEn ? "World Axes" : "显示全局坐标轴");
+        RichToolTipBuilder.Apply(ToggleSliceBtn, isEn ? "Cross-Section Slice" : "启用截面剖切面");
+        RichToolTipBuilder.Apply(ExportViewportBtn, isEn ? "Export Viewport PNG" : "导出三维视口图片");
+        RichToolTipBuilder.Apply(ToggleRightPaneBtn, isEn ? "Toggle Display Panel" : "折叠 / 展开显示设置面板");
+        RichToolTipBuilder.Apply(PrevModeBtn, isEn ? "Previous Mode" : "上一阶模态");
+        RichToolTipBuilder.Apply(NextModeBtn, isEn ? "Next Mode" : "下一阶模态");
+        RichToolTipBuilder.Apply(FlipDirectionBtn, isEn ? "Flip Deformation Sign (±1)" : "反转变形方向 (±1)");
+        RichToolTipBuilder.Apply(AnimateToggleBtn, isEn ? "Play / Pause Harmonic Animation" : "播放 / 暂停谐波振型动画");
+    }
 
     private void OnToggleAnimation(object? sender, RoutedEventArgs e)
     {

@@ -21,16 +21,66 @@ public sealed class CurvePlotControl : Control
     public static readonly StyledProperty<CurveWorkspaceViewModel?> ViewModelProperty =
         AvaloniaProperty.Register<CurvePlotControl, CurveWorkspaceViewModel?>(nameof(ViewModel));
 
-    private static readonly Color[] Palette =
+    private static readonly Color[] LightPaletteColors =
     [
-        Color.Parse("#1F77B4"), Color.Parse("#D62728"), Color.Parse("#2CA02C"), Color.Parse("#9467BD"),
-        Color.Parse("#8C564B"), Color.Parse("#17BECF"), Color.Parse("#E377C2"), Color.Parse("#7F7F7F")
+        Color.Parse("#0067C0"), Color.Parse("#D13438"), Color.Parse("#107C41"), Color.Parse("#7C3AED"),
+        Color.Parse("#C2590A"), Color.Parse("#0891B2"), Color.Parse("#DB2777"), Color.Parse("#64748B")
     ];
 
-    private const double MarginLeft = 76;
-    private const double MarginTop = 64;
-    private const double MarginRight = 196;
-    private const double MarginBottom = 60;
+    private static readonly Color[] DarkPaletteColors =
+    [
+        Color.Parse("#4DA3FF"), Color.Parse("#F87171"), Color.Parse("#34D399"), Color.Parse("#C084FC"),
+        Color.Parse("#FBBF24"), Color.Parse("#22D3EE"), Color.Parse("#F472B6"), Color.Parse("#94A3B8")
+    ];
+
+    private sealed record PlotTheme(
+        IBrush Background,
+        IBrush PlotAreaBg,
+        IBrush TextPrimary,
+        IBrush TextSecondary,
+        IBrush BorderBrush,
+        IPen MajorGrid,
+        IPen MinorGrid,
+        IBrush StripBg,
+        IBrush TooltipBg,
+        IBrush TooltipBorder,
+        IBrush MarkerCenter,
+        Color[] SeriesColors);
+
+    private static readonly PlotTheme LightTheme = new(
+        Background: new SolidColorBrush(Color.Parse("#FFFFFF")),
+        PlotAreaBg: new SolidColorBrush(Color.Parse("#FCFDFE")),
+        TextPrimary: new SolidColorBrush(Color.Parse("#1E293B")),
+        TextSecondary: new SolidColorBrush(Color.Parse("#64748B")),
+        BorderBrush: new SolidColorBrush(Color.Parse("#94A3B8")),
+        MajorGrid: new Pen(new SolidColorBrush(Color.Parse("#D8E0EB")), 1),
+        MinorGrid: new Pen(new SolidColorBrush(Color.Parse("#EEF2F7")), 1),
+        StripBg: new SolidColorBrush(Color.Parse("#F4F6F9")),
+        TooltipBg: new SolidColorBrush(Color.Parse("#F7FFFFFF")),
+        TooltipBorder: new SolidColorBrush(Color.Parse("#94A3B8")),
+        MarkerCenter: Brushes.White,
+        SeriesColors: LightPaletteColors);
+
+    private static readonly PlotTheme DarkTheme = new(
+        Background: new SolidColorBrush(Color.Parse("#161A22")),
+        PlotAreaBg: new SolidColorBrush(Color.Parse("#1A1F29")),
+        TextPrimary: new SolidColorBrush(Color.Parse("#E2E8F0")),
+        TextSecondary: new SolidColorBrush(Color.Parse("#94A3B8")),
+        BorderBrush: new SolidColorBrush(Color.Parse("#475569")),
+        MajorGrid: new Pen(new SolidColorBrush(Color.Parse("#2D3648")), 1),
+        MinorGrid: new Pen(new SolidColorBrush(Color.Parse("#212735")), 1),
+        StripBg: new SolidColorBrush(Color.Parse("#1E2430")),
+        TooltipBg: new SolidColorBrush(Color.Parse("#F2232A38")),
+        TooltipBorder: new SolidColorBrush(Color.Parse("#475569")),
+        MarkerCenter: new SolidColorBrush(Color.Parse("#161A22")),
+        SeriesColors: DarkPaletteColors);
+
+    private PlotTheme ActiveTheme => (_exporting || ActualThemeVariant == Avalonia.Styling.ThemeVariant.Light) ? LightTheme : DarkTheme;
+
+    private const double MarginLeft = 72;
+    private const double MarginTop = 44;
+    private const double MarginRight = 148;
+    private const double MarginBottom = 56;
 
     private readonly List<(Rect Rect, int Mode)> _legendHits = [];
     private PlotHit? _hover;
@@ -53,7 +103,13 @@ public sealed class CurvePlotControl : Control
         set => SetValue(ViewModelProperty, value);
     }
 
-    public static Color ColorForMode(int modeNumber) => Palette[(modeNumber - 1) % Palette.Length];
+    public CurvePlotControl()
+    {
+        ActualThemeVariantChanged += (_, _) => InvalidateVisual();
+    }
+
+    public static Color ColorForMode(int modeNumber) => LightPaletteColors[(modeNumber - 1) % LightPaletteColors.Length];
+    private Color ColorForModeInTheme(int modeNumber) => ActiveTheme.SeriesColors[(modeNumber - 1) % ActiveTheme.SeriesColors.Length];
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
@@ -332,7 +388,8 @@ public sealed class CurvePlotControl : Control
     {
         base.Render(context);
         Size size = Bounds.Size;
-        context.DrawRectangle(Brushes.White, null, new Rect(size));
+        PlotTheme theme = ActiveTheme;
+        context.DrawRectangle(theme.Background, null, new Rect(size));
         _legendHits.Clear();
 
         PlotLayout layout = ComputeLayout(size);
@@ -342,70 +399,62 @@ public sealed class CurvePlotControl : Control
             string message = ViewModel?.AvailabilityText is { Length: > 0 } text
                 ? text
                 : (ViewModel?.Labels.Text(CurveKeys.PlotNoDataset) ?? "—");
-            DrawText(context, message, 14, Brushes.Gray, new Point(plot.X + 10, plot.Y + 10));
+            FormattedText emptyText = MakeText(message, 13, theme.TextSecondary);
+            context.DrawText(emptyText, new Point(
+                Math.Max(20, (size.Width - emptyText.Width) * 0.5),
+                Math.Max(20, (size.Height - emptyText.Height) * 0.5)));
             return;
         }
 
+        context.DrawRectangle(theme.PlotAreaBg, null, plot);
         CurveLabels labels = vm.Labels;
-        DrawHeader(context, vm, ds, plot);
-        DrawGrid(context, layout, vm, ds);
+        DrawHeader(context, vm, ds, plot, theme);
+        DrawGrid(context, layout, vm, ds, theme);
 
         using (context.PushClip(plot))
         {
-            DrawSeries(context, layout, vm, ds);
+            DrawSeries(context, layout, vm, ds, theme);
         }
 
         using (context.PushClip(plot.Inflate(9)))
         {
             if (vm.ShowMinima)
             {
-                DrawMinima(context, layout, vm);
+                DrawMinima(context, layout, vm, theme);
             }
 
-            DrawSelection(context, layout, vm);
+            DrawSelection(context, layout, vm, theme);
         }
 
-        DrawStatusStrip(context, layout, vm, ds);
-        context.DrawRectangle(null, new Pen(Brushes.Black, 1), plot);
-        DrawLegend(context, layout, vm, ds, labels);
+        DrawStatusStrip(context, layout, vm, ds, theme);
+        context.DrawRectangle(null, new Pen(theme.BorderBrush, 1), plot);
+        DrawLegend(context, layout, vm, ds, labels, theme);
         if (!_exporting)
         {
-            DrawTooltip(context, vm, ds);
+            DrawTooltip(context, vm, ds, theme);
         }
     }
 
-    private static void DrawHeader(DrawingContext ctx, CurveWorkspaceViewModel vm, CurveDataset ds, Rect plot)
+    private void DrawHeader(DrawingContext ctx, CurveWorkspaceViewModel vm, CurveDataset ds, Rect plot, PlotTheme theme)
     {
         CurveLabels labels = vm.Labels;
-        DrawText(ctx, labels.Title + " — " + labels.LengthKindName(ds.LengthKind), 13, Brushes.Black, new Point(plot.X, 6), bold: true);
-        string banner = ds.IsSynthetic
-            ? labels.Text(CurveKeys.BannerSynthetic)
-            : labels.SourceKindName(ds.Provenance.SourceKind);
-        if (!ds.IsSynthetic && ds.Provenance.UnderlyingFrozenSourceKind is { } underlying)
+        DrawText(ctx, labels.Title + " — " + labels.LengthKindName(ds.LengthKind), 12.5, theme.TextPrimary, new Point(plot.X, 10), bold: true);
+        if (_exporting || ds.IsSynthetic)
         {
-            banner += $" ({labels.SourceKindName(underlying)})";
-        }
-        if (!string.IsNullOrWhiteSpace(ds.Provenance.ImportChannel))
-        {
-            banner += $" [{ds.Provenance.ImportChannel}]";
-        }
-
-        string shortDigest = ds.Identity.ResultDigestSha256.Length <= 12
-            ? ds.Identity.ResultDigestSha256
-            : ds.Identity.ResultDigestSha256[..12];
-        string line = $"{banner} · {ds.Identity.DatasetId} · {ds.Identity.ModelId} · sha256:{shortDigest} · {labels.Text(CurveKeys.UnitsFixed)} · {labels.Text(CurveKeys.PlotHeaderUnclassified)}";
-        using (ctx.PushClip(new Rect(plot.X, 22, Math.Max(plot.Width + MarginRight - 16, 40), 18)))
-        {
-            DrawText(ctx, line, 10.5, ds.IsSynthetic ? Brushes.Firebrick : Brushes.DimGray, new Point(plot.X, 24), bold: ds.IsSynthetic);
+            string shortDigest = ds.Identity.ResultDigestSha256.Length <= 12
+                ? ds.Identity.ResultDigestSha256
+                : ds.Identity.ResultDigestSha256[..12];
+            string line = ds.IsSynthetic
+                ? $"{labels.Text(CurveKeys.BannerSynthetic)} · {ds.Identity.ModelId}"
+                : $"{ds.Identity.ModelId} · sha256:{shortDigest} · {labels.Text(CurveKeys.UnitsFixed)}";
+            DrawText(ctx, line, 10, ds.IsSynthetic ? Brushes.Firebrick : theme.TextSecondary, new Point(plot.X, 26), bold: ds.IsSynthetic);
         }
     }
 
-    private static void DrawGrid(DrawingContext ctx, PlotLayout layout, CurveWorkspaceViewModel vm, CurveDataset ds)
+    private static void DrawGrid(DrawingContext ctx, PlotLayout layout, CurveWorkspaceViewModel vm, CurveDataset ds, PlotTheme theme)
     {
         CurveLabels labels = vm.Labels;
         Rect plot = layout.PlotRect;
-        var major = new Pen(new SolidColorBrush(Color.Parse("#C8C8C8")), 1);
-        var minor = new Pen(new SolidColorBrush(Color.Parse("#E8E8E8")), 1);
         PlotView v = layout.View;
 
         using (ctx.PushClip(plot))
@@ -413,51 +462,43 @@ public sealed class CurvePlotControl : Control
             foreach (AxisTick t in AxisTicks.Generate(v.XScale, v.TXMin, v.TXMax, 8))
             {
                 double x = layout.ScreenX(t.Value);
-                ctx.DrawLine(t.IsMajor ? major : minor, new Point(x, plot.Top), new Point(x, plot.Bottom));
+                ctx.DrawLine(t.IsMajor ? theme.MajorGrid : theme.MinorGrid, new Point(x, plot.Top), new Point(x, plot.Bottom));
             }
 
             foreach (AxisTick t in AxisTicks.Generate(v.YScale, v.TYMin, v.TYMax, 6))
             {
                 double y = v.MapY(t.Value, plot.Y, plot.Height);
-                ctx.DrawLine(t.IsMajor ? major : minor, new Point(plot.Left, y), new Point(plot.Right, y));
+                ctx.DrawLine(t.IsMajor ? theme.MajorGrid : theme.MinorGrid, new Point(plot.Left, y), new Point(plot.Right, y));
             }
         }
 
-        double labelY = layout.StripRect.Bottom + 3;
+        double labelY = layout.StripRect.Bottom + 4;
         foreach (AxisTick t in AxisTicks.Generate(v.XScale, v.TXMin, v.TXMax, 8).Where(t => t.IsMajor))
         {
             double x = layout.ScreenX(t.Value);
-            if (x < plot.Left - 1 || x > plot.Right + 1)
-            {
-                continue;
-            }
-
-            FormattedText ft = MakeText(t.Label!, 11, Brushes.Black);
+            if (x < plot.Left - 1 || x > plot.Right + 1) continue;
+            FormattedText ft = MakeText(t.Label!, 10.5, theme.TextSecondary);
             ctx.DrawText(ft, new Point(x - ft.Width / 2, labelY));
         }
 
         foreach (AxisTick t in AxisTicks.Generate(v.YScale, v.TYMin, v.TYMax, 6).Where(t => t.IsMajor))
         {
             double y = v.MapY(t.Value, plot.Y, plot.Height);
-            if (y < plot.Top - 1 || y > plot.Bottom + 1)
-            {
-                continue;
-            }
-
-            FormattedText ft = MakeText(t.Label!, 11, Brushes.Black);
-            ctx.DrawText(ft, new Point(plot.Left - 6 - ft.Width, y - ft.Height / 2));
+            if (y < plot.Top - 1 || y > plot.Bottom + 1) continue;
+            FormattedText ft = MakeText(t.Label!, 10.5, theme.TextSecondary);
+            ctx.DrawText(ft, new Point(plot.Left - 7 - ft.Width, y - ft.Height / 2));
         }
 
         string xTitle = labels.AxisTitle(ds.LengthKind) + "  " + labels.Text(vm.LogX ? CurveKeys.AxisLog : CurveKeys.AxisLinear);
-        FormattedText xt = MakeText(xTitle, 12, Brushes.Black, bold: true);
-        ctx.DrawText(xt, new Point(plot.X + plot.Width / 2 - xt.Width / 2, labelY + 17));
+        FormattedText xt = MakeText(xTitle, 11.5, theme.TextPrimary, bold: true);
+        ctx.DrawText(xt, new Point(plot.X + plot.Width / 2 - xt.Width / 2, labelY + 18));
 
         string yTitle = labels.VerticalAxisTitle(vm.ActiveVerticalAxis) + "  " + labels.Text(vm.LogY ? CurveKeys.AxisLog : CurveKeys.AxisLinear);
-        FormattedText yt = MakeText(yTitle, 11.5, Brushes.Black, bold: true);
+        FormattedText yt = MakeText(yTitle, 11, theme.TextPrimary, bold: true);
         ctx.DrawText(yt, new Point(plot.Right - yt.Width, plot.Y - 19));
     }
 
-    private static void DrawSeries(DrawingContext ctx, PlotLayout layout, CurveWorkspaceViewModel vm, CurveDataset ds)
+    private void DrawSeries(DrawingContext ctx, PlotLayout layout, CurveWorkspaceViewModel vm, CurveDataset ds, PlotTheme theme)
     {
         int? selectedMode = vm.SelectedSample?.OriginalModeNumber;
         foreach (CurveSeries s in ds.PlotSeries(vm.SignatureOnly))
@@ -467,18 +508,13 @@ public sealed class CurvePlotControl : Control
                 continue;
             }
 
-            Color color = ColorForMode(s.OriginalModeNumber);
-            var pen = new Pen(new SolidColorBrush(color), selectedMode == s.OriginalModeNumber ? 3.2 : 1.8, lineJoin: PenLineJoin.Round);
+            Color color = ColorForModeInTheme(s.OriginalModeNumber);
+            var pen = new Pen(new SolidColorBrush(color), selectedMode == s.OriginalModeNumber ? 2.8 : 1.9, lineJoin: PenLineJoin.Round);
             var fill = new SolidColorBrush(color);
             IReadOnlyList<CurveSample> pts = s.Samples;
             for (int i = 0; i < pts.Count; i++)
             {
-                if (!TryScreen(layout, pts[i], vm.ActiveVerticalAxis, out Point a))
-                {
-                    continue;
-                }
-
-                // Only consecutive original indices are joined; an invalid, skipped, or missing sample breaks the line.
+                if (!TryScreen(layout, pts[i], vm.ActiveVerticalAxis, out Point a)) continue;
                 if (i + 1 < pts.Count
                     && pts[i + 1].OriginalLengthIndex == pts[i].OriginalLengthIndex + 1
                     && TryScreen(layout, pts[i + 1], vm.ActiveVerticalAxis, out Point b))
@@ -488,7 +524,7 @@ public sealed class CurvePlotControl : Control
 
                 if (vm.ShowMarkers)
                 {
-                    ctx.DrawEllipse(fill, null, a, 2.6, 2.6);
+                    ctx.DrawEllipse(fill, null, a, 2.5, 2.5);
                 }
             }
         }
@@ -516,10 +552,10 @@ public sealed class CurvePlotControl : Control
         return true;
     }
 
-    private static void DrawMinima(DrawingContext ctx, PlotLayout layout, CurveWorkspaceViewModel vm)
+    private static void DrawMinima(DrawingContext ctx, PlotLayout layout, CurveWorkspaceViewModel vm, PlotTheme theme)
     {
         Rect visibleBounds = layout.PlotRect.Inflate(1);
-        var interiorPen = new Pen(Brushes.DarkOrange, 2);
+        var interiorPen = new Pen(new SolidColorBrush(Color.Parse("#EA580C")), 2);
         if (vm.HasLongWavelengthTrace)
         {
             foreach (CurveLongWavelengthMinimumItem m in vm.LongWavelengthInteriorMinima)
@@ -536,12 +572,12 @@ public sealed class CurvePlotControl : Control
                 Point at = layout.ToScreen(m.LengthMm, y);
                 if (visibleBounds.Contains(at))
                 {
-                    ctx.DrawGeometry(Brushes.White, interiorPen, Diamond(at, 7));
+                    ctx.DrawGeometry(theme.MarkerCenter, interiorPen, Diamond(at, 6.5));
                 }
             }
 
             var boundaryFill = new SolidColorBrush(Color.Parse("#CCFBF1"));
-            var boundaryPen = new Pen(new SolidColorBrush(Color.Parse("#0F766E")), 2);
+            var boundaryPen = new Pen(new SolidColorBrush(Color.Parse("#0D9488")), 2);
             foreach (CurveLongWavelengthMinimumItem m in vm.LongWavelengthBoundaryMinima)
             {
                 if (!m.IsValidContractRecord
@@ -556,7 +592,7 @@ public sealed class CurvePlotControl : Control
                 Point at = layout.ToScreen(m.LengthMm, y);
                 if (visibleBounds.Contains(at))
                 {
-                    ctx.DrawGeometry(boundaryFill, boundaryPen, DownTriangle(at, 7));
+                    ctx.DrawGeometry(boundaryFill, boundaryPen, DownTriangle(at, 6.5));
                 }
             }
 
@@ -575,12 +611,12 @@ public sealed class CurvePlotControl : Control
             Point at = layout.ToScreen(m.LengthMm, m.LoadFactor);
             if (visibleBounds.Contains(at))
             {
-                ctx.DrawGeometry(Brushes.White, interiorPen, Diamond(at, 7));
+                ctx.DrawGeometry(theme.MarkerCenter, interiorPen, Diamond(at, 6.5));
             }
         }
     }
 
-    private static void DrawSelection(DrawingContext ctx, PlotLayout layout, CurveWorkspaceViewModel vm)
+    private void DrawSelection(DrawingContext ctx, PlotLayout layout, CurveWorkspaceViewModel vm, PlotTheme theme)
     {
         if (vm.SelectedSample is not { } sel || (vm.SignatureOnly && vm.Dataset!.SignatureSeries.Count > 0 &&
             !vm.Dataset.SignatureSeries[0].Samples.Contains(sel)) || !TryScreen(layout, sel, vm.ActiveVerticalAxis, out Point at)
@@ -589,14 +625,14 @@ public sealed class CurvePlotControl : Control
             return;
         }
 
-        var guide = new Pen(Brushes.Black, 1, new DashStyle([4, 3], 0));
+        var guide = new Pen(theme.TextSecondary, 1, new DashStyle([4, 3], 0));
         ctx.DrawLine(guide, new Point(layout.PlotRect.Left, at.Y), new Point(layout.PlotRect.Right, at.Y));
         ctx.DrawLine(guide, new Point(at.X, layout.PlotRect.Top), new Point(at.X, layout.PlotRect.Bottom));
-        ctx.DrawEllipse(null, new Pen(Brushes.White, 5), at, 8, 8);
-        ctx.DrawEllipse(null, new Pen(new SolidColorBrush(ColorForMode(sel.OriginalModeNumber)), 3), at, 8, 8);
+        ctx.DrawEllipse(null, new Pen(theme.MarkerCenter, 4.5), at, 7.5, 7.5);
+        ctx.DrawEllipse(null, new Pen(new SolidColorBrush(ColorForModeInTheme(sel.OriginalModeNumber)), 2.8), at, 7.5, 7.5);
     }
 
-    private static void DrawStatusStrip(DrawingContext ctx, PlotLayout layout, CurveWorkspaceViewModel vm, CurveDataset ds)
+    private void DrawStatusStrip(DrawingContext ctx, PlotLayout layout, CurveWorkspaceViewModel vm, CurveDataset ds, PlotTheme theme)
     {
         if (layout.StripRect.Height <= 0)
         {
@@ -604,37 +640,23 @@ public sealed class CurvePlotControl : Control
         }
 
         Rect strip = layout.StripRect;
-        ctx.DrawRectangle(new SolidColorBrush(Color.Parse("#F4F4F4")), new Pen(Brushes.Gray, 1), strip);
+        ctx.DrawRectangle(theme.StripBg, new Pen(theme.BorderBrush, 1), strip);
         using (ctx.PushClip(strip))
         {
             foreach (CurveSeries s in ds.PlotSeries(vm.SignatureOnly))
             {
-                if (!layout.StripRowByMode.ContainsKey(s.OriginalModeNumber))
-                {
-                    continue;
-                }
+                if (!layout.StripRowByMode.ContainsKey(s.OriginalModeNumber)) continue;
 
                 double y = layout.StripY(s.OriginalModeNumber);
-                FormattedText tag = MakeText(s.IsSignature ? "λ1" : "M" + s.OriginalModeNumber, 9, new SolidColorBrush(ColorForMode(s.OriginalModeNumber)), bold: true);
+                FormattedText tag = MakeText(s.IsSignature ? "λ1" : "M" + s.OriginalModeNumber, 9, new SolidColorBrush(ColorForModeInTheme(s.OriginalModeNumber)), bold: true);
                 ctx.DrawText(tag, new Point(strip.X + 2, y - tag.Height / 2));
-                if (!s.IsSignature && vm.HiddenModes.Contains(s.OriginalModeNumber))
-                {
-                    continue;
-                }
+                if (!s.IsSignature && vm.HiddenModes.Contains(s.OriginalModeNumber)) continue;
 
                 foreach (CurveSample p in s.Samples)
                 {
-                    if (p.IsValid || !PlotView.IsPlottable(layout.View.XScale, p.LengthMm))
-                    {
-                        continue;
-                    }
-
+                    if (p.IsValid || !PlotView.IsPlottable(layout.View.XScale, p.LengthMm)) continue;
                     double x = layout.ScreenX(p.LengthMm);
-                    if (x < strip.Left || x > strip.Right)
-                    {
-                        continue;
-                    }
-
+                    if (x < strip.Left || x > strip.Right) continue;
                     DrawStatusGlyph(ctx, p.Status, new Point(x, y));
                 }
             }
@@ -664,50 +686,48 @@ public sealed class CurvePlotControl : Control
         }
     }
 
-    private void DrawLegend(DrawingContext ctx, PlotLayout layout, CurveWorkspaceViewModel vm, CurveDataset ds, CurveLabels labels)
+    private void DrawLegend(DrawingContext ctx, PlotLayout layout, CurveWorkspaceViewModel vm, CurveDataset ds, CurveLabels labels, PlotTheme theme)
     {
-        double x = layout.PlotRect.Right + 16;
+        double x = layout.PlotRect.Right + 14;
         double y = layout.PlotRect.Top;
-        DrawText(ctx, labels.Text(CurveKeys.LegendHeading), 10, Brushes.DimGray, new Point(x, y - 2));
-        y += 16;
         foreach (CurveSeries s in ds.PlotSeries(vm.SignatureOnly))
         {
             bool hidden = !s.IsSignature && vm.HiddenModes.Contains(s.OriginalModeNumber);
-            Color c = ColorForMode(s.OriginalModeNumber);
-            var brush = new SolidColorBrush(hidden ? Color.Parse("#BBBBBB") : c);
-            ctx.DrawLine(new Pen(brush, 2.5), new Point(x, y + 8), new Point(x + 24, y + 8));
-            ctx.DrawEllipse(brush, null, new Point(x + 12, y + 8), 3, 3);
-            DrawText(ctx, s.IsSignature ? labels.SignatureOnly : labels.Format(CurveKeys.LegendMode, s.OriginalModeNumber), 12, hidden ? Brushes.LightGray : Brushes.Black, new Point(x + 30, y), strike: hidden);
+            Color c = ColorForModeInTheme(s.OriginalModeNumber);
+            var brush = new SolidColorBrush(hidden ? Color.Parse("#888888") : c);
+            ctx.DrawLine(new Pen(brush, 2.2), new Point(x, y + 7), new Point(x + 20, y + 7));
+            ctx.DrawEllipse(brush, null, new Point(x + 10, y + 7), 2.8, 2.8);
+            DrawText(ctx, s.IsSignature ? labels.SignatureOnly : labels.Format(CurveKeys.LegendMode, s.OriginalModeNumber), 11, hidden ? theme.TextSecondary : theme.TextPrimary, new Point(x + 26, y), strike: hidden);
             if (!s.IsSignature)
-                _legendHits.Add((new Rect(x - 2, y - 1, 120, 18), s.OriginalModeNumber));
-            y += 20;
+                _legendHits.Add((new Rect(x - 2, y - 1, 118, 18), s.OriginalModeNumber));
+            y += 19;
         }
 
-        y += 6;
-        ctx.DrawGeometry(Brushes.White, new Pen(Brushes.DarkOrange, 2), Diamond(new Point(x + 12, y + 8), 6));
-        DrawText(ctx, labels.Text(CurveKeys.LegendLocalMinimum), 11, Brushes.Black, new Point(x + 30, y));
-        DrawText(ctx, labels.Text(CurveKeys.LegendLocalMinimumHint), 10, Brushes.DimGray, new Point(x + 30, y + 13));
-        y += 32;
+        y += 8;
+        ctx.DrawGeometry(theme.MarkerCenter, new Pen(new SolidColorBrush(Color.Parse("#EA580C")), 1.8), Diamond(new Point(x + 10, y + 7), 5.5));
+        DrawText(ctx, labels.Text(CurveKeys.LegendLocalMinimum), 10.5, theme.TextPrimary, new Point(x + 26, y));
+        y += 19;
+
         if (vm.HasLongWavelengthBoundaryMinima)
         {
-            ctx.DrawGeometry(new SolidColorBrush(Color.Parse("#CCFBF1")), new Pen(new SolidColorBrush(Color.Parse("#0F766E")), 2), DownTriangle(new Point(x + 12, y + 8), 6));
-            DrawText(ctx, labels.Text(CurveKeys.LegendBoundaryMinimum), 11, Brushes.Black, new Point(x + 30, y));
-            DrawText(ctx, labels.Text(CurveKeys.LegendBoundaryMinimumHint), 10, Brushes.DimGray, new Point(x + 30, y + 13));
-            y += 32;
+            ctx.DrawGeometry(new SolidColorBrush(Color.Parse("#CCFBF1")), new Pen(new SolidColorBrush(Color.Parse("#0D9488")), 1.8), DownTriangle(new Point(x + 10, y + 7), 5.5));
+            DrawText(ctx, labels.Text(CurveKeys.LegendBoundaryMinimum), 10.5, theme.TextPrimary, new Point(x + 26, y));
+            y += 19;
         }
-        DrawStatusGlyph(ctx, CurveSampleStatus.Failed, new Point(x + 12, y + 8));
-        DrawText(ctx, labels.StatusName(CurveSampleStatus.Failed), 11, Brushes.Black, new Point(x + 30, y));
-        y += 18;
-        DrawStatusGlyph(ctx, CurveSampleStatus.NotConverged, new Point(x + 12, y + 8));
-        DrawText(ctx, labels.StatusName(CurveSampleStatus.NotConverged), 11, Brushes.Black, new Point(x + 30, y));
-        y += 18;
-        DrawStatusGlyph(ctx, CurveSampleStatus.Missing, new Point(x + 12, y + 8));
-        DrawText(ctx, labels.StatusName(CurveSampleStatus.Missing), 11, Brushes.Black, new Point(x + 30, y));
-        y += 26;
-        DrawText(ctx, labels.Text(CurveKeys.LegendDisclaimer), 10, Brushes.Firebrick, new Point(x, y));
+
+        // Only show failure/non-converged legend glyphs if the dataset actually contains non-valid points
+        if (layout.StripRect.Height > 0)
+        {
+            y += 4;
+            DrawStatusGlyph(ctx, CurveSampleStatus.Failed, new Point(x + 10, y + 7));
+            DrawText(ctx, labels.StatusName(CurveSampleStatus.Failed), 10.5, theme.TextSecondary, new Point(x + 26, y));
+            y += 17;
+            DrawStatusGlyph(ctx, CurveSampleStatus.NotConverged, new Point(x + 10, y + 7));
+            DrawText(ctx, labels.StatusName(CurveSampleStatus.NotConverged), 10.5, theme.TextSecondary, new Point(x + 26, y));
+        }
     }
 
-    private void DrawTooltip(DrawingContext ctx, CurveWorkspaceViewModel vm, CurveDataset ds)
+    private void DrawTooltip(DrawingContext ctx, CurveWorkspaceViewModel vm, CurveDataset ds, PlotTheme theme)
     {
         if (_hover is not { } h)
         {
@@ -725,9 +745,6 @@ public sealed class CurvePlotControl : Control
                 ? labels.Format(CurveKeys.TooltipLoadFactor, v.ToString("G6", CultureInfo.InvariantCulture))
                 : labels.Format(CurveKeys.TooltipLoadFactorUntrusted, v.ToString("G6", CultureInfo.InvariantCulture)))
             : labels.Text(CurveKeys.TooltipLoadFactorNa);
-        string cluster = p.ClusterOrBasisId is { } id
-            ? labels.Format(CurveKeys.TooltipCluster, id)
-            : labels.Text(CurveKeys.TooltipClusterUnknown);
         string text = labels.Format(CurveKeys.TooltipPoint, p.OriginalModeNumber, p.OriginalLengthIndex + 1, p.OriginalLengthIndex)
             + "\n" + lengthLine
             + "\n" + valueLine;
@@ -744,8 +761,6 @@ public sealed class CurvePlotControl : Control
         if (p.CriticalCompressiveStressMpa is { } stress)
             text += "\n" + labels.PlotStress + " = " + stress.ToString("G6", CultureInfo.InvariantCulture);
 
-        text += "\n" + labels.Format(CurveKeys.TooltipStatus, labels.SampleStatusName(p))
-            + "\n" + cluster;
         if (vm.HasLongWavelengthTrace)
         {
             if (vm.LongWavelength.FindMinimum(p.OriginalLengthIndex, p.OriginalModeNumber) is { } minItem)
@@ -767,29 +782,17 @@ public sealed class CurvePlotControl : Control
             }
         }
 
-        if (!string.IsNullOrEmpty(p.Note))
-        {
-            text += "\n" + p.Note;
-        }
-
         if (ds.IsSynthetic)
         {
             text += "\n" + labels.Text(CurveKeys.TooltipSynthetic);
         }
 
-        FormattedText ft = MakeText(text, 11, Brushes.Black);
+        FormattedText ft = MakeText(text, 11, theme.TextPrimary);
         var box = new Rect(_hoverPoint.X + 14, _hoverPoint.Y + 14, ft.Width + 16, ft.Height + 12);
-        if (box.Right > Bounds.Width - 4)
-        {
-            box = box.WithX(_hoverPoint.X - 14 - box.Width);
-        }
+        if (box.Right > Bounds.Width - 4) box = box.WithX(_hoverPoint.X - 14 - box.Width);
+        if (box.Bottom > Bounds.Height - 4) box = box.WithY(_hoverPoint.Y - 14 - box.Height);
 
-        if (box.Bottom > Bounds.Height - 4)
-        {
-            box = box.WithY(_hoverPoint.Y - 14 - box.Height);
-        }
-
-        ctx.DrawRectangle(new SolidColorBrush(Color.Parse("#FFFFE8")), new Pen(Brushes.Black, 1), box, 3, 3);
+        ctx.DrawRectangle(theme.TooltipBg, new Pen(theme.TooltipBorder, 1), box, 4, 4);
         ctx.DrawText(ft, new Point(box.X + 8, box.Y + 6));
     }
 

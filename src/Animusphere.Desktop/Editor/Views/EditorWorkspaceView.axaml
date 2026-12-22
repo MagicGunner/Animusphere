@@ -3,414 +3,325 @@
              xmlns:views="using:Animusphere.Desktop.Editor.Views"
              xmlns:editor="using:Animusphere.Desktop.Editor"
              x:Class="Animusphere.Desktop.Editor.Views.EditorWorkspaceView"
-             x:DataType="editor:DesktopEditorViewModel">
-  <UserControl.Styles>
-    <Style Selector="TabItem">
-      <Setter Property="FontSize" Value="12" />
-      <Setter Property="MinHeight" Value="28" />
-      <Setter Property="Padding" Value="7,4" />
-    </Style>
-    <Style Selector="TextBox">
-      <Setter Property="FontSize" Value="12" />
-      <Setter Property="MinHeight" Value="28" />
-      <Setter Property="Padding" Value="6,4" />
-    </Style>
-    <Style Selector="ComboBox">
-      <Setter Property="FontSize" Value="12" />
-      <Setter Property="MinHeight" Value="28" />
-      <Setter Property="Padding" Value="6,4" />
-    </Style>
-  </UserControl.Styles>
+             x:DataType="editor:DesktopEditorViewModel"
+             Background="{DynamicResource WorkspaceBgBrush}">
 
   <DockPanel LastChildFill="True">
 
-    <!-- Section mode and validation -->
-    <Border DockPanel.Dock="Top" BorderBrush="Gray" BorderThickness="0,0,0,1" Padding="10,6">
-      <StackPanel Spacing="4">
-        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
-          <!-- Section Modeling Mode Switcher -->
-          <WrapPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-            <StackPanel Margin="0,0,6,2">
-              <Button AutomationProperties.AutomationId="K1ModeOpenBtn"
-                      Content="{Binding Labels.K1ModeOpenPreset}"
-                      Command="{Binding SwitchToOpenPresetCommand}"
-                      FontSize="12"
-                      FontWeight="SemiBold"
-                      Padding="10,4" />
-              <Border Height="2.5" Background="#38BDF8" CornerRadius="1" IsVisible="{Binding IsOpenPresetMode}" />
-            </StackPanel>
-            <StackPanel Margin="0,0,6,2">
-              <Button AutomationProperties.AutomationId="K1ModeClosedBtn"
-                      Content="{Binding Labels.K1ModeClosedPreset}"
-                      Command="{Binding SwitchToClosedPresetCommand}"
-                      FontSize="12"
-                      FontWeight="SemiBold"
-                      Padding="10,4" />
-              <Border Height="2.5" Background="#38BDF8" CornerRadius="1" IsVisible="{Binding IsClosedPresetMode}" />
-            </StackPanel>
-            <StackPanel Margin="0,0,10,2">
-              <Button AutomationProperties.AutomationId="K1ModeCustomBtn"
-                      Content="{Binding Labels.K1ModeCustom}"
-                      Command="{Binding SwitchToCustomSectionCommand}"
-                      FontSize="12"
-                      FontWeight="SemiBold"
-                      Padding="10,4" />
-              <Border Height="2.5" Background="#A78BFA" CornerRadius="1" IsVisible="{Binding IsCustomSectionMode}" />
-            </StackPanel>
-          </WrapPanel>
-          <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{Binding InputValidationBanner}"
-                     MaxWidth="340" TextWrapping="Wrap" FontSize="12" />
-        </Grid>
-
-        <!-- K2-R2 Scoped Internal FSM Verification Strip (Production Lock Preserved) -->
-        <Border Background="#111C2D" BorderBrush="#264063" BorderThickness="1" CornerRadius="4" Padding="8,5">
-          <StackPanel Spacing="4">
-            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
-              <TextBlock AutomationProperties.AutomationId="K2RunStateBadge"
-                         Text="{Binding InternalAnalysis.RunStateBadgeText}" VerticalAlignment="Center"
-                         FontWeight="Bold" Foreground="{Binding InternalAnalysis.RunStateBadgeForeground}" FontSize="12" />
-              <TextBlock Grid.Column="1" AutomationProperties.AutomationId="K2ProgressSummaryText"
-                         Text="{Binding InternalAnalysis.ProgressSummaryText}" VerticalAlignment="Center"
-                         Foreground="#CBD5E1" TextWrapping="Wrap" FontSize="12" />
-              <TextBlock Grid.Column="2" Text="{Binding InternalAnalysis.CompactAdmissionSummaryText}"
-                         VerticalAlignment="Center" MaxWidth="400" TextWrapping="Wrap" Foreground="#93C5FD" FontSize="12" />
-            </Grid>
-            <TextBlock AutomationProperties.AutomationId="K2R2ScopeCompactHintText"
+    <!-- Quiet Contextual Top Alert Strip (Only shown when calculation is running OR unapplied sweep warning exists) -->
+    <StackPanel DockPanel.Dock="Top">
+      <!-- Active Calculation Progress Banner -->
+      <Border IsVisible="{Binding InternalAnalysis.IsRunning}"
+              Background="{DynamicResource AccentSubtleBrush}"
+              BorderBrush="{DynamicResource AccentBrush}"
+              BorderThickness="0,0,0,1"
+              Padding="12,5">
+        <StackPanel Spacing="4">
+          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+            <TextBlock AutomationProperties.AutomationId="K2RunStateBadge"
+                       Text="{Binding InternalAnalysis.RunStateBadgeText}"
+                       VerticalAlignment="Center" FontWeight="SemiBold"
+                       Foreground="{DynamicResource AccentTextBrush}" FontSize="11.5" />
+            <TextBlock Grid.Column="1" AutomationProperties.AutomationId="K2ProgressSummaryText"
+                       Text="{Binding InternalAnalysis.ProgressSummaryText}"
+                       VerticalAlignment="Center" FontSize="11.5" TextTrimming="CharacterEllipsis" />
+            <TextBlock Grid.Column="2" AutomationProperties.AutomationId="K2R2ScopeCompactHintText"
                        Text="{Binding AnalysisMode.CanonicalAnalysisSummary}"
-                       FontSize="10.5"
-                       Foreground="#94A3B8"
-                       TextWrapping="Wrap" />
+                       VerticalAlignment="Center" FontSize="11"
+                       Foreground="{DynamicResource TextSecondaryBrush}" MaxWidth="360" TextTrimming="CharacterEllipsis" />
+          </Grid>
+          <ProgressBar AutomationProperties.AutomationId="K2ProgressBar"
+                       IsVisible="{Binding InternalAnalysis.ShowProgressBar}"
+                       Minimum="0" Maximum="100"
+                       Value="{Binding InternalAnalysis.ProgressPercent}" Height="4" />
+        </StackPanel>
+      </Border>
 
-            <Border AutomationProperties.AutomationId="K2BarUnappliedSweepBanner"
-                    IsVisible="{Binding InternalAnalysis.HasUnappliedLogSweepSettings}"
-                    Background="#451A03"
-                    BorderBrush="#F59E0B"
-                    BorderThickness="1"
-                    CornerRadius="3"
-                    Padding="7,4">
-              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                <TextBlock Grid.Column="0"
-                           Text="{Binding InternalAnalysis.UnappliedLogSweepNotice}"
-                           FontSize="11"
-                           Foreground="#FEF3C7"
-                           VerticalAlignment="Center"
-                           TextWrapping="Wrap" />
-                <Button Grid.Column="1"
-                        AutomationProperties.AutomationId="K2BarApplyLogSweepBtn"
-                        Content="{Binding Labels.K2ApplyLogSweepBtn}"
-                        Command="{Binding InternalAnalysis.ApplyLogSweepCommand}"
-                        Background="#92400E"
-                        Foreground="#FFFBEB"
-                        BorderBrush="#F59E0B"
-                        BorderThickness="1"
-                        FontSize="11"
-                        FontWeight="SemiBold"
-                        Padding="8,3" />
-              </Grid>
-            </Border>
+      <!-- Actionable Unapplied Log Sweep Warning -->
+      <Border AutomationProperties.AutomationId="K2BarUnappliedSweepBanner"
+              IsVisible="{Binding InternalAnalysis.HasUnappliedLogSweepSettings}"
+              Background="{DynamicResource WarningBgBrush}"
+              BorderBrush="{DynamicResource WarningBorderBrush}"
+              BorderThickness="0,0,0,1"
+              Padding="12,5">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+          <TextBlock Grid.Column="0"
+                     Text="{Binding InternalAnalysis.UnappliedLogSweepNotice}"
+                     FontSize="11.5" Foreground="{DynamicResource WarningTextBrush}"
+                     VerticalAlignment="Center" TextWrapping="Wrap" />
+          <Button Grid.Column="1"
+                  AutomationProperties.AutomationId="K2BarApplyLogSweepBtn"
+                  Content="{Binding Labels.K2ApplyLogSweepBtn}"
+                  Command="{Binding InternalAnalysis.ApplyLogSweepCommand}"
+                  FontSize="11" Padding="10,3" MinHeight="24" />
+        </Grid>
+      </Border>
+    </StackPanel>
 
-            <ProgressBar AutomationProperties.AutomationId="K2ProgressBar"
-                         IsVisible="{Binding InternalAnalysis.ShowProgressBar}"
-                         Minimum="0"
-                         Maximum="100"
-                         Value="{Binding InternalAnalysis.ProgressPercent}"
-                         Height="5" />
-          </StackPanel>
-        </Border>
-      </StackPanel>
-    </Border>
+    <!-- Main 3-Pane CAD Workstation: Left Properties | Center 2D Section Canvas | Right Tables & Properties -->
+    <Grid Name="EditorMainGrid" ColumnDefinitions="312,3,*,3,296">
 
-    <!-- Main 3-Pane Engineering Workstation: Left Properties | Center 2D Section Canvas | Right Lists & Diagnostics -->
-    <Grid ColumnDefinitions="340,4,*,4,335">
+      <!-- LEFT PANE: Property Editor -->
+      <Border Name="LeftPaneBorder" Grid.Column="0"
+              Background="{DynamicResource PanelBgBrush}"
+              BorderBrush="{DynamicResource BorderSubtleBrush}"
+              BorderThickness="0,0,1,0">
+        <TabControl AutomationProperties.AutomationId="K1LeftInspectorTabs"
+                    Classes="InspectorTabs" Margin="4,4,4,0">
 
-      <!-- LEFT PANE: Property Inspector (Geometry / Material & Load / Boundary & Case) -->
-      <Border Grid.Column="0" BorderBrush="Gray" BorderThickness="0,0,1,0">
-        <TabControl AutomationProperties.AutomationId="K1LeftInspectorTabs" Margin="4,4,4,0">
-
-          <!-- Left Tab 1: Section Geometry & Mesh Discretization -->
+          <!-- Left Tab 1: Section & Mesh -->
           <TabItem Header="{Binding Labels.K1TabGeometry}" AutomationProperties.AutomationId="K1TabGeometry">
-            <ScrollViewer Padding="8,8,10,12">
-              <StackPanel Spacing="10">
+            <ScrollViewer Padding="6,6,8,12" VerticalScrollBarVisibility="Auto">
+              <StackPanel Spacing="8">
 
-                <!-- Open / Closed Preset Section Editor -->
-                <StackPanel Spacing="8" IsVisible="{Binding IsPresetMode}">
-                  <TextBlock Text="{Binding Labels.SectionHeading}" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap" />
-                  <Grid ColumnDefinitions="128,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="6">
-                    <TextBlock Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Text="{Binding Labels.SectionPresetType}" FontSize="12" TextWrapping="Wrap" />
-                    <ComboBox Grid.Row="0" Grid.Column="1"
-                              AutomationProperties.AutomationId="K1OpenPresetTypeCombo"
-                              IsVisible="{Binding IsOpenPresetMode}"
-                              ItemsSource="{Binding Section.AvailableOpenPresets}"
-                              SelectedItem="{Binding Section.SelectedPreset}"
-                              HorizontalAlignment="Stretch" />
-                    <ComboBox Grid.Row="0" Grid.Column="1"
-                              AutomationProperties.AutomationId="K1ClosedPresetTypeCombo"
-                              IsVisible="{Binding IsClosedPresetMode}"
-                              ItemsSource="{Binding Section.ClosedOptions}"
-                              SelectedIndex="{Binding Section.ClosedPresetIndex, Mode=TwoWay}"
-                              HorizontalAlignment="Stretch">
-                      <ComboBox.ItemTemplate>
-                        <DataTemplate x:DataType="editor:ClosedPresetOption">
-                          <TextBlock Text="{Binding Title}" TextWrapping="Wrap" MaxWidth="115" />
-                        </DataTemplate>
-                      </ComboBox.ItemTemplate>
-                    </ComboBox>
+                <!-- Compact 3-Segment Section Mode Switcher -->
+                <Grid ColumnDefinitions="*,*,*" ColumnSpacing="4">
+                  <Button Grid.Column="0" Name="ModeOpenSegBtn" AutomationProperties.AutomationId="K1ModeOpenBtn"
+                          Classes="SegmentBtn" Classes.selected="{Binding IsOpenPresetMode}"
+                          Content="开口" Padding="4,4"
+                          Command="{Binding SwitchToOpenPresetCommand}" HorizontalAlignment="Stretch" />
+                  <Button Grid.Column="1" Name="ModeClosedSegBtn" AutomationProperties.AutomationId="K1ModeClosedBtn"
+                          Classes="SegmentBtn" Classes.selected="{Binding IsClosedPresetMode}"
+                          Content="闭口" Padding="4,4"
+                          Command="{Binding SwitchToClosedPresetCommand}" HorizontalAlignment="Stretch" />
+                  <Button Grid.Column="2" Name="ModeCustomSegBtn" AutomationProperties.AutomationId="K1ModeCustomBtn"
+                          Classes="SegmentBtn" Classes.selected="{Binding IsCustomSectionMode}"
+                          Content="自定义" Padding="4,4"
+                          Command="{Binding SwitchToCustomSectionCommand}" HorizontalAlignment="Stretch" />
+                </Grid>
 
-                    <TextBlock Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" Text="{Binding Labels.SectionLengthUnit}" FontSize="12" TextWrapping="Wrap" />
-                    <ComboBox Grid.Row="1" Grid.Column="1"
-                              ItemsSource="{Binding Section.AvailableLengthUnits}"
-                              SelectedItem="{Binding Section.LengthUnit}"
-                              HorizontalAlignment="Stretch" />
+                <!-- Open / Closed Preset Section Parameters -->
+                <StackPanel Spacing="7" IsVisible="{Binding IsPresetMode}">
 
-                    <TextBlock Grid.Row="2" Grid.Column="0" VerticalAlignment="Center" Text="{Binding Labels.SectionId}" FontSize="12" TextWrapping="Wrap" />
-                    <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding Section.SectionId}" />
+                  <!-- Group 1: Type & Dimensions -->
+                  <Expander Classes="PropertyGroup" IsExpanded="True" Name="GeometryGroupExpander" Header="截面尺寸">
+                    <Grid ColumnDefinitions="112,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="6" Margin="0,4,0,0">
+                      <TextBlock Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Text="{Binding Labels.SectionPresetType}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                      <ComboBox Grid.Row="0" Grid.Column="1"
+                                AutomationProperties.AutomationId="K1OpenPresetTypeCombo"
+                                IsVisible="{Binding IsOpenPresetMode}"
+                                ItemsSource="{Binding Section.AvailableOpenPresets}"
+                                SelectedItem="{Binding Section.SelectedPreset}"
+                                HorizontalAlignment="Stretch" />
+                      <ComboBox Grid.Row="0" Grid.Column="1"
+                                AutomationProperties.AutomationId="K1ClosedPresetTypeCombo"
+                                IsVisible="{Binding IsClosedPresetMode}"
+                                ItemsSource="{Binding Section.ClosedOptions}"
+                                SelectedIndex="{Binding Section.ClosedPresetIndex, Mode=TwoWay}"
+                                HorizontalAlignment="Stretch">
+                        <ComboBox.ItemTemplate>
+                          <DataTemplate x:DataType="editor:ClosedPresetOption">
+                            <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+                          </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                      </ComboBox>
 
-                    <TextBlock Grid.Row="3" Grid.Column="0" VerticalAlignment="Center" Text="{Binding Labels.SectionName}" FontSize="12" TextWrapping="Wrap" />
-                    <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding Section.SectionName}" />
+                      <TextBlock Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" Text="{Binding Labels.SectionLengthUnit}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                      <ComboBox Grid.Row="1" Grid.Column="1"
+                                ItemsSource="{Binding Section.AvailableLengthUnits}"
+                                SelectedItem="{Binding Section.LengthUnit}"
+                                HorizontalAlignment="Stretch" />
 
-                    <TextBlock Grid.Row="4" Grid.Column="0" VerticalAlignment="Center" Text="{Binding Section.PrimaryDimensionLabel}" FontSize="12" TextWrapping="Wrap" />
-                    <TextBox Grid.Row="4" Grid.Column="1" AutomationProperties.AutomationId="K1PrimaryDimBox" Text="{Binding Section.PrimaryHeightOrSideText}" />
+                      <TextBlock Grid.Row="2" Grid.Column="0" VerticalAlignment="Center" Text="{Binding Section.PrimaryDimensionLabel}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
+                      <TextBox Grid.Row="2" Grid.Column="1" AutomationProperties.AutomationId="K1PrimaryDimBox"
+                               Text="{Binding Section.PrimaryHeightOrSideText}" FontFamily="{StaticResource AppMonoFontFamily}" />
 
-                    <TextBlock Grid.Row="5" Grid.Column="0" VerticalAlignment="Center"
-                               Text="{Binding Section.SecondaryDimensionLabel}"
-                               IsVisible="{Binding Section.ShowSecondaryWidth}" FontSize="12" TextWrapping="Wrap" />
-                    <TextBox Grid.Row="5" Grid.Column="1"
-                             Text="{Binding Section.SecondaryWidthText}"
-                             IsReadOnly="{Binding Section.LinkRegularDimensions}"
-                             IsVisible="{Binding Section.ShowSecondaryWidth}" />
+                      <TextBlock Grid.Row="3" Grid.Column="0" VerticalAlignment="Center"
+                                 Text="{Binding Section.SecondaryDimensionLabel}"
+                                 IsVisible="{Binding Section.ShowSecondaryWidth}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
+                      <TextBox Grid.Row="3" Grid.Column="1"
+                               Text="{Binding Section.SecondaryWidthText}"
+                               IsReadOnly="{Binding Section.LinkRegularDimensions}"
+                               IsVisible="{Binding Section.ShowSecondaryWidth}" FontFamily="{StaticResource AppMonoFontFamily}" />
 
-                    <TextBlock Grid.Row="6" Grid.Column="0" VerticalAlignment="Center" FontSize="12" TextWrapping="Wrap">
-                      <TextBlock.Text>
-                        <MultiBinding Converter="{x:Static views:EditorFormatConverter.Instance}">
-                          <Binding Path="Labels.SectionThickness" />
-                          <Binding Path="Section.LengthUnitSymbol" />
-                        </MultiBinding>
-                      </TextBlock.Text>
-                    </TextBlock>
-                    <TextBox Grid.Row="6" Grid.Column="1" AutomationProperties.AutomationId="K1ThicknessBox" Text="{Binding Section.ThicknessText}" />
+                      <TextBlock Grid.Row="4" Grid.Column="0" VerticalAlignment="Center" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap">
+                        <TextBlock.Text>
+                          <MultiBinding Converter="{x:Static views:EditorFormatConverter.Instance}">
+                            <Binding Path="Labels.SectionThickness" />
+                            <Binding Path="Section.LengthUnitSymbol" />
+                          </MultiBinding>
+                        </TextBlock.Text>
+                      </TextBlock>
+                      <TextBox Grid.Row="4" Grid.Column="1" AutomationProperties.AutomationId="K1ThicknessBox"
+                               Text="{Binding Section.ThicknessText}" FontFamily="{StaticResource AppMonoFontFamily}" />
 
-                    <TextBlock Grid.Row="7" Grid.Column="0" VerticalAlignment="Center" FontSize="12" TextWrapping="Wrap" IsVisible="{Binding Section.ShowLipLength}">
-                      <TextBlock.Text>
-                        <MultiBinding Converter="{x:Static views:EditorFormatConverter.Instance}">
-                          <Binding Path="Labels.SectionLipLength" />
-                          <Binding Path="Section.LengthUnitSymbol" />
-                        </MultiBinding>
-                      </TextBlock.Text>
-                    </TextBlock>
-                    <TextBox Grid.Row="7" Grid.Column="1" Text="{Binding Section.LipLengthText}" IsVisible="{Binding Section.ShowLipLength}" />
-
-                    <TextBlock Grid.Row="8" Grid.Column="0" VerticalAlignment="Center" FontSize="12" TextWrapping="Wrap">
-                      <TextBlock.Text>
-                        <MultiBinding Converter="{x:Static views:EditorFormatConverter.Instance}">
-                          <Binding Path="Section.CornerRadiusLabel" />
-                          <Binding Path="Section.LengthUnitSymbol" />
-                        </MultiBinding>
-                      </TextBlock.Text>
-                    </TextBlock>
-                    <TextBox Grid.Row="8" Grid.Column="1" Text="{Binding Section.CornerRadiusText}" />
-
-                    <TextBlock Grid.Row="9" Grid.Column="0" VerticalAlignment="Center"
-                               Text="{Binding Labels.SectionCornerBasis}"
-                               IsVisible="{Binding Section.ShowCornerRadiusBasis}" FontSize="12" TextWrapping="Wrap" />
-                    <ComboBox Grid.Row="9" Grid.Column="1"
-                              ItemsSource="{Binding Section.AvailableCornerRadiusBases}"
-                              SelectedItem="{Binding Section.CornerRadiusBasis}"
-                              IsVisible="{Binding Section.ShowCornerRadiusBasis}"
-                              HorizontalAlignment="Stretch" />
-
-                    <TextBlock Grid.Row="10" Grid.Column="0" VerticalAlignment="Center" Text="{Binding Labels.SectionStraightSubdivisions}" TextWrapping="Wrap" />
-                    <TextBox Grid.Row="10" Grid.Column="1" Text="{Binding Section.StraightSubdivisionsText}" />
-
-                    <TextBlock Grid.Row="11" Grid.Column="0" VerticalAlignment="Center" Text="{Binding Labels.SectionCornerSubdivisions}" TextWrapping="Wrap" />
-                    <TextBox Grid.Row="11" Grid.Column="1" Text="{Binding Section.CornerSubdivisionsText}" />
-                  </Grid>
-
-                  <StackPanel IsVisible="{Binding Section.IsOctagon}" Spacing="6">
-                    <StackPanel IsVisible="{Binding Section.IsChamfered}" Spacing="6">
-                      <CheckBox Content="{Binding Labels.OctagonLink}" IsChecked="{Binding Section.LinkRegularDimensions}"
-                                FontSize="12" AutomationProperties.AutomationId="OctagonLink" />
-                      <Grid ColumnDefinitions="128,*" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="6">
-                        <TextBlock Text="{Binding Labels.OctagonHorizontal}" FontSize="12" VerticalAlignment="Center" />
-                        <TextBox Grid.Column="1" Text="{Binding Section.ChamferXText}" IsReadOnly="{Binding Section.LinkRegularDimensions}"
-                                 AutomationProperties.AutomationId="OctagonCx" />
-                        <TextBlock Grid.Row="1" Text="{Binding Labels.OctagonVertical}" FontSize="12" VerticalAlignment="Center" />
-                        <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Section.ChamferYText}" IsReadOnly="{Binding Section.LinkRegularDimensions}"
-                                 AutomationProperties.AutomationId="OctagonCy" />
-                      </Grid>
-                    </StackPanel>
-                    <Grid ColumnDefinitions="128,*" ColumnSpacing="8">
-                      <TextBlock Text="{Binding Labels.OctagonRotation}" FontSize="12" VerticalAlignment="Center" />
-                      <TextBox Grid.Column="1" Text="{Binding Section.RotationDegreesText}" AutomationProperties.AutomationId="OctagonRotation" />
+                      <TextBlock Grid.Row="5" Grid.Column="0" VerticalAlignment="Center" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}"
+                                 TextWrapping="Wrap" IsVisible="{Binding Section.ShowLipLength}">
+                        <TextBlock.Text>
+                          <MultiBinding Converter="{x:Static views:EditorFormatConverter.Instance}">
+                            <Binding Path="Labels.SectionLipLength" />
+                            <Binding Path="Section.LengthUnitSymbol" />
+                          </MultiBinding>
+                        </TextBlock.Text>
+                      </TextBlock>
+                      <TextBox Grid.Row="5" Grid.Column="1" Text="{Binding Section.LipLengthText}"
+                               IsVisible="{Binding Section.ShowLipLength}" FontFamily="{StaticResource AppMonoFontFamily}" />
                     </Grid>
-                    <WrapPanel Orientation="Horizontal" IsVisible="{Binding Section.HasRegularGeometry}">
-                      <Button Content="{Binding Labels.OctagonFlat}" Command="{Binding Section.FlatUpCommand}" Padding="8,4" Margin="0,0,6,0" />
-                      <Button Content="{Binding Labels.OctagonVertex}" Command="{Binding Section.VertexUpCommand}" Padding="8,4" />
-                    </WrapPanel>
-                    <TextBlock Text="{Binding Labels.OctagonGuide}" FontSize="11" TextWrapping="Wrap" />
-                    <TextBlock Text="{Binding Labels.OctagonAxes}" IsVisible="{Binding Section.HasRegularGeometry}" FontSize="11" TextWrapping="Wrap" />
-                    <TextBlock Text="{Binding Section.OctagonAreaSummary}" FontSize="12" TextWrapping="Wrap" />
-                  </StackPanel>
+                  </Expander>
 
-                  <!-- ST170 Helper -->
-                  <Border BorderBrush="SteelBlue" BorderThickness="1" CornerRadius="4" Padding="8"
-                          IsVisible="{Binding Section.ShowSt170Helper}">
-                    <StackPanel Spacing="6">
-                      <TextBlock Text="{Binding Section.St170AssumptionNotice}" FontSize="11" TextWrapping="Wrap" />
-                      <WrapPanel Orientation="Horizontal">
-                        <TextBlock VerticalAlignment="Center" Text="{Binding Labels.SectionSt170Index}" FontSize="11" Margin="0,0,6,4" />
-                        <TextBox Width="64" Text="{Binding Section.St170ThicknessTenthsText}" Margin="0,0,6,4" />
-                        <Button Content="{Binding Labels.SectionSt170Apply}" Command="{Binding Section.ApplySt170Command}" Padding="8,4" Margin="0,0,0,4" />
-                      </WrapPanel>
+                  <!-- Group 2: Corner Radius, Chamfer & Rotation -->
+                  <Expander Classes="PropertyGroup" IsExpanded="True" Name="CornerGroupExpander" Header="圆角与姿态">
+                    <StackPanel Spacing="6" Margin="0,4,0,0">
+                      <Grid ColumnDefinitions="112,*" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="6">
+                        <TextBlock Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap">
+                          <TextBlock.Text>
+                            <MultiBinding Converter="{x:Static views:EditorFormatConverter.Instance}">
+                              <Binding Path="Section.CornerRadiusLabel" />
+                              <Binding Path="Section.LengthUnitSymbol" />
+                            </MultiBinding>
+                          </TextBlock.Text>
+                        </TextBlock>
+                        <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding Section.CornerRadiusText}" FontFamily="{StaticResource AppMonoFontFamily}" />
+
+                        <TextBlock Grid.Row="1" Grid.Column="0" VerticalAlignment="Center"
+                                   Text="{Binding Labels.SectionCornerBasis}"
+                                   IsVisible="{Binding Section.ShowCornerRadiusBasis}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <ComboBox Grid.Row="1" Grid.Column="1"
+                                  ItemsSource="{Binding Section.AvailableCornerRadiusBases}"
+                                  SelectedItem="{Binding Section.CornerRadiusBasis}"
+                                  IsVisible="{Binding Section.ShowCornerRadiusBasis}"
+                                  HorizontalAlignment="Stretch" />
+                      </Grid>
+
+                      <!-- Octagon-Specific Chamfer & Rotation -->
+                      <StackPanel IsVisible="{Binding Section.IsOctagon}" Spacing="6">
+                        <StackPanel IsVisible="{Binding Section.IsChamfered}" Spacing="6">
+                          <CheckBox Content="{Binding Labels.OctagonLink}" IsChecked="{Binding Section.LinkRegularDimensions}"
+                                    FontSize="11.5" AutomationProperties.AutomationId="OctagonLink" />
+                          <Grid ColumnDefinitions="112,*" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="6">
+                            <TextBlock Text="{Binding Labels.OctagonHorizontal}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                            <TextBox Grid.Column="1" Text="{Binding Section.ChamferXText}" IsReadOnly="{Binding Section.LinkRegularDimensions}"
+                                     AutomationProperties.AutomationId="OctagonCx" FontFamily="{StaticResource AppMonoFontFamily}" />
+                            <TextBlock Grid.Row="1" Text="{Binding Labels.OctagonVertical}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                            <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Section.ChamferYText}" IsReadOnly="{Binding Section.LinkRegularDimensions}"
+                                     AutomationProperties.AutomationId="OctagonCy" FontFamily="{StaticResource AppMonoFontFamily}" />
+                          </Grid>
+                        </StackPanel>
+
+                        <Grid ColumnDefinitions="112,*" ColumnSpacing="8">
+                          <TextBlock Text="{Binding Labels.OctagonRotation}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                          <TextBox Grid.Column="1" Text="{Binding Section.RotationDegreesText}"
+                                   AutomationProperties.AutomationId="OctagonRotation" FontFamily="{StaticResource AppMonoFontFamily}" />
+                        </Grid>
+
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="5" IsVisible="{Binding Section.HasRegularGeometry}">
+                          <Button Grid.Column="0" Classes="SegmentBtn" Content="{Binding Labels.OctagonFlat}"
+                                  Command="{Binding Section.FlatUpCommand}" HorizontalAlignment="Stretch" />
+                          <Button Grid.Column="1" Classes="SegmentBtn" Content="{Binding Labels.OctagonVertex}"
+                                  Command="{Binding Section.VertexUpCommand}" HorizontalAlignment="Stretch" />
+                        </Grid>
+                      </StackPanel>
+
+                      <!-- ST170 Helper (only shown when RoundedCornerSquareTube is selected) -->
+                      <Border IsVisible="{Binding Section.ShowSt170Helper}"
+                              Background="{DynamicResource SurfaceSubtleBrush}"
+                              BorderBrush="{DynamicResource BorderSubtleBrush}"
+                              BorderThickness="1" CornerRadius="3" Padding="8,6">
+                        <StackPanel Spacing="4">
+                          <TextBlock Text="{Binding Labels.SectionSt170Index}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
+                          <Grid ColumnDefinitions="72,*" ColumnSpacing="6">
+                            <TextBox Grid.Column="0" Text="{Binding Section.St170ThicknessTenthsText}" FontFamily="{StaticResource AppMonoFontFamily}" />
+                            <Button Grid.Column="1" Content="{Binding Labels.SectionSt170Apply}" Command="{Binding Section.ApplySt170Command}" HorizontalAlignment="Stretch" FontSize="11" />
+                          </Grid>
+                        </StackPanel>
+                      </Border>
                     </StackPanel>
-                  </Border>
+                  </Expander>
 
-                  <TextBlock AutomationProperties.AutomationId="PresetMeshCapacity" Text="{Binding MeshBudgetSummary}"
-                             FontSize="12" FontWeight="SemiBold" TextWrapping="Wrap" />
-                  <TextBlock Text="{Binding Section.MeshConvergenceNotice}" FontSize="11" TextWrapping="Wrap" />
-                  <WrapPanel Orientation="Horizontal">
-                    <Button Content="{Binding Section.CoarseMeshLabel}" Command="{Binding Section.ApplyCoarseMeshCommand}" Padding="8,4" Margin="0,0,6,4" />
-                    <Button Content="{Binding Section.StandardMeshLabel}" Command="{Binding Section.ApplyStandardMeshCommand}" Padding="8,4" Margin="0,0,6,4" />
-                    <Button Content="{Binding Section.FineMeshLabel}" Command="{Binding Section.ApplyFineMeshCommand}" Padding="8,4" Margin="0,0,0,4" />
-                  </WrapPanel>
+                  <!-- Group 3: Mesh Discretization -->
+                  <Expander Classes="PropertyGroup" IsExpanded="True" Name="MeshGroupExpander" Header="网格划分">
+                    <StackPanel Spacing="6" Margin="0,4,0,0">
+                      <Grid ColumnDefinitions="112,*" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="6">
+                        <TextBlock Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Text="{Binding Labels.SectionStraightSubdivisions}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding Section.StraightSubdivisionsText}" FontFamily="{StaticResource AppMonoFontFamily}" />
 
-                  <Border BorderBrush="Gray" BorderThickness="1" CornerRadius="4" Padding="8">
-                    <TextBlock Text="{Binding Section.MeshPreviewSummary}" FontSize="11" FontWeight="Medium" TextWrapping="Wrap" />
-                  </Border>
+                        <TextBlock Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" Text="{Binding Labels.SectionCornerSubdivisions}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Section.CornerSubdivisionsText}" FontFamily="{StaticResource AppMonoFontFamily}" />
+                      </Grid>
 
-                  <!-- K2-R2 Sharp LippedChannel Supported Scope & Live Geometry Ratios -->
-                  <Border BorderBrush="#38BDF8" BorderThickness="1" CornerRadius="4" Padding="8"
-                          IsVisible="{Binding InternalAnalysis.IsLippedChannelPresetActive}">
-                    <StackPanel Spacing="4">
-                      <TextBlock Text="{Binding InternalAnalysis.R2LiveSectionParametersSummary}" FontSize="10.5" FontWeight="SemiBold" TextWrapping="Wrap" />
-                      <TextBlock Text="{Binding InternalAnalysis.UnitStressSyncNotice}"
-                                 IsVisible="{Binding InternalAnalysis.NeedsUnitStressSync}"
-                                 FontSize="10.5"
-                                 Foreground="#F59E0B"
-                                 TextWrapping="Wrap" />
+                      <Grid ColumnDefinitions="*,*,*" ColumnSpacing="4">
+                        <Button Grid.Column="0" Name="MeshCoarseBtn" Classes="SegmentBtn" FontSize="10" Padding="2,4" Content="{Binding Section.CoarseMeshLabel}" Command="{Binding Section.ApplyCoarseMeshCommand}" HorizontalAlignment="Stretch" />
+                        <Button Grid.Column="1" Name="MeshStandardBtn" Classes="SegmentBtn" FontSize="10" Padding="2,4" Content="{Binding Section.StandardMeshLabel}" Command="{Binding Section.ApplyStandardMeshCommand}" HorizontalAlignment="Stretch" />
+                        <Button Grid.Column="2" Name="MeshFineBtn" Classes="SegmentBtn" FontSize="10" Padding="2,4" Content="{Binding Section.FineMeshLabel}" Command="{Binding Section.ApplyFineMeshCommand}" HorizontalAlignment="Stretch" />
+                      </Grid>
+
+                      <!-- Over-Budget Warning ONLY when matrix order exceeds 240 -->
+                      <Border IsVisible="{Binding IsMatrixOrderExceeded}"
+                              Background="{DynamicResource DangerBgBrush}"
+                              BorderBrush="{DynamicResource DangerBorderBrush}"
+                              BorderThickness="1" CornerRadius="3" Padding="7,5">
+                        <TextBlock AutomationProperties.AutomationId="PresetMeshCapacity"
+                                   Text="{Binding MeshBudgetSummary}"
+                                   FontSize="11" Foreground="{DynamicResource DangerTextBrush}" TextWrapping="Wrap" />
+                      </Border>
                     </StackPanel>
-                  </Border>
+                  </Expander>
                 </StackPanel>
 
-                <!-- Custom Section Drawing & Modeling Controls -->
-                <StackPanel Spacing="8" IsVisible="{Binding IsCustomSectionMode}">
-                  <TextBlock Text="{Binding Labels.K1CustomHeading}" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap" />
+                <!-- Custom Section Modeling Controls -->
+                <StackPanel Spacing="7" IsVisible="{Binding IsCustomSectionMode}">
+                  <Expander Classes="PropertyGroup" IsExpanded="True" Header="{Binding Labels.K1CustomHeading}">
+                    <Grid ColumnDefinitions="112,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="6" Margin="0,4,0,0">
+                      <TextBlock Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Text="{Binding Labels.K1CustomDeclaredTopology}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                      <ComboBox Grid.Row="0" Grid.Column="1" ItemsSource="{Binding CustomSection.AvailableDeclaredTopologies}" SelectedItem="{Binding CustomSection.DeclaredTopology}" HorizontalAlignment="Stretch" />
 
-                  <Grid ColumnDefinitions="124,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="6">
-                    <TextBlock Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Text="{Binding Labels.SectionId}" />
-                    <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding CustomSection.SectionId}" />
+                      <TextBlock Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" Text="{Binding Labels.K1CustomSnapStep}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                      <ComboBox Grid.Row="1" Grid.Column="1" ItemsSource="{Binding CustomSection.AvailableSnapSteps}" SelectedItem="{Binding CustomSection.SnapStepMm}" HorizontalAlignment="Stretch" />
 
-                    <TextBlock Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" Text="{Binding Labels.SectionName}" />
-                    <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding CustomSection.SectionName}" />
+                      <TextBlock Grid.Row="2" Grid.Column="0" VerticalAlignment="Center" Text="{Binding Labels.K1CustomDefaultThickness}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                      <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding CustomSection.DefaultThicknessText}" FontFamily="{StaticResource AppMonoFontFamily}" />
 
-                    <TextBlock Grid.Row="2" Grid.Column="0" VerticalAlignment="Center" Text="{Binding Labels.K1CustomDeclaredTopology}" />
-                    <ComboBox Grid.Row="2" Grid.Column="1"
-                              ItemsSource="{Binding CustomSection.AvailableDeclaredTopologies}"
-                              SelectedItem="{Binding CustomSection.DeclaredTopology}"
-                              HorizontalAlignment="Stretch" />
+                      <TextBlock Grid.Row="3" Grid.Column="0" VerticalAlignment="Center" Text="{Binding Labels.K1CustomDefaultRegion}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                      <ComboBox Grid.Row="3" Grid.Column="1" ItemsSource="{Binding CustomSection.AvailableRegionKinds}" SelectedItem="{Binding CustomSection.DefaultRegionKind}" HorizontalAlignment="Stretch" />
+                    </Grid>
+                  </Expander>
 
-                    <TextBlock Grid.Row="3" Grid.Column="0" VerticalAlignment="Center" Text="{Binding Labels.K1CustomSnapStep}" />
-                    <ComboBox Grid.Row="3" Grid.Column="1"
-                              ItemsSource="{Binding CustomSection.AvailableSnapSteps}"
-                              SelectedItem="{Binding CustomSection.SnapStepMm}"
-                              HorizontalAlignment="Stretch" />
+                  <Expander Classes="PropertyGroup" IsExpanded="True" Header="{Binding Labels.K1CustomStartersHeading}">
+                    <WrapPanel Orientation="Horizontal" Margin="0,4,0,0">
+                      <Button AutomationProperties.AutomationId="K1StarterOpenCBtn" Classes="SegmentBtn" Content="{Binding Labels.K1StarterOpenC}" Command="{Binding CustomSection.LoadOpenChannelStarterCommand}" Margin="0,0,4,4" />
+                      <Button AutomationProperties.AutomationId="K1StarterClosedBoxBtn" Classes="SegmentBtn" Content="{Binding Labels.K1StarterClosedBox}" Command="{Binding CustomSection.LoadClosedBoxStarterCommand}" Margin="0,0,4,4" />
+                      <Button AutomationProperties.AutomationId="K1StarterZBtn" Classes="SegmentBtn" Content="{Binding Labels.K1StarterZ}" Command="{Binding CustomSection.LoadZSectionStarterCommand}" Margin="0,0,4,4" />
+                      <Button AutomationProperties.AutomationId="K1StarterHatBtn" Classes="SegmentBtn" Content="{Binding Labels.K1StarterHat}" Command="{Binding CustomSection.LoadHatSectionStarterCommand}" Margin="0,0,4,4" />
+                      <Button AutomationProperties.AutomationId="K1StarterInvalidBtn" Classes="SegmentBtn" Content="{Binding Labels.K1StarterInvalidDemo}" Command="{Binding CustomSection.LoadInvalidIntersectionDemoCommand}" Margin="0,0,0,4" />
+                    </WrapPanel>
+                  </Expander>
 
-                    <TextBlock Grid.Row="4" Grid.Column="0" VerticalAlignment="Center" Text="{Binding Labels.K1CustomDefaultThickness}" />
-                    <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding CustomSection.DefaultThicknessText}" />
-
-                    <TextBlock Grid.Row="5" Grid.Column="0" VerticalAlignment="Center" Text="{Binding Labels.K1CustomDefaultRegion}" />
-                    <ComboBox Grid.Row="5" Grid.Column="1"
-                              ItemsSource="{Binding CustomSection.AvailableRegionKinds}"
-                              SelectedItem="{Binding CustomSection.DefaultRegionKind}"
-                              HorizontalAlignment="Stretch" />
-                  </Grid>
-
-                  <!-- Quick Custom Starters -->
-                  <Border BorderBrush="SteelBlue" BorderThickness="1" CornerRadius="4" Padding="8">
-                    <StackPanel Spacing="6">
-                      <TextBlock Text="{Binding Labels.K1CustomStartersHeading}" FontSize="11" FontWeight="SemiBold" TextWrapping="Wrap" />
-                      <WrapPanel Orientation="Horizontal">
-                        <Button AutomationProperties.AutomationId="K1StarterOpenCBtn"
-                                Content="{Binding Labels.K1StarterOpenC}"
-                                Command="{Binding CustomSection.LoadOpenChannelStarterCommand}"
-                                Padding="7,4" Margin="0,0,5,4" />
-                        <Button AutomationProperties.AutomationId="K1StarterClosedBoxBtn"
-                                Content="{Binding Labels.K1StarterClosedBox}"
-                                Command="{Binding CustomSection.LoadClosedBoxStarterCommand}"
-                                Padding="7,4" Margin="0,0,5,4" />
-                        <Button AutomationProperties.AutomationId="K1StarterZBtn"
-                                Content="{Binding Labels.K1StarterZ}"
-                                Command="{Binding CustomSection.LoadZSectionStarterCommand}"
-                                Padding="7,4" Margin="0,0,5,4" />
-                        <Button AutomationProperties.AutomationId="K1StarterHatBtn"
-                                Content="{Binding Labels.K1StarterHat}"
-                                Command="{Binding CustomSection.LoadHatSectionStarterCommand}"
-                                Padding="7,4" Margin="0,0,5,4" />
-                        <Button AutomationProperties.AutomationId="K1StarterInvalidBtn"
-                                Content="{Binding Labels.K1StarterInvalidDemo}"
-                                Command="{Binding CustomSection.LoadInvalidIntersectionDemoCommand}"
-                                BorderBrush="#EF4444"
-                                BorderThickness="1"
-                                Padding="7,4" Margin="0,0,0,4" />
-                      </WrapPanel>
-                    </StackPanel>
-                  </Border>
-
-                  <!-- Bulk Thickness, Subdivide, Close Loop & Clear -->
-                  <Border BorderBrush="Gray" BorderThickness="1" CornerRadius="4" Padding="8">
-                    <StackPanel Spacing="6">
-                      <Grid ColumnDefinitions="Auto,68,*" ColumnSpacing="6">
+                  <Expander Classes="PropertyGroup" IsExpanded="True" Name="CustomOpsExpander" Header="批量操作">
+                    <StackPanel Spacing="6" Margin="0,4,0,0">
+                      <Grid ColumnDefinitions="Auto,62,*" ColumnSpacing="6">
                         <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="{Binding Labels.K1CustomUniformThickness}" FontSize="11" />
-                        <TextBox Grid.Column="1" Text="{Binding CustomSection.UniformThicknessText}" />
-                        <Button Grid.Column="2" Content="{Binding Labels.K1CustomApplyUniformThickness}"
-                                Command="{Binding CustomSection.ApplyUniformThicknessCommand}" HorizontalAlignment="Stretch" Padding="6,4" />
+                        <TextBox Grid.Column="1" Text="{Binding CustomSection.UniformThicknessText}" FontFamily="{StaticResource AppMonoFontFamily}" />
+                        <Button Grid.Column="2" Content="{Binding Labels.K1CustomApplyUniformThickness}" Command="{Binding CustomSection.ApplyUniformThicknessCommand}" HorizontalAlignment="Stretch" />
                       </Grid>
-                      <Grid ColumnDefinitions="64,*" ColumnSpacing="6">
-                        <TextBox Grid.Column="0" Text="{Binding CustomSection.SubdivideCountText}" />
-                        <Button Grid.Column="1" Content="{Binding Labels.K1CustomSubdivide}"
-                                Command="{Binding CustomSection.SubdivideSelectedStripCommand}" HorizontalAlignment="Stretch" Padding="6,4" />
+                      <Grid ColumnDefinitions="62,*" ColumnSpacing="6">
+                        <TextBox Grid.Column="0" Text="{Binding CustomSection.SubdivideCountText}" FontFamily="{StaticResource AppMonoFontFamily}" />
+                        <Button Grid.Column="1" Content="{Binding Labels.K1CustomSubdivide}" Command="{Binding CustomSection.SubdivideSelectedStripCommand}" HorizontalAlignment="Stretch" />
                       </Grid>
-                      <WrapPanel Orientation="Horizontal">
-                        <Button Content="{Binding Labels.K1CustomCloseLoop}" Command="{Binding CustomSection.CloseLoopCommand}" Padding="8,4" Margin="0,0,6,2" />
-                        <Button Content="{Binding Labels.K1CustomClearAll}" Command="{Binding CustomSection.ClearAllCommand}" Padding="8,4" Margin="0,0,0,2" />
-                      </WrapPanel>
+                      <Grid ColumnDefinitions="*,*" ColumnSpacing="6">
+                        <Button Grid.Column="0" Content="{Binding Labels.K1CustomCloseLoop}" Command="{Binding CustomSection.CloseLoopCommand}" HorizontalAlignment="Stretch" />
+                        <Button Grid.Column="1" Content="{Binding Labels.K1CustomClearAll}" Command="{Binding CustomSection.ClearAllCommand}" HorizontalAlignment="Stretch" />
+                      </Grid>
                     </StackPanel>
-                  </Border>
-
-                  <Border BorderBrush="Gray" BorderThickness="1" CornerRadius="4" Padding="8">
-                    <TextBlock Text="{Binding CustomSection.CustomMeshSummary}" FontSize="11" FontWeight="Medium" TextWrapping="Wrap" />
-                  </Border>
+                  </Expander>
                 </StackPanel>
 
               </StackPanel>
             </ScrollViewer>
           </TabItem>
 
-          <!-- Left Tab 2: Material & Reference Loading -->
+          <!-- Left Tab 2: Material & Loading -->
           <TabItem Header="{Binding Labels.K1TabMaterialLoad}" AutomationProperties.AutomationId="K1TabMaterialLoad">
-            <ScrollViewer Padding="8,8,10,12">
-              <StackPanel Spacing="10">
-                <!-- 1. Material Form -->
-                <Border BorderBrush="Gray" BorderThickness="1" CornerRadius="6" Padding="10">
-                  <StackPanel Spacing="7">
-                    <TextBlock Text="{Binding Labels.MaterialHeading}" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" />
-                    <Button Content="{Binding Labels.MaterialResetDefault}"
-                            Command="{Binding Material.ResetDefaultSteelCommand}"
-                            Padding="8,4" />
-                    <TextBlock Text="{Binding Material.LockedMaterialModelNotice}" FontSize="11" TextWrapping="Wrap" Opacity="0.8" />
-                    <Grid ColumnDefinitions="115,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="6">
-                      <TextBlock Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Text="{Binding Labels.MaterialId}" />
-                      <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding Material.MaterialId}" />
+            <ScrollViewer Padding="6,6,8,12" VerticalScrollBarVisibility="Auto">
+              <StackPanel Spacing="8">
 
-                      <TextBlock Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" Text="{Binding Labels.MaterialName}" />
-                      <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Material.MaterialName}" />
+                <!-- Material Group -->
+                <Expander Classes="PropertyGroup" IsExpanded="True" Name="MaterialGroupExpander" Header="材料属性">
+                  <StackPanel Spacing="6" Margin="0,4,0,0">
+                    <Grid ColumnDefinitions="112,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="6">
+                      <TextBlock Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Text="{Binding Labels.MaterialModulusUnit}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                      <ComboBox Grid.Row="0" Grid.Column="1" ItemsSource="{Binding Material.AvailableModulusUnits}" SelectedItem="{Binding Material.ModulusUnit}" HorizontalAlignment="Stretch" />
 
-                      <TextBlock Grid.Row="2" Grid.Column="0" VerticalAlignment="Center" Text="{Binding Labels.MaterialModulusUnit}" />
-                      <ComboBox Grid.Row="2" Grid.Column="1"
-                                ItemsSource="{Binding Material.AvailableModulusUnits}"
-                                SelectedItem="{Binding Material.ModulusUnit}"
-                                HorizontalAlignment="Stretch" />
-
-                      <TextBlock Grid.Row="3" Grid.Column="0" VerticalAlignment="Center" TextWrapping="Wrap">
+                      <TextBlock Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}">
                         <TextBlock.Text>
                           <MultiBinding Converter="{x:Static views:EditorFormatConverter.Instance}">
                             <Binding Path="Labels.MaterialYoungsModulus" />
@@ -418,16 +329,14 @@
                           </MultiBinding>
                         </TextBlock.Text>
                       </TextBlock>
-                      <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding Material.YoungsModulusText}" />
+                      <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Material.YoungsModulusText}" FontFamily="{StaticResource AppMonoFontFamily}" />
 
-                      <TextBlock Grid.Row="4" Grid.Column="0" VerticalAlignment="Center" TextWrapping="Wrap" Text="{Binding Labels.MaterialPoisson}" />
-                      <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding Material.PoissonsRatioText}" />
+                      <TextBlock Grid.Row="2" Grid.Column="0" VerticalAlignment="Center" Name="PoissonShortLabel" Text="泊松比 ν" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                      <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding Material.PoissonsRatioText}" FontFamily="{StaticResource AppMonoFontFamily}" />
 
-                      <CheckBox Grid.Row="5" Grid.Column="0" Grid.ColumnSpan="2"
-                                Content="{Binding Labels.MaterialExplicitGCheck}"
-                                IsChecked="{Binding Material.UseExplicitShearModulus}" FontSize="11" />
+                      <CheckBox Grid.Row="3" Grid.ColumnSpan="2" Content="{Binding Labels.MaterialExplicitGCheck}" IsChecked="{Binding Material.UseExplicitShearModulus}" FontSize="11.5" />
 
-                      <TextBlock Grid.Row="6" Grid.Column="0" VerticalAlignment="Center"
+                      <TextBlock Grid.Row="4" Grid.Column="0" VerticalAlignment="Center" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}"
                                  IsVisible="{Binding Material.UseExplicitShearModulus}">
                         <TextBlock.Text>
                           <MultiBinding Converter="{x:Static views:EditorFormatConverter.Instance}">
@@ -436,307 +345,196 @@
                           </MultiBinding>
                         </TextBlock.Text>
                       </TextBlock>
-                      <TextBox Grid.Row="6" Grid.Column="1"
-                               Text="{Binding Material.ExplicitShearModulusText}"
-                               IsVisible="{Binding Material.UseExplicitShearModulus}" />
+                      <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding Material.ExplicitShearModulusText}"
+                               IsVisible="{Binding Material.UseExplicitShearModulus}" FontFamily="{StaticResource AppMonoFontFamily}" />
                     </Grid>
-                    <TextBlock Text="{Binding Material.DerivedShearModulusSummary}" FontSize="11" FontWeight="Medium" TextWrapping="Wrap" />
-                    <TextBlock Text="{Binding Material.CanonicalSummary}" FontSize="11" Opacity="0.85" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding Material.DerivedShearModulusSummary}" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" />
+                    <Button Name="ResetSteelBtn" Content="重置为默认钢材" Command="{Binding Material.ResetDefaultSteelCommand}" HorizontalAlignment="Left" FontSize="11" Padding="10,3" MinHeight="24" />
                   </StackPanel>
-                </Border>
+                </Expander>
 
-                <!-- 2. Loading Form (K2-R3 Structured 4-Load-Case + Legacy Centroidal/Nodal + A-01 Locked) -->
-                <Border BorderBrush="Gray" BorderThickness="1" CornerRadius="6" Padding="10">
-                  <StackPanel Spacing="7">
-                    <TextBlock Text="{Binding Labels.LoadingHeading}" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" />
-                    <TextBlock Text="{Binding Loading.SignConventionNotice}" FontSize="11" TextWrapping="Wrap" Opacity="0.85" />
-                    <Border BorderBrush="DarkGoldenrod" BorderThickness="1" CornerRadius="4" Padding="6">
-                      <TextBlock Text="{Binding Loading.A01LockNotice}" FontSize="11" TextWrapping="Wrap" />
-                    </Border>
-
-                    <!-- Mode Switcher: K2-R3 Structured Load Cases vs Legacy Manual Resultants/Nodal -->
-                    <Grid ColumnDefinitions="*,*" ColumnSpacing="5">
-                      <StackPanel Grid.Column="0">
-                        <Button AutomationProperties.AutomationId="K2R3StructuredModeBtn"
-                                Content="{Binding Labels.K2R3LoadModeStructured}"
-                                Command="{Binding Loading.SelectStructuredLoadModeCommand}"
-                                HorizontalAlignment="Stretch"
-                                FontSize="11"
-                                FontWeight="SemiBold"
-                                Padding="6,4" />
-                        <Border Height="2.5" Background="#38BDF8" CornerRadius="1" IsVisible="{Binding Loading.IsK2LoadCaseMode}" />
-                      </StackPanel>
-                      <StackPanel Grid.Column="1">
-                        <Button AutomationProperties.AutomationId="K2R3LegacyModeBtn"
-                                Content="{Binding Labels.K2R3LoadModeLegacy}"
-                                Command="{Binding Loading.SelectLegacyLoadModeCommand}"
-                                HorizontalAlignment="Stretch"
-                                FontSize="11"
-                                Padding="6,4" />
-                        <Border Height="2.5" Background="#94A3B8" CornerRadius="1" IsVisible="{Binding Loading.IsLegacyManualMode}" />
-                      </StackPanel>
+                <!-- Loading Group -->
+                <Expander Classes="PropertyGroup" IsExpanded="True" Name="LoadingGroupExpander" Header="荷载工况">
+                  <StackPanel Spacing="7" Margin="0,4,0,0">
+                    <!-- Structured vs Manual Mode Switcher -->
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="4">
+                      <Button Grid.Column="0" Name="LoadModeStructuredBtn" AutomationProperties.AutomationId="K2R3StructuredModeBtn"
+                              Classes="SegmentBtn" Classes.selected="{Binding Loading.IsK2LoadCaseMode}"
+                              Content="标准工况" Padding="4,4"
+                              Command="{Binding Loading.SelectStructuredLoadModeCommand}" HorizontalAlignment="Stretch" />
+                      <Button Grid.Column="1" Name="LoadModeLegacyBtn" AutomationProperties.AutomationId="K2R3LegacyModeBtn"
+                              Classes="SegmentBtn" Classes.selected="{Binding Loading.IsLegacyManualMode}"
+                              Content="手动输入" Padding="4,4"
+                              Command="{Binding Loading.SelectLegacyLoadModeCommand}" HorizontalAlignment="Stretch" />
                     </Grid>
 
-                    <!-- K2-R3 Structured 4-Load-Case Sub-Form -->
+                    <!-- Structured 4-Load-Case Form -->
                     <StackPanel Spacing="7" IsVisible="{Binding Loading.IsK2LoadCaseMode}" AutomationProperties.AutomationId="K2R3StructuredLoadingPanel">
-                      <TextBlock Text="{Binding Labels.K2R3LoadCaseLabel}" FontSize="11.5" FontWeight="SemiBold" />
-                      <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="5" RowSpacing="5">
-                        <StackPanel Grid.Row="0" Grid.Column="0">
-                          <Button AutomationProperties.AutomationId="K2R3CasePureCompBtn"
-                                  Content="{Binding Labels.K2R3LoadCasePureCompression}"
-                                  Command="{Binding Loading.SelectPureCompressionCommand}"
-                                  HorizontalAlignment="Stretch" FontSize="11" Padding="6,4" />
-                          <Border Height="2.5" Background="#10B981" CornerRadius="1" IsVisible="{Binding Loading.IsPureCompressionSelected}" />
-                        </StackPanel>
-                        <StackPanel Grid.Row="0" Grid.Column="1">
-                          <Button AutomationProperties.AutomationId="K2R3CasePureBendBtn"
-                                  Content="{Binding Labels.K2R3LoadCasePureBending}"
-                                  Command="{Binding Loading.SelectPureBendingCommand}"
-                                  HorizontalAlignment="Stretch" FontSize="11" Padding="6,4" />
-                          <Border Height="2.5" Background="#10B981" CornerRadius="1" IsVisible="{Binding Loading.IsPureBendingSelected}" />
-                        </StackPanel>
-                        <StackPanel Grid.Row="1" Grid.Column="0">
-                          <Button AutomationProperties.AutomationId="K2R3CaseCompBendBtn"
-                                  Content="{Binding Labels.K2R3LoadCaseCompressionBending}"
-                                  Command="{Binding Loading.SelectCompressionBendingCommand}"
-                                  HorizontalAlignment="Stretch" FontSize="11" Padding="6,4" />
-                          <Border Height="2.5" Background="#10B981" CornerRadius="1" IsVisible="{Binding Loading.IsCompressionBendingSelected}" />
-                        </StackPanel>
-                        <StackPanel Grid.Row="1" Grid.Column="1">
-                          <Button AutomationProperties.AutomationId="K2R3CaseTensBendBtn"
-                                  Content="{Binding Labels.K2R3LoadCaseTensionBending}"
-                                  Command="{Binding Loading.SelectTensionBendingCommand}"
-                                  HorizontalAlignment="Stretch" FontSize="11" Padding="6,4" />
-                          <Border Height="2.5" Background="#10B981" CornerRadius="1" IsVisible="{Binding Loading.IsTensionBendingSelected}" />
-                        </StackPanel>
+                      <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="4" RowSpacing="4">
+                        <Button Grid.Row="0" Grid.Column="0" AutomationProperties.AutomationId="K2R3CasePureCompBtn"
+                                Classes="SegmentBtn" Classes.selected="{Binding Loading.IsPureCompressionSelected}"
+                                Content="{Binding Labels.K2R3LoadCasePureCompression}"
+                                Command="{Binding Loading.SelectPureCompressionCommand}" HorizontalAlignment="Stretch" />
+                        <Button Grid.Row="0" Grid.Column="1" AutomationProperties.AutomationId="K2R3CasePureBendBtn"
+                                Classes="SegmentBtn" Classes.selected="{Binding Loading.IsPureBendingSelected}"
+                                Content="{Binding Labels.K2R3LoadCasePureBending}"
+                                Command="{Binding Loading.SelectPureBendingCommand}" HorizontalAlignment="Stretch" />
+                        <Button Grid.Row="1" Grid.Column="0" AutomationProperties.AutomationId="K2R3CaseCompBendBtn"
+                                Classes="SegmentBtn" Classes.selected="{Binding Loading.IsCompressionBendingSelected}"
+                                Content="{Binding Labels.K2R3LoadCaseCompressionBending}"
+                                Command="{Binding Loading.SelectCompressionBendingCommand}" HorizontalAlignment="Stretch" />
+                        <Button Grid.Row="1" Grid.Column="1" AutomationProperties.AutomationId="K2R3CaseTensBendBtn"
+                                Classes="SegmentBtn" Classes.selected="{Binding Loading.IsTensionBendingSelected}"
+                                Content="{Binding Labels.K2R3LoadCaseTensionBending}"
+                                Command="{Binding Loading.SelectTensionBendingCommand}" HorizontalAlignment="Stretch" />
                       </Grid>
 
                       <TextBlock AutomationProperties.AutomationId="K2R3AxialSignHintText"
                                  Text="{Binding Loading.K2AxialSignHint}"
-                                 FontSize="10.5"
-                                 Opacity="0.88"
-                                 TextWrapping="Wrap" />
+                                 FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" />
 
-                      <!-- Pure Compression Auto-Generation Note -->
-                      <Border BorderBrush="#10B981" BorderThickness="1" CornerRadius="4" Padding="6"
-                              IsVisible="{Binding Loading.ShowPureCompressionAutoNote}">
-                        <TextBlock Text="{Binding Labels.K2R3PureCompressionAutoNote}" FontSize="10.5" TextWrapping="Wrap" />
-                      </Border>
+                      <!-- Combined Loading Path (Only when Combined) -->
+                      <StackPanel AutomationProperties.AutomationId="K2R3LoadingPathPanel"
+                                  IsVisible="{Binding Loading.ShowLoadingPathSelector}" Spacing="5">
+                        <TextBlock Text="{Binding Labels.K2R3LoadingPathLabel}" FontSize="11.5" FontWeight="Medium" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="4">
+                          <Button Grid.Column="0" Name="LoadPathFixedBtn" AutomationProperties.AutomationId="K2R3PathFixedBtn"
+                                  Classes="SegmentBtn" Classes.selected="{Binding Loading.IsFixedAxialPathSelected}"
+                                  Content="固定轴力 N₀" Padding="4,4"
+                                  Command="{Binding Loading.SelectFixedAxialPathCommand}" HorizontalAlignment="Stretch" />
+                          <Button Grid.Column="1" Name="LoadPathPropBtn" AutomationProperties.AutomationId="K2R3PathProportionalBtn"
+                                  Classes="SegmentBtn" Classes.selected="{Binding Loading.IsProportionalCombinedPathSelected}"
+                                  Content="同比例加载" Padding="4,4"
+                                  Command="{Binding Loading.SelectProportionalPathCommand}" HorizontalAlignment="Stretch" />
+                        </Grid>
+                      </StackPanel>
 
-                      <!-- Pure Bending Auto-Normalization Note -->
-                      <Border BorderBrush="#38BDF8" BorderThickness="1" CornerRadius="4" Padding="6"
-                              IsVisible="{Binding Loading.ShowPureBendingAutoNote}">
-                        <TextBlock Text="{Binding Labels.K2R3PureBendingAutoNote}" FontSize="10.5" TextWrapping="Wrap" />
-                      </Border>
-
-                      <!-- Combined Loading Path Selector (ONLY visible for Compression+Bending and Tension+Bending) -->
-                      <Border AutomationProperties.AutomationId="K2R3LoadingPathPanel"
-                              IsVisible="{Binding Loading.ShowLoadingPathSelector}"
-                              BorderBrush="#38BDF8" BorderThickness="1" CornerRadius="4" Padding="7">
-                        <StackPanel Spacing="5">
-                          <TextBlock Text="{Binding Labels.K2R3LoadingPathLabel}" FontSize="11.5" FontWeight="SemiBold" />
-                          <Grid ColumnDefinitions="*,*" ColumnSpacing="5">
-                            <StackPanel Grid.Column="0">
-                              <Button AutomationProperties.AutomationId="K2R3PathFixedBtn"
-                                      Content="{Binding Labels.K2R3PathFixedAxial}"
-                                      Command="{Binding Loading.SelectFixedAxialPathCommand}"
-                                      HorizontalAlignment="Stretch" FontSize="10.5" Padding="5,4" />
-                              <Border Height="2.5" Background="#F59E0B" CornerRadius="1" IsVisible="{Binding Loading.IsFixedAxialPathSelected}" />
-                            </StackPanel>
-                            <StackPanel Grid.Column="1">
-                              <Button AutomationProperties.AutomationId="K2R3PathProportionalBtn"
-                                      Content="{Binding Labels.K2R3PathProportional}"
-                                      Command="{Binding Loading.SelectProportionalPathCommand}"
-                                      HorizontalAlignment="Stretch" FontSize="10.5" Padding="5,4" />
-                              <Border Height="2.5" Background="#F59E0B" CornerRadius="1" IsVisible="{Binding Loading.IsProportionalCombinedPathSelected}" />
-                            </StackPanel>
-                          </Grid>
-                          <TextBlock Text="{Binding Loading.K2LoadingPathHint}" FontSize="10.5" Opacity="0.88" TextWrapping="Wrap" />
-                        </StackPanel>
-                      </Border>
-
-                      <!-- Bending Axis & Direction (Pure Bending, Compression+Bending, Tension+Bending) -->
-                      <Border AutomationProperties.AutomationId="K2R3BendingControlsPanel"
-                              IsVisible="{Binding Loading.ShowBendingControls}"
-                              BorderBrush="SteelBlue" BorderThickness="1" CornerRadius="4" Padding="7">
-                        <StackPanel Spacing="6">
-                          <TextBlock Text="{Binding Labels.K2R3BendingAxisLabel}" FontSize="11.5" FontWeight="SemiBold" />
-                          <Grid ColumnDefinitions="*,*" ColumnSpacing="5">
-                            <StackPanel Grid.Column="0">
-                              <Button AutomationProperties.AutomationId="K2R3AxisXBtn"
-                                      Content="{Binding Labels.K2R3AxisHorizontalX}"
-                                      Command="{Binding Loading.SelectAxisHorizontalXCommand}"
-                                      HorizontalAlignment="Stretch" FontSize="11" Padding="6,4" />
-                              <Border Height="2.5" Background="#38BDF8" CornerRadius="1" IsVisible="{Binding Loading.IsAxisHorizontalXSelected}" />
-                            </StackPanel>
-                            <StackPanel Grid.Column="1">
-                              <Button AutomationProperties.AutomationId="K2R3AxisZBtn"
-                                      Content="{Binding Labels.K2R3AxisVerticalZ}"
-                                      Command="{Binding Loading.SelectAxisVerticalZCommand}"
-                                      HorizontalAlignment="Stretch" FontSize="11" Padding="6,4" />
-                              <Border Height="2.5" Background="#38BDF8" CornerRadius="1" IsVisible="{Binding Loading.IsAxisVerticalZSelected}" />
-                            </StackPanel>
-                          </Grid>
-
-                          <TextBlock Text="{Binding Labels.K2R3BendingDirectionLabel}" FontSize="11.5" FontWeight="SemiBold" />
-                          <Grid ColumnDefinitions="*,*" ColumnSpacing="5">
-                            <StackPanel Grid.Column="0">
-                              <Button AutomationProperties.AutomationId="K2R3DirPosBtn"
-                                      Content="{Binding Labels.K2R3DirPositive}"
-                                      Command="{Binding Loading.SelectBendingPositiveCommand}"
-                                      HorizontalAlignment="Stretch" FontSize="11" Padding="6,4" />
-                              <Border Height="2.5" Background="#38BDF8" CornerRadius="1" IsVisible="{Binding Loading.IsBendingPositiveSelected}" />
-                            </StackPanel>
-                            <StackPanel Grid.Column="1">
-                              <Button AutomationProperties.AutomationId="K2R3DirNegBtn"
-                                      Content="{Binding Labels.K2R3DirNegative}"
-                                      Command="{Binding Loading.SelectBendingNegativeCommand}"
-                                      HorizontalAlignment="Stretch" FontSize="11" Padding="6,4" />
-                              <Border Height="2.5" Background="#38BDF8" CornerRadius="1" IsVisible="{Binding Loading.IsBendingNegativeSelected}" />
-                            </StackPanel>
-                          </Grid>
-
-                          <TextBlock AutomationProperties.AutomationId="K2R3BendingSignHintText"
-                                     Text="{Binding Loading.K2BendingSignHint}"
-                                     FontSize="10.5"
-                                     Foreground="#93C5FD"
-                                     TextWrapping="Wrap" />
-                        </StackPanel>
-                      </Border>
-
-                      <!-- Combined Axial Force Input (Fixed N0 or Proportional Nref) -->
-                      <StackPanel Spacing="6" IsVisible="{Binding Loading.ShowK2AxialForceInput}">
-                        <Grid ColumnDefinitions="122,*" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="6">
-                          <TextBlock Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Text="{Binding Labels.LoadingForceUnit}" FontSize="11.5" />
-                          <ComboBox Grid.Row="0" Grid.Column="1"
-                                    AutomationProperties.AutomationId="K2R3ForceUnitCombo"
-                                    ItemsSource="{Binding Loading.AvailableForceUnits}"
-                                    SelectedItem="{Binding Loading.ForceUnit}"
-                                    HorizontalAlignment="Stretch" />
-
-                          <TextBlock Grid.Row="1" Grid.Column="0" VerticalAlignment="Center"
-                                     Text="{Binding Loading.K2AxialForceFieldLabel}" FontSize="11.5" TextWrapping="Wrap" />
-                          <TextBox Grid.Row="1" Grid.Column="1"
-                                   AutomationProperties.AutomationId="K2R3AxialForceBox"
-                                   Text="{Binding Loading.K2AxialForceText}" />
+                      <!-- Bending Axis & Direction -->
+                      <StackPanel AutomationProperties.AutomationId="K2R3BendingControlsPanel"
+                                  IsVisible="{Binding Loading.ShowBendingControls}" Spacing="5">
+                        <TextBlock Text="{Binding Labels.K2R3BendingAxisLabel}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="4">
+                          <Button Grid.Column="0" AutomationProperties.AutomationId="K2R3AxisXBtn"
+                                  Classes="SegmentBtn" Classes.selected="{Binding Loading.IsAxisHorizontalXSelected}"
+                                  Content="{Binding Labels.K2R3AxisHorizontalX}"
+                                  Command="{Binding Loading.SelectAxisHorizontalXCommand}" HorizontalAlignment="Stretch" />
+                          <Button Grid.Column="1" AutomationProperties.AutomationId="K2R3AxisZBtn"
+                                  Classes="SegmentBtn" Classes.selected="{Binding Loading.IsAxisVerticalZSelected}"
+                                  Content="{Binding Labels.K2R3AxisVerticalZ}"
+                                  Command="{Binding Loading.SelectAxisVerticalZCommand}" HorizontalAlignment="Stretch" />
                         </Grid>
 
-                        <!-- Fixed Axial Force Average Stress Helper (converts once to N0; section edits keep N0 and recompute N0/A) -->
-                        <Border BorderBrush="Gray" BorderThickness="1" CornerRadius="4" Padding="6"
-                                IsVisible="{Binding Loading.ShowAverageAxialStressHelper}">
-                          <StackPanel Spacing="5">
+                        <TextBlock Text="{Binding Labels.K2R3BendingDirectionLabel}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="4">
+                          <Button Grid.Column="0" AutomationProperties.AutomationId="K2R3DirPosBtn"
+                                  Classes="SegmentBtn" Classes.selected="{Binding Loading.IsBendingPositiveSelected}"
+                                  Content="{Binding Labels.K2R3DirPositive}"
+                                  Command="{Binding Loading.SelectBendingPositiveCommand}" HorizontalAlignment="Stretch" />
+                          <Button Grid.Column="1" AutomationProperties.AutomationId="K2R3DirNegBtn"
+                                  Classes="SegmentBtn" Classes.selected="{Binding Loading.IsBendingNegativeSelected}"
+                                  Content="{Binding Labels.K2R3DirNegative}"
+                                  Command="{Binding Loading.SelectBendingNegativeCommand}" HorizontalAlignment="Stretch" />
+                        </Grid>
+
+                        <TextBlock AutomationProperties.AutomationId="K2R3BendingSignHintText"
+                                   Text="{Binding Loading.K2BendingSignHint}"
+                                   FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" />
+                      </StackPanel>
+
+                      <!-- Axial Force Input -->
+                      <StackPanel Spacing="5" IsVisible="{Binding Loading.ShowK2AxialForceInput}">
+                        <Grid ColumnDefinitions="112,*" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="5">
+                          <TextBlock Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Text="{Binding Labels.LoadingForceUnit}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                          <ComboBox Grid.Row="0" Grid.Column="1" AutomationProperties.AutomationId="K2R3ForceUnitCombo"
+                                    ItemsSource="{Binding Loading.AvailableForceUnits}" SelectedItem="{Binding Loading.ForceUnit}" HorizontalAlignment="Stretch" />
+
+                          <TextBlock Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" Text="{Binding Loading.K2AxialForceFieldLabel}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
+                          <TextBox Grid.Row="1" Grid.Column="1" AutomationProperties.AutomationId="K2R3AxialForceBox"
+                                   Text="{Binding Loading.K2AxialForceText}" FontFamily="{StaticResource AppMonoFontFamily}" />
+                        </Grid>
+
+                        <!-- Average Axial Stress Helper -->
+                        <Border IsVisible="{Binding Loading.ShowAverageAxialStressHelper}"
+                                Background="{DynamicResource SurfaceSubtleBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}"
+                                BorderThickness="1" CornerRadius="3" Padding="7,6">
+                          <StackPanel Spacing="4">
                             <TextBlock AutomationProperties.AutomationId="K2R3AvgStressReadoutText"
-                                       Text="{Binding Loading.FixedAxialAverageStressReadout}"
-                                       FontSize="10.5" FontWeight="SemiBold" TextWrapping="Wrap" />
-                            <TextBlock Text="{Binding Labels.K2R3AvgStressHelperLabel}" FontSize="10.5" Opacity="0.85" TextWrapping="Wrap" />
-                            <Grid ColumnDefinitions="78,*" ColumnSpacing="6">
-                              <TextBox Grid.Column="0"
-                                       AutomationProperties.AutomationId="K2R3AvgStressHelperBox"
-                                       Text="{Binding Loading.AverageAxialStressHelperText}" />
-                              <Button Grid.Column="1"
-                                      AutomationProperties.AutomationId="K2R3ApplyAvgStressBtn"
+                                       Text="{Binding Loading.FixedAxialAverageStressReadout}" FontSize="10.5" FontWeight="Medium" TextWrapping="Wrap" />
+                            <Grid ColumnDefinitions="72,*" ColumnSpacing="6">
+                              <TextBox Grid.Column="0" AutomationProperties.AutomationId="K2R3AvgStressHelperBox"
+                                       Text="{Binding Loading.AverageAxialStressHelperText}" FontFamily="{StaticResource AppMonoFontFamily}" />
+                              <Button Grid.Column="1" AutomationProperties.AutomationId="K2R3ApplyAvgStressBtn"
                                       Content="{Binding Labels.K2R3ApplyAvgStressBtn}"
-                                      Command="{Binding Loading.ApplyAverageAxialStressCommand}"
-                                      HorizontalAlignment="Stretch" FontSize="10.5" Padding="6,4" />
+                                      Command="{Binding Loading.ApplyAverageAxialStressCommand}" HorizontalAlignment="Stretch" FontSize="11" />
                             </Grid>
-                            <TextBlock Text="{Binding Labels.K2R3AvgStressPreserveNote}" FontSize="10" Opacity="0.78" TextWrapping="Wrap" />
                           </StackPanel>
                         </Border>
                       </StackPanel>
 
-                      <!-- Proportional Combined Reference Moment Magnitude |Mref| > 0 -->
+                      <!-- Proportional Reference Moment Magnitude -->
                       <StackPanel Spacing="5" IsVisible="{Binding Loading.ShowK2ReferenceMomentMagnitudeInput}">
-                        <Grid ColumnDefinitions="122,*" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="6">
-                          <TextBlock Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Text="{Binding Labels.LoadingMomentUnit}" FontSize="11.5" />
-                          <ComboBox Grid.Row="0" Grid.Column="1"
-                                    AutomationProperties.AutomationId="K2R3MomentUnitCombo"
-                                    ItemsSource="{Binding Loading.AvailableMomentUnits}"
-                                    SelectedItem="{Binding Loading.MomentUnit}"
-                                    HorizontalAlignment="Stretch" />
+                        <Grid ColumnDefinitions="112,*" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="5">
+                          <TextBlock Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Text="{Binding Labels.LoadingMomentUnit}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                          <ComboBox Grid.Row="0" Grid.Column="1" AutomationProperties.AutomationId="K2R3MomentUnitCombo"
+                                    ItemsSource="{Binding Loading.AvailableMomentUnits}" SelectedItem="{Binding Loading.MomentUnit}" HorizontalAlignment="Stretch" />
 
-                          <TextBlock Grid.Row="1" Grid.Column="0" VerticalAlignment="Center"
-                                     Text="{Binding Loading.K2ReferenceMomentMagnitudeFieldLabel}" FontSize="11.5" TextWrapping="Wrap" />
-                          <TextBox Grid.Row="1" Grid.Column="1"
-                                   AutomationProperties.AutomationId="K2R3RefMomentMagBox"
-                                   Text="{Binding Loading.K2ReferenceMomentMagnitudeText}" />
+                          <TextBlock Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" Text="{Binding Loading.K2ReferenceMomentMagnitudeFieldLabel}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
+                          <TextBox Grid.Row="1" Grid.Column="1" AutomationProperties.AutomationId="K2R3RefMomentMagBox"
+                                   Text="{Binding Loading.K2ReferenceMomentMagnitudeText}" FontFamily="{StaticResource AppMonoFontFamily}" />
                         </Grid>
                         <TextBlock AutomationProperties.AutomationId="K2R3SignedRefMomentText"
-                                   Text="{Binding Loading.K2SignedReferenceMomentPreview}"
-                                   FontSize="10.5" FontWeight="SemiBold" Foreground="#A7F3D0" TextWrapping="Wrap" />
+                                   Text="{Binding Loading.K2SignedReferenceMomentPreview}" FontSize="11" Foreground="{DynamicResource AccentTextBrush}" TextWrapping="Wrap" />
                       </StackPanel>
 
-                      <!-- Live Reference Stress Preview Card (IInternalFsmLoadingPreviewService) -->
+                      <!-- Compact Live Reference Stress Summary -->
                       <Border AutomationProperties.AutomationId="K2R3StressPreviewCard"
-                              BorderBrush="#10B981" BorderThickness="1" CornerRadius="4" Padding="7">
-                        <StackPanel Spacing="4">
-                          <TextBlock Text="{Binding Labels.K2R3PreviewHeading}" FontSize="11" FontWeight="Bold" TextWrapping="Wrap" />
+                              Background="{DynamicResource SurfaceSubtleBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}"
+                              BorderThickness="1" CornerRadius="3" Padding="7,6">
+                        <StackPanel Spacing="3">
                           <TextBlock AutomationProperties.AutomationId="K2R3PreviewNormLoadText"
-                                     Text="{Binding Loading.PreviewNormalizedLoadText}"
-                                     FontSize="10.5" FontFamily="Consolas, Menlo, monospace" TextWrapping="Wrap" />
+                                     Text="{Binding Loading.PreviewNormalizedLoadText}" FontSize="10.5" FontFamily="{StaticResource AppMonoFontFamily}" TextWrapping="Wrap" />
                           <TextBlock AutomationProperties.AutomationId="K2R3PreviewFixedStressText"
-                                     Text="{Binding Loading.PreviewFixedStressText}"
-                                     IsVisible="{Binding Loading.HasFixedStressPreview}"
-                                     FontSize="10.5" FontFamily="Consolas, Menlo, monospace" Foreground="#FCD34D" TextWrapping="Wrap" />
+                                     Text="{Binding Loading.PreviewFixedStressText}" IsVisible="{Binding Loading.HasFixedStressPreview}"
+                                     FontSize="10.5" FontFamily="{StaticResource AppMonoFontFamily}" Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap" />
                           <TextBlock AutomationProperties.AutomationId="K2R3PreviewVarStressText"
-                                     Text="{Binding Loading.PreviewVariableStressText}"
-                                     IsVisible="{Binding Loading.HasLoadingPreview}"
-                                     FontSize="10.5" FontFamily="Consolas, Menlo, monospace" Foreground="#7DD3FC" TextWrapping="Wrap" />
+                                     Text="{Binding Loading.PreviewVariableStressText}" IsVisible="{Binding Loading.HasLoadingPreview}"
+                                     FontSize="10.5" FontFamily="{StaticResource AppMonoFontFamily}" Foreground="{DynamicResource AccentTextBrush}" TextWrapping="Wrap" />
 
-                          <StackPanel Spacing="3" IsVisible="{Binding Loading.HasPreviewStressRows}">
-                            <TextBlock Text="{Binding Labels.K2R3PreviewNodeTableHint}" FontSize="10" Opacity="0.8" TextWrapping="Wrap" />
-                            <Border BorderBrush="Gray" BorderThickness="1" CornerRadius="3" Padding="4" MaxHeight="130">
-                              <ScrollViewer VerticalScrollBarVisibility="Auto">
-                                <ItemsControl ItemsSource="{Binding Loading.PreviewStressRows}">
-                                  <ItemsControl.ItemTemplate>
-                                    <DataTemplate x:DataType="editor:K2PreviewStressNodeRow">
-                                      <Grid ColumnDefinitions="36,88,68,*" ColumnSpacing="4" Margin="0,1">
-                                        <TextBlock Grid.Column="0" Text="{Binding NodeLabel}" FontSize="10" FontWeight="SemiBold" FontFamily="Consolas, Menlo, monospace" />
-                                        <TextBlock Grid.Column="1" Text="{Binding CoordinatesLabel}" FontSize="9.5" Opacity="0.78" FontFamily="Consolas, Menlo, monospace" />
-                                        <TextBlock Grid.Column="2" Text="{Binding FixedStressLabel}" FontSize="10" Foreground="#FCD34D" FontFamily="Consolas, Menlo, monospace" />
-                                        <TextBlock Grid.Column="3" Text="{Binding VariableStressLabel}" FontSize="10" Foreground="#7DD3FC" FontFamily="Consolas, Menlo, monospace" HorizontalAlignment="Right" />
-                                      </Grid>
-                                    </DataTemplate>
-                                  </ItemsControl.ItemTemplate>
-                                </ItemsControl>
-                              </ScrollViewer>
-                            </Border>
-                          </StackPanel>
+                          <Expander Header="{Binding Labels.K2R3PreviewHeading}" IsVisible="{Binding Loading.HasPreviewStressRows}"
+                                    Padding="2,4" FontSize="11">
+                            <ScrollViewer MaxHeight="130" VerticalScrollBarVisibility="Auto">
+                              <ItemsControl ItemsSource="{Binding Loading.PreviewStressRows}">
+                                <ItemsControl.ItemTemplate>
+                                  <DataTemplate x:DataType="editor:K2PreviewStressNodeRow">
+                                    <Grid ColumnDefinitions="34,82,62,*" ColumnSpacing="4" Margin="0,1">
+                                      <TextBlock Grid.Column="0" Text="{Binding NodeLabel}" FontSize="10" FontWeight="SemiBold" FontFamily="{StaticResource AppMonoFontFamily}" />
+                                      <TextBlock Grid.Column="1" Text="{Binding CoordinatesLabel}" FontSize="9.5" Foreground="{DynamicResource TextMutedBrush}" FontFamily="{StaticResource AppMonoFontFamily}" />
+                                      <TextBlock Grid.Column="2" Text="{Binding FixedStressLabel}" FontSize="10" FontFamily="{StaticResource AppMonoFontFamily}" />
+                                      <TextBlock Grid.Column="3" Text="{Binding VariableStressLabel}" FontSize="10" FontFamily="{StaticResource AppMonoFontFamily}" HorizontalAlignment="Right" />
+                                    </Grid>
+                                  </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                              </ItemsControl>
+                            </ScrollViewer>
+                          </Expander>
                         </StackPanel>
                       </Border>
                     </StackPanel>
 
-                    <!-- Legacy Manual Loading Form (Centroidal Resultants OR Nodal Stresses) -->
-                    <StackPanel Spacing="7" IsVisible="{Binding Loading.IsLegacyManualMode}">
-                      <Grid ColumnDefinitions="115,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="6">
-                        <TextBlock Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Text="{Binding Labels.LoadingInputMode}" />
-                        <ComboBox Grid.Row="0" Grid.Column="1"
-                                  ItemsSource="{Binding Loading.AvailableLoadingKinds}"
-                                  SelectedItem="{Binding Loading.SelectedLoadingKind}"
-                                  HorizontalAlignment="Stretch" />
-
-                        <TextBlock Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" Text="{Binding Labels.LoadingId}" />
-                        <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Loading.LoadingId}" />
-
-                        <TextBlock Grid.Row="2" Grid.Column="0" VerticalAlignment="Center" Text="{Binding Labels.LoadingSource}" />
-                        <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding Loading.Source}" />
+                    <!-- Legacy Manual Loading Form -->
+                    <StackPanel Spacing="6" IsVisible="{Binding Loading.IsLegacyManualMode}">
+                      <Grid ColumnDefinitions="112,*" ColumnSpacing="8">
+                        <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="{Binding Labels.LoadingInputMode}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <ComboBox Grid.Column="1" ItemsSource="{Binding Loading.AvailableLoadingKinds}" SelectedItem="{Binding Loading.SelectedLoadingKind}" HorizontalAlignment="Stretch" />
                       </Grid>
 
-                      <!-- Centroidal Resultants Sub-Form -->
-                      <StackPanel Spacing="6" IsVisible="{Binding Loading.IsCentroidalMode}">
-                        <Grid ColumnDefinitions="115,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="6">
-                          <TextBlock Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Text="{Binding Labels.LoadingForceUnit}" />
-                          <ComboBox Grid.Row="0" Grid.Column="1"
-                                    ItemsSource="{Binding Loading.AvailableForceUnits}"
-                                    SelectedItem="{Binding Loading.ForceUnit}"
-                                    HorizontalAlignment="Stretch" />
-
-                          <TextBlock Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" Text="{Binding Labels.LoadingMomentUnit}" />
-                          <ComboBox Grid.Row="1" Grid.Column="1"
-                                    ItemsSource="{Binding Loading.AvailableMomentUnits}"
-                                    SelectedItem="{Binding Loading.MomentUnit}"
-                                    HorizontalAlignment="Stretch" />
-
-                          <TextBlock Grid.Row="2" Grid.Column="0" VerticalAlignment="Center" TextWrapping="Wrap">
+                      <StackPanel Spacing="5" IsVisible="{Binding Loading.IsCentroidalMode}">
+                        <Grid ColumnDefinitions="112,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="5">
+                          <TextBlock Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Text="{Binding Labels.LoadingForceUnit}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                          <ComboBox Grid.Row="0" Grid.Column="1" ItemsSource="{Binding Loading.AvailableForceUnits}" SelectedItem="{Binding Loading.ForceUnit}" HorizontalAlignment="Stretch" />
+                          <TextBlock Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" Text="{Binding Labels.LoadingMomentUnit}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                          <ComboBox Grid.Row="1" Grid.Column="1" ItemsSource="{Binding Loading.AvailableMomentUnits}" SelectedItem="{Binding Loading.MomentUnit}" HorizontalAlignment="Stretch" />
+                          <TextBlock Grid.Row="2" Grid.Column="0" VerticalAlignment="Center" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}">
                             <TextBlock.Text>
                               <MultiBinding Converter="{x:Static views:EditorFormatConverter.Instance}">
                                 <Binding Path="Labels.LoadingAxialForce" />
@@ -744,9 +542,8 @@
                               </MultiBinding>
                             </TextBlock.Text>
                           </TextBlock>
-                          <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding Loading.AxialForceText}" />
-
-                          <TextBlock Grid.Row="3" Grid.Column="0" VerticalAlignment="Center" TextWrapping="Wrap">
+                          <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding Loading.AxialForceText}" FontFamily="{StaticResource AppMonoFontFamily}" />
+                          <TextBlock Grid.Row="3" Grid.Column="0" VerticalAlignment="Center" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}">
                             <TextBlock.Text>
                               <MultiBinding Converter="{x:Static views:EditorFormatConverter.Instance}">
                                 <Binding Path="Labels.LoadingMomentMx" />
@@ -754,9 +551,8 @@
                               </MultiBinding>
                             </TextBlock.Text>
                           </TextBlock>
-                          <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding Loading.MomentXText}" />
-
-                          <TextBlock Grid.Row="4" Grid.Column="0" VerticalAlignment="Center" TextWrapping="Wrap">
+                          <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding Loading.MomentXText}" FontFamily="{StaticResource AppMonoFontFamily}" />
+                          <TextBlock Grid.Row="4" Grid.Column="0" VerticalAlignment="Center" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}">
                             <TextBlock.Text>
                               <MultiBinding Converter="{x:Static views:EditorFormatConverter.Instance}">
                                 <Binding Path="Labels.LoadingMomentMz" />
@@ -764,28 +560,24 @@
                               </MultiBinding>
                             </TextBlock.Text>
                           </TextBlock>
-                          <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding Loading.MomentZText}" />
-
-                          <TextBlock Grid.Row="5" Grid.Column="0" VerticalAlignment="Center" Text="{Binding Labels.LoadingMomentAxis}" />
-                          <TextBox Grid.Row="5" Grid.Column="1" Text="{Binding Labels.LoadingMomentAxisValue}" IsReadOnly="True" />
+                          <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding Loading.MomentZText}" FontFamily="{StaticResource AppMonoFontFamily}" />
                         </Grid>
-                        <Button Content="{Binding Labels.LoadingApplyAdr06}" Command="{Binding Loading.ApplyAdr06PureBendingCommand}" Padding="8,4" />
+                        <Button Content="{Binding Labels.LoadingApplyAdr06}" Command="{Binding Loading.ApplyAdr06PureBendingCommand}" HorizontalAlignment="Stretch" />
                       </StackPanel>
 
-                      <!-- Nodal Longitudinal Stress Sub-Form -->
-                      <StackPanel Spacing="6" IsVisible="{Binding Loading.IsNodalStressMode}">
-                        <WrapPanel Orientation="Horizontal">
-                          <TextBlock VerticalAlignment="Center" Text="{Binding Labels.LoadingUniformFill}" FontSize="11" Margin="0,0,6,4" />
-                          <TextBox Width="74" Text="{Binding Loading.UniformStressFillText}" Margin="0,0,6,4" />
-                          <Button Content="{Binding Labels.LoadingApplyUniform}" Command="{Binding Loading.ApplyUniformCompressionCommand}" Padding="7,4" Margin="0,0,0,4" />
-                        </WrapPanel>
-                        <Border BorderBrush="Gray" BorderThickness="1" CornerRadius="4" Padding="6" MaxHeight="180">
+                      <StackPanel Spacing="5" IsVisible="{Binding Loading.IsNodalStressMode}">
+                        <Grid ColumnDefinitions="Auto,68,*" ColumnSpacing="6">
+                          <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="{Binding Labels.LoadingUniformFill}" FontSize="11" />
+                          <TextBox Grid.Column="1" Text="{Binding Loading.UniformStressFillText}" FontFamily="{StaticResource AppMonoFontFamily}" />
+                          <Button Grid.Column="2" Content="{Binding Labels.LoadingApplyUniform}" Command="{Binding Loading.ApplyUniformCompressionCommand}" HorizontalAlignment="Stretch" />
+                        </Grid>
+                        <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="3" Padding="5" MaxHeight="160">
                           <ScrollViewer>
                             <ItemsControl ItemsSource="{Binding Loading.NodalStressRows}">
                               <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="editor:NodalStressRowViewModel">
-                                  <Grid ColumnDefinitions="56,112,*" ColumnSpacing="4" Margin="0,2">
-                                    <TextBlock Grid.Column="0" VerticalAlignment="Center" FontSize="11">
+                                  <Grid ColumnDefinitions="48,96,*" ColumnSpacing="4" Margin="0,2">
+                                    <TextBlock Grid.Column="0" VerticalAlignment="Center" FontSize="11" FontFamily="{StaticResource AppMonoFontFamily}">
                                       <TextBlock.Text>
                                         <MultiBinding Converter="{x:Static views:EditorFormatConverter.Instance}">
                                           <Binding Path="$parent[views:EditorWorkspaceView].((editor:DesktopEditorViewModel)DataContext).Labels.LoadingNode" />
@@ -793,8 +585,8 @@
                                         </MultiBinding>
                                       </TextBlock.Text>
                                     </TextBlock>
-                                    <TextBlock Grid.Column="1" VerticalAlignment="Center" FontSize="10" Text="{Binding CoordinatesDisplay}" Opacity="0.8" />
-                                    <TextBox Grid.Column="2" Text="{Binding StressMpaText}" />
+                                    <TextBlock Grid.Column="1" VerticalAlignment="Center" FontSize="10" Text="{Binding CoordinatesDisplay}" Foreground="{DynamicResource TextMutedBrush}" />
+                                    <TextBox Grid.Column="2" Text="{Binding StressMpaText}" FontFamily="{StaticResource AppMonoFontFamily}" />
                                   </Grid>
                                 </DataTemplate>
                               </ItemsControl.ItemTemplate>
@@ -803,430 +595,362 @@
                         </Border>
                       </StackPanel>
                     </StackPanel>
-
-                    <TextBlock Text="{Binding Loading.CanonicalLoadingSummary}" FontSize="11" FontWeight="Medium" TextWrapping="Wrap" />
                   </StackPanel>
-                </Border>
+                </Expander>
               </StackPanel>
             </ScrollViewer>
           </TabItem>
 
-          <!-- Left Tab 3: Boundary Conditions, Analysis Mode & Case Metadata -->
+          <!-- Left Tab 3: Boundary & Half-Wavelength Scan -->
           <TabItem Header="{Binding Labels.K1TabBoundaryCase}" AutomationProperties.AutomationId="K1TabBoundaryCase">
-            <ScrollViewer Padding="8,8,10,12">
-              <StackPanel Spacing="10">
-                <!-- Analysis Mode & Member End Conditions -->
-                <Border BorderBrush="Gray" BorderThickness="1" CornerRadius="6" Padding="10">
-                  <StackPanel Spacing="7">
-                    <TextBlock Text="{Binding Labels.AnalysisHeading}" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" />
-                    <Grid ColumnDefinitions="115,*" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="6">
-                      <TextBlock Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Text="{Binding Labels.AnalysisEntryMode}" />
-                      <ComboBox Grid.Row="0" Grid.Column="1"
-                                ItemsSource="{Binding AnalysisMode.AvailableAnalysisTypes}"
-                                SelectedItem="{Binding AnalysisMode.SelectedAnalysisType}"
-                                HorizontalAlignment="Stretch" />
-
-                      <TextBlock Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" Text="{Binding Labels.AnalysisActiveLengthKind}" />
-                      <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding AnalysisMode.ActiveLengthParameterKind}" IsReadOnly="True" />
+            <ScrollViewer Padding="6,6,8,12" VerticalScrollBarVisibility="Auto">
+              <StackPanel Spacing="8">
+                <Expander Classes="PropertyGroup" IsExpanded="True" Header="{Binding Labels.AnalysisHeading}">
+                  <StackPanel Spacing="7" Margin="0,4,0,0">
+                    <Grid ColumnDefinitions="108,*" ColumnSpacing="8">
+                      <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="{Binding Labels.AnalysisEntryMode}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                      <ComboBox Grid.Column="1" ItemsSource="{Binding AnalysisMode.AvailableAnalysisTypes}" SelectedItem="{Binding AnalysisMode.SelectedAnalysisType}" HorizontalAlignment="Stretch" />
                     </Grid>
 
-                    <!-- Signature Curve Sub-Form -->
-                    <Border BorderBrush="SteelBlue" BorderThickness="1" CornerRadius="4" Padding="8"
-                            IsVisible="{Binding AnalysisMode.IsSignatureCurveMode}">
-                      <StackPanel Spacing="6">
-                        <TextBlock Text="{Binding Labels.AnalysisSignatureHeading}" FontSize="12" FontWeight="SemiBold" />
-                        <TextBlock Text="{Binding AnalysisMode.HalfWavelengthSeparationNotice}" FontSize="11" TextWrapping="Wrap" />
-                        <TextBlock AutomationProperties.AutomationId="K2HalfWavelengthMeaningText"
-                                   Text="{Binding AnalysisMode.HalfWavelengthMeaningNotice}"
-                                   FontSize="10.5"
-                                   Opacity="0.88"
-                                   TextWrapping="Wrap" />
-                        <TextBlock AutomationProperties.AutomationId="K2R32SignedScanLimitText"
-                                   Text="{Binding AnalysisMode.SignedScanLimitNotice}"
-                                   FontSize="10.5"
-                                   Foreground="#7DD3FC"
-                                   TextWrapping="Wrap" />
-                        <Grid ColumnDefinitions="108,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="6" RowSpacing="5">
-                          <TextBlock Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Text="{Binding Labels.AnalysisHalfWavelengthUnit}" />
-                          <ComboBox Grid.Row="0" Grid.Column="1"
-                                    AutomationProperties.AutomationId="K2HalfWavelengthUnitCombo"
-                                    ItemsSource="{Binding AnalysisMode.AvailableLengthUnits}"
-                                    SelectedItem="{Binding AnalysisMode.HalfWavelengthUnit}"
-                                    HorizontalAlignment="Stretch" />
+                    <!-- Signature Curve Scan Controls -->
+                    <StackPanel Spacing="6" IsVisible="{Binding AnalysisMode.IsSignatureCurveMode}">
+                      <Grid ColumnDefinitions="108,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="5">
+                        <TextBlock Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Text="{Binding Labels.AnalysisHalfWavelengthUnit}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <ComboBox Grid.Row="0" Grid.Column="1" AutomationProperties.AutomationId="K2HalfWavelengthUnitCombo"
+                                  ItemsSource="{Binding AnalysisMode.AvailableLengthUnits}" SelectedItem="{Binding AnalysisMode.HalfWavelengthUnit}" HorizontalAlignment="Stretch" />
 
-                          <TextBlock Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" Text="{Binding Labels.AnalysisEndCondition}" />
-                          <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding AnalysisMode.SignatureLockedEndConditionLabel}" IsReadOnly="True" />
+                        <TextBlock Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" Text="{Binding Labels.AnalysisEndCondition}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding AnalysisMode.SignatureLockedEndConditionLabel}" IsReadOnly="True" />
 
-                          <TextBlock Grid.Row="2" Grid.Column="0" VerticalAlignment="Center" Text="{Binding Labels.AnalysisLongitudinalTerms}" />
-                          <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding AnalysisMode.SignatureLockedTermsLabel}" IsReadOnly="True" />
+                        <TextBlock Grid.Row="2" Grid.Column="0" VerticalAlignment="Center" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}">
+                          <TextBlock.Text>
+                            <MultiBinding Converter="{x:Static views:EditorFormatConverter.Instance}">
+                              <Binding Path="Labels.AnalysisHalfWavelengths" />
+                              <Binding Path="AnalysisMode.HalfWavelengthUnitSymbol" />
+                            </MultiBinding>
+                          </TextBlock.Text>
+                        </TextBlock>
+                        <TextBox Grid.Row="2" Grid.Column="1" AutomationProperties.AutomationId="K2HalfWavelengthsBox"
+                                 Text="{Binding AnalysisMode.HalfWavelengthsText}" FontFamily="{StaticResource AppMonoFontFamily}" />
+                      </Grid>
 
-                          <TextBlock Grid.Row="3" Grid.Column="0" VerticalAlignment="Center" TextWrapping="Wrap">
-                            <TextBlock.Text>
-                              <MultiBinding Converter="{x:Static views:EditorFormatConverter.Instance}">
-                                <Binding Path="Labels.AnalysisHalfWavelengths" />
-                                <Binding Path="AnalysisMode.HalfWavelengthUnitSymbol" />
-                              </MultiBinding>
-                            </TextBlock.Text>
-                          </TextBlock>
-                          <TextBox Grid.Row="3" Grid.Column="1"
-                                   AutomationProperties.AutomationId="K2HalfWavelengthsBox"
-                                   Text="{Binding AnalysisMode.HalfWavelengthsText}" />
+                      <TextBlock Text="{Binding Labels.AnalysisLogSweep}" FontSize="11.5" FontWeight="Medium" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,2,0,0" />
+                      <Grid ColumnDefinitions="*,*,56" RowDefinitions="Auto,Auto" ColumnSpacing="5" RowSpacing="3">
+                        <TextBlock Grid.Row="0" Grid.Column="0" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}">
+                          <TextBlock.Text>
+                            <MultiBinding Converter="{x:Static views:EditorFormatConverter.Instance}">
+                              <Binding Path="Labels.AnalysisLogSweepStart" />
+                              <Binding Path="AnalysisMode.HalfWavelengthUnitSymbol" />
+                            </MultiBinding>
+                          </TextBlock.Text>
+                        </TextBlock>
+                        <TextBlock Grid.Row="0" Grid.Column="1" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}">
+                          <TextBlock.Text>
+                            <MultiBinding Converter="{x:Static views:EditorFormatConverter.Instance}">
+                              <Binding Path="Labels.AnalysisLogSweepEnd" />
+                              <Binding Path="AnalysisMode.HalfWavelengthUnitSymbol" />
+                            </MultiBinding>
+                          </TextBlock.Text>
+                        </TextBlock>
+                        <TextBlock Grid.Row="0" Grid.Column="2" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" Text="{Binding Labels.AnalysisLogSweepPoints}" />
+
+                        <TextBox Grid.Row="1" Grid.Column="0" AutomationProperties.AutomationId="K2LogSweepMinBox" Text="{Binding AnalysisMode.LogSweepMinText}" FontFamily="{StaticResource AppMonoFontFamily}" />
+                        <TextBox Grid.Row="1" Grid.Column="1" AutomationProperties.AutomationId="K2LogSweepMaxBox" Text="{Binding AnalysisMode.LogSweepMaxText}" FontFamily="{StaticResource AppMonoFontFamily}" />
+                        <TextBox Grid.Row="1" Grid.Column="2" AutomationProperties.AutomationId="K2LogSweepCountBox" Text="{Binding AnalysisMode.LogSweepPointCountText}" FontFamily="{StaticResource AppMonoFontFamily}" />
+                      </Grid>
+                      <Button AutomationProperties.AutomationId="K2GenerateLogSweepBtn"
+                              Content="{Binding Labels.AnalysisGenerateLogSweep}"
+                              Command="{Binding AnalysisMode.GenerateLogHalfWavelengthsCommand}"
+                              HorizontalAlignment="Stretch" />
+
+                      <Border AutomationProperties.AutomationId="K2UnappliedSweepBanner"
+                              IsVisible="{Binding AnalysisMode.HasUnappliedLogSweepSettings}"
+                              Background="{DynamicResource WarningBgBrush}" BorderBrush="{DynamicResource WarningBorderBrush}"
+                              BorderThickness="1" CornerRadius="3" Padding="7,5">
+                        <TextBlock Text="{Binding AnalysisMode.UnappliedLogSweepNotice}" FontSize="10.5" Foreground="{DynamicResource WarningTextBrush}" TextWrapping="Wrap" />
+                      </Border>
+
+                      <Border IsVisible="{Binding AnalysisMode.HasLogSweepError}"
+                              Background="{DynamicResource DangerBgBrush}" BorderBrush="{DynamicResource DangerBorderBrush}"
+                              BorderThickness="1" CornerRadius="3" Padding="7,5">
+                        <TextBlock Text="{Binding AnalysisMode.LogSweepErrorNotice}" FontSize="10.5" Foreground="{DynamicResource DangerTextBrush}" TextWrapping="Wrap" />
+                      </Border>
+
+                      <!-- Range boundary warning shown only when relevant -->
+                      <Border AutomationProperties.AutomationId="K2R32RangeBoundaryBanner"
+                              IsVisible="{Binding AnalysisMode.HasScanRangeBoundaryAlert}"
+                              Background="{DynamicResource WarningBgBrush}" BorderBrush="{DynamicResource WarningBorderBrush}"
+                              BorderThickness="1" CornerRadius="3" Padding="7,5">
+                        <TextBlock Text="{Binding AnalysisMode.ScanRangeBoundaryNotice}" FontSize="10.5" Foreground="{DynamicResource WarningTextBrush}" TextWrapping="Wrap" />
+                      </Border>
+                    </StackPanel>
+
+                    <!-- General Member Analysis Controls -->
+                    <StackPanel Spacing="6" IsVisible="{Binding AnalysisMode.IsMemberAnalysisMode}">
+                      <Grid ColumnDefinitions="108,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="5">
+                        <TextBlock Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Text="{Binding Labels.AnalysisMemberLengthUnit}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <ComboBox Grid.Row="0" Grid.Column="1" ItemsSource="{Binding AnalysisMode.AvailableLengthUnits}" SelectedItem="{Binding AnalysisMode.MemberLengthUnit}" HorizontalAlignment="Stretch" />
+
+                        <TextBlock Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" Text="{Binding Labels.AnalysisEndCondition}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <ComboBox Grid.Row="1" Grid.Column="1" ItemsSource="{Binding AnalysisMode.AvailableEndConditions}" SelectedItem="{Binding AnalysisMode.MemberEndCondition}" HorizontalAlignment="Stretch" />
+
+                        <TextBlock Grid.Row="2" Grid.Column="0" VerticalAlignment="Center" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}">
+                          <TextBlock.Text>
+                            <MultiBinding Converter="{x:Static views:EditorFormatConverter.Instance}">
+                              <Binding Path="Labels.AnalysisMemberLength" />
+                              <Binding Path="AnalysisMode.MemberLengthUnitSymbol" />
+                            </MultiBinding>
+                          </TextBlock.Text>
+                        </TextBlock>
+                        <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding AnalysisMode.MemberLengthText}" FontFamily="{StaticResource AppMonoFontFamily}" />
+
+                        <TextBlock Grid.Row="3" Grid.Column="0" VerticalAlignment="Center" Text="{Binding Labels.AnalysisLongitudinalTermsM}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <Grid Grid.Row="3" Grid.Column="1" ColumnDefinitions="*,Auto" ColumnSpacing="4">
+                          <TextBox Grid.Column="0" Text="{Binding AnalysisMode.LongitudinalTermsText}" FontFamily="{StaticResource AppMonoFontFamily}" />
+                          <Button Grid.Column="1" Content="{Binding Labels.AnalysisSortTerms}" Command="{Binding AnalysisMode.CanonicalizeTermsCommand}" Padding="6,3" />
                         </Grid>
+                      </Grid>
+                    </StackPanel>
 
-                        <!-- Log Sweep Generator (Reuses Existing EditorDraftSnapshot Start / End / Count / Unit) -->
-                        <TextBlock Text="{Binding Labels.AnalysisLogSweep}" FontSize="11" FontWeight="SemiBold" Margin="0,2,0,0" />
-                        <Grid ColumnDefinitions="*,*,58" RowDefinitions="Auto,Auto" ColumnSpacing="5" RowSpacing="3">
-                          <TextBlock Grid.Row="0" Grid.Column="0" FontSize="10.5" Opacity="0.85" TextWrapping="Wrap">
-                            <TextBlock.Text>
-                              <MultiBinding Converter="{x:Static views:EditorFormatConverter.Instance}">
-                                <Binding Path="Labels.AnalysisLogSweepStart" />
-                                <Binding Path="AnalysisMode.HalfWavelengthUnitSymbol" />
-                              </MultiBinding>
-                            </TextBlock.Text>
-                          </TextBlock>
-                          <TextBlock Grid.Row="0" Grid.Column="1" FontSize="10.5" Opacity="0.85" TextWrapping="Wrap">
-                            <TextBlock.Text>
-                              <MultiBinding Converter="{x:Static views:EditorFormatConverter.Instance}">
-                                <Binding Path="Labels.AnalysisLogSweepEnd" />
-                                <Binding Path="AnalysisMode.HalfWavelengthUnitSymbol" />
-                              </MultiBinding>
-                            </TextBlock.Text>
-                          </TextBlock>
-                          <TextBlock Grid.Row="0" Grid.Column="2" FontSize="10.5" Opacity="0.85" Text="{Binding Labels.AnalysisLogSweepPoints}" />
-
-                          <TextBox Grid.Row="1" Grid.Column="0"
-                                   AutomationProperties.AutomationId="K2LogSweepMinBox"
-                                   Text="{Binding AnalysisMode.LogSweepMinText}" />
-                          <TextBox Grid.Row="1" Grid.Column="1"
-                                   AutomationProperties.AutomationId="K2LogSweepMaxBox"
-                                   Text="{Binding AnalysisMode.LogSweepMaxText}" />
-                          <TextBox Grid.Row="1" Grid.Column="2"
-                                   AutomationProperties.AutomationId="K2LogSweepCountBox"
-                                   Text="{Binding AnalysisMode.LogSweepPointCountText}" />
-                        </Grid>
-                        <Button AutomationProperties.AutomationId="K2GenerateLogSweepBtn"
-                                Content="{Binding Labels.AnalysisGenerateLogSweep}"
-                                Command="{Binding AnalysisMode.GenerateLogHalfWavelengthsCommand}"
-                                HorizontalAlignment="Stretch"
-                                Padding="7,4" />
-                        <TextBlock Text="{Binding AnalysisMode.ActiveHalfWavelengthSummary}" FontSize="10.5" Opacity="0.88" TextWrapping="Wrap" />
-                        <Border AutomationProperties.AutomationId="K2R32RangeBoundaryBanner"
-                                BorderBrush="#0D9488"
-                                BorderThickness="1"
-                                CornerRadius="4"
-                                Padding="6,4">
-                          <TextBlock Text="{Binding AnalysisMode.ScanRangeBoundaryNotice}" FontSize="10.5" TextWrapping="Wrap" />
-                        </Border>
-                        <Border AutomationProperties.AutomationId="K2UnappliedSweepBanner"
-                                IsVisible="{Binding AnalysisMode.HasUnappliedLogSweepSettings}"
-                                Background="#451A03"
-                                BorderBrush="#F59E0B"
-                                BorderThickness="1"
-                                CornerRadius="4"
-                                Padding="6,4">
-                          <TextBlock Text="{Binding AnalysisMode.UnappliedLogSweepNotice}" FontSize="10.5" Foreground="#FEF3C7" TextWrapping="Wrap" />
-                        </Border>
-                        <Border IsVisible="{Binding AnalysisMode.HasLogSweepError}"
-                                Background="#450A0A"
-                                BorderBrush="#EF4444"
-                                BorderThickness="1"
-                                CornerRadius="4"
-                                Padding="6,4">
-                          <TextBlock Text="{Binding AnalysisMode.LogSweepErrorNotice}" FontSize="10.5" Foreground="#FECACA" TextWrapping="Wrap" />
-                        </Border>
-                      </StackPanel>
-                    </Border>
-
-                    <!-- General Boundary Member Sub-Form -->
-                    <Border BorderBrush="SteelBlue" BorderThickness="1" CornerRadius="4" Padding="8"
-                            IsVisible="{Binding AnalysisMode.IsMemberAnalysisMode}">
-                      <StackPanel Spacing="6">
-                        <TextBlock Text="{Binding Labels.AnalysisMemberHeading}" FontSize="12" FontWeight="SemiBold" />
-                        <TextBlock Text="{Binding AnalysisMode.PhysicalMemberSeparationNotice}" FontSize="11" TextWrapping="Wrap" />
-                        <Grid ColumnDefinitions="108,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="6" RowSpacing="5">
-                          <TextBlock Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Text="{Binding Labels.AnalysisMemberLengthUnit}" />
-                          <ComboBox Grid.Row="0" Grid.Column="1"
-                                    ItemsSource="{Binding AnalysisMode.AvailableLengthUnits}"
-                                    SelectedItem="{Binding AnalysisMode.MemberLengthUnit}"
-                                    HorizontalAlignment="Stretch" />
-
-                          <TextBlock Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" Text="{Binding Labels.AnalysisEndCondition}" />
-                          <ComboBox Grid.Row="1" Grid.Column="1"
-                                    ItemsSource="{Binding AnalysisMode.AvailableEndConditions}"
-                                    SelectedItem="{Binding AnalysisMode.MemberEndCondition}"
-                                    HorizontalAlignment="Stretch" />
-
-                          <TextBlock Grid.Row="2" Grid.Column="0" VerticalAlignment="Center" TextWrapping="Wrap">
-                            <TextBlock.Text>
-                              <MultiBinding Converter="{x:Static views:EditorFormatConverter.Instance}">
-                                <Binding Path="Labels.AnalysisMemberLength" />
-                                <Binding Path="AnalysisMode.MemberLengthUnitSymbol" />
-                              </MultiBinding>
-                            </TextBlock.Text>
-                          </TextBlock>
-                          <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding AnalysisMode.MemberLengthText}" />
-
-                          <TextBlock Grid.Row="3" Grid.Column="0" VerticalAlignment="Top" Margin="0,4,0,0" Text="{Binding Labels.AnalysisLongitudinalTermsM}" FontSize="12" TextWrapping="Wrap" />
-                          <StackPanel Grid.Row="3" Grid.Column="1" Spacing="4">
-                            <TextBox Text="{Binding AnalysisMode.LongitudinalTermsText}" />
-                            <Button Content="{Binding Labels.AnalysisSortTerms}" Command="{Binding AnalysisMode.CanonicalizeTermsCommand}" HorizontalAlignment="Left" FontSize="11" Padding="7,3" />
-                          </StackPanel>
-                        </Grid>
-                        <TextBlock Text="{Binding AnalysisMode.EndConditionOrientationNote}" FontSize="11" TextWrapping="Wrap" Opacity="0.85" />
-                        <TextBlock Text="{Binding MeshBudgetSummary}" IsVisible="{Binding AnalysisMode.IsValid}"
-                                   FontSize="11" TextWrapping="Wrap" Opacity="0.85" />
-                        <TextBlock Text="{Binding MatrixSizeEstimateSummary}" FontSize="11" TextWrapping="Wrap" Opacity="0.85" />
-                      </StackPanel>
-                    </Border>
-
-                    <!-- Precision Options -->
-                    <Grid ColumnDefinitions="115,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="5">
-                      <TextBlock Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Text="{Binding Labels.AnalysisRequestedModes}" />
-                      <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding AnalysisMode.RequestedModeCountText}" />
-
-                      <CheckBox Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2"
-                                Content="{Binding Labels.AnalysisClusterCompletion}"
-                                IsChecked="{Binding AnalysisMode.IncludeClusterCompletion}" FontSize="11" />
-
-                      <TextBlock Grid.Row="2" Grid.Column="0" VerticalAlignment="Center" Text="{Binding Labels.AnalysisTolerances}" />
-                      <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal" Spacing="4">
-                        <TextBox Width="56" Text="{Binding AnalysisMode.NormalizedResidualToleranceText}" />
-                        <TextBox Width="56" Text="{Binding AnalysisMode.SymmetryToleranceText}" />
-                        <TextBox Width="56" Text="{Binding AnalysisMode.PositiveEigenvalueFloorText}" />
-                      </StackPanel>
+                    <!-- Requested Mode Count -->
+                    <Grid ColumnDefinitions="108,*" ColumnSpacing="8">
+                      <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="{Binding Labels.AnalysisRequestedModes}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                      <TextBox Grid.Column="1" Text="{Binding AnalysisMode.RequestedModeCountText}" FontFamily="{StaticResource AppMonoFontFamily}" />
                     </Grid>
-                    <TextBlock Text="{Binding AnalysisMode.CanonicalAnalysisSummary}" FontSize="11" FontWeight="Medium" TextWrapping="Wrap" />
                   </StackPanel>
-                </Border>
+                </Expander>
 
-                <!-- Case Metadata, Lock & Result Lifecycle -->
-                <Border BorderBrush="Gray" BorderThickness="1" CornerRadius="6" Padding="10">
-                  <StackPanel Spacing="7">
-                    <TextBlock Text="{Binding Labels.CaseHeading}" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" />
-                    <TextBlock FontSize="11" Opacity="0.8">
-                      <TextBlock.Text>
-                        <MultiBinding Converter="{x:Static views:EditorFormatConverter.Instance}">
-                          <Binding Path="Labels.ViewContractSchema" />
-                          <Binding Path="ContractSchemaVersion" />
-                        </MultiBinding>
-                      </TextBlock.Text>
-                    </TextBlock>
-                    <Grid ColumnDefinitions="108,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="6">
-                      <TextBlock Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Text="{Binding Labels.CaseId}" />
-                      <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding CaseId}" />
-
-                      <TextBlock Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" Text="{Binding Labels.CaseOrigin}" />
-                      <ComboBox Grid.Row="1" Grid.Column="1"
-                                ItemsSource="{Binding AvailableCaseOrigins}"
-                                SelectedItem="{Binding CaseOrigin}"
-                                HorizontalAlignment="Stretch" />
-
-                      <TextBlock Grid.Row="2" Grid.Column="0" VerticalAlignment="Center" Text="{Binding Labels.CaseInputSource}" />
-                      <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding InputSource}" />
+                <!-- Collapsible Advanced Solver Settings (Quiet by default) -->
+                <Expander Classes="PropertyGroup" IsExpanded="False" Name="AdvancedSolverExpander" Header="求解精度与说明">
+                  <StackPanel Spacing="6" Margin="0,4,0,0">
+                    <CheckBox Content="{Binding Labels.AnalysisClusterCompletion}" IsChecked="{Binding AnalysisMode.IncludeClusterCompletion}" FontSize="11" />
+                    <TextBlock Text="{Binding Labels.AnalysisTolerances}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    <Grid ColumnDefinitions="*,*,*" ColumnSpacing="4">
+                      <TextBox Grid.Column="0" Text="{Binding AnalysisMode.NormalizedResidualToleranceText}" FontFamily="{StaticResource AppMonoFontFamily}" />
+                      <TextBox Grid.Column="1" Text="{Binding AnalysisMode.SymmetryToleranceText}" FontFamily="{StaticResource AppMonoFontFamily}" />
+                      <TextBox Grid.Column="2" Text="{Binding AnalysisMode.PositiveEigenvalueFloorText}" FontFamily="{StaticResource AppMonoFontFamily}" />
                     </Grid>
-                    <TextBlock Text="{Binding SolverLockNotice}" FontSize="11" TextWrapping="Wrap" FontWeight="Medium" />
-                    <TextBlock Text="{Binding MatrixSizeEstimateSummary}" FontSize="11" TextWrapping="Wrap" Opacity="0.85" />
-                    <TextBlock Text="{Binding ResultFreshnessLabel}" FontSize="11" FontWeight="SemiBold" />
-                    <TextBlock Text="{Binding ResultLifecycleSummary}" FontSize="11" TextWrapping="Wrap" Opacity="0.85" />
-                    <ItemsControl ItemsSource="{Binding InvalidationReasonItems}">
-                      <ItemsControl.ItemTemplate>
-                        <DataTemplate x:DataType="x:String">
-                          <TextBlock Text="{Binding StringFormat='• {0}'}" FontSize="11" TextWrapping="Wrap" />
-                        </DataTemplate>
-                      </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                    <WrapPanel Orientation="Horizontal">
-                      <Button Content="{Binding Labels.CaseClearResult}" Command="{Binding ClearAttachedResultCommand}" Padding="7,4" Margin="0,0,0,4" />
-                    </WrapPanel>
-                    <TextBlock Text="{Binding LastFrozenSummary}" FontSize="11" TextWrapping="Wrap" Opacity="0.85" />
+                    <TextBlock AutomationProperties.AutomationId="K2HalfWavelengthMeaningText"
+                               Text="{Binding AnalysisMode.HalfWavelengthMeaningNotice}" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" />
+                    <TextBlock AutomationProperties.AutomationId="K2R32SignedScanLimitText"
+                               Text="{Binding AnalysisMode.SignedScanLimitNotice}" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" />
+                    <Button Content="{Binding Labels.CaseClearResult}" Command="{Binding ClearAttachedResultCommand}" HorizontalAlignment="Left" FontSize="11" />
                   </StackPanel>
-                </Border>
+                </Expander>
               </StackPanel>
             </ScrollViewer>
           </TabItem>
         </TabControl>
       </Border>
 
-      <GridSplitter Grid.Column="1" ResizeDirection="Columns" Background="Transparent" />
+      <GridSplitter Name="LeftSplitter" Grid.Column="1" Classes="PanelSplitter" />
 
-      <!-- CENTER PANE: Interactive 2D Section & Plate-Mesh Viewport -->
-      <Grid Grid.Column="2" RowDefinitions="Auto,*,Auto">
-        <!-- Canvas Tools & Display Layer Toggles -->
-        <Border Grid.Row="0" BorderBrush="Gray" BorderThickness="0,0,0,1" Padding="8,5">
-          <StackPanel Spacing="4">
-            <WrapPanel Orientation="Horizontal">
-              <Button AutomationProperties.AutomationId="K1ToolSelectBtn"
-                      Content="{Binding Labels.K1ToolSelect}"
-                      Command="{Binding SelectToolSelectCommand}"
-                      Padding="8,3" Margin="0,0,4,2" />
-              <Button AutomationProperties.AutomationId="K1ToolAddNodeBtn"
-                      Content="{Binding Labels.K1ToolAddNode}"
-                      Command="{Binding SelectToolAddNodeCommand}"
-                      IsEnabled="{Binding IsCustomSectionMode}"
-                      Padding="8,3" Margin="0,0,4,2" />
-              <Button AutomationProperties.AutomationId="K1ToolAddStripBtn"
-                      Content="{Binding Labels.K1ToolAddStrip}"
-                      Command="{Binding SelectToolAddStripCommand}"
-                      IsEnabled="{Binding IsCustomSectionMode}"
-                      Padding="8,3" Margin="0,0,4,2" />
-              <Button AutomationProperties.AutomationId="K1ToolDeleteBtn"
-                      Content="{Binding Labels.K1ToolDelete}"
-                      Command="{Binding SelectToolDeleteCommand}"
-                      IsEnabled="{Binding IsCustomSectionMode}"
-                      Padding="8,3" Margin="0,0,8,2" />
-              <Button AutomationProperties.AutomationId="K1CanvasFitBtn"
-                      Content="{Binding Labels.K1CanvasFit}"
-                      Command="{Binding FitCanvasCommand}"
-                      Padding="8,3" Margin="0,0,10,2" />
-            </WrapPanel>
+      <!-- CENTER PANE: Maximized Interactive 2D Section CAD Viewport -->
+      <Grid Grid.Column="2">
+        <views:SectionCanvasControl x:Name="SectionCanvas"
+                                    Mesh="{Binding ActiveBuiltMesh}"
+                                    DraftNodes="{Binding ActiveDraftNodes}"
+                                    DraftStrips="{Binding ActiveDraftStrips}"
+                                    IsCustomEditable="{Binding IsCustomSectionMode}"
+                                    ActiveTool="{Binding ActiveCanvasTool}"
+                                    IsMeshEditing="{Binding IsMeshEditing}"
+                                    MeshHighlightStripIds="{Binding MeshHighlightStripIds}"
+                                    ShowNodeIds="{Binding ShowNodeIds}"
+                                    ShowStripIds="{Binding ShowStripIds}"
+                                    ShowThickness="{Binding ShowThickness}"
+                                    ShowGrid="{Binding ShowGrid}"
+                                    ShowCentroidAndDims="{Binding ShowCentroidAndDims}"
+                                    ShowRestraints="{Binding ShowRestraints}"
+                                    SelectedNodeId="{Binding SelectedNodeId}"
+                                    SelectedStripId="{Binding SelectedStripId}"
+                                    CentroidXMm="{Binding LiveCentroidXMm}"
+                                    CentroidZMm="{Binding LiveCentroidZMm}"
+                                    SnapStepMm="{Binding CustomSection.SnapStepMm}"
+                                    FitRequestToken="{Binding FitRequestToken}"
+                                    ZoomInRequestToken="{Binding ZoomInRequestToken}"
+                                    ZoomOutRequestToken="{Binding ZoomOutRequestToken}"
+                                    ShowStressPreview="{Binding ShowStressPreview}"
+                                    PreviewVariableStress="{Binding ActivePreviewVariableStress}"
+                                    PreviewFixedStress="{Binding ActivePreviewFixedStress}" />
 
-            <WrapPanel Orientation="Horizontal">
-              <ToggleButton AutomationProperties.AutomationId="MeshEditMode"
-                            Content="{Binding Labels.MeshEditMode}"
-                            IsChecked="{Binding IsMeshEditing, Mode=TwoWay}"
-                            IsEnabled="{Binding CanEditMesh}" Padding="8,3" Margin="0,0,5,2" />
-              <Button AutomationProperties.AutomationId="MeshUndo" Content="{Binding Labels.MeshUndo}"
-                      Command="{Binding UndoMeshEditCommand}" IsVisible="{Binding IsMeshEditing}" Padding="8,3" Margin="0,0,4,2" />
-              <Button AutomationProperties.AutomationId="MeshRedo" Content="{Binding Labels.MeshRedo}"
-                      Command="{Binding RedoMeshEditCommand}" IsVisible="{Binding IsMeshEditing}" Padding="8,3" Margin="0,0,4,2" />
-              <Button AutomationProperties.AutomationId="MeshRestore" Content="{Binding Labels.MeshRestore}"
-                      Command="{Binding RestoreMeshDefaultsCommand}" IsVisible="{Binding IsMeshEditing}" Padding="8,3" Margin="0,0,0,2" />
-            </WrapPanel>
-
-            <WrapPanel Orientation="Horizontal">
-              <CheckBox Content="{Binding Labels.K1ShowNodeIds}" IsChecked="{Binding ShowNodeIds}" FontSize="11" Margin="0,0,10,0" />
-              <CheckBox Content="{Binding Labels.K1ShowStripIds}" IsChecked="{Binding ShowStripIds}" FontSize="11" Margin="0,0,10,0" />
-              <CheckBox Content="{Binding Labels.K1ShowThickness}" IsChecked="{Binding ShowThickness}" FontSize="11" Margin="0,0,10,0" />
-              <CheckBox Content="{Binding Labels.K1ShowGrid}" IsChecked="{Binding ShowGrid}" FontSize="11" Margin="0,0,10,0" />
-              <CheckBox Content="{Binding Labels.K1ShowCentroidDims}" IsChecked="{Binding ShowCentroidAndDims}" FontSize="11" Margin="0,0,10,0" />
-              <CheckBox Content="{Binding Labels.K1ShowRestraints}" IsChecked="{Binding ShowRestraints}" FontSize="11" Margin="0,0,10,0" />
-              <CheckBox Content="{Binding Labels.K2R3ShowStressPreview}" IsChecked="{Binding ShowStressPreview}" FontSize="11" Margin="0,0,0,0" />
-            </WrapPanel>
+        <!-- Floating Top-Left CAD Tool Strip (Icon Buttons with Structured ToolTips) -->
+        <Border HorizontalAlignment="Left" VerticalAlignment="Top" Margin="10,10,0,0"
+                Background="{DynamicResource OverlayBgBrush}"
+                BorderBrush="{DynamicResource OverlayBorderBrush}"
+                BorderThickness="1" CornerRadius="4" Padding="3">
+          <StackPanel Orientation="Horizontal" Spacing="2">
+            <Button Name="ToggleLeftPanelBtn" Classes="CanvasToolBtn" Click="OnToggleLeftPanel">
+              <Path Data="{StaticResource Icon.PanelLeft}" Classes="VecIconSm" />
+            </Button>
+            <Border Width="1" Height="16" Background="{DynamicResource BorderSubtleBrush}" Margin="2,0" />
+            <Button Name="CanvasSelectBtn" AutomationProperties.AutomationId="K1ToolSelectBtn"
+                    Classes="CanvasToolBtn" Classes.active="{Binding IsToolSelectActive}"
+                    Command="{Binding SelectToolSelectCommand}">
+              <Path Data="{StaticResource Icon.SelectCursor}" Classes="VecIconSm" />
+            </Button>
+            <Button Name="CanvasAddNodeBtn" AutomationProperties.AutomationId="K1ToolAddNodeBtn"
+                    Classes="CanvasToolBtn" Classes.active="{Binding IsToolAddNodeActive}"
+                    Command="{Binding SelectToolAddNodeCommand}" IsVisible="{Binding IsCustomSectionMode}">
+              <Path Data="{StaticResource Icon.AddNode}" Classes="VecIconSm" />
+            </Button>
+            <Button Name="CanvasAddStripBtn" AutomationProperties.AutomationId="K1ToolAddStripBtn"
+                    Classes="CanvasToolBtn" Classes.active="{Binding IsToolAddStripActive}"
+                    Command="{Binding SelectToolAddStripCommand}" IsVisible="{Binding IsCustomSectionMode}">
+              <Path Data="{StaticResource Icon.AddStrip}" Classes="VecIconSm" />
+            </Button>
+            <Button Name="CanvasDeleteBtn" AutomationProperties.AutomationId="K1ToolDeleteBtn"
+                    Classes="CanvasToolBtn" Classes.active="{Binding IsToolDeleteActive}"
+                    Command="{Binding SelectToolDeleteCommand}" IsVisible="{Binding IsCustomSectionMode}">
+              <Path Data="{StaticResource Icon.Delete}" Classes="VecIconSm" />
+            </Button>
+            <Border Width="1" Height="16" Background="{DynamicResource BorderSubtleBrush}" Margin="2,0" />
+            <ToggleButton Name="CanvasMeshEditBtn" AutomationProperties.AutomationId="MeshEditMode"
+                          Classes="CanvasToolBtn"
+                          IsChecked="{Binding IsMeshEditing, Mode=TwoWay}" IsEnabled="{Binding CanEditMesh}">
+              <Path Data="{StaticResource Icon.MeshEdit}" Classes="VecIconSm" />
+            </ToggleButton>
+            <Button Name="CanvasMeshUndoBtn" AutomationProperties.AutomationId="MeshUndo"
+                    Classes="CanvasToolBtn" Command="{Binding UndoMeshEditCommand}" IsVisible="{Binding IsMeshEditing}">
+              <Path Data="{StaticResource Icon.Undo}" Classes="VecIconSm" />
+            </Button>
+            <Button Name="CanvasMeshRedoBtn" AutomationProperties.AutomationId="MeshRedo"
+                    Classes="CanvasToolBtn" Command="{Binding RedoMeshEditCommand}" IsVisible="{Binding IsMeshEditing}">
+              <Path Data="{StaticResource Icon.Redo}" Classes="VecIconSm" />
+            </Button>
+            <Button Name="CanvasMeshRestoreBtn" AutomationProperties.AutomationId="MeshRestore"
+                    Classes="CanvasToolBtn" Command="{Binding RestoreMeshDefaultsCommand}" IsVisible="{Binding IsMeshEditing}">
+              <Path Data="{StaticResource Icon.MeshReset}" Classes="VecIconSm" />
+            </Button>
+            <Border Width="1" Height="16" Background="{DynamicResource BorderSubtleBrush}" Margin="2,0" />
+            <Button Name="CanvasFitBtn" AutomationProperties.AutomationId="K1CanvasFitBtn"
+                    Classes="CanvasToolBtn" Command="{Binding FitCanvasCommand}">
+              <Path Data="{StaticResource Icon.FitView}" Classes="VecIconSm" />
+            </Button>
           </StackPanel>
         </Border>
 
-        <!-- Main 2D CAD / Mesh Canvas -->
-        <Grid Grid.Row="1">
-          <views:SectionCanvasControl x:Name="SectionCanvas"
-                                      Mesh="{Binding ActiveBuiltMesh}"
-                                      DraftNodes="{Binding ActiveDraftNodes}"
-                                      DraftStrips="{Binding ActiveDraftStrips}"
-                                      IsCustomEditable="{Binding IsCustomSectionMode}"
-                                      ActiveTool="{Binding ActiveCanvasTool}"
-                                      IsMeshEditing="{Binding IsMeshEditing}"
-                                      MeshHighlightStripIds="{Binding MeshHighlightStripIds}"
-                                      ShowNodeIds="{Binding ShowNodeIds}"
-                                      ShowStripIds="{Binding ShowStripIds}"
-                                      ShowThickness="{Binding ShowThickness}"
-                                      ShowGrid="{Binding ShowGrid}"
-                                      ShowCentroidAndDims="{Binding ShowCentroidAndDims}"
-                                      ShowRestraints="{Binding ShowRestraints}"
-                                      SelectedNodeId="{Binding SelectedNodeId}"
-                                      SelectedStripId="{Binding SelectedStripId}"
-                                      CentroidXMm="{Binding LiveCentroidXMm}"
-                                      CentroidZMm="{Binding LiveCentroidZMm}"
-                                      SnapStepMm="{Binding CustomSection.SnapStepMm}"
-                                      FitRequestToken="{Binding FitRequestToken}"
-                                      ShowStressPreview="{Binding ShowStressPreview}"
-                                      PreviewVariableStress="{Binding ActivePreviewVariableStress}"
-                                      PreviewFixedStress="{Binding ActivePreviewFixedStress}" />
+        <!-- Floating Top-Right Display Layer Icon Bar -->
+        <Border HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,10,10,0"
+                Background="{DynamicResource OverlayBgBrush}"
+                BorderBrush="{DynamicResource OverlayBorderBrush}"
+                BorderThickness="1" CornerRadius="4" Padding="3">
+          <StackPanel Orientation="Horizontal" Spacing="2">
+            <ToggleButton Name="LayerGridBtn" Classes="CanvasToolBtn" IsChecked="{Binding ShowGrid}">
+              <Path Data="{StaticResource Icon.Grid}" Classes="VecIconSm" />
+            </ToggleButton>
+            <ToggleButton Name="LayerNodesBtn" Classes="CanvasToolBtn" IsChecked="{Binding ShowNodeIds}">
+              <Path Data="{StaticResource Icon.Nodes}" Classes="VecIconSm" />
+            </ToggleButton>
+            <ToggleButton Name="LayerStripsBtn" Classes="CanvasToolBtn" IsChecked="{Binding ShowStripIds}">
+              <Path Data="{StaticResource Icon.StripIds}" Classes="VecIconSm" />
+            </ToggleButton>
+            <ToggleButton Name="LayerThickBtn" Classes="CanvasToolBtn" IsChecked="{Binding ShowThickness}">
+              <Path Data="{StaticResource Icon.Thickness}" Classes="VecIconSm" />
+            </ToggleButton>
+            <ToggleButton Name="LayerDimsBtn" Classes="CanvasToolBtn" IsChecked="{Binding ShowCentroidAndDims}">
+              <Path Data="{StaticResource Icon.Dimensions}" Classes="VecIconSm" />
+            </ToggleButton>
+            <ToggleButton Name="LayerRestraintsBtn" Classes="CanvasToolBtn" IsChecked="{Binding ShowRestraints}">
+              <Path Data="{StaticResource Icon.Restraints}" Classes="VecIconSm" />
+            </ToggleButton>
+            <ToggleButton Name="LayerStressBtn" Classes="CanvasToolBtn" IsChecked="{Binding ShowStressPreview}">
+              <Path Data="{StaticResource Icon.Stress}" Classes="VecIconSm" />
+            </ToggleButton>
+            <Border Width="1" Height="16" Background="{DynamicResource BorderSubtleBrush}" Margin="2,0" />
+            <Button Name="ToggleRightPanelBtn" Classes="CanvasToolBtn" Click="OnToggleRightPanel">
+              <Path Data="{StaticResource Icon.PanelRight}" Classes="VecIconSm" />
+            </Button>
+          </StackPanel>
+        </Border>
 
-          <!-- Top-Left Canvas Compact Title Pill (Unobtrusive) -->
-          <Border HorizontalAlignment="Left" VerticalAlignment="Top" Margin="8"
-                  Background="#B80E1520" BorderBrush="#334155" BorderThickness="1" CornerRadius="4" Padding="7,3"
-                  IsHitTestVisible="False">
-            <TextBlock Text="{Binding Labels.ViewSectionPreviewTitle}" FontSize="10.5" FontWeight="SemiBold" Foreground="#CBD5E1" />
-          </Border>
-        </Grid>
-
-        <!-- Bottom Live Real-Time Properties & Telemetry Strip -->
-        <Border Grid.Row="2" Background="#131B29" BorderBrush="#263449" BorderThickness="0,1,0,0" Padding="9,5">
+        <!-- Floating Bottom-Center Interactive Mesh Edit Pill (ONLY visible while Mesh Editing) -->
+        <Border HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,12"
+                IsVisible="{Binding IsMeshEditing}"
+                Background="{DynamicResource OverlayBgBrush}"
+                BorderBrush="{DynamicResource AccentBrush}"
+                BorderThickness="1" CornerRadius="4" Padding="10,5">
           <StackPanel Spacing="2">
-            <StackPanel IsVisible="{Binding IsMeshEditing}" Spacing="2">
-              <TextBlock AutomationProperties.AutomationId="MeshRegionSummary"
-                         Text="{Binding MeshRegionSummary}" Foreground="#FDE68A" FontWeight="SemiBold" FontSize="11" TextWrapping="Wrap" />
-              <TextBlock AutomationProperties.AutomationId="MeshEditFeedback"
-                         Text="{Binding MeshEditFeedback}" IsVisible="{Binding !!MeshEditFeedback}"
-                         Foreground="#FCA5A5" FontSize="11" TextWrapping="Wrap" />
-            </StackPanel>
-            <TextBlock Text="{Binding Section.OctagonDimensions}" IsVisible="{Binding IsClosedPresetMode}"
-                       FontWeight="SemiBold" FontSize="11" Foreground="#E2E8F0" TextWrapping="Wrap" />
-            <TextBlock AutomationProperties.AutomationId="MeshBudgetSummary"
-                       Text="{Binding MeshBudgetSummary}" Foreground="#93C5FD" FontSize="11" TextWrapping="Wrap" />
-            <TextBlock Text="{Binding LiveTopologySummary}" FontSize="10.5" Foreground="#93C5FD" TextWrapping="Wrap" />
-            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
-              <Border Background="#1E3A5F" BorderBrush="#38BDF8" BorderThickness="1" CornerRadius="3" Padding="6,1" VerticalAlignment="Center">
-                <TextBlock Text="CORE · LIVE" FontSize="10" FontWeight="Bold" Foreground="#E0F2FE" />
-              </Border>
-              <TextBlock Grid.Column="1" Text="{Binding LivePropertiesSummary}" FontSize="11" FontWeight="SemiBold" Foreground="#E2E8F0" TextWrapping="Wrap" />
-            </Grid>
-            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
-              <TextBlock Grid.Column="0" Text="{Binding CanvasHintText}" IsVisible="{Binding !IsMeshEditing}" FontSize="10" Foreground="#94A3B8" TextTrimming="CharacterEllipsis" />
-              <TextBlock Grid.Column="1" Text="{Binding CanvasCursorText}" FontSize="10" Foreground="#7DD3FC" FontFamily="Consolas, Menlo, monospace" />
-            </Grid>
+            <TextBlock AutomationProperties.AutomationId="MeshRegionSummary"
+                       Text="{Binding MeshRegionSummary}" FontSize="11.5" FontWeight="SemiBold" HorizontalAlignment="Center" />
+            <TextBlock AutomationProperties.AutomationId="MeshEditFeedback"
+                       Text="{Binding MeshEditFeedback}" IsVisible="{Binding !!MeshEditFeedback}"
+                       FontSize="11" Foreground="{DynamicResource DangerTextBrush}" HorizontalAlignment="Center" />
           </StackPanel>
         </Border>
       </Grid>
 
-      <GridSplitter Grid.Column="3" ResizeDirection="Columns" Background="Transparent" />
+      <GridSplitter Name="RightSplitter" Grid.Column="3" Classes="PanelSplitter" />
 
-      <!-- RIGHT PANE: Nodes List | Strips List | Core Diagnostics -->
-      <Border Grid.Column="4" BorderBrush="Gray" BorderThickness="1,0,0,0">
-        <TabControl AutomationProperties.AutomationId="K1RightInspectorTabs" Margin="4,4,4,0">
+      <!-- RIGHT PANE: Clean Nodes Table | Strips Table | Section Properties | Diagnostics -->
+      <Border Name="RightPaneBorder" Grid.Column="4"
+              Background="{DynamicResource PanelBgBrush}"
+              BorderBrush="{DynamicResource BorderSubtleBrush}"
+              BorderThickness="1,0,0,0">
+        <TabControl AutomationProperties.AutomationId="K1RightInspectorTabs"
+                    Classes="InspectorTabs" Margin="4,4,4,0">
 
-          <!-- Right Tab 1: Nodes List (Editable in Custom Mode, Inspectable in Preset Mode) -->
+          <!-- Right Tab 1: Nodes Table -->
           <TabItem Header="{Binding ActiveNodesTabHeader}" AutomationProperties.AutomationId="K1TabNodes">
-            <Grid RowDefinitions="Auto,*" Margin="6,6,6,8" RowSpacing="6">
-              <StackPanel Grid.Row="0" Spacing="4">
-                <TextBlock Text="{Binding Labels.K1NodesHeading}" FontSize="11.5" FontWeight="SemiBold" TextWrapping="Wrap" />
-                <WrapPanel Orientation="Horizontal" IsVisible="{Binding IsCustomSectionMode}">
-                  <Button AutomationProperties.AutomationId="K1AddNodeBtn"
-                          Content="{Binding Labels.K1AddNode}"
-                          Command="{Binding CustomSection.AddNodeCommand}"
-                          Padding="7,3" Margin="0,0,6,2" />
-                  <Button Content="{Binding Labels.K1RemoveNode}"
-                          Command="{Binding CustomSection.RemoveSelectedNodeCommand}"
-                          Padding="7,3" Margin="0,0,0,2" />
-                </WrapPanel>
-                <TextBlock Text="{Binding Labels.K1PresetReadonlyListNote}"
-                           IsVisible="{Binding IsPresetMode}"
-                           FontSize="10.5" Opacity="0.75" TextWrapping="Wrap" />
+            <Grid RowDefinitions="Auto,Auto,*" Margin="4,4,4,6" RowSpacing="4">
+              <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="6" IsVisible="{Binding IsCustomSectionMode}">
+                <Button AutomationProperties.AutomationId="K1AddNodeBtn" Content="{Binding Labels.K1AddNode}" Command="{Binding CustomSection.AddNodeCommand}" FontSize="11" Padding="8,3" />
+                <Button Content="{Binding Labels.K1RemoveNode}" Command="{Binding CustomSection.RemoveSelectedNodeCommand}" FontSize="11" Padding="8,3" />
               </StackPanel>
 
-              <!-- Preset Read-Only Node List -->
-              <ScrollViewer Grid.Row="1" IsVisible="{Binding IsPresetMode}">
-                <ItemsControl ItemsSource="{Binding ActiveNodeItems}">
-                  <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="editor:SectionNodeDisplayItem">
-                      <Border BorderBrush="Gray" BorderThickness="0,0,0,1" Padding="4,4" PointerPressed="OnPresetNodeRowPressed">
-                        <Grid ColumnDefinitions="42,*,72" ColumnSpacing="4">
-                          <TextBlock Grid.Column="0" Text="{Binding IdLabel}" FontWeight="SemiBold" FontFamily="Consolas, Menlo, monospace" FontSize="11.5" />
-                          <TextBlock Grid.Column="1" Text="{Binding CoordinatesLabel}" FontFamily="Consolas, Menlo, monospace" FontSize="11" />
-                          <TextBlock Grid.Column="2" Text="{Binding DofLabel}" FontSize="10.5" Opacity="0.85" HorizontalAlignment="Right" />
-                        </Grid>
-                      </Border>
-                    </DataTemplate>
-                  </ItemsControl.ItemTemplate>
-                </ItemsControl>
-              </ScrollViewer>
+              <!-- Crisp Column Header Bar -->
+              <Border Grid.Row="1" IsVisible="{Binding IsPresetMode}"
+                      Background="{DynamicResource SurfaceSubtleBrush}"
+                      BorderBrush="{DynamicResource BorderSubtleBrush}"
+                      BorderThickness="1" CornerRadius="3" Padding="6,4">
+                <Grid ColumnDefinitions="42,*,64" ColumnSpacing="4">
+                  <TextBlock Grid.Column="0" Text="ID" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
+                  <TextBlock Grid.Column="1" Text="X, Z (mm)" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
+                  <TextBlock Grid.Column="2" Text="DOF" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Right" />
+                </Grid>
+              </Border>
 
-              <!-- Custom Editable Node List (Coordinates + DOF Boundary Conditions u,v,w,r) -->
-              <ScrollViewer Grid.Row="1" IsVisible="{Binding IsCustomSectionMode}">
+              <!-- Preset Node Rows -->
+              <ListBox Grid.Row="2" IsVisible="{Binding IsPresetMode}"
+                       ItemsSource="{Binding ActiveNodeItems}"
+                       Background="Transparent" BorderThickness="0" Padding="0">
+                <ListBox.Styles>
+                  <Style Selector="ListBoxItem">
+                    <Setter Property="Padding" Value="0" />
+                    <Setter Property="MinHeight" Value="24" />
+                  </Style>
+                </ListBox.Styles>
+                <ListBox.ItemTemplate>
+                  <DataTemplate x:DataType="editor:SectionNodeDisplayItem">
+                    <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,0,1"
+                            Padding="6,4" Background="Transparent" Cursor="Hand" PointerPressed="OnPresetNodeRowPressed">
+                      <Grid ColumnDefinitions="42,*,52" ColumnSpacing="4">
+                        <TextBlock Grid.Column="0" Text="{Binding IdLabel}" FontWeight="SemiBold" FontFamily="{StaticResource AppMonoFontFamily}" FontSize="11" />
+                        <TextBlock Grid.Column="1" Text="{Binding CoordinatesLabel}" FontFamily="{StaticResource AppMonoFontFamily}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <TextBlock Grid.Column="2" Text="{Binding DofLabel}" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Right" />
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+
+              <!-- Custom Editable Node Rows -->
+              <ScrollViewer Grid.Row="2" IsVisible="{Binding IsCustomSectionMode}" VerticalScrollBarVisibility="Auto">
                 <ItemsControl ItemsSource="{Binding CustomSection.Nodes}">
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="editor:EditableSectionNodeViewModel">
-                      <Border BorderBrush="Gray" BorderThickness="1" CornerRadius="4" Padding="6,5" Margin="0,0,0,5"
+                      <Border Background="{DynamicResource SurfaceBgBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}"
+                              BorderThickness="1" CornerRadius="3" Padding="6,5" Margin="0,0,0,4"
                               PointerPressed="OnCustomNodeRowPressed">
                         <StackPanel Spacing="4">
-                          <Grid ColumnDefinitions="36,Auto,*,Auto,*" ColumnSpacing="4">
-                            <TextBlock Grid.Column="0" Text="{Binding IdLabel}" VerticalAlignment="Center" FontWeight="Bold" FontFamily="Consolas, Menlo, monospace" />
-                            <TextBlock Grid.Column="1" Text="X:" VerticalAlignment="Center" FontSize="11" />
-                            <TextBox Grid.Column="2" Text="{Binding XMmText}" FontSize="11" Padding="4,2" />
-                            <TextBlock Grid.Column="3" Text="Z:" VerticalAlignment="Center" FontSize="11" />
-                            <TextBox Grid.Column="4" Text="{Binding ZMmText}" FontSize="11" Padding="4,2" />
+                          <Grid ColumnDefinitions="34,Auto,*,Auto,*" ColumnSpacing="4">
+                            <TextBlock Grid.Column="0" Text="{Binding IdLabel}" VerticalAlignment="Center" FontWeight="SemiBold" FontFamily="{StaticResource AppMonoFontFamily}" FontSize="11" />
+                            <TextBlock Grid.Column="1" Text="X" VerticalAlignment="Center" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" />
+                            <TextBox Grid.Column="2" Text="{Binding XMmText}" FontSize="11" FontFamily="{StaticResource AppMonoFontFamily}" Padding="4,2" />
+                            <TextBlock Grid.Column="3" Text="Z" VerticalAlignment="Center" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" />
+                            <TextBox Grid.Column="4" Text="{Binding ZMmText}" FontSize="11" FontFamily="{StaticResource AppMonoFontFamily}" Padding="4,2" />
                           </Grid>
                           <StackPanel Orientation="Horizontal" Spacing="6">
-                            <TextBlock Text="DOF:" VerticalAlignment="Center" FontSize="10.5" Opacity="0.8" />
+                            <TextBlock Text="DOF" VerticalAlignment="Center" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" />
                             <CheckBox Content="u" IsChecked="{Binding FreeU}" FontSize="10.5" MinWidth="0" />
                             <CheckBox Content="v" IsChecked="{Binding FreeV}" FontSize="10.5" MinWidth="0" />
                             <CheckBox Content="w" IsChecked="{Binding FreeW}" FontSize="10.5" MinWidth="0" />
@@ -1241,68 +965,72 @@
             </Grid>
           </TabItem>
 
-          <!-- Right Tab 2: Plate Strips List (Editable in Custom Mode, Inspectable in Preset Mode) -->
+          <!-- Right Tab 2: Strips Table -->
           <TabItem Header="{Binding ActiveStripsTabHeader}" AutomationProperties.AutomationId="K1TabStrips">
-            <Grid RowDefinitions="Auto,*" Margin="6,6,6,8" RowSpacing="6">
-              <StackPanel Grid.Row="0" Spacing="4">
-                <TextBlock Text="{Binding Labels.K1StripsHeading}" FontSize="11.5" FontWeight="SemiBold" TextWrapping="Wrap" />
-                <WrapPanel Orientation="Horizontal" IsVisible="{Binding IsCustomSectionMode}">
-                  <Button AutomationProperties.AutomationId="K1AddStripBtn"
-                          Content="{Binding Labels.K1AddStrip}"
-                          Command="{Binding CustomSection.AddStripCommand}"
-                          Padding="7,3" Margin="0,0,6,2" />
-                  <Button Content="{Binding Labels.K1RemoveStrip}"
-                          Command="{Binding CustomSection.RemoveSelectedStripCommand}"
-                          Padding="7,3" Margin="0,0,6,2" />
-                </WrapPanel>
-                <TextBlock Text="{Binding Labels.K1PresetReadonlyListNote}"
-                           IsVisible="{Binding IsPresetMode}"
-                           FontSize="10.5" Opacity="0.75" TextWrapping="Wrap" />
+            <Grid RowDefinitions="Auto,Auto,*" Margin="4,4,4,6" RowSpacing="4">
+              <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="6" IsVisible="{Binding IsCustomSectionMode}">
+                <Button AutomationProperties.AutomationId="K1AddStripBtn" Content="{Binding Labels.K1AddStrip}" Command="{Binding CustomSection.AddStripCommand}" FontSize="11" Padding="8,3" />
+                <Button Content="{Binding Labels.K1RemoveStrip}" Command="{Binding CustomSection.RemoveSelectedStripCommand}" FontSize="11" Padding="8,3" />
               </StackPanel>
 
-              <!-- Preset Read-Only Strip List -->
-              <ScrollViewer Grid.Row="1" IsVisible="{Binding IsPresetMode}">
-                <ItemsControl ItemsSource="{Binding ActiveStripItems}">
-                  <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="editor:SectionStripDisplayItem">
-                      <Border BorderBrush="Gray" BorderThickness="0,0,0,1" Padding="4,4" PointerPressed="OnPresetStripRowPressed">
-                        <Grid ColumnDefinitions="36,72,56,*,58" ColumnSpacing="4">
-                          <TextBlock Grid.Column="0" Text="{Binding IdLabel}" FontWeight="SemiBold" FontFamily="Consolas, Menlo, monospace" FontSize="11" />
-                          <TextBlock Grid.Column="1" Text="{Binding ConnectivityLabel}" FontFamily="Consolas, Menlo, monospace" FontSize="10.5" />
-                          <TextBlock Grid.Column="2" Text="{Binding ThicknessLabel}" FontSize="10.5" />
-                          <TextBlock Grid.Column="3" Text="{Binding LengthLabel}" FontSize="10.5" Opacity="0.85" />
-                          <TextBlock Grid.Column="4" Text="{Binding RegionKind}" FontSize="10" HorizontalAlignment="Right" />
-                        </Grid>
-                      </Border>
-                    </DataTemplate>
-                  </ItemsControl.ItemTemplate>
-                </ItemsControl>
-              </ScrollViewer>
+              <Border Grid.Row="1" IsVisible="{Binding IsPresetMode}"
+                      Background="{DynamicResource SurfaceSubtleBrush}"
+                      BorderBrush="{DynamicResource BorderSubtleBrush}"
+                      BorderThickness="1" CornerRadius="3" Padding="6,4">
+                <Grid ColumnDefinitions="34,68,48,*,52" ColumnSpacing="4">
+                  <TextBlock Grid.Column="0" Text="ID" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
+                  <TextBlock Grid.Column="1" Text="Nodes" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
+                  <TextBlock Grid.Column="2" Text="t" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
+                  <TextBlock Grid.Column="3" Text="L" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
+                  <TextBlock Grid.Column="4" Text="Type" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Right" />
+                </Grid>
+              </Border>
 
-              <!-- Custom Editable Strip List (Nodes, Thickness, Region) -->
-              <ScrollViewer Grid.Row="1" IsVisible="{Binding IsCustomSectionMode}">
+              <ListBox Grid.Row="2" IsVisible="{Binding IsPresetMode}"
+                       ItemsSource="{Binding ActiveStripItems}"
+                       Background="Transparent" BorderThickness="0" Padding="0">
+                <ListBox.Styles>
+                  <Style Selector="ListBoxItem">
+                    <Setter Property="Padding" Value="0" />
+                    <Setter Property="MinHeight" Value="24" />
+                  </Style>
+                </ListBox.Styles>
+                <ListBox.ItemTemplate>
+                  <DataTemplate x:DataType="editor:SectionStripDisplayItem">
+                    <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,0,1"
+                            Padding="6,4" Background="Transparent" Cursor="Hand" PointerPressed="OnPresetStripRowPressed">
+                      <Grid ColumnDefinitions="34,68,48,*,52" ColumnSpacing="4">
+                        <TextBlock Grid.Column="0" Text="{Binding IdLabel}" FontWeight="SemiBold" FontFamily="{StaticResource AppMonoFontFamily}" FontSize="11" />
+                        <TextBlock Grid.Column="1" Text="{Binding ConnectivityLabel}" FontFamily="{StaticResource AppMonoFontFamily}" FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <TextBlock Grid.Column="2" Text="{Binding ThicknessLabel}" FontSize="10.5" FontFamily="{StaticResource AppMonoFontFamily}" />
+                        <TextBlock Grid.Column="3" Text="{Binding LengthLabel}" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" FontFamily="{StaticResource AppMonoFontFamily}" />
+                        <TextBlock Grid.Column="4" Text="{Binding RegionKind}" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" />
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+
+              <ScrollViewer Grid.Row="2" IsVisible="{Binding IsCustomSectionMode}" VerticalScrollBarVisibility="Auto">
                 <ItemsControl ItemsSource="{Binding CustomSection.Strips}">
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="editor:EditableSectionStripViewModel">
-                      <Border BorderBrush="Gray" BorderThickness="1" CornerRadius="4" Padding="6,5" Margin="0,0,0,5"
+                      <Border Background="{DynamicResource SurfaceBgBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}"
+                              BorderThickness="1" CornerRadius="3" Padding="6,5" Margin="0,0,0,4"
                               PointerPressed="OnCustomStripRowPressed">
                         <StackPanel Spacing="4">
-                          <Grid ColumnDefinitions="34,Auto,46,Auto,46,*" ColumnSpacing="4">
-                            <TextBlock Grid.Column="0" Text="{Binding IdLabel}" VerticalAlignment="Center" FontWeight="Bold" FontFamily="Consolas, Menlo, monospace" />
-                            <TextBlock Grid.Column="1" Text="N:" VerticalAlignment="Center" FontSize="10.5" />
-                            <TextBox Grid.Column="2" Text="{Binding StartNodeIdText}" FontSize="11" Padding="4,2" />
-                            <TextBlock Grid.Column="3" Text="→" VerticalAlignment="Center" FontSize="11" />
-                            <TextBox Grid.Column="4" Text="{Binding EndNodeIdText}" FontSize="11" Padding="4,2" />
-                            <TextBlock Grid.Column="5" Text="{Binding LengthDisplay}" VerticalAlignment="Center" HorizontalAlignment="Right" FontSize="10.5" Opacity="0.85" />
+                          <Grid ColumnDefinitions="32,Auto,42,Auto,42,*" ColumnSpacing="4">
+                            <TextBlock Grid.Column="0" Text="{Binding IdLabel}" VerticalAlignment="Center" FontWeight="SemiBold" FontFamily="{StaticResource AppMonoFontFamily}" FontSize="11" />
+                            <TextBlock Grid.Column="1" Text="N" VerticalAlignment="Center" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" />
+                            <TextBox Grid.Column="2" Text="{Binding StartNodeIdText}" FontSize="11" FontFamily="{StaticResource AppMonoFontFamily}" Padding="4,2" />
+                            <TextBlock Grid.Column="3" Text="→" VerticalAlignment="Center" FontSize="10.5" />
+                            <TextBox Grid.Column="4" Text="{Binding EndNodeIdText}" FontSize="11" FontFamily="{StaticResource AppMonoFontFamily}" Padding="4,2" />
+                            <TextBlock Grid.Column="5" Text="{Binding LengthDisplay}" VerticalAlignment="Center" HorizontalAlignment="Right" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" />
                           </Grid>
-                          <Grid ColumnDefinitions="Auto,58,*" ColumnSpacing="6">
-                            <TextBlock Grid.Column="0" Text="t (mm):" VerticalAlignment="Center" FontSize="10.5" />
-                            <TextBox Grid.Column="1" Text="{Binding ThicknessMmText}" FontSize="11" Padding="4,2" />
-                            <ComboBox Grid.Column="2"
-                                      ItemsSource="{Binding AvailableRegionKinds}"
-                                      SelectedItem="{Binding RegionKind}"
-                                      HorizontalAlignment="Stretch"
-                                      FontSize="10.5" />
+                          <Grid ColumnDefinitions="Auto,54,*" ColumnSpacing="6">
+                            <TextBlock Grid.Column="0" Text="t" VerticalAlignment="Center" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" />
+                            <TextBox Grid.Column="1" Text="{Binding ThicknessMmText}" FontSize="11" FontFamily="{StaticResource AppMonoFontFamily}" Padding="4,2" />
+                            <ComboBox Grid.Column="2" ItemsSource="{Binding AvailableRegionKinds}" SelectedItem="{Binding RegionKind}" HorizontalAlignment="Stretch" FontSize="10.5" />
                           </Grid>
                         </StackPanel>
                       </Border>
@@ -1313,180 +1041,71 @@
             </Grid>
           </TabItem>
 
-          <!-- Right Tab 3: Core Diagnostics -->
-          <TabItem Header="{Binding ActiveDiagnosticsTabHeader}" AutomationProperties.AutomationId="K1TabQualityDiag">
-            <ScrollViewer Padding="8,8,10,12">
-              <StackPanel Spacing="10">
+          <!-- Right Tab 3: Clean Section Properties & Results -->
+          <TabItem Name="RightPropertiesTab" Header="属性" AutomationProperties.AutomationId="K1TabQualityDiag">
+            <ScrollViewer Padding="6,6,8,12" VerticalScrollBarVisibility="Auto">
+              <StackPanel Spacing="8">
+                <!-- Clean Engineering Section Properties Table -->
+                <Border Background="{DynamicResource SurfaceBgBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}"
+                        BorderThickness="1" CornerRadius="4" Padding="10,8">
+                  <StackPanel Spacing="6">
+                    <TextBlock Name="PropsHeadingText" Text="截面几何属性" FontSize="12" FontWeight="SemiBold" />
+                    <Grid ColumnDefinitions="92,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="5">
+                      <TextBlock Grid.Row="0" Grid.Column="0" Name="PropAreaLabel" Text="截面面积 A" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                      <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding LiveAreaText}" FontFamily="{StaticResource AppMonoFontFamily}" FontSize="11.5" HorizontalAlignment="Right" />
 
-                <!-- 1. Real Core Geometry & Topology Diagnostics -->
-                <Border BorderBrush="#38BDF8" BorderThickness="1" CornerRadius="6" Padding="9">
-                  <StackPanel Spacing="5">
-                    <TextBlock Text="{Binding Labels.K1CoreTopologyHeading}" FontSize="12" FontWeight="Bold" TextWrapping="Wrap" />
-                    <TextBlock Text="{Binding LiveTopologySummary}" FontSize="11" TextWrapping="Wrap" />
+                      <TextBlock Grid.Row="1" Grid.Column="0" Name="PropCentroidLabel" Text="形心 (x, z)" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                      <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding LiveCentroidText}" FontFamily="{StaticResource AppMonoFontFamily}" FontSize="11.5" HorizontalAlignment="Right" />
+
+                      <TextBlock Grid.Row="2" Grid.Column="0" Name="PropIxxLabel" Text="惯性矩 Ixx" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                      <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding LiveIxxText}" FontFamily="{StaticResource AppMonoFontFamily}" FontSize="11.5" HorizontalAlignment="Right" />
+
+                      <TextBlock Grid.Row="3" Grid.Column="0" Name="PropIzzLabel" Text="惯性矩 Izz" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                      <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding LiveIzzText}" FontFamily="{StaticResource AppMonoFontFamily}" FontSize="11.5" HorizontalAlignment="Right" />
+
+                      <TextBlock Grid.Row="4" Grid.Column="0" Name="PropBoxLabel" Text="中线包络" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                      <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding LiveBoxText}" FontFamily="{StaticResource AppMonoFontFamily}" FontSize="11.5" HorizontalAlignment="Right" />
+
+                      <TextBlock Grid.Row="5" Grid.Column="0" Name="PropStressLabel" Text="参考应力 σ" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                      <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding LiveStressRangeText}" FontFamily="{StaticResource AppMonoFontFamily}" FontSize="11" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" />
+                    </Grid>
                   </StackPanel>
                 </Border>
 
-                <!-- 2. Structured Validation & Geometry Error Diagnostics List -->
-                <Border BorderBrush="Gray" BorderThickness="1" CornerRadius="6" Padding="9">
-                  <StackPanel Spacing="6">
-                    <TextBlock Text="{Binding Labels.DiagnosticsHeading}" FontSize="12" FontWeight="Bold" />
-                    <TextBlock Text="{Binding Labels.K1DiagnosticNone}"
-                               IsVisible="{Binding HasNoDiagnostics}"
-                               FontSize="11" Opacity="0.8" />
+                <!-- Active Validation Warnings / Errors (ONLY visible when issues exist) -->
+                <Border IsVisible="{Binding HasAnyDiagnostics}"
+                        Background="{DynamicResource WarningBgBrush}"
+                        BorderBrush="{DynamicResource WarningBorderBrush}"
+                        BorderThickness="1" CornerRadius="4" Padding="9,7">
+                  <StackPanel Spacing="4">
+                    <TextBlock Text="{Binding Labels.DiagnosticsHeading}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource WarningTextBrush}" />
                     <ItemsControl ItemsSource="{Binding DiagnosticItems}">
                       <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="editor:EditorDiagnosticDisplayItem">
-                          <Border BorderBrush="Gray" BorderThickness="0,0,0,1" Padding="0,3">
-                            <TextBlock Text="{Binding SummaryLine}" FontSize="11" TextWrapping="Wrap" />
-                          </Border>
+                          <TextBlock Text="{Binding SummaryLine}" FontSize="11" Foreground="{DynamicResource WarningTextBrush}" TextWrapping="Wrap" Margin="0,2" />
                         </DataTemplate>
                       </ItemsControl.ItemTemplate>
                     </ItemsControl>
                   </StackPanel>
                 </Border>
 
-                <!-- 4. Real Core Static Section Preview (Area, Ixx, Izz, Reference Stress) -->
-                <Border BorderBrush="Gray" BorderThickness="1" CornerRadius="6" Padding="9">
-                  <StackPanel Spacing="5">
-                    <TextBlock Text="{Binding Labels.K1CoreLivePreviewHeading}" FontSize="12" FontWeight="Bold" TextWrapping="Wrap" />
-                    <TextBlock Text="{Binding SectionPreview}" FontSize="11" FontFamily="Consolas, Menlo, monospace" TextWrapping="Wrap" />
-                  </StackPanel>
-                </Border>
-
-              </StackPanel>
-            </ScrollViewer>
-          </TabItem>
-
-          <!-- Right Tab 4: K2-R2 Internal Verification Scope, Run, Diagnostics & Same-Run Points -->
-          <TabItem Header="{Binding Labels.K2TabRunStatus}" AutomationProperties.AutomationId="K2TabRunStatus">
-            <ScrollViewer Padding="8,8,10,12">
-              <StackPanel Spacing="9">
-                <Expander AutomationProperties.AutomationId="K2R2ScopeCard" Header="{Binding Labels.K2R2ScopeHeading}" HorizontalAlignment="Stretch">
+                <!-- Calculation Points Summary (ONLY visible when a run has points) -->
+                <Border IsVisible="{Binding InternalAnalysis.HasSameRunPoints}"
+                        Background="{DynamicResource SurfaceBgBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}"
+                        BorderThickness="1" CornerRadius="4" Padding="9,7">
                   <StackPanel Spacing="4">
-                    <TextBlock Text="{Binding Labels.K2R2ScopeSectionLine}" FontSize="10.5" TextWrapping="Wrap" />
-                    <TextBlock Text="{Binding Labels.K2R2ScopeMeshLine}" FontSize="10.5" TextWrapping="Wrap" />
-                    <TextBlock Text="{Binding Labels.K2R2ScopeCaseLine}" FontSize="10.5" TextWrapping="Wrap" />
-                    <TextBlock Text="{Binding Labels.K2R3ScopeLoadLine}" FontSize="10.5" Foreground="#7DD3FC" TextWrapping="Wrap" />
-                    <TextBlock Text="{Binding Labels.K2R2ScopeSweepLine}" FontSize="10.5" TextWrapping="Wrap" />
-                    <TextBlock Text="{Binding InternalAnalysis.SignedScanLimitNotice}" FontSize="10.5" Foreground="#7DD3FC" TextWrapping="Wrap" />
-                    <Border BorderBrush="Gray" BorderThickness="0,1,0,0" Padding="0,4,0,0" Margin="0,2,0,0">
-                      <StackPanel Spacing="3">
-                        <TextBlock Text="{Binding InternalAnalysis.R2LiveSectionParametersSummary}" FontSize="10.5" FontWeight="SemiBold" TextWrapping="Wrap" />
-                        <TextBlock Text="{Binding InternalAnalysis.ActiveHalfWavelengthSummary}" FontSize="10.5" Opacity="0.88" TextWrapping="Wrap" />
-                        <TextBlock Text="{Binding InternalAnalysis.ScanRangeBoundaryNotice}"
-                                   IsVisible="{Binding InternalAnalysis.HasScanRangeBoundaryNotice}"
-                                   FontSize="10.5"
-                                   Foreground="#5EEAD4"
-                                   TextWrapping="Wrap" />
-                        <TextBlock Text="{Binding InternalAnalysis.UnitStressSyncNotice}"
-                                   IsVisible="{Binding InternalAnalysis.NeedsUnitStressSync}"
-                                   FontSize="10.5"
-                                   Foreground="#F59E0B"
-                                   TextWrapping="Wrap" />
-                      </StackPanel>
-                    </Border>
-                    <Border IsVisible="{Binding InternalAnalysis.HasUnappliedLogSweepSettings}"
-                            Background="#451A03"
-                            BorderBrush="#F59E0B"
-                            BorderThickness="1"
-                            CornerRadius="4"
-                            Padding="6,4">
-                      <StackPanel Spacing="4">
-                        <TextBlock Text="{Binding InternalAnalysis.UnappliedLogSweepNotice}" FontSize="10.5" Foreground="#FEF3C7" TextWrapping="Wrap" />
-                        <Button Content="{Binding Labels.K2ApplyLogSweepBtn}"
-                                Command="{Binding InternalAnalysis.ApplyLogSweepCommand}"
-                                HorizontalAlignment="Left"
-                                FontSize="10.5"
-                                Padding="7,3" />
-                      </StackPanel>
-                    </Border>
-                  </StackPanel>
-                </Expander>
-
-                <Border BorderBrush="#38BDF8" BorderThickness="1" CornerRadius="6" Padding="8">
-                  <StackPanel Spacing="4">
-                    <TextBlock Text="{Binding Labels.K2AdmissionHeading}" FontSize="11.5" FontWeight="Bold" TextWrapping="Wrap" />
-                    <TextBlock Text="{Binding InternalAnalysis.AdmissionSummaryText}" FontSize="11" TextWrapping="Wrap" />
-                  </StackPanel>
-                </Border>
-
-                <Border BorderBrush="Gray" BorderThickness="1" CornerRadius="6" Padding="8">
-                  <StackPanel Spacing="5">
-                    <TextBlock Text="{Binding Labels.K2RunProgressHeading}" FontSize="11.5" FontWeight="Bold" TextWrapping="Wrap" />
-                    <TextBlock Text="{Binding InternalAnalysis.ProgressSummaryText}" FontSize="11" TextWrapping="Wrap" />
-                    <ProgressBar IsVisible="{Binding InternalAnalysis.ShowProgressBar}" Minimum="0" Maximum="100"
-                                 Value="{Binding InternalAnalysis.ProgressPercent}" Height="6" />
-                    <TextBlock Text="{Binding InternalAnalysis.RunIdentitySummaryText}" FontSize="10.5" FontFamily="Consolas, Menlo, monospace" Opacity="0.88" TextWrapping="Wrap" />
-                  </StackPanel>
-                </Border>
-
-                <Border BorderBrush="Gray" BorderThickness="1" CornerRadius="6" Padding="8">
-                  <StackPanel Spacing="5">
-                    <TextBlock Text="{Binding Labels.K2RunDiagnosticsHeading}" FontSize="11.5" FontWeight="Bold" TextWrapping="Wrap" />
-                    <TextBlock Text="{Binding Labels.K2NoRunDiagnostics}"
-                               IsVisible="{Binding !InternalAnalysis.HasRunDiagnostics}"
-                               FontSize="11"
-                               Opacity="0.8" />
-                    <ItemsControl ItemsSource="{Binding InternalAnalysis.RunDiagnostics}">
-                      <ItemsControl.ItemTemplate>
-                        <DataTemplate x:DataType="editor:EditorDiagnosticDisplayItem">
-                          <Border BorderBrush="Gray" BorderThickness="0,0,0,1" Padding="0,3">
-                            <TextBlock Text="{Binding SummaryLine}" FontSize="11" TextWrapping="Wrap" />
-                          </Border>
-                        </DataTemplate>
-                      </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                  </StackPanel>
-                </Border>
-
-                <Border AutomationProperties.AutomationId="K2R32CurrentPointStatusCard" BorderBrush="#0D9488" BorderThickness="1" CornerRadius="6" Padding="8">
-                  <StackPanel Spacing="4">
-                    <TextBlock Text="{Binding Labels.K2R32CurrentPointStatusHeading}" FontSize="11.5" FontWeight="Bold" TextWrapping="Wrap" />
-                    <TextBlock Text="{Binding InternalAnalysis.CurrentPointStatusSummary}" FontSize="10.5" FontFamily="Consolas, Menlo, monospace" TextWrapping="Wrap" />
-                    <TextBlock Text="{Binding InternalAnalysis.CurrentPointLongWaveSummary}"
-                               IsVisible="{Binding InternalAnalysis.HasCurrentPointLongWaveSummary}"
-                               FontSize="10.5"
-                               Foreground="#5EEAD4"
-                               TextWrapping="Wrap" />
-                    <Border IsVisible="{Binding InternalAnalysis.HasLongWavelengthEndpointAlert}"
-                            Background="#451A03"
-                            BorderBrush="#F59E0B"
-                            BorderThickness="1"
-                            CornerRadius="4"
-                            Padding="6,4">
-                      <TextBlock Text="{Binding InternalAnalysis.LongWavelengthEndpointAlertText}" FontSize="10.5" Foreground="#FEF3C7" TextWrapping="Wrap" />
-                    </Border>
-                  </StackPanel>
-                </Border>
-
-                <Border BorderBrush="#10B981" BorderThickness="1" CornerRadius="6" Padding="8">
-                  <StackPanel Spacing="5">
-                    <TextBlock Text="{Binding Labels.K2SameRunPointsHeading}" FontSize="11.5" FontWeight="Bold" TextWrapping="Wrap" />
-                    <TextBlock Text="{Binding Labels.K2SameRunPointsHint}" FontSize="10.5" Opacity="0.8" TextWrapping="Wrap" />
-                    <TextBlock Text="{Binding Labels.K2NoSameRunPoints}"
-                               IsVisible="{Binding !InternalAnalysis.HasSameRunPoints}"
-                               FontSize="11"
-                               Opacity="0.8" />
+                    <TextBlock Text="{Binding Labels.K2SameRunPointsHeading}" FontSize="12" FontWeight="SemiBold" />
                     <ItemsControl ItemsSource="{Binding InternalAnalysis.SameRunPointItems}">
                       <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="editor:K2PointSummaryItem">
-                          <Border BorderBrush="Gray"
-                                  BorderThickness="0,0,0,1"
-                                  Padding="4,5"
-                                  Cursor="Hand"
-                                  PointerPressed="OnK2PointRowPressed">
-                            <StackPanel Spacing="2">
+                          <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,0,1"
+                                  Padding="3,4" Cursor="Hand" PointerPressed="OnK2PointRowPressed">
+                            <StackPanel Spacing="1">
                               <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
-                                <TextBlock Grid.Column="0" Text="{Binding LengthLabel}" FontSize="11" FontWeight="SemiBold" FontFamily="Consolas, Menlo, monospace" />
-                                <TextBlock Grid.Column="1" Text="{Binding LambdaLabel}" FontSize="11" FontWeight="Bold" FontFamily="Consolas, Menlo, monospace" />
+                                <TextBlock Grid.Column="0" Text="{Binding LengthLabel}" FontSize="11" FontWeight="SemiBold" FontFamily="{StaticResource AppMonoFontFamily}" />
+                                <TextBlock Grid.Column="1" Text="{Binding LambdaLabel}" FontSize="11" FontWeight="Bold" FontFamily="{StaticResource AppMonoFontFamily}" Foreground="{DynamicResource AccentTextBrush}" />
                               </Grid>
-                              <TextBlock Text="{Binding ForceStressLabel}" FontSize="10.5" FontFamily="Consolas, Menlo, monospace" Opacity="0.9" TextWrapping="Wrap" />
-                              <TextBlock Text="{Binding LongWavelengthTag}"
-                                         IsVisible="{Binding HasLongWavelengthTag}"
-                                         FontSize="10"
-                                         Foreground="#5EEAD4"
-                                         TextWrapping="Wrap" />
-                              <TextBlock Text="{Binding MetaLabel}" FontSize="10" Opacity="0.75" TextWrapping="Wrap" />
+                              <TextBlock Text="{Binding ForceStressLabel}" FontSize="10.5" FontFamily="{StaticResource AppMonoFontFamily}" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
                             </StackPanel>
                           </Border>
                         </DataTemplate>
@@ -1494,6 +1113,22 @@
                     </ItemsControl>
                   </StackPanel>
                 </Border>
+
+                <!-- Technical Details (Collapsed by default so primary view stays clean) -->
+                <Expander Classes="PropertyGroup" IsExpanded="False" AutomationProperties.AutomationId="K2TabRunStatus" Name="TechDetailsExpander" Header="技术与拓扑详情">
+                  <StackPanel Spacing="6" Margin="0,4,0,0">
+                    <TextBlock Text="{Binding LiveTopologySummary}" FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
+                    <TextBlock AutomationProperties.AutomationId="MeshBudgetSummary" Text="{Binding MeshBudgetSummary}" FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
+                    <TextBlock AutomationProperties.AutomationId="K2R32CurrentPointStatusCard" Text="{Binding InternalAnalysis.CurrentPointStatusSummary}" FontSize="10.5" FontFamily="{StaticResource AppMonoFontFamily}" TextWrapping="Wrap" />
+                    <Expander AutomationProperties.AutomationId="K2R2ScopeCard" Header="{Binding Labels.K2R2ScopeHeading}" Padding="2,4" FontSize="11">
+                      <StackPanel Spacing="3">
+                        <TextBlock Text="{Binding Labels.K2R2ScopeSectionLine}" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding Labels.K2R2ScopeMeshLine}" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding InternalAnalysis.AdmissionSummaryText}" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" />
+                      </StackPanel>
+                    </Expander>
+                  </StackPanel>
+                </Expander>
               </StackPanel>
             </ScrollViewer>
           </TabItem>

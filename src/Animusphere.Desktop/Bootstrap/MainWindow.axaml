@@ -4,8 +4,11 @@
         x:Class="Animusphere.Desktop.Bootstrap.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Title="Animusphere"
-        Width="1200"
-        Height="800"
-        MinWidth="980"
-        MinHeight="360">
+        Width="1360"
+        Height="840"
+        MinWidth="960"
+        MinHeight="560"
+        WindowDecorations="BorderOnly"
+        ExtendClientAreaToDecorationsHint="True"
+        ExtendClientAreaTitleBarHeightHint="34">
 </Window>

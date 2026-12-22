@@ -176,6 +176,78 @@ public sealed class Mode3DViewModel : ObservableEditorObject, IDisposable
     public bool HasActiveScene => _activeScene is not null;
     public bool IsViewportCleared => _activeScene is null;
     public bool CanExportPng => _activeScene is not null;
+
+    public string CompactHalfWaveReadout => _activeScene is { } s
+        ? $"{s.Eigenpair.LengthMm.ToString("G5", CultureInfo.InvariantCulture)} mm" : "—";
+
+    public string CompactModeOrderReadout => _activeScene is { } s
+        ? $"#{s.SelectionKey.OriginalModeNumber}" : "—";
+
+    public string CompactLambdaReadout => _activeScene is { } s
+        ? $"λ = {s.Eigenpair.Mode.LoadFactorLambda.ToString("G6", CultureInfo.InvariantCulture)}" : "—";
+
+    public string CompactOverlayHeadline => _activeScene is { } s
+        ? $"{s.Provenance.ModelId}  ·  M{s.SelectionKey.OriginalModeNumber}" : string.Empty;
+
+    public string CompactOverlaySubline
+    {
+        get
+        {
+            if (_activeScene is not { } s) return string.Empty;
+            string sym = s.Eigenpair.LengthKind == LengthParameterKind.HalfWavelength ? "a" : "L";
+            string dir = _modeDirectionSign < 0 ? "-1" : "+1";
+            return $"{sym} = {s.Eigenpair.LengthMm.ToString("G5", CultureInfo.InvariantCulture)} mm  |  λ = {s.Eigenpair.Mode.LoadFactorLambda.ToString("G6", CultureInfo.InvariantCulture)}  |  ×{_deformationScale.ToString("F2", CultureInfo.InvariantCulture)} ({dir})";
+        }
+    }
+
+    public bool CanStepPreviousMode => TryResolveAdjacentMode(-1, out _);
+    public bool CanStepNextMode => TryResolveAdjacentMode(+1, out _);
+
+    public void StepMode(int delta)
+    {
+        if (TryResolveAdjacentMode(delta, out ModeSelectionKey? nextKey) && nextKey is not null)
+        {
+            _ = _workspace.TrySelectMode(nextKey);
+        }
+    }
+
+    private bool TryResolveAdjacentMode(int delta, out ModeSelectionKey? nextKey)
+    {
+        nextKey = null;
+        if (_activeScene is not { } scene || _workspace.ActiveResult?.AnalysisResult is not { } ar)
+        {
+            return false;
+        }
+
+        int lenIdx = scene.SelectionKey.OriginalLengthIndex;
+        if (lenIdx < 0 || lenIdx >= ar.Points.Count) return false;
+        var modes = ar.Points[lenIdx].Modes;
+        int curIdx = -1;
+        for (int i = 0; i < modes.Count; i++)
+        {
+            if (modes[i].ModeIndex == scene.SelectionKey.OriginalModeNumber)
+            {
+                curIdx = i;
+                break;
+            }
+        }
+
+        int targetIdx = curIdx + delta;
+        if (curIdx < 0 || targetIdx < 0 || targetIdx >= modes.Count) return false;
+        BucklingMode targetMode = modes[targetIdx];
+        ModeSelectionKey cur = scene.SelectionKey;
+        nextKey = new ModeSelectionKey(
+            cur.SourceKind,
+            cur.DatasetId,
+            cur.ModelId,
+            cur.ResultDigestSha256,
+            cur.LengthKind,
+            cur.OriginalLengthIndex,
+            targetMode.ModeIndex,
+            targetMode.ClusterId > 0 ? targetMode.ClusterId.ToString(CultureInfo.InvariantCulture) : null,
+            cur.ProjectVersion);
+        return true;
+    }
     public string? ClearedDiagnosticCode => _clearedDiagnosticCode;
     public int DiscardedStaleSceneCount => Volatile.Read(ref _discardedStaleSceneCount);
     public long CurrentSyncGeneration => Interlocked.Read(ref _syncGeneration);
@@ -274,6 +346,7 @@ public sealed class Mode3DViewModel : ObservableEditorObject, IDisposable
             if (SetProperty(ref _deformationScale, clamped))
             {
                 OnPropertyChanged(nameof(DeformationScaleText));
+                OnPropertyChanged(nameof(CompactOverlaySubline));
                 NotifyOptionsChanged();
             }
         }

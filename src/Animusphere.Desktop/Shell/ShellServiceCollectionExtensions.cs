@@ -48,6 +48,7 @@ public static class ShellServiceCollectionExtensions
 
         // Settings, localization (bridges optional IShellLocalizationBackend from ALPHA-I18N), and theme services.
         services.TryAddSingleton<IShellSettingsStore>(_ => new JsonShellSettingsStore(settingsFilePath));
+        services.TryAddSingleton<IUiPreferencesStore>(_ => new JsonUiPreferencesStore());
         services.TryAddSingleton<IShellLocalizationService>(sp => new ShellLocalizationService(
             externalBackend: sp.GetService<IShellLocalizationBackend>()));
         services.TryAddSingleton<IShellThemeService>(_ => new ShellThemeService());

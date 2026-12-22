@@ -555,6 +555,47 @@ public sealed class CurveWorkspaceViewModel : INotifyPropertyChanged, IDisposabl
 
     public bool HasSelectedEigenpairDetails => _selected is not null && !string.IsNullOrWhiteSpace(SelectedEigenpairDetailsText);
 
+    public string SelectedHalfWavelengthValueText => _selected is { } s
+        ? $"{CurveDataset.FormatNumber(Math.Round(s.LengthMm, 3))} mm" : "—";
+
+    public string SelectedModeOrderValueText => _selected is { } s
+        ? $"#{s.OriginalModeNumber}" : "—";
+
+    public string SelectedLoadFactorValueText => _selected?.LoadFactor is { } lam
+        ? lam.ToString("G6", CultureInfo.InvariantCulture) : "—";
+
+    public bool HasSelectedCriticalAxialForce =>
+        TryGetSelectedMode(out _, out _, out BucklingMode? mode) && Math.Abs(mode!.CriticalAxialForceN) > 1e-6;
+
+    public string SelectedCriticalAxialForceValueText =>
+        TryGetSelectedMode(out _, out _, out BucklingMode? mode) && Math.Abs(mode!.CriticalAxialForceN) > 1e-6
+            ? (Math.Abs(mode.CriticalAxialForceN) >= 1000.0
+                ? string.Create(CultureInfo.InvariantCulture, $"{mode.CriticalAxialForceN / 1000.0:+0.##;-0.##;0} kN")
+                : string.Create(CultureInfo.InvariantCulture, $"{mode.CriticalAxialForceN:+0.##;-0.##;0} N"))
+            : "—";
+
+    public bool HasSelectedCriticalMomentX =>
+        TryGetSelectedMode(out _, out _, out BucklingMode? mode) && Math.Abs(mode!.CriticalMomentXMxNmm) > 1e-3;
+
+    public string SelectedCriticalMomentXValueText =>
+        TryGetSelectedMode(out _, out _, out BucklingMode? mode) && Math.Abs(mode!.CriticalMomentXMxNmm) > 1e-3
+            ? string.Create(CultureInfo.InvariantCulture, $"{mode.CriticalMomentXMxNmm / 1_000_000.0:+0.####;-0.####;0} kN·m")
+            : "—";
+
+    public bool HasSelectedCriticalMomentZ =>
+        TryGetSelectedMode(out _, out _, out BucklingMode? mode) && Math.Abs(mode!.CriticalMomentZMzNmm) > 1e-3;
+
+    public string SelectedCriticalMomentZValueText =>
+        TryGetSelectedMode(out _, out _, out BucklingMode? mode) && Math.Abs(mode!.CriticalMomentZMzNmm) > 1e-3
+            ? string.Create(CultureInfo.InvariantCulture, $"{mode.CriticalMomentZMzNmm / 1_000_000.0:+0.####;-0.####;0} kN·m")
+            : "—";
+
+    public bool HasSelectedCriticalStress => _selected?.CriticalCompressiveStressMpa is not null;
+
+    public string SelectedCriticalStressValueText => _selected?.CriticalCompressiveStressMpa is { } sigma
+        ? string.Create(CultureInfo.InvariantCulture, $"{sigma:G6} MPa")
+        : "—";
+
     public string SelectedEigenpairDetailsText
     {
         get

@@ -52,6 +52,8 @@ public static class Program
             return ProductCheck.Run(octagons, suite: "octagons");
         if (args is ["--verify-product", var target])
             return ProductCheck.Run(target);
+        if (args is ["--verify-ui-redesign", var uiOut, var uiExamples])
+            return UiRedesignCheck.Run(uiOut, uiExamples);
         if (args is ["--verify-shell", var output])
             return ShellCheck.Run(output);
 

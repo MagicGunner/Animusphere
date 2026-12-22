@@ -3,479 +3,389 @@
              xmlns:modes="using:Animusphere.Desktop.Modes"
              xmlns:controls="using:Animusphere.Desktop.Modes.Controls"
              x:Class="Animusphere.Desktop.Modes.Views.Mode3DWorkspaceView"
-             x:DataType="modes:Mode3DViewModel">
+             x:DataType="modes:Mode3DViewModel"
+             Background="{DynamicResource WorkspaceBgBrush}">
 
-  <Grid ColumnDefinitions="360,*" RowDefinitions="Auto,*,Auto" Background="#10141C">
+  <Grid Name="Mode3DMainGrid" ColumnDefinitions="*,3,272">
 
-    <!-- Top Header + Provenance & Unclassified Badges + Camera Presets -->
-    <Border Grid.Row="0" Grid.ColumnSpan="2" Background="#192130" BorderBrush="#2A364B" BorderThickness="0,0,0,1" Padding="12,8">
-      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
-        <StackPanel Spacing="4">
-          <WrapPanel Orientation="Horizontal">
-            <TextBlock Text="{Binding HeaderTitle}" FontWeight="Bold" FontSize="15" Foreground="#E9F0FA" VerticalAlignment="Center" Margin="0,0,10,2" />
-            <Border Background="{Binding ProvenanceBadgeBackground}" BorderBrush="{Binding ProvenanceBadgeBorder}" BorderThickness="1" CornerRadius="4" Padding="8,2" Margin="0,0,8,2">
-              <TextBlock Text="{Binding ProvenanceBadgeText}" FontSize="11" FontWeight="SemiBold" Foreground="{Binding ProvenanceBadgeForeground}" />
-            </Border>
-            <Border Background="#451A03" BorderBrush="#F59E0B" BorderThickness="1" CornerRadius="4" Padding="8,2" Margin="0,0,0,2">
-              <TextBlock Text="{Binding ClassificationBadgeText}" FontSize="11" FontWeight="Bold" Foreground="#FEF3C7" />
-            </Border>
+    <!-- Main 3D Viewport Area (Maximized Hero Space!) -->
+    <Grid Grid.Column="0" RowDefinitions="Auto,*,Auto">
+
+      <!-- Compact Top Camera & Display Icon Toolbar -->
+      <Border Grid.Row="0" Background="{DynamicResource PanelBgBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}"
+              BorderThickness="0,0,0,1" Padding="8,4">
+        <Grid ColumnDefinitions="*,Auto">
+          <WrapPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+            <Button Name="PresetIsoBtn" Classes="CanvasToolBtn" Click="OnPresetIsometric" IsEnabled="{Binding HasActiveScene}" Margin="0,0,2,0">
+              <Path Data="{StaticResource Icon.CameraIso}" Classes="VecIconSm" />
+            </Button>
+            <Button Name="PresetFrontBtn" Classes="CanvasToolBtn" Click="OnPresetFront" IsEnabled="{Binding HasActiveScene}" Margin="0,0,2,0">
+              <Path Data="{StaticResource Icon.CameraFront}" Classes="VecIconSm" />
+            </Button>
+            <Button Name="PresetSideBtn" Classes="CanvasToolBtn" Click="OnPresetSide" IsEnabled="{Binding HasActiveScene}" Margin="0,0,2,0">
+              <Path Data="{StaticResource Icon.CameraSide}" Classes="VecIconSm" />
+            </Button>
+            <Button Name="PresetTopBtn" Classes="CanvasToolBtn" Click="OnPresetTop" IsEnabled="{Binding HasActiveScene}" Margin="0,0,2,0">
+              <Path Data="{StaticResource Icon.CameraTop}" Classes="VecIconSm" />
+            </Button>
+            <Button Name="PresetEndBtn" Classes="CanvasToolBtn" Click="OnPresetCloseEnd" IsEnabled="{Binding HasActiveScene}" Margin="0,0,2,0">
+              <Path Data="{StaticResource Icon.CameraEnd}" Classes="VecIconSm" />
+            </Button>
+            <Button Name="ResetViewBtn" Classes="CanvasToolBtn" Click="OnResetView" IsEnabled="{Binding HasActiveScene}" Margin="0,0,4,0">
+              <Path Data="{StaticResource Icon.FitView}" Classes="VecIconSm" />
+            </Button>
+
+            <Border Width="1" Height="16" Background="{DynamicResource BorderSubtleBrush}" Margin="4,0,6,0" VerticalAlignment="Center" />
+
+            <ToggleButton Name="ToggleUndeformedBtn" Classes="CanvasToolBtn" IsChecked="{Binding ShowUndeformedOverlay}" Margin="0,0,2,0">
+              <Path Data="{StaticResource Icon.GhostOutline}" Classes="VecIconSm" />
+            </ToggleButton>
+            <ToggleButton Name="ToggleNodesBtn" Classes="CanvasToolBtn" IsChecked="{Binding ShowSectionNodes}" Margin="0,0,2,0">
+              <Path Data="{StaticResource Icon.Nodes}" Classes="VecIconSm" />
+            </ToggleButton>
+            <ToggleButton Name="ToggleAxesBtn" Classes="CanvasToolBtn" IsChecked="{Binding ShowWorldAxes}" Margin="0,0,2,0">
+              <Path Data="{StaticResource Icon.Axes}" Classes="VecIconSm" />
+            </ToggleButton>
+            <ToggleButton Name="ToggleSliceBtn" Classes="CanvasToolBtn" IsChecked="{Binding ShowSlicePlane}" Margin="0,0,2,0">
+              <Path Data="{StaticResource Icon.Slice}" Classes="VecIconSm" />
+            </ToggleButton>
           </WrapPanel>
-          <TextBlock Text="{Binding HeaderSubtitle}" FontSize="11" Foreground="#9DB0CC" TextWrapping="Wrap" />
-        </StackPanel>
 
-        <WrapPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-          <Button Content="{Binding ResetViewText}" Click="OnResetView" IsEnabled="{Binding HasActiveScene}" Padding="9,5" FontSize="11" Background="#244B73" Foreground="#F0F7FF" FontWeight="SemiBold" Margin="0,0,5,2" />
-          <Button Content="{Binding PresetIsometricText}" Click="OnPresetIsometric" IsEnabled="{Binding HasActiveScene}" Padding="8,5" FontSize="11" Margin="0,0,4,2" />
-          <Button Content="{Binding PresetFrontText}" Click="OnPresetFront" IsEnabled="{Binding HasActiveScene}" Padding="8,5" FontSize="11" Margin="0,0,4,2" />
-          <Button Content="{Binding PresetSideText}" Click="OnPresetSide" IsEnabled="{Binding HasActiveScene}" Padding="8,5" FontSize="11" Margin="0,0,4,2" />
-          <Button Content="{Binding PresetTopText}" Click="OnPresetTop" IsEnabled="{Binding HasActiveScene}" Padding="8,5" FontSize="11" Margin="0,0,4,2" />
-          <Button Content="{Binding PresetCloseEndText}" Click="OnPresetCloseEnd" IsEnabled="{Binding HasActiveScene}" Padding="8,5" FontSize="11" Margin="0,0,0,2" />
-        </WrapPanel>
-      </Grid>
-    </Border>
-
-    <!-- Left Control Panel -->
-    <Border Grid.Row="1" Grid.Column="0" Background="#151B26" BorderBrush="#263144" BorderThickness="0,0,1,0">
-      <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <StackPanel Margin="12" Spacing="10">
-
-          <!-- 1. Single-Source Provenance & Selection Readout -->
-          <TextBlock Text="{Binding SectionProvenanceTitle}" FontWeight="Bold" FontSize="13" Foreground="#7CC4FA" TextWrapping="Wrap" />
-          <Border Background="#1B2230" BorderBrush="#2C3950" BorderThickness="1" CornerRadius="6" Padding="10,8">
-            <StackPanel Spacing="3">
-              <TextBlock Text="{Binding SourceLineText}" FontSize="11" Foreground="#E2ECF8" TextWrapping="Wrap" FontWeight="SemiBold" />
-              <TextBlock Text="{Binding DatasetModelLineText}" FontSize="11" Foreground="#B9C7DC" TextWrapping="Wrap" />
-              <TextBlock Text="{Binding DigestLineText}" FontSize="11" Foreground="#9DB0CC" TextWrapping="Wrap" />
-              <TextBlock Text="{Binding SelectionLineText}" FontSize="11" Foreground="#A8D5FF" TextWrapping="Wrap" />
-              <TextBlock Text="{Binding LengthLineText}" FontSize="11" Foreground="#E2ECF8" TextWrapping="Wrap" />
-              <TextBlock Text="{Binding LoadFactorLineText}" FontSize="11" Foreground="#7CE2B2" TextWrapping="Wrap" FontWeight="SemiBold" />
-              <TextBlock Text="{Binding CriticalLoadLineText}" FontSize="11" Foreground="#A7F3D0" TextWrapping="Wrap" />
-              <StackPanel Spacing="2" IsVisible="{Binding HasStressCompositionLines}">
-                <TextBlock Text="{Binding LoadingPathLineText}" FontSize="10.5" Foreground="#93C5FD" TextWrapping="Wrap" />
-                <TextBlock Text="{Binding FixedStressLineText}" FontSize="10.5" Foreground="#FCD34D" FontFamily="Consolas, Menlo, monospace" TextWrapping="Wrap" />
-                <TextBlock Text="{Binding VariableStressLineText}" FontSize="10.5" Foreground="#7DD3FC" FontFamily="Consolas, Menlo, monospace" TextWrapping="Wrap" />
-                <TextBlock Text="{Binding CriticalTotalStressLineText}" FontSize="10.5" Foreground="#86EFAC" FontWeight="SemiBold" FontFamily="Consolas, Menlo, monospace" TextWrapping="Wrap" />
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+            <Button Name="ExportViewportBtn" Classes="CanvasToolBtn" Click="OnExportViewportPng" IsEnabled="{Binding CanExportPng}" Padding="6,3">
+              <StackPanel Orientation="Horizontal" Spacing="4">
+                <Path Data="{StaticResource Icon.ExportImage}" Classes="VecIconSm" />
+                <TextBlock Text="PNG" FontSize="11" FontWeight="Medium" />
               </StackPanel>
-              <TextBlock Text="{Binding RunBindingLineText}" FontSize="10.5" Foreground="#93C5FD" FontFamily="Consolas, Menlo, monospace" TextWrapping="Wrap" />
-              <TextBlock Text="{Binding EndConditionLineText}" FontSize="11" Foreground="#B9C7DC" TextWrapping="Wrap" />
-              <TextBlock Text="{Binding TermsLineText}" FontSize="11" Foreground="#B9C7DC" TextWrapping="Wrap" />
-              <TextBlock Text="{Binding UnitsLineText}" FontSize="11" Foreground="#9DB0CC" TextWrapping="Wrap" />
-              <TextBlock Text="{Binding MeshSummaryLineText}" FontSize="11" Foreground="#9DB0CC" TextWrapping="Wrap" />
-              <TextBlock Text="{Binding ClusterLineText}" FontSize="11" Foreground="#FCD34D" TextWrapping="Wrap" />
-              <TextBlock Text="{Binding ClassificationLineText}" FontSize="11" Foreground="#FDE68A" TextWrapping="Wrap" FontWeight="SemiBold" />
+            </Button>
+            <Border Width="1" Height="16" Background="{DynamicResource BorderSubtleBrush}" Margin="3,0" />
+            <Button Name="ToggleRightPaneBtn" Classes="CanvasToolBtn" Click="OnToggleRightPane">
+              <Path Data="{StaticResource Icon.PanelRight}" Classes="VecIconSm" />
+            </Button>
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <!-- 3D Software Rasterized Viewport -->
+      <Grid Grid.Row="1">
+        <controls:ModeViewport3D x:Name="Viewport3D" />
+
+        <!-- Clean Minimal Top-Left Mode Badge (Zero R&D noise!) -->
+        <Border HorizontalAlignment="Left" VerticalAlignment="Top" Margin="12"
+                IsVisible="{Binding HasActiveScene}"
+                Background="{DynamicResource OverlayBgBrush}"
+                BorderBrush="{DynamicResource OverlayBorderBrush}"
+                BorderThickness="1" CornerRadius="4" Padding="10,7"
+                IsHitTestVisible="False">
+          <StackPanel Spacing="2">
+            <TextBlock Text="{Binding CompactOverlayHeadline}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+            <TextBlock Text="{Binding CompactOverlaySubline}" FontSize="11" FontFamily="{StaticResource AppMonoFontFamily}" Foreground="{DynamicResource TextSecondaryBrush}" />
+            <TextBlock Text="{Binding OverlayCfsmShapeLineText}" IsVisible="{Binding HasOverlayCfsmShapeLine}" FontSize="11" FontWeight="Medium" Foreground="{DynamicResource AccentTextBrush}" />
+            <TextBlock Text="{Binding PickSummary}" IsVisible="{Binding PickSummary, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                       FontSize="10.5" Foreground="{DynamicResource AccentTextBrush}" />
+          </StackPanel>
+        </Border>
+
+        <!-- Clean Right-Center Displacement Colorbar -->
+        <Border HorizontalAlignment="Right" VerticalAlignment="Center" Margin="14"
+                IsVisible="{Binding HasActiveScene}"
+                Background="{DynamicResource OverlayBgBrush}"
+                BorderBrush="{DynamicResource OverlayBorderBrush}"
+                BorderThickness="1" CornerRadius="4" Padding="9,9"
+                IsHitTestVisible="False">
+          <StackPanel Spacing="5" HorizontalAlignment="Center">
+            <TextBlock Text="{Binding LegendTitle}" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" HorizontalAlignment="Center" />
+            <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="7">
+              <Border x:Name="ColorLegendBar" Width="15" Height="160" CornerRadius="2"
+                      BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1" />
+              <Grid Grid.Column="1" RowDefinitions="Auto,*,Auto,*,Auto" Height="160">
+                <TextBlock Grid.Row="0" Text="{Binding LegendMaxText}" FontSize="10.5" FontFamily="{StaticResource AppMonoFontFamily}" Foreground="{DynamicResource TextPrimaryBrush}" />
+                <TextBlock Grid.Row="2" Text="{Binding LegendMidText}" FontSize="10.5" FontFamily="{StaticResource AppMonoFontFamily}" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                <TextBlock Grid.Row="4" Text="{Binding LegendMinText}" FontSize="10.5" FontFamily="{StaticResource AppMonoFontFamily}" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Bottom" />
+              </Grid>
+            </Grid>
+            <TextBlock Text="{Binding LegendRelativeNote}" FontSize="9.5" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Center" />
+          </StackPanel>
+        </Border>
+
+        <!-- Clean Empty / Cleared State Card -->
+        <Border HorizontalAlignment="Center" VerticalAlignment="Center" Margin="24"
+                IsVisible="{Binding IsViewportCleared}"
+                MaxWidth="460"
+                Background="{DynamicResource OverlayBgBrush}"
+                BorderBrush="{DynamicResource BorderStrongBrush}"
+                BorderThickness="1" CornerRadius="6" Padding="20,16">
+          <StackPanel Spacing="6" HorizontalAlignment="Center">
+            <TextBlock Text="{Binding ClearedTitleText}" FontSize="14.5" FontWeight="SemiBold" TextWrapping="Wrap" HorizontalAlignment="Center" />
+            <TextBlock Text="{Binding ClearedReasonLineText}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" HorizontalAlignment="Center" TextAlignment="Center" />
+          </StackPanel>
+        </Border>
+      </Grid>
+
+      <!-- Compact Bottom Mode Selector & Playback Bar (Replaces old CPU/FPS debug telemetry bar!) -->
+      <Border Grid.Row="2" Background="{DynamicResource PanelBgBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}"
+              BorderThickness="0,1,0,0" Padding="10,5">
+        <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="12">
+          <!-- Mode Step Controls -->
+          <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+            <TextBlock Text="{Binding CompactHalfWaveReadout}" FontSize="11.5" FontFamily="{StaticResource AppMonoFontFamily}"
+                       Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+            <Border Width="1" Height="14" Background="{DynamicResource BorderSubtleBrush}" VerticalAlignment="Center" />
+            <Button Name="PrevModeBtn" Classes="CanvasToolBtn" Click="OnPrevMode" IsEnabled="{Binding CanStepPreviousMode}">
+              <Path Data="{StaticResource Icon.ChevronLeft}" Classes="VecIconSm" />
+            </Button>
+            <TextBlock Text="{Binding CompactModeOrderReadout}" FontSize="12" FontWeight="SemiBold"
+                       FontFamily="{StaticResource AppMonoFontFamily}" VerticalAlignment="Center" MinWidth="28" TextAlignment="Center" />
+            <Button Name="NextModeBtn" Classes="CanvasToolBtn" Click="OnNextMode" IsEnabled="{Binding CanStepNextMode}">
+              <Path Data="{StaticResource Icon.ChevronRight}" Classes="VecIconSm" />
+            </Button>
+          </StackPanel>
+
+          <!-- Direction Flip & Animate -->
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+            <Button Name="FlipDirectionBtn" Classes="CanvasToolBtn" Click="OnToggleModeDirection" IsEnabled="{Binding HasActiveScene}" Padding="6,3">
+              <StackPanel Orientation="Horizontal" Spacing="4">
+                <Path Data="{StaticResource Icon.FlipDirection}" Classes="VecIconSm" />
+                <TextBlock Text="{Binding ModeDirectionText}" FontSize="11" FontFamily="{StaticResource AppMonoFontFamily}" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+            <Button Name="AnimateToggleBtn" Classes="CanvasToolBtn" Click="OnToggleAnimation" IsEnabled="{Binding HasActiveScene}" Padding="6,3">
+              <StackPanel Orientation="Horizontal" Spacing="4">
+                <Path Data="{StaticResource Icon.Play}" Classes="VecIconSm" />
+                <TextBlock Text="{Binding AnimationToggleLabel}" FontSize="11" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+          </StackPanel>
+
+          <!-- Deformation Scale Slider -->
+          <Grid Grid.Column="2" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" VerticalAlignment="Center" MaxWidth="280" HorizontalAlignment="Right">
+            <TextBlock Grid.Column="0" Text="{Binding DeformationScaleLabel}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+            <Slider Grid.Column="1" Minimum="0.0" Maximum="3.0" Value="{Binding DeformationScale}" TickFrequency="0.1" MinWidth="90" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="2" Text="{Binding DeformationScaleText}" FontSize="11" FontFamily="{StaticResource AppMonoFontFamily}" FontWeight="SemiBold" VerticalAlignment="Center" MinWidth="36" />
+          </Grid>
+
+          <TextBlock Grid.Column="3" Text="{Binding CompactLambdaReadout}" FontSize="11.5" FontWeight="SemiBold"
+                     FontFamily="{StaticResource AppMonoFontFamily}" Foreground="{DynamicResource AccentTextBrush}" VerticalAlignment="Center" />
+        </Grid>
+      </Border>
+    </Grid>
+
+    <GridSplitter Name="Mode3DSplitter" Grid.Column="1" Classes="PanelSplitter" />
+
+    <!-- Right Compact Display & Results Inspector -->
+    <Border Name="Mode3DRightPane" Grid.Column="2"
+            Background="{DynamicResource PanelBgBrush}"
+            BorderBrush="{DynamicResource BorderSubtleBrush}"
+            BorderThickness="1,0,0,0">
+      <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="8,8,10,12">
+        <StackPanel Spacing="9">
+
+          <!-- 1. Concise Mode Results Card -->
+          <Border Background="{DynamicResource SurfaceBgBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}"
+                  BorderThickness="1" CornerRadius="4" Padding="10,8">
+            <StackPanel Spacing="4">
+              <TextBlock Name="ModeResultCardTitle" Text="模态结果" FontSize="12" FontWeight="SemiBold" />
+              <TextBlock Text="{Binding LengthLineText}" FontSize="11.5" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding LoadFactorLineText}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentTextBrush}" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding CriticalLoadLineText}" FontSize="11" FontFamily="{StaticResource AppMonoFontFamily}" TextWrapping="Wrap" />
+              <StackPanel Spacing="2" IsVisible="{Binding HasStressCompositionLines}">
+                <TextBlock Text="{Binding CriticalTotalStressLineText}" FontSize="11" FontWeight="Medium" FontFamily="{StaticResource AppMonoFontFamily}" TextWrapping="Wrap" />
+              </StackPanel>
             </StackPanel>
           </Border>
 
-          <Separator Background="#263144" Height="1" />
+          <!-- 2. Display & Colormap Settings -->
+          <Expander Classes="PropertyGroup" IsExpanded="True" Name="ModeDisplayExpander" Header="显示设置">
+            <StackPanel Spacing="6" Margin="0,4,0,0">
+              <StackPanel Spacing="3">
+                <TextBlock Text="{Binding DisplayModeLabel}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                <ComboBox ItemsSource="{Binding DisplayModeOptions}" SelectedItem="{Binding SelectedDisplayModeOption}" HorizontalAlignment="Stretch">
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="modes:IModeLabeledOption">
+                      <TextBlock Text="{Binding Label}" />
+                    </DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+              </StackPanel>
 
-          <!-- 1B. K2-R3.3 Computed cFSM Decomposition Evidence (Strictly Separate from Manual Annotation) -->
-          <StackPanel Spacing="6" IsVisible="{Binding CfsmEvidence.IsPanelVisible}" AutomationProperties.AutomationId="ModesCfsmComputedEvidencePanel">
-            <TextBlock Text="{Binding CfsmEvidence.SectionComputedTitle}" FontWeight="Bold" FontSize="13" Foreground="#7CC4FA" TextWrapping="Wrap" />
-            <Border Background="#1B2230" BorderBrush="#2563EB" BorderThickness="1" CornerRadius="6" Padding="10,8">
-              <StackPanel Spacing="5">
-                <TextBlock Text="{Binding CfsmEvidence.SelectionKeySummaryText}" FontSize="10" Foreground="#A8D5FF" FontFamily="Consolas, Menlo, monospace" TextWrapping="Wrap" />
+              <StackPanel Spacing="3">
+                <TextBlock Text="{Binding ColormapLabel}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                <ComboBox ItemsSource="{Binding ColorMapOptions}" SelectedItem="{Binding SelectedColorMapOption}" HorizontalAlignment="Stretch">
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="modes:IModeLabeledOption">
+                      <TextBlock Text="{Binding Label}" />
+                    </DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+              </StackPanel>
 
-                <Border Background="#172554" BorderBrush="#38BDF8" BorderThickness="1" CornerRadius="4" Padding="6,3">
-                  <TextBlock AutomationProperties.AutomationId="ModesCfsmStatusBadge"
-                             Text="{Binding CfsmEvidence.DecompositionStatusBadgeText}"
-                             FontSize="11"
-                             FontWeight="SemiBold"
-                             Foreground="#E0F2FE"
-                             TextWrapping="Wrap" />
-                </Border>
+              <StackPanel Spacing="3">
+                <TextBlock Text="{Binding ComponentLabel}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                <ComboBox ItemsSource="{Binding ComponentOptions}" SelectedItem="{Binding SelectedComponentOption}" HorizontalAlignment="Stretch">
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="modes:IModeLabeledOption">
+                      <TextBlock Text="{Binding Label}" />
+                    </DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+              </StackPanel>
 
-                <TextBlock Text="{Binding CfsmEvidence.StatusMessage}"
-                           IsVisible="{Binding CfsmEvidence.HasStatusMessage}"
-                           FontSize="10.5"
-                           Foreground="#FCD34D"
-                           TextWrapping="Wrap" />
+              <StackPanel Spacing="3">
+                <TextBlock Text="{Binding ProjectionLabel}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                <ComboBox ItemsSource="{Binding ProjectionOptions}" SelectedItem="{Binding SelectedProjectionOption}" HorizontalAlignment="Stretch">
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="modes:IModeLabeledOption">
+                      <TextBlock Text="{Binding Label}" />
+                    </DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+              </StackPanel>
 
-                <TextBlock Text="{Binding CfsmEvidence.RootScopeSummaryText}"
-                           IsVisible="{Binding CfsmEvidence.HasLoadedEvidence}"
-                           FontSize="10.5"
-                           FontWeight="SemiBold"
-                           Foreground="#E2ECF8"
-                           TextWrapping="Wrap" />
+              <StackPanel Spacing="3">
+                <TextBlock Name="ModeDensityLabel" Text="网格采样密度" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                <ComboBox ItemsSource="{Binding DensityOptions}" SelectedItem="{Binding SelectedDensityOption}" HorizontalAlignment="Stretch">
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="modes:ModeSamplingDensityOption">
+                      <TextBlock Text="{Binding Label}" />
+                    </DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+              </StackPanel>
 
-                <!-- Single-Root Component Shape Selector (Visual Scaling in 3D Only; Hidden for Clusters) -->
-                <StackPanel Spacing="4" IsVisible="{Binding CfsmEvidence.HasUsableComponentShapes}">
-                  <TextBlock Text="{Binding CfsmEvidence.ShapeSourceLabel}" FontSize="11" Foreground="#B9C7DC" TextWrapping="Wrap" />
-                  <ComboBox AutomationProperties.AutomationId="ModesCfsmComponentShapeCombo"
-                            ItemsSource="{Binding CfsmEvidence.ShapeSourceOptions}"
-                            SelectedItem="{Binding CfsmEvidence.SelectedShapeSourceOption}"
-                            HorizontalAlignment="Stretch">
-                    <ComboBox.ItemTemplate>
-                      <DataTemplate x:DataType="modes:IModeLabeledOption">
-                        <TextBlock Text="{Binding Label}" />
-                      </DataTemplate>
-                    </ComboBox.ItemTemplate>
-                  </ComboBox>
-                </StackPanel>
+              <CheckBox Content="{Binding ShowTriadLabel}" IsChecked="{Binding ShowOrientationTriad}" FontSize="11.5" />
+              <CheckBox Content="{Binding ReverseEndDisplayLabel}" IsChecked="{Binding ReverseLongitudinalDisplay}" IsEnabled="{Binding CanReverseEndDisplay}" FontSize="11.5" />
 
-                <TextBlock Text="{Binding CfsmEvidence.ShapeSourceAbsentNoteText}"
-                           IsVisible="{Binding CfsmEvidence.ShowComponentAbsentNote}"
-                           FontSize="10"
-                           Foreground="#9DB0CC"
-                           TextWrapping="Wrap" />
+              <StackPanel Spacing="2" IsVisible="{Binding ShowSlicePlane}">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Text="{Binding SlicePositionLabel}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                  <TextBlock Grid.Column="1" Text="{Binding SliceRatioText}" FontSize="11" FontFamily="{StaticResource AppMonoFontFamily}" />
+                </Grid>
+                <Slider Minimum="0.08" Maximum="1.0" Value="{Binding SliceRatioY}" />
+              </StackPanel>
 
-                <!-- Repeated / Near-Root Cluster Members (No Arbitrary Component Display; Real 3D Mode per Member) -->
-                <Border AutomationProperties.AutomationId="ModesCfsmClusterPanel"
-                        Background="#2A1D08"
-                        BorderBrush="#F59E0B"
-                        BorderThickness="1"
-                        CornerRadius="4"
-                        Padding="6,4"
-                        IsVisible="{Binding CfsmEvidence.IsClusterSubspace}">
-                  <StackPanel Spacing="3">
-                    <TextBlock Text="{Binding CfsmEvidence.ClusterComponentNoticeText}" FontSize="10" Foreground="#FDE68A" TextWrapping="Wrap" />
-                    <TextBlock Text="{Binding CfsmEvidence.ClusterMembersHeading}" FontSize="10" FontWeight="SemiBold" Foreground="#FCD34D" TextWrapping="Wrap" />
-                    <ItemsControl ItemsSource="{Binding CfsmEvidence.ClusterMembers}">
-                      <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                          <WrapPanel Orientation="Horizontal" />
-                        </ItemsPanelTemplate>
-                      </ItemsControl.ItemsPanel>
-                      <ItemsControl.ItemTemplate>
-                        <DataTemplate x:DataType="modes:ModeCfsmClusterMemberTarget">
-                          <Button Content="{Binding Label}"
-                                  IsEnabled="{Binding IsSelectable}"
-                                  Click="OnCfsmClusterMemberClicked"
-                                  Padding="6,2"
-                                  Margin="0,2,4,0"
-                                  FontSize="10.5"
-                                  FontFamily="Consolas, Menlo, monospace" />
-                        </DataTemplate>
-                      </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                  </StackPanel>
-                </Border>
+              <StackPanel Spacing="2">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Text="{Binding AnimationSpeedLabel}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                  <TextBlock Grid.Column="1" Text="{Binding AnimationSpeedText}" FontSize="11" FontFamily="{StaticResource AppMonoFontFamily}" />
+                </Grid>
+                <Slider Minimum="0.25" Maximum="2.5" Value="{Binding AnimationSpeedHz}" />
+              </StackPanel>
 
-                <!-- Subspace Participation Contributions -->
-                <StackPanel Spacing="3" IsVisible="{Binding CfsmEvidence.HasContributions}" AutomationProperties.AutomationId="ModesCfsmContributionsSection">
-                  <TextBlock Text="{Binding CfsmEvidence.ContributionsHeading}" FontSize="10.5" FontWeight="SemiBold" Foreground="#7CE2B2" TextWrapping="Wrap" />
-                  <ItemsControl ItemsSource="{Binding CfsmEvidence.Contributions}">
+              <Grid ColumnDefinitions="*,*" ColumnSpacing="5" Margin="0,2,0,0">
+                <Button Grid.Column="0" Name="ModeExportViewportBtn" Content="导出视口" Click="OnExportViewportPng" IsEnabled="{Binding CanExportPng}" HorizontalAlignment="Stretch" FontSize="11" Padding="4,4" />
+                <Button Grid.Column="1" Name="ModeExportPanelBtn" Content="导出视图" Click="OnExportPanelPng" IsEnabled="{Binding CanExportPng}" HorizontalAlignment="Stretch" FontSize="11" Padding="4,4" />
+              </Grid>
+            </StackPanel>
+          </Expander>
+
+          <!-- 3. Real cFSM Participation (ONLY shown on default surface when real contributions exist!) -->
+          <Border IsVisible="{Binding CfsmEvidence.HasContributions}"
+                  Background="{DynamicResource SurfaceBgBrush}" BorderBrush="{DynamicResource AccentBrush}"
+                  BorderThickness="1" CornerRadius="4" Padding="9,8">
+            <StackPanel Spacing="5" AutomationProperties.AutomationId="ModesCfsmContributionsSection">
+              <TextBlock Text="{Binding CfsmEvidence.ContributionsHeading}" FontSize="11.5" FontWeight="SemiBold" />
+              <StackPanel Spacing="3" IsVisible="{Binding CfsmEvidence.HasUsableComponentShapes}">
+                <ComboBox AutomationProperties.AutomationId="ModesCfsmComponentShapeCombo"
+                          ItemsSource="{Binding CfsmEvidence.ShapeSourceOptions}"
+                          SelectedItem="{Binding CfsmEvidence.SelectedShapeSourceOption}" HorizontalAlignment="Stretch">
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="modes:IModeLabeledOption">
+                      <TextBlock Text="{Binding Label}" />
+                    </DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+              </StackPanel>
+              <ItemsControl ItemsSource="{Binding CfsmEvidence.Contributions}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="modes:ModeCfsmContributionItem">
+                    <StackPanel Spacing="2" Margin="0,2">
+                      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                        <TextBlock Grid.Column="0" Text="{Binding GroupLabel}" FontSize="11" FontWeight="Medium" />
+                        <TextBlock Grid.Column="1" Text="{Binding ParticipationText}" FontSize="11" FontWeight="SemiBold" FontFamily="{StaticResource AppMonoFontFamily}" />
+                      </Grid>
+                      <ProgressBar Minimum="0" Maximum="100" Value="{Binding ParticipationPercent}" Height="4" />
+                    </StackPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </Border>
+
+          <!-- 4. Calculation Details, Provenance & Manual Annotation (Collapsed by Default -> Clean Viewport!) -->
+          <Expander Classes="PropertyGroup" IsExpanded="False" Name="ModeDetailsExpander" Header="计算详情与人工标注">
+            <StackPanel Spacing="7" Margin="0,5,0,0">
+              <StackPanel Spacing="2">
+                <TextBlock Text="{Binding ProvenanceBadgeText}" FontSize="10.5" FontWeight="SemiBold" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding FixedStressLineText}" IsVisible="{Binding HasStressCompositionLines}" FontSize="10" FontFamily="{StaticResource AppMonoFontFamily}" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding VariableStressLineText}" IsVisible="{Binding HasStressCompositionLines}" FontSize="10" FontFamily="{StaticResource AppMonoFontFamily}" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding RunBindingLineText}" FontSize="10" FontFamily="{StaticResource AppMonoFontFamily}" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding EndConditionLineText}" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding TermsLineText}" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding MeshSummaryLineText}" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" />
+              </StackPanel>
+
+              <!-- cFSM Technical Evidence -->
+              <StackPanel AutomationProperties.AutomationId="ModesCfsmComputedEvidencePanel" IsVisible="{Binding CfsmEvidence.IsPanelVisible}" Spacing="4">
+                <TextBlock AutomationProperties.AutomationId="ModesCfsmStatusBadge" Text="{Binding CfsmEvidence.DecompositionStatusBadgeText}" FontSize="10.5" FontWeight="SemiBold" TextWrapping="Wrap" />
+                <StackPanel AutomationProperties.AutomationId="ModesCfsmClusterPanel" IsVisible="{Binding CfsmEvidence.IsClusterSubspace}" Spacing="3">
+                  <ItemsControl ItemsSource="{Binding CfsmEvidence.ClusterMembers}">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate><WrapPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
-                      <DataTemplate x:DataType="modes:ModeCfsmContributionItem">
-                        <Border BorderBrush="#2C3950" BorderThickness="0,0,0,1" Padding="0,3,0,4">
-                          <StackPanel Spacing="2">
-                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
-                              <TextBlock Grid.Column="0" Text="{Binding GroupLabel}" FontSize="10.5" FontWeight="SemiBold" Foreground="#E2ECF8" TextWrapping="Wrap" />
-                              <TextBlock Grid.Column="1" Text="{Binding ParticipationText}" FontSize="10.5" FontWeight="Bold" Foreground="#7CE2B2" FontFamily="Consolas, Menlo, monospace" />
-                            </Grid>
-                            <ProgressBar Minimum="0" Maximum="100" Value="{Binding ParticipationPercent}" Height="5" />
-                            <TextBlock Text="{Binding RankText}" FontSize="9.5" Foreground="#9DB0CC" FontFamily="Consolas, Menlo, monospace" TextWrapping="Wrap" />
-                            <TextBlock Text="{Binding ComponentAvailabilityText}" FontSize="9.5" Foreground="#9DB0CC" TextWrapping="Wrap" />
-                            <TextBlock Text="{Binding GroupNote}"
-                                       IsVisible="{Binding GroupNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
-                                       FontSize="9.5"
-                                       Foreground="#9DB0CC"
-                                       TextWrapping="Wrap" />
-                          </StackPanel>
-                        </Border>
+                      <DataTemplate x:DataType="modes:ModeCfsmClusterMemberTarget">
+                        <Button Content="{Binding Label}" IsEnabled="{Binding IsSelectable}" Click="OnCfsmClusterMemberClicked" Padding="5,2" Margin="0,2,4,0" FontSize="10" />
                       </DataTemplate>
                     </ItemsControl.ItemTemplate>
                   </ItemsControl>
                 </StackPanel>
-
-                <!-- Projection Metric, Residual & Reliability -->
-                <StackPanel Spacing="2" IsVisible="{Binding CfsmEvidence.HasProjectionEvidence}" AutomationProperties.AutomationId="ModesCfsmProjectionSection">
-                  <TextBlock Text="{Binding CfsmEvidence.ProjectionHeading}" FontSize="10.5" FontWeight="SemiBold" Foreground="#93C5FD" TextWrapping="Wrap" />
-                  <TextBlock Text="{Binding CfsmEvidence.ProjectionMetricLineText}" FontSize="9.5" Foreground="#B9C7DC" FontFamily="Consolas, Menlo, monospace" TextWrapping="Wrap" />
-                  <TextBlock Text="{Binding CfsmEvidence.ProjectionReferenceLineText}" FontSize="9.5" Foreground="#9DB0CC" FontFamily="Consolas, Menlo, monospace" TextWrapping="Wrap" />
-                  <TextBlock Text="{Binding CfsmEvidence.ReconstructionResidualText}" FontSize="10" FontWeight="SemiBold" Foreground="#86EFAC" FontFamily="Consolas, Menlo, monospace" TextWrapping="Wrap" />
-                  <TextBlock Text="{Binding CfsmEvidence.SubspaceAngleText}" FontSize="10" Foreground="#CBD5E1" FontFamily="Consolas, Menlo, monospace" TextWrapping="Wrap" />
-                  <TextBlock Text="{Binding CfsmEvidence.ReliabilityReasonText}" FontSize="10" Foreground="#E2ECF8" TextWrapping="Wrap" />
+                <StackPanel AutomationProperties.AutomationId="ModesCfsmProjectionSection" IsVisible="{Binding CfsmEvidence.HasProjectionEvidence}" Spacing="2">
+                  <TextBlock Text="{Binding CfsmEvidence.ReconstructionResidualText}" FontSize="10" FontFamily="{StaticResource AppMonoFontFamily}" TextWrapping="Wrap" />
+                  <TextBlock Text="{Binding CfsmEvidence.SubspaceAngleText}" FontSize="10" FontFamily="{StaticResource AppMonoFontFamily}" TextWrapping="Wrap" />
                 </StackPanel>
-
-                <!-- Diagnostics -->
-                <StackPanel Spacing="2" IsVisible="{Binding CfsmEvidence.HasDiagnostics}" AutomationProperties.AutomationId="ModesCfsmDiagnosticsSection">
-                  <TextBlock Text="{Binding CfsmEvidence.DiagnosticsHeading}" FontSize="10.5" FontWeight="SemiBold" Foreground="#FCD34D" TextWrapping="Wrap" />
+                <StackPanel AutomationProperties.AutomationId="ModesCfsmDiagnosticsSection" IsVisible="{Binding CfsmEvidence.HasDiagnostics}" Spacing="2">
                   <ItemsControl ItemsSource="{Binding CfsmEvidence.Diagnostics}">
                     <ItemsControl.ItemTemplate>
                       <DataTemplate x:DataType="modes:ModeCfsmDiagnosticItem">
-                        <TextBlock Text="{Binding SummaryLine}" FontSize="9.5" Foreground="#FDE68A" FontFamily="Consolas, Menlo, monospace" TextWrapping="Wrap" Margin="0,1,0,1" />
+                        <TextBlock Text="{Binding SummaryLine}" FontSize="9.5" Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap" />
                       </DataTemplate>
                     </ItemsControl.ItemTemplate>
                   </ItemsControl>
                 </StackPanel>
               </StackPanel>
-            </Border>
 
-            <!-- 1C. Separate Operator Manual Annotation -->
-            <TextBlock Text="{Binding CfsmEvidence.SectionManualTitle}" FontWeight="Bold" FontSize="13" Foreground="#D8B4FE" TextWrapping="Wrap" Margin="0,4,0,0" />
-            <Border AutomationProperties.AutomationId="ModesCfsmManualAnnotationPanel"
-                    Background="#1B1829"
-                    BorderBrush="#A855F7"
-                    BorderThickness="1"
-                    CornerRadius="6"
-                    Padding="10,8">
-              <StackPanel Spacing="5">
-
-                <Border Background="#251C3A" BorderBrush="#A855F7" BorderThickness="1" CornerRadius="4" Padding="6,4">
-                  <StackPanel Spacing="2">
-                    <TextBlock AutomationProperties.AutomationId="ModesCfsmSavedManualBadge"
-                               Text="{Binding CfsmEvidence.SavedManualJudgmentBadgeText}"
-                               FontSize="10.5"
-                               FontWeight="SemiBold"
-                               Foreground="#F3E8FF"
-                               TextWrapping="Wrap" />
-                    <TextBlock Text="{Binding CfsmEvidence.SavedManualReasonText}"
-                               IsVisible="{Binding CfsmEvidence.HasSavedManualAnnotation}"
-                               FontSize="10"
-                               Foreground="#E2ECF8"
-                               TextWrapping="Wrap" />
-                    <TextBlock Text="{Binding CfsmEvidence.SavedManualRecordedUtcText}"
-                               IsVisible="{Binding CfsmEvidence.HasSavedManualAnnotation}"
-                               FontSize="9.5"
-                               Foreground="#C4B5FD"
-                               FontFamily="Consolas, Menlo, monospace"
-                               TextWrapping="Wrap" />
-                  </StackPanel>
-                </Border>
-
-                <StackPanel Spacing="3">
-                  <TextBlock Text="{Binding CfsmEvidence.ManualJudgmentLabel}" FontSize="11" Foreground="#E9D5FF" />
-                  <ComboBox AutomationProperties.AutomationId="ModesCfsmManualJudgmentCombo"
-                            ItemsSource="{Binding CfsmEvidence.ManualJudgmentOptions}"
-                            SelectedItem="{Binding CfsmEvidence.SelectedManualJudgmentOption}"
-                            IsEnabled="{Binding CfsmEvidence.CanEditManualAnnotation}"
-                            HorizontalAlignment="Stretch">
-                    <ComboBox.ItemTemplate>
-                      <DataTemplate x:DataType="modes:IModeLabeledOption">
-                        <TextBlock Text="{Binding Label}" />
-                      </DataTemplate>
-                    </ComboBox.ItemTemplate>
-                  </ComboBox>
-                </StackPanel>
-
-                <StackPanel Spacing="3">
-                  <TextBlock Text="{Binding CfsmEvidence.ManualReasonLabel}" FontSize="11" Foreground="#E9D5FF" />
-                  <TextBox AutomationProperties.AutomationId="ModesCfsmManualReasonBox"
-                           Text="{Binding CfsmEvidence.ManualReasonText}"
-                           PlaceholderText="{Binding CfsmEvidence.ManualReasonWatermark}"
-                           IsEnabled="{Binding CfsmEvidence.CanEditManualAnnotation}"
-                           AcceptsReturn="True"
-                           TextWrapping="Wrap"
-                           MinHeight="54"
-                           FontSize="11" />
-                  <TextBlock Text="{Binding CfsmEvidence.ManualReasonValidationHint}"
-                             IsVisible="{Binding CfsmEvidence.HasManualReasonValidationHint}"
-                             FontSize="9.5"
-                             Foreground="#FCD34D"
-                             TextWrapping="Wrap" />
-                </StackPanel>
-
+              <!-- Operator Manual Annotation -->
+              <StackPanel AutomationProperties.AutomationId="ModesCfsmManualAnnotationPanel" IsVisible="{Binding CfsmEvidence.IsPanelVisible}" Spacing="4">
+                <TextBlock Text="{Binding CfsmEvidence.SectionManualTitle}" FontSize="11" FontWeight="SemiBold" />
+                <TextBlock AutomationProperties.AutomationId="ModesCfsmSavedManualBadge" Text="{Binding CfsmEvidence.SavedManualJudgmentBadgeText}" FontSize="10.5" TextWrapping="Wrap" />
+                <ComboBox AutomationProperties.AutomationId="ModesCfsmManualJudgmentCombo"
+                          ItemsSource="{Binding CfsmEvidence.ManualJudgmentOptions}"
+                          SelectedItem="{Binding CfsmEvidence.SelectedManualJudgmentOption}"
+                          IsEnabled="{Binding CfsmEvidence.CanEditManualAnnotation}" HorizontalAlignment="Stretch">
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="modes:IModeLabeledOption">
+                      <TextBlock Text="{Binding Label}" />
+                    </DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+                <TextBox AutomationProperties.AutomationId="ModesCfsmManualReasonBox"
+                         Text="{Binding CfsmEvidence.ManualReasonText}"
+                         PlaceholderText="{Binding CfsmEvidence.ManualReasonWatermark}"
+                         IsEnabled="{Binding CfsmEvidence.CanEditManualAnnotation}"
+                         AcceptsReturn="True" TextWrapping="Wrap" MinHeight="48" FontSize="11" />
                 <Button AutomationProperties.AutomationId="ModesCfsmSaveManualBtn"
                         Content="{Binding CfsmEvidence.ManualSaveButtonText}"
                         Click="OnSaveCfsmManualAnnotation"
                         IsEnabled="{Binding CfsmEvidence.CanSaveManualAnnotation}"
-                        HorizontalAlignment="Stretch"
-                        FontSize="11.5" />
-
+                        HorizontalAlignment="Stretch" />
                 <TextBlock AutomationProperties.AutomationId="ModesCfsmManualSaveStatusText"
                            Text="{Binding CfsmEvidence.ManualSaveStatusText}"
-                           IsVisible="{Binding CfsmEvidence.HasManualSaveStatus}"
-                           FontSize="10"
-                           Foreground="#E2ECF8"
-                           TextWrapping="Wrap" />
+                           IsVisible="{Binding CfsmEvidence.HasManualSaveStatus}" FontSize="10" TextWrapping="Wrap" />
               </StackPanel>
-            </Border>
-
-            <Separator Background="#263144" Height="1" />
-          </StackPanel>
-
-          <!-- 2. Sampling, Mesh & Deformation Scale -->
-          <TextBlock Text="{Binding SectionDisplayTitle}" FontWeight="Bold" FontSize="13" Foreground="#7CC4FA" TextWrapping="Wrap" />
-
-          <StackPanel Spacing="4">
-            <TextBlock Text="{Binding SamplingDensityLabel}" FontSize="12" Foreground="#B9C7DC" />
-            <ComboBox ItemsSource="{Binding DensityOptions}" SelectedItem="{Binding SelectedDensityOption}" HorizontalAlignment="Stretch">
-              <ComboBox.ItemTemplate>
-                <DataTemplate x:DataType="modes:ModeSamplingDensityOption">
-                  <TextBlock Text="{Binding Label}" />
-                </DataTemplate>
-              </ComboBox.ItemTemplate>
-            </ComboBox>
-          </StackPanel>
-
-          <CheckBox Content="{Binding ReverseEndDisplayLabel}" IsChecked="{Binding ReverseLongitudinalDisplay}" IsEnabled="{Binding CanReverseEndDisplay}" FontSize="11" Foreground="#D4DFEE" />
-
-          <StackPanel Spacing="4">
-            <TextBlock Text="{Binding DisplayModeLabel}" FontSize="12" Foreground="#B9C7DC" />
-            <ComboBox ItemsSource="{Binding DisplayModeOptions}" SelectedItem="{Binding SelectedDisplayModeOption}" HorizontalAlignment="Stretch">
-              <ComboBox.ItemTemplate>
-                <DataTemplate x:DataType="modes:IModeLabeledOption">
-                  <TextBlock Text="{Binding Label}" />
-                </DataTemplate>
-              </ComboBox.ItemTemplate>
-            </ComboBox>
-          </StackPanel>
-
-          <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
-            <CheckBox Grid.Column="0" Content="{Binding ShowNodesLabel}" IsChecked="{Binding ShowSectionNodes}" FontSize="12" Foreground="#D4DFEE" />
-            <CheckBox Grid.Column="1" Content="{Binding ShowUndeformedLabel}" IsChecked="{Binding ShowUndeformedOverlay}" FontSize="12" Foreground="#D4DFEE" />
-          </Grid>
-
-          <StackPanel Spacing="2">
-            <Grid ColumnDefinitions="*,Auto">
-              <TextBlock Text="{Binding DeformationScaleLabel}" FontSize="12" Foreground="#B9C7DC" />
-              <TextBlock Grid.Column="1" Text="{Binding DeformationScaleText}" FontSize="12" FontWeight="SemiBold" Foreground="#FFD57E" />
-            </Grid>
-            <Slider Minimum="0.0" Maximum="3.0" Value="{Binding DeformationScale}" TickFrequency="0.1" />
-          </StackPanel>
-
-          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-            <Button Grid.Column="0" Content="{Binding ModeDirectionButtonLabel}" Click="OnToggleModeDirection" IsEnabled="{Binding HasActiveScene}" HorizontalAlignment="Stretch" FontSize="11" />
-            <Border Grid.Column="1" Background="#1D2636" BorderBrush="#33435E" BorderThickness="1" CornerRadius="4" Padding="8,5">
-              <TextBlock Text="{Binding ModeDirectionText}" FontSize="11" FontWeight="SemiBold" Foreground="#8DE0B2" VerticalAlignment="Center" />
-            </Border>
-          </Grid>
-
-          <Separator Background="#263144" Height="1" />
-
-          <!-- 3. Colormap, Projection, Axes & Slice -->
-          <TextBlock Text="{Binding SectionColormapTitle}" FontWeight="Bold" FontSize="13" Foreground="#7CC4FA" TextWrapping="Wrap" />
-
-          <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
-            <StackPanel Grid.Column="0" Spacing="4">
-              <TextBlock Text="{Binding ColormapLabel}" FontSize="12" Foreground="#B9C7DC" />
-              <ComboBox ItemsSource="{Binding ColorMapOptions}" SelectedItem="{Binding SelectedColorMapOption}" HorizontalAlignment="Stretch">
-                <ComboBox.ItemTemplate>
-                  <DataTemplate x:DataType="modes:IModeLabeledOption">
-                    <TextBlock Text="{Binding Label}" />
-                  </DataTemplate>
-                </ComboBox.ItemTemplate>
-              </ComboBox>
             </StackPanel>
-            <StackPanel Grid.Column="1" Spacing="4">
-              <TextBlock Text="{Binding ComponentLabel}" FontSize="12" Foreground="#B9C7DC" />
-              <ComboBox ItemsSource="{Binding ComponentOptions}" SelectedItem="{Binding SelectedComponentOption}" HorizontalAlignment="Stretch">
-                <ComboBox.ItemTemplate>
-                  <DataTemplate x:DataType="modes:IModeLabeledOption">
-                    <TextBlock Text="{Binding Label}" />
-                  </DataTemplate>
-                </ComboBox.ItemTemplate>
-              </ComboBox>
-            </StackPanel>
-          </Grid>
-
-          <StackPanel Spacing="4">
-            <TextBlock Text="{Binding ProjectionLabel}" FontSize="12" Foreground="#B9C7DC" />
-            <ComboBox ItemsSource="{Binding ProjectionOptions}" SelectedItem="{Binding SelectedProjectionOption}" HorizontalAlignment="Stretch">
-              <ComboBox.ItemTemplate>
-                <DataTemplate x:DataType="modes:IModeLabeledOption">
-                  <TextBlock Text="{Binding Label}" />
-                </DataTemplate>
-              </ComboBox.ItemTemplate>
-            </ComboBox>
-          </StackPanel>
-
-          <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
-            <CheckBox Grid.Column="0" Content="{Binding ShowTriadLabel}" IsChecked="{Binding ShowOrientationTriad}" FontSize="12" Foreground="#D4DFEE" />
-            <CheckBox Grid.Column="1" Content="{Binding ShowAxesLabel}" IsChecked="{Binding ShowWorldAxes}" FontSize="12" Foreground="#D4DFEE" />
-          </Grid>
-
-          <StackPanel Spacing="2">
-            <CheckBox Content="{Binding ShowSliceLabel}" IsChecked="{Binding ShowSlicePlane}" FontSize="12" Foreground="#D4DFEE" />
-            <Grid ColumnDefinitions="*,Auto" IsEnabled="{Binding ShowSlicePlane}">
-              <TextBlock Text="{Binding SlicePositionLabel}" FontSize="11" Foreground="#9DB0CC" />
-              <TextBlock Grid.Column="1" Text="{Binding SliceRatioText}" FontSize="11" Foreground="#FFD57E" />
-            </Grid>
-            <Slider Minimum="0.08" Maximum="1.0" Value="{Binding SliceRatioY}" IsEnabled="{Binding ShowSlicePlane}" />
-          </StackPanel>
-
-          <Separator Background="#263144" Height="1" />
-
-          <!-- 4. Harmonic Mode Animation -->
-          <TextBlock Text="{Binding SectionAnimationTitle}" FontWeight="Bold" FontSize="13" Foreground="#7CC4FA" TextWrapping="Wrap" />
-
-          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-            <Button Content="{Binding AnimationToggleLabel}" Click="OnToggleAnimation" IsEnabled="{Binding HasActiveScene}" HorizontalAlignment="Stretch" FontSize="12" />
-            <Border Grid.Column="1" Background="#1D2636" CornerRadius="4" Padding="8,6">
-              <TextBlock Text="{Binding AnimationPhaseText}" FontSize="11" Foreground="#8DE0B2" VerticalAlignment="Center" />
-            </Border>
-          </Grid>
-
-          <StackPanel Spacing="2">
-            <Grid ColumnDefinitions="*,Auto">
-              <TextBlock Text="{Binding AnimationSpeedLabel}" FontSize="12" Foreground="#B9C7DC" />
-              <TextBlock Grid.Column="1" Text="{Binding AnimationSpeedText}" FontSize="12" Foreground="#B9C7DC" />
-            </Grid>
-            <Slider Minimum="0.25" Maximum="2.5" Value="{Binding AnimationSpeedHz}" />
-          </StackPanel>
-
-          <Separator Background="#263144" Height="1" />
-
-          <!-- 5. Provenance PNG Export -->
-          <TextBlock Text="{Binding SectionExportTitle}" FontWeight="Bold" FontSize="13" Foreground="#7CC4FA" TextWrapping="Wrap" />
-          <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
-            <Button Grid.Column="0" Content="{Binding ExportViewportButtonText}" Click="OnExportViewportPng" IsEnabled="{Binding CanExportPng}" HorizontalAlignment="Stretch" FontSize="11" />
-            <Button Grid.Column="1" Content="{Binding ExportPanelButtonText}" Click="OnExportPanelPng" IsEnabled="{Binding CanExportPng}" HorizontalAlignment="Stretch" FontSize="11" />
-          </Grid>
-          <TextBlock Text="{Binding ExportStatusText}" FontSize="11" Foreground="#9DB0CC" TextWrapping="Wrap" />
-
-          <Border Background="#1B2230" BorderBrush="#2C3950" BorderThickness="1" CornerRadius="6" Padding="8,6">
-            <TextBlock Text="{Binding InteractionHintText}" FontSize="11" Foreground="#9AB0CE" TextWrapping="Wrap" />
-          </Border>
+          </Expander>
         </StackPanel>
       </ScrollViewer>
-    </Border>
-
-    <!-- Main 3D Viewport Area -->
-    <Grid Grid.Row="1" Grid.Column="1" Background="#12161E">
-      <controls:ModeViewport3D x:Name="Viewport3D" />
-
-      <!-- Active Mode Overlay Badge (Top-Left, hidden when viewport cleared) -->
-      <Border HorizontalAlignment="Left" VerticalAlignment="Top" Margin="14"
-              IsVisible="{Binding HasActiveScene}"
-              Background="#CC121722" BorderBrush="#31415C" BorderThickness="1" CornerRadius="6" Padding="12,8"
-              IsHitTestVisible="False">
-        <StackPanel Spacing="2">
-          <TextBlock Text="{Binding OverlayTitleText}" FontSize="14" FontWeight="Bold" Foreground="#F0F5FC" />
-          <TextBlock Text="{Binding OverlayMetricsText}" FontSize="12" Foreground="#B4C6E0" />
-          <TextBlock Text="{Binding OverlayCfsmShapeLineText}" IsVisible="{Binding HasOverlayCfsmShapeLine}" FontSize="11" FontWeight="SemiBold" Foreground="#7DD3FC" />
-          <TextBlock Text="{Binding ClassificationBadgeText}" FontSize="11" FontWeight="SemiBold" Foreground="#FDE68A" />
-          <TextBlock Text="{Binding PickSummary}" FontSize="11" Foreground="#7CE2B2" />
-        </StackPanel>
-      </Border>
-
-      <!-- Displacement Color Legend (Right-Center, hidden when viewport cleared) -->
-      <Border HorizontalAlignment="Right" VerticalAlignment="Center" Margin="16"
-              IsVisible="{Binding HasActiveScene}"
-              Background="#CC121722" BorderBrush="#31415C" BorderThickness="1" CornerRadius="6" Padding="10,10"
-              IsHitTestVisible="False">
-        <StackPanel Spacing="6" HorizontalAlignment="Center">
-          <TextBlock Text="{Binding LegendTitle}" FontSize="11" FontWeight="SemiBold" Foreground="#E4ECF7" HorizontalAlignment="Center" />
-          <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="8">
-            <Border x:Name="ColorLegendBar" Width="18" Height="180" CornerRadius="3" BorderBrush="#4C5D7A" BorderThickness="1" />
-            <Grid Grid.Column="1" RowDefinitions="Auto,*,Auto,*,Auto" Height="180">
-              <TextBlock Grid.Row="0" Text="{Binding LegendMaxText}" FontSize="11" Foreground="#E4ECF7" />
-              <TextBlock Grid.Row="2" Text="{Binding LegendMidText}" FontSize="11" Foreground="#B9C7DC" VerticalAlignment="Center" />
-              <TextBlock Grid.Row="4" Text="{Binding LegendMinText}" FontSize="11" Foreground="#E4ECF7" VerticalAlignment="Bottom" />
-            </Grid>
-          </Grid>
-          <TextBlock Text="{Binding LegendRelativeNote}" FontSize="10" Foreground="#98ACC8" HorizontalAlignment="Center" />
-        </StackPanel>
-      </Border>
-
-      <!-- Explicit Cleared / Error State Card (Visible whenever scene is cleared) -->
-      <Border HorizontalAlignment="Center" VerticalAlignment="Center" Margin="24"
-              IsVisible="{Binding IsViewportCleared}"
-              MaxWidth="640"
-              Background="#E61A2230" BorderBrush="#D97706" BorderThickness="2" CornerRadius="8" Padding="20,16">
-        <StackPanel Spacing="8">
-          <TextBlock Text="{Binding ClearedTitleText}" FontSize="16" FontWeight="Bold" Foreground="#FDE68A" TextWrapping="Wrap" />
-          <TextBlock Text="{Binding ClearedCodeLineText}" FontSize="12" FontWeight="SemiBold" Foreground="#93C5FD" FontFamily="Consolas, Menlo, monospace" TextWrapping="Wrap" />
-          <TextBlock Text="{Binding ClearedReasonLineText}" FontSize="13" Foreground="#F1F5F9" TextWrapping="Wrap" />
-          <TextBlock Text="{Binding ClearedDetailLineText}" FontSize="11" Foreground="#CBD5E1" TextWrapping="Wrap" />
-          <TextBlock Text="{Binding ClearedNoFallbackNoteText}" FontSize="11" Foreground="#FCD34D" TextWrapping="Wrap" />
-        </StackPanel>
-      </Border>
-    </Grid>
-
-    <!-- Bottom Live Telemetry Status Bar -->
-    <Border Grid.Row="2" Grid.ColumnSpan="2" Background="#131924" BorderBrush="#263144" BorderThickness="0,1,0,0" Padding="12,6">
-      <TextBlock Text="{Binding TelemetrySummary}" FontSize="12" Foreground="#C4D4EA" FontFamily="Consolas, Menlo, monospace" />
     </Border>
   </Grid>
 </UserControl>
