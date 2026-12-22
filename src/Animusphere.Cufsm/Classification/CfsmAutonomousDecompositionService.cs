@@ -60,12 +60,17 @@ public sealed class CfsmAutonomousDecompositionService : ICfsmDecompositionServi
             return Reject("Load", "Only normalized compression or positive Mx bending without preload is supported.", true);
 
         var manifest = result.Manifest;
+        // Replay the exact assembly recorded by the producing run. The older method
+        // remains valid for saved V1.0 results, while the paired method is limited to bending.
+        bool pairedBending = load.MomentXMxNmm > 0 &&
+            manifest.MethodVersion == GlobalMatrixAssembler.OpenBendingMethodVersion;
         if (result.ExecutionStatus != ExecutionStatus.Completed || result.CaseId != input.CaseId ||
             result.CaseOrigin != input.CaseOrigin || result.AnalysisType != input.AnalysisType ||
             input.InputHash is not { Length: 64 } || input.InputHash != manifest.InputHash ||
             input.Mesh.ContentHash != manifest.MeshHash || input.SchemaVersion != manifest.SchemaVersion ||
             manifest.ToleranceVersion != input.Precision.ToleranceVersion || !input.Precision.IncludeClusterCompletion ||
-            manifest.PinnedUpstreamCommit != ContractMetadata.PinnedUpstreamCommit || manifest.MethodVersion != GlobalMatrixAssembler.MethodVersion ||
+            manifest.PinnedUpstreamCommit != ContractMetadata.PinnedUpstreamCommit ||
+            (!pairedBending && manifest.MethodVersion != GlobalMatrixAssembler.MethodVersion) ||
             manifest.SolverBackendName != "Animusphere.G3.IsolatedNativePrototype" || manifest.SolverBackendVersion != "0.2.0-g3r-abi-v1" ||
             string.IsNullOrWhiteSpace(manifest.EvidenceId) || result.ReferenceStress is not { } stored ||
             stored.LoadingId != input.Loading.Id || stored.MeshContentHash != manifest.MeshHash)
@@ -100,7 +105,9 @@ public sealed class CfsmAutonomousDecompositionService : ICfsmDecompositionServi
             return Reject("Cluster", "Certified prefix, per-mode witnesses or complete original cluster membership is missing.");
 
         var assembly = GlobalMatrixAssembler.Assemble(input.Mesh, material, input.Loading,
-            LongitudinalExpansionSpec.ForHalfWavelength(point.LengthMm), cancellationToken: token);
+            LongitudinalExpansionSpec.ForHalfWavelength(point.LengthMm),
+            pairedBending ? AssemblyConstraintSpec.OpenBendingSingleTerm : AssemblyConstraintSpec.V1Default,
+            cancellationToken: token);
         token.ThrowIfCancellationRequested();
         if (assembly.Value is not { ReferenceStress: { } stress } system ||
             !stored.NodalStresses.SequenceEqual(stress.NodalStresses) ||
