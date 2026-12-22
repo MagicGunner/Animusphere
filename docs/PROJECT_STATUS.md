@@ -1,6 +1,12 @@
 # Animusphere 项目状态
 
-## V1.0 Windows x64 集成试用
+## V1.0（Windows 受限范围版）已本地封版
+
+本地标签 `v1.0.0-win-x64` 指向构建源码 `04c9841c09adbdff8e1a82e10620352938a66aad`。[验收摘要](V1-WINDOWS-ACCEPTANCE.md)记录本机 Windows x64 通过项，[使用说明](V1-WINDOWS-USER.md)列有开放范围。普通工具栏可运行已验证的弹性屈曲组合；240 阶和冻结 G3-R 继续生效，实际构件仍按已取证组合准入。已认证普通 FSM 模态可查看，L/D/G 族临界值尚无自动汇总。干净断网 Windows、macOS 和 Linux 为 NotRun。
+
+ZIP 位于 `D:/00-Code/Animusphere-Evidence/releases/Animusphere-V1.0-Windows-x64.zip`，SHA-256 为 `c9789699a2babb4950f8ec4fc71d94af110d29ece8b03b07468bb95380d39f1c`。
+
+## V1.0 集成试用历史
 
 [集成候选](tasks/K/V1-Integration/ACCEPTANCE.md)已接通通用半波长和受限实长，加入长波导出修复和受控批量内核。局部证据保留 240 阶预算及原认证，公开生产入口保持锁定。批量窗口、容量专项和干净 Windows 部署仍在收尾。
 
