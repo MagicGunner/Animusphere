@@ -4,7 +4,7 @@ using Animusphere.Cufsm.Engineering;
 
 namespace Animusphere.Cufsm.Geometry;
 
-internal static class PresetSectionMeshGenerator
+internal static partial class PresetSectionMeshGenerator
 {
     internal sealed record GeneratedPresetMesh(
         SectionTopologyKind TopologyKind,
@@ -24,6 +24,7 @@ internal static class PresetSectionMeshGenerator
         {
             ChannelSectionParameters channel => GenerateChannel(channel, cancellationToken),
             LippedChannelSectionParameters lippedChannel => GenerateLippedChannel(lippedChannel, cancellationToken),
+            OctagonalTubeSectionParameters octagon => GenerateOctagon(octagon, cancellationToken),
             RectangularTubeSectionParameters rectTube => GenerateClosedTube(
                 outerWidthMm: rectTube.OuterWidthMm,
                 outerHeightMm: rectTube.OuterHeightMm,
@@ -570,15 +571,20 @@ internal static class PresetSectionMeshGenerator
             return count;
         }
 
-        public int Corner(string id, CornerRadiusResolution corner)
+        public int Corner(string id, CornerRadiusResolution corner, double sweepRad = Math.PI / 2)
         {
             if (!corner.HasRoundedCorners)
+            {
+                // A local arc count can remain in the editor while toggling Ro to zero.
+                if (parameters is OctagonalTubeSectionParameters)
+                    _regions.Add(id);
                 return 0;
+            }
 
             int count = Resolve(id, parameters.CornerSubdivisions, GeometryDiagnosticCodes.CornerSubdivisionsRequired);
             if (count > 0 && corner.MidlineRadiusMm > GeometryDiagnosticCodes.GeometricToleranceMm)
             {
-                double chord = 2 * corner.MidlineRadiusMm * Math.Sin(Math.PI / (4.0 * count));
+                double chord = 2 * corner.MidlineRadiusMm * Math.Sin(sweepRad / (2.0 * count));
                 if (chord <= GeometryDiagnosticCodes.MinimumStripLengthMm)
                     diagnostics.Add(Diagnostic.Create(GeometryDiagnosticCodes.StripTooShort, DiagnosticSeverity.Error,
                         AnalysisStage.Geometry, $"Corner '{id}' chord is too short.", entityId: id,

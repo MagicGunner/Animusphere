@@ -126,7 +126,8 @@ internal sealed partial class InternalFsmAnalysisService(WindowsG3Backend backen
         var assembly = closed ? AssemblyConstraintSpec.St170SingleTerm :
             openBending ? AssemblyConstraintSpec.OpenBendingSingleTerm : null;
         string scope = closed ? ClosedScope : Scope;
-        bool adaptive = !closed && (qualification is not null || input.SignatureSweep is { HalfWavelengthsMm.Count: > 0 } submitted &&
+        bool octagon = GeneralSectionDomain.IsOctagonalPreset(input.Mesh);
+        bool adaptive = (!closed || octagon) && (qualification is not null || input.SignatureSweep is { HalfWavelengthsMm.Count: > 0 } submitted &&
             (focus.HasValue || SignatureScanPlanner.IsExtended(submitted.HalfWavelengthsMm)));
         // A short open scan must honor the same desktop deadline as a long
         // or closed scan, including explicitly shorter verification budgets.
@@ -145,7 +146,7 @@ internal sealed partial class InternalFsmAnalysisService(WindowsG3Backend backen
             var admission = EvaluateAdmission(input, qualification is null ? SignatureScanPlanner.MaximumHalfWavelengthMm : K2R32ProductCases.MaximumHalfWavelengthMm);
             if (!admission.IsAllowed) return Response(ExecutionStatus.Failed, null, admission.Diagnostics);
             scope = admission.Reason;
-            if (closed && (focus.HasValue || previous is not null || qualification is not null))
+            if (closed && !octagon && (focus.HasValue || previous is not null || qualification is not null))
                 return Fail("K2.RefineUnavailable", "Closed-section internal verification uses fixed sampled half-wavelengths.");
             var initial = input.SignatureSweep!.HalfWavelengthsMm;
             if (previous is not null && (previous.Manifest.InputHash != input.InputHash ||
@@ -188,7 +189,7 @@ internal sealed partial class InternalFsmAnalysisService(WindowsG3Backend backen
             }
 
             SignatureScanTrace? trace = null;
-            if (adaptive)
+            if (adaptive || octagon)
             {
                 var newRegions = regions.Select(r => r.ToResult()).ToArray();
                 var remaining = previous?.SignatureScan?.Regions.Where(old =>
@@ -198,7 +199,7 @@ internal sealed partial class InternalFsmAnalysisService(WindowsG3Backend backen
             }
 
             string version = typeof(GlobalMatrixAssembler).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion;
-            string runId = adaptive ? "g3r-sweep-" + Guid.NewGuid().ToString("N") : solver.LastEnvelope!.RunId;
+            string runId = trace is not null ? "g3r-sweep-" + Guid.NewGuid().ToString("N") : solver.LastEnvelope!.RunId;
             if (trace is not null)
                 trace = trace with { LongWavelength = K2R32Tracking.Analyze(input.Mesh, points.Values.ToArray(), trace, runId, token) };
             var manifest = new RunManifest(input.SchemaVersion, input.InputHash!, input.Mesh.ContentHash!, version.Split('+')[0],

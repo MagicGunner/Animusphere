@@ -15,6 +15,16 @@ internal static class SignatureScanPlanner
     internal const int MaximumHalfWavelengthMm = 10000;
     internal static readonly TimeSpan AdaptiveDeadline = TimeSpan.FromMinutes(3);
 
+    // An observed minimum is enough for a range warning, even for a
+    // repeated root whose branch continuity cannot be established.
+    internal static bool LowestAtLowerBoundary(AnalysisResult result)
+    {
+        if (result.AnalysisType != AnalysisType.SignatureCurve || result.Points.Count < 2 ||
+            Root(result.Points[0]) is not double first)
+            return false;
+        return result.Points.Skip(1).All(p => Root(p) is not double other || other >= first);
+    }
+
     internal static bool IsExtended(IReadOnlyList<double> lengths) =>
         lengths.Count > 16 || lengths[^1] > 6000;
 

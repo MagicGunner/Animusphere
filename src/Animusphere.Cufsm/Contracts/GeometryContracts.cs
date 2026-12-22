@@ -21,7 +21,9 @@ public enum PresetSectionKind
     Channel = 0,
     LippedChannel = 1,
     RectangularTube = 2,
-    RoundedCornerSquareTube = 3
+    RoundedCornerSquareTube = 3,
+    RegularOctagonalTube = 4,
+    ChamferedOctagonalTube = 5
 }
 
 public enum CornerRadiusBasis
@@ -258,6 +260,99 @@ public sealed record RectangularTubeSectionParameters : PresetSectionParameters
     public double OuterHeightMm { get; }
     public double CornerRadiusMm { get; }
     public CornerRadiusBasis CornerRadiusBasis { get; }
+}
+
+/// <summary>Outer dimensions precede CCW rotation from +x towards +z. Ro = 0 selects ideal sharp corners.</summary>
+public abstract record OctagonalTubeSectionParameters : PresetSectionParameters
+{
+    public const string Version = "octagon-1.0.0";
+
+    private protected OctagonalTubeSectionParameters(
+        PresetSectionKind kind, string templateVersion, double thicknessMm, string materialId,
+        double outerCornerRadiusMm, double rotationDegrees, int straightSubdivisions, int cornerSubdivisions)
+        : base(kind, templateVersion, thicknessMm, materialId, straightSubdivisions, cornerSubdivisions)
+    {
+        OuterCornerRadiusMm = UnitConverter.RequireFinite(outerCornerRadiusMm, nameof(outerCornerRadiusMm));
+        ArgumentOutOfRangeException.ThrowIfNegative(outerCornerRadiusMm);
+        RotationDegrees = UnitConverter.RequireFinite(rotationDegrees, nameof(rotationDegrees));
+    }
+
+    public double OuterCornerRadiusMm { get; }
+    public double RotationDegrees { get; }
+
+    /// <summary>
+    /// Exact wall area (mm²) for valid dimensions: t times the continuous midline perimeter.
+    /// Used for comparison only. FSM properties are based on the actual mesh chords.
+    /// </summary>
+    public abstract double AnalyticAreaMm2 { get; }
+
+    // Every vertex removes setback * tan(turn / 2) from each adjacent outer edge.
+    // For rounded sections a full turn of circular arcs completes the midline.
+    internal double SetbackMm => OuterCornerRadiusMm == 0 ? ThicknessMm / 2 : OuterCornerRadiusMm;
+    protected double MidlineArcLengthMm => Math.Tau * (SetbackMm - ThicknessMm / 2);
+}
+
+public sealed record RegularOctagonalTubeSectionParameters : OctagonalTubeSectionParameters
+{
+    internal const int SideCount = 8;
+
+    public RegularOctagonalTubeSectionParameters(
+        double outerAcrossFlatsMm,
+        double thicknessMm,
+        string materialId,
+        double outerCornerRadiusMm = 6,
+        double rotationDegrees = 0,
+        int straightSubdivisions = 4,
+        int cornerSubdivisions = 2,
+        string templateVersion = Version)
+        : base(PresetSectionKind.RegularOctagonalTube, templateVersion, thicknessMm, materialId,
+            outerCornerRadiusMm, rotationDegrees, straightSubdivisions, cornerSubdivisions)
+    {
+        OuterAcrossFlatsMm = UnitConverter.RequirePositiveFinite(outerAcrossFlatsMm, nameof(outerAcrossFlatsMm));
+    }
+
+    public double OuterAcrossFlatsMm { get; }
+    public override double AnalyticAreaMm2 => ThicknessMm *
+        (SideCount * (OuterAcrossFlatsMm - 2 * SetbackMm) * Math.Tan(Math.PI / SideCount) + MidlineArcLengthMm);
+}
+
+public sealed record ChamferedOctagonalTubeSectionParameters : OctagonalTubeSectionParameters
+{
+    public ChamferedOctagonalTubeSectionParameters(
+        double outerWidthMm,
+        double outerHeightMm,
+        double chamferXMm,
+        double chamferYMm,
+        double thicknessMm,
+        string materialId,
+        double outerCornerRadiusMm = 6,
+        double rotationDegrees = 0,
+        int straightSubdivisions = 4,
+        int cornerSubdivisions = 2,
+        string templateVersion = Version)
+        : base(PresetSectionKind.ChamferedOctagonalTube, templateVersion, thicknessMm, materialId,
+            outerCornerRadiusMm, rotationDegrees, straightSubdivisions, cornerSubdivisions)
+    {
+        OuterWidthMm = UnitConverter.RequirePositiveFinite(outerWidthMm, nameof(outerWidthMm));
+        OuterHeightMm = UnitConverter.RequirePositiveFinite(outerHeightMm, nameof(outerHeightMm));
+        ChamferXMm = UnitConverter.RequirePositiveFinite(chamferXMm, nameof(chamferXMm));
+        ChamferYMm = UnitConverter.RequirePositiveFinite(chamferYMm, nameof(chamferYMm));
+    }
+
+    public double OuterWidthMm { get; }
+    public double OuterHeightMm { get; }
+    public double ChamferXMm { get; }
+    public double ChamferYMm { get; }
+    public override double AnalyticAreaMm2
+    {
+        get
+        {
+            double diagonal = double.Hypot(ChamferXMm, ChamferYMm);
+            double outer = 2 * (OuterWidthMm - 2 * ChamferXMm + OuterHeightMm - 2 * ChamferYMm) + 4 * diagonal;
+            double halfTurns = ChamferYMm / (diagonal + ChamferXMm) + ChamferXMm / (diagonal + ChamferYMm);
+            return ThicknessMm * (outer - 8 * SetbackMm * halfTurns + MidlineArcLengthMm);
+        }
+    }
 }
 
 public sealed record RoundedCornerSquareTubeParameters : PresetSectionParameters

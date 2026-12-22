@@ -48,6 +48,8 @@ public static class Program
             return ProductCheck.Run(channelEvidence, channelFile, args[2]);
         if (args is ["--verify-saved-scan", var scanProject, var scanDirectory])
             return ProductCheck.Run(scanDirectory, scanProject, "saved");
+        if (args is ["--verify-octagons", var octagons])
+            return ProductCheck.Run(octagons, suite: "octagons");
         if (args is ["--verify-product", var target])
             return ProductCheck.Run(target);
         if (args is ["--verify-shell", var output])

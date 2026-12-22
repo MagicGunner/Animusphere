@@ -16,8 +16,19 @@ internal readonly record struct MeshDensityRecommendations(MeshDensity? Coarse, 
         if (terms <= 0)
             return default;
 
+        bool octagon = kind is PresetSectionKind.RegularOctagonalTube or PresetSectionKind.ChamferedOctagonalTube;
+        if (octagon && terms == 1 && maxOrder >= 224)
+        {
+            // Prefer resolving the eight flats. Compare alternate 5/2 vs 4/3 meshes manually.
+            static MeshDensity Choice(int ns, int nr) => new(ns, nr, 4 * 8 * (ns + nr));
+            return rounded
+                ? new(Choice(3, 2), Choice(4, 2), Choice(5, 2))
+                : new(Choice(3, 0), Choice(4, 0), Choice(6, 0));
+        }
+
         var (flats, bends, open) = kind switch
         {
+            PresetSectionKind.RegularOctagonalTube or PresetSectionKind.ChamferedOctagonalTube => (8, 8, false),
             PresetSectionKind.Channel => (3, 2, true),
             PresetSectionKind.LippedChannel => (5, 4, true),
             PresetSectionKind.RectangularTube or PresetSectionKind.RoundedCornerSquareTube => (4, 4, false),

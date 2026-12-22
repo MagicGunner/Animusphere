@@ -63,14 +63,30 @@ public static class GeneralSectionDomain
         return [];
     }
 
-    // Keep the original general-section scope. Signed uniaxial bending
-    // about either centroidal axis is verified separately for ST170 R40.
+    // Routing only. CheckMesh, frozen mesh identity and load normalization
+    // are still required before assembly, including after project restore.
+    public static bool IsOctagonalPreset(SectionMesh mesh)
+    {
+        if (mesh is not { SourceKind: SectionGeometrySourceKind.PresetTemplate,
+            TopologyKind: SectionTopologyKind.ClosedSingleLoop,
+            TemplateVersion: OctagonalTubeSectionParameters.Version } ||
+            mesh.Nodes.Count != mesh.Strips.Count || mesh.Nodes.Count < 8)
+            return false;
+
+        var regions = mesh.Strips.Select(s => (s.RegionKind, s.RegionId)).ToHashSet();
+        bool rounded = mesh.CornerStripIds.Count != 0;
+        return regions.Count == (rounded ? 16 : 8) && Enumerable.Range(1, 8).All(i =>
+            regions.Contains((SectionRegionKind.Flat, $"flat-{i}")) &&
+            (!rounded || regions.Contains((SectionRegionKind.Corner, $"corner-{i}"))));
+    }
+
     public static bool SupportsDirection(AnalysisInput input) =>
         input.Loading.CentroidalLoading is { } c &&
         (c is { MomentZMzNmm: 0, MomentXMxNmm: >= 0 } ||
          ((c.MomentXMxNmm == 0) != (c.MomentZMzNmm == 0)) &&
-         c.AxialForceN >= 0 && input.FixedAxialForceN is null or >= 0 &&
-         St170ParametricMesh.Matches(input.Mesh, input.Material.Id, 240));
+         (IsOctagonalPreset(input.Mesh) ||
+          c.AxialForceN >= 0 && input.FixedAxialForceN is null or >= 0 &&
+          St170ParametricMesh.Matches(input.Mesh, input.Material.Id, 240)));
 
     private static Diagnostic[] Reject(string code, string reason) =>
         [Diagnostic.Create("K2.General." + code, DiagnosticSeverity.Error, AnalysisStage.InputValidation, reason)];

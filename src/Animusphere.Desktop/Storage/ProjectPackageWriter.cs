@@ -133,7 +133,8 @@ internal static class ProjectPackageWriter
         bool hasR3Metadata = request.EditorDraft.K2Loading is not null ||
             request.FrozenAnalysisInput?.FixedAxialForceN is not null ||
             (analysis is not null && InternalFsmPublication.HasPointwiseMetadata(analysis));
-        string version = request.CfsmManualAnnotations.Count > 0 ? ProjectPackageFormat.CfsmAnnotationPackageSchemaVersion
+        string version = request.EditorDraft.Octagon is not null ? ProjectPackageFormat.OctagonPackageSchemaVersion
+            : request.CfsmManualAnnotations.Count > 0 ? ProjectPackageFormat.CfsmAnnotationPackageSchemaVersion
             : analysis?.SignatureScan is not null ? ProjectPackageFormat.K2AdaptivePackageSchemaVersion
             : hasR3Metadata ? ProjectPackageFormat.K2LoadingPackageSchemaVersion
             : request.EditorDraft.CustomPlates is not null ? ProjectPackageFormat.PlateDraftPackageSchemaVersion
@@ -201,6 +202,9 @@ internal static class ProjectPackageWriter
         {
             throw Invalid("The editor draft snapshot is required.");
         }
+
+        if (!r.EditorDraft.HasConsistentOctagonDraft())
+            throw Invalid("Octagonal preset and editor fields are inconsistent.");
 
         if (r.EditorDraft.NodalStressDrafts is null)
         {

@@ -251,69 +251,38 @@ public static class K2StressSummaryHelper
         ReferenceStressResult? variableStress,
         double loadFactorLambda)
     {
-        if (!double.IsFinite(loadFactorLambda) || loadFactorLambda <= 0.0 ||
+        var field = CriticalStressField(fixedStress, variableStress, loadFactorLambda);
+        if (field.Count == 0) return null;
+        var min = field.MinBy(n => n.LongitudinalStressMpa)!;
+        var max = field.MaxBy(n => n.LongitudinalStressMpa)!;
+        return new(field.Count, min.LongitudinalStressMpa, min.NodeId, max.LongitudinalStressMpa, max.NodeId);
+    }
+
+    internal static IReadOnlyList<NodalStressEntry> CriticalStressField(
+        ReferenceStressResult? fixedStress, ReferenceStressResult? variableStress, double loadFactorLambda)
+    {
+        if (!double.IsFinite(loadFactorLambda) || loadFactorLambda <= 0 ||
             variableStress is not { NodalStresses.Count: > 0 })
+            return [];
+
+        var preload = new Dictionary<int, double>();
+        if (fixedStress is not null)
         {
-            return null;
+            if (fixedStress.NodalStresses.Count != variableStress.NodalStresses.Count) return [];
+            foreach (var n in fixedStress.NodalStresses)
+                if (!preload.TryAdd(n.NodeId, n.LongitudinalStressMpa)) return [];
         }
 
-        Dictionary<int, double>? fixedByNode = null;
-        if (fixedStress is { NodalStresses.Count: > 0 })
+        var field = new List<NodalStressEntry>(variableStress.NodalStresses.Count);
+        foreach (var n in variableStress.NodalStresses)
         {
-            fixedByNode = new Dictionary<int, double>(fixedStress.NodalStresses.Count);
-            foreach (NodalStressEntry entry in fixedStress.NodalStresses)
-            {
-                if (!double.IsFinite(entry.LongitudinalStressMpa))
-                {
-                    return null;
-                }
-
-                fixedByNode[entry.NodeId] = entry.LongitudinalStressMpa;
-            }
+            double fixedValue = 0;
+            if (fixedStress is not null && !preload.Remove(n.NodeId, out fixedValue)) return [];
+            double total = fixedValue + loadFactorLambda * n.LongitudinalStressMpa;
+            if (!double.IsFinite(total)) return [];
+            field.Add(new(n.NodeId, NormalizeZero(total)));
         }
-
-        double minVal = double.PositiveInfinity;
-        int minId = 0;
-        double maxVal = double.NegativeInfinity;
-        int maxId = 0;
-        int count = 0;
-
-        foreach (NodalStressEntry entry in variableStress.NodalStresses)
-        {
-            if (!double.IsFinite(entry.LongitudinalStressMpa))
-            {
-                return null;
-            }
-
-            double sigmaFixed = 0.0;
-            if (fixedByNode is not null && !fixedByNode.TryGetValue(entry.NodeId, out sigmaFixed))
-            {
-                return null;
-            }
-
-            double total = NormalizeZero(sigmaFixed + (loadFactorLambda * entry.LongitudinalStressMpa));
-            if (!double.IsFinite(total))
-            {
-                return null;
-            }
-
-            count++;
-            if (total < minVal)
-            {
-                minVal = total;
-                minId = entry.NodeId;
-            }
-
-            if (total > maxVal)
-            {
-                maxVal = total;
-                maxId = entry.NodeId;
-            }
-        }
-
-        return count > 0
-            ? new K2StressFieldExtrema(count, minVal, minId, maxVal, maxId)
-            : null;
+        return field;
     }
 
     public static double? TryGetUniformStressMpa(ReferenceStressResult? stress)

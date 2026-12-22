@@ -480,12 +480,14 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
             {
                 var unavailable = result.Points.Where(p => !p.Modes.Any(m => K2StressSummaryHelper.IsModeSelectable(p, m))).ToArray();
                 int selectable = result.Points.Count - unavailable.Length;
+                string rangeWarning = SignatureScanPlanner.LowestAtLowerBoundary(result)
+                    ? " " + _labels.Text(EditorKeys.ShortWaveWarning) : string.Empty;
                 if (selectable > 0 && unavailable.Length > 0)
                 {
                     string lengths = string.Join(", ", unavailable.Take(6).Select(p =>
                         p.LengthMm.ToString("G8", CultureInfo.InvariantCulture)));
                     return _labels.Format(EditorKeys.K2StatusPartialSummary, selectable, result.Points.Count,
-                        lengths + (unavailable.Length > 6 ? "…" : string.Empty));
+                        lengths + (unavailable.Length > 6 ? "…" : string.Empty)) + rangeWarning;
                 }
                 if (selectable == 0)
                 {
@@ -498,7 +500,7 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
                 string key = attached.IsRestoredFromProject
                     ? EditorKeys.K2StatusRestoredSummaryFormat : EditorKeys.K2StatusCompletedSummaryFormat;
                 int modeCount = result.Points.Sum(p => p.Modes.Count(m => K2StressSummaryHelper.IsModeSelectable(p, m)));
-                return _labels.Format(key, result.Points.Count, modeCount);
+                return _labels.Format(key, result.Points.Count, modeCount) + rangeWarning;
             }
 
             if (!string.IsNullOrWhiteSpace(detail))
@@ -1441,8 +1443,8 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
                 if (!coveredPrecision ||
                     !Animusphere.Cufsm.Analysis.GeneralSectionDomain.SupportsDirection(input))
                 {
-                    const string reason = "V1 半波长分析使用归一化纯压或正 Mx 工况（ST170 R40 纯弯、压弯另支持 ±Mx、±Mz）及默认认证设置。卷边 C 型已验证子域可请求 3 个模态。";
-                    const string english = "V1 signature analysis requires normalized axial compression or positive Mx (also ±Mx or ±Mz for ST170 R40 bending with optional compression) and default certification settings. The verified lipped C domain also supports three requested modes.";
+                    const string reason = "V1 半波长分析使用归一化纯压或正 Mx 工况（八角管及 ST170 R40 纯弯、压弯另支持 ±Mx、±Mz）及默认认证设置。卷边 C 型已验证子域可请求 3 个模态。";
+                    const string english = "V1 signature analysis requires normalized axial compression or positive Mx (also ±Mx or ±Mz for octagons and for ST170 R40 bending with optional compression) and default certification settings. The verified lipped C domain also supports three requested modes.";
                     return new(false, AnalysisInvocationOrigin.EditorPanelCommand, NotSupportedCode, $"{reason} {english}",
                         [Diagnostic.Create(NotSupportedCode, DiagnosticSeverity.Error, AnalysisStage.InputValidation,
                             $"{reason} {english}", input.CaseId)]);

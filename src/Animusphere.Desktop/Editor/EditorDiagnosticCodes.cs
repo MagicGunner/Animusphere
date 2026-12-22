@@ -48,7 +48,7 @@ public static class EditorDiagnosticCodes
 
     public const string PresetOnlyEditorNotice =
         "First release provides preset section parameter editing only (Channel, Lipped Channel, " +
-        "Rectangular Tube, Rounded-Corner Square Tube / ST170). General manual node-strip editor is not provided.";
+        "Rectangular Tube, Rounded-Corner Square Tube / ST170, Regular and Chamfered Octagonal Tubes). General manual node-strip editor is not provided.";
 
     public const string St170AssumptionNotice =
         "ST170x170 R40 uses standardized algorithm assumptions (170x170 outer box, outer R40, uniform wall thickness, " +

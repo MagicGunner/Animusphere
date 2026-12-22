@@ -280,6 +280,11 @@ public sealed class CurveWorkspaceViewModel : INotifyPropertyChanged, IDisposabl
     public bool CanRefineValley => CanZoomValley && _internalAnalysis?.CanRefine == true &&
         _build.Dataset!.SignatureSeries[0].Samples.Count < SignatureScanPlanner.MaximumPoints;
 
+    public string ShortWaveWarning => Labels.Text(CurveKeys.ShortWaveWarning);
+
+    public bool HasShortWaveWarning => _build.IsReady && _accessor.ActiveResult?.AnalysisResult is { } result &&
+        SignatureScanPlanner.LowestAtLowerBoundary(result);
+
     public string SignaturePassSummary
     {
         get
@@ -636,6 +641,22 @@ public sealed class CurveWorkspaceViewModel : INotifyPropertyChanged, IDisposabl
             return varExt is { } v
                 ? Labels.Format(CurveKeys.K2StressVariableFormat, v.FormatRangeCompact())
                 : string.Empty;
+        }
+    }
+
+    public string NodalStressHeading => Labels.Text(CurveKeys.NodalStress);
+
+    public string SelectedNodalStressText
+    {
+        get
+        {
+            if (!TryGetSelectedMode(out var result, out _, out var mode))
+                return string.Empty;
+
+            var stressField = K2StressSummaryHelper.CriticalStressField(result!.FixedStress, result.ReferenceStress,
+                mode!.LoadFactorLambda);
+            return string.Join(Environment.NewLine, stressField.Select(n =>
+                string.Create(CultureInfo.InvariantCulture, $"#{n.NodeId,-5} {n.LongitudinalStressMpa,13:G8}")));
         }
     }
 

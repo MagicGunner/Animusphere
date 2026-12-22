@@ -146,9 +146,13 @@
                     <ComboBox Grid.Row="0" Grid.Column="1"
                               AutomationProperties.AutomationId="K1ClosedPresetTypeCombo"
                               IsVisible="{Binding IsClosedPresetMode}"
-                              ItemsSource="{Binding Section.AvailableClosedPresets}"
-                              SelectedItem="{Binding Section.SelectedPreset}"
-                              HorizontalAlignment="Stretch" />
+                              SelectedIndex="{Binding Section.ClosedPresetIndex, Mode=TwoWay}"
+                              HorizontalAlignment="Stretch">
+                      <ComboBoxItem Content="{Binding Labels.SectionRoundedSquareTube}" />
+                      <ComboBoxItem Content="{Binding Labels.SectionRectangularTube}" />
+                      <ComboBoxItem Content="{Binding Labels.OctagonRegular}" />
+                      <ComboBoxItem Content="{Binding Labels.OctagonChamfered}" />
+                    </ComboBox>
 
                     <TextBlock Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" Text="{Binding Labels.SectionLengthUnit}" FontSize="12" TextWrapping="Wrap" />
                     <ComboBox Grid.Row="1" Grid.Column="1"
@@ -170,6 +174,7 @@
                                IsVisible="{Binding Section.ShowSecondaryWidth}" FontSize="12" TextWrapping="Wrap" />
                     <TextBox Grid.Row="5" Grid.Column="1"
                              Text="{Binding Section.SecondaryWidthText}"
+                             IsReadOnly="{Binding Section.LinkRegularDimensions}"
                              IsVisible="{Binding Section.ShowSecondaryWidth}" />
 
                     <TextBlock Grid.Row="6" Grid.Column="0" VerticalAlignment="Center" FontSize="12" TextWrapping="Wrap">
@@ -195,7 +200,7 @@
                     <TextBlock Grid.Row="8" Grid.Column="0" VerticalAlignment="Center" FontSize="12" TextWrapping="Wrap">
                       <TextBlock.Text>
                         <MultiBinding Converter="{x:Static views:EditorFormatConverter.Instance}">
-                          <Binding Path="Labels.SectionCornerRadius" />
+                          <Binding Path="Section.CornerRadiusLabel" />
                           <Binding Path="Section.LengthUnitSymbol" />
                         </MultiBinding>
                       </TextBlock.Text>
@@ -217,6 +222,32 @@
                     <TextBlock Grid.Row="11" Grid.Column="0" VerticalAlignment="Center" Text="{Binding Labels.SectionCornerSubdivisions}" TextWrapping="Wrap" />
                     <TextBox Grid.Row="11" Grid.Column="1" Text="{Binding Section.CornerSubdivisionsText}" />
                   </Grid>
+
+                  <StackPanel IsVisible="{Binding Section.IsOctagon}" Spacing="6">
+                    <StackPanel IsVisible="{Binding Section.IsChamfered}" Spacing="6">
+                      <CheckBox Content="{Binding Labels.OctagonLink}" IsChecked="{Binding Section.LinkRegularDimensions}"
+                                FontSize="12" AutomationProperties.AutomationId="OctagonLink" />
+                      <Grid ColumnDefinitions="128,*" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="6">
+                        <TextBlock Text="{Binding Labels.OctagonHorizontal}" FontSize="12" VerticalAlignment="Center" />
+                        <TextBox Grid.Column="1" Text="{Binding Section.ChamferXText}" IsReadOnly="{Binding Section.LinkRegularDimensions}"
+                                 AutomationProperties.AutomationId="OctagonCx" />
+                        <TextBlock Grid.Row="1" Text="{Binding Labels.OctagonVertical}" FontSize="12" VerticalAlignment="Center" />
+                        <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Section.ChamferYText}" IsReadOnly="{Binding Section.LinkRegularDimensions}"
+                                 AutomationProperties.AutomationId="OctagonCy" />
+                      </Grid>
+                    </StackPanel>
+                    <Grid ColumnDefinitions="128,*" ColumnSpacing="8">
+                      <TextBlock Text="{Binding Labels.OctagonRotation}" FontSize="12" VerticalAlignment="Center" />
+                      <TextBox Grid.Column="1" Text="{Binding Section.RotationDegreesText}" AutomationProperties.AutomationId="OctagonRotation" />
+                    </Grid>
+                    <WrapPanel Orientation="Horizontal" IsVisible="{Binding Section.HasRegularGeometry}">
+                      <Button Content="{Binding Labels.OctagonFlat}" Command="{Binding Section.FlatUpCommand}" Padding="8,4" Margin="0,0,6,0" />
+                      <Button Content="{Binding Labels.OctagonVertex}" Command="{Binding Section.VertexUpCommand}" Padding="8,4" />
+                    </WrapPanel>
+                    <TextBlock Text="{Binding Labels.OctagonGuide}" FontSize="11" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding Labels.OctagonAxes}" IsVisible="{Binding Section.HasRegularGeometry}" FontSize="11" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding Section.OctagonAreaSummary}" FontSize="12" TextWrapping="Wrap" />
+                  </StackPanel>
 
                   <!-- ST170 Helper -->
                   <Border BorderBrush="SteelBlue" BorderThickness="1" CornerRadius="4" Padding="8"
@@ -1116,6 +1147,8 @@
                          Text="{Binding MeshEditFeedback}" IsVisible="{Binding !!MeshEditFeedback}"
                          Foreground="#FCA5A5" FontSize="11" TextWrapping="Wrap" />
             </StackPanel>
+            <TextBlock Text="{Binding Section.OctagonDimensions}" IsVisible="{Binding IsClosedPresetMode}"
+                       FontWeight="SemiBold" FontSize="11" Foreground="#E2E8F0" TextWrapping="Wrap" />
             <TextBlock AutomationProperties.AutomationId="MeshBudgetSummary"
                        Text="{Binding MeshBudgetSummary}" Foreground="#93C5FD" FontSize="11" TextWrapping="Wrap" />
             <TextBlock Text="{Binding LiveTopologySummary}" FontSize="10.5" Foreground="#93C5FD" TextWrapping="Wrap" />

@@ -58,7 +58,12 @@ public sealed class EditorLabels : INotifyPropertyChanged, IDisposable
     public string MeshUndo => Text(EditorKeys.MeshUndo);
     public string MeshRedo => Text(EditorKeys.MeshRedo);
     public string MeshRestore => Text(EditorKeys.MeshRestore);
-    public string MeshRegionName(string regionId) => Text("editor.mesh.region." + regionId.Replace('-', '_'));
+    public string MeshRegionName(string regionId) => regionId.Split('-') switch
+    {
+        ["flat", var n] when int.TryParse(n, out _) => Format(EditorKeys.OctagonFlatRegion, n),
+        ["corner", var n] when int.TryParse(n, out _) => Format(EditorKeys.OctagonArcRegion, n),
+        _ => Text("editor.mesh.region." + regionId.Replace('-', '_'))
+    };
 
     public string ViewTitle => Text(EditorKeys.ViewTitle);
     public string ViewContractSchema => Text(EditorKeys.ViewContractSchema);
@@ -93,6 +98,18 @@ public sealed class EditorLabels : INotifyPropertyChanged, IDisposable
     public string MaterialExplicitGCheck => Text(EditorKeys.MaterialExplicitGCheck);
     public string MaterialExplicitG => Text(EditorKeys.MaterialExplicitG);
 
+    public string SectionRoundedSquareTube => Text(EditorKeys.SectionRoundedSquareTube);
+    public string SectionRectangularTube => Text(EditorKeys.SectionRectangularTube);
+    public string OctagonRegular => Text(EditorKeys.OctagonRegular);
+    public string OctagonChamfered => Text(EditorKeys.OctagonChamfered);
+    public string OctagonHorizontal => Text(EditorKeys.OctagonHorizontal);
+    public string OctagonVertical => Text(EditorKeys.OctagonVertical);
+    public string OctagonLink => Text(EditorKeys.OctagonLink);
+    public string OctagonRotation => Text(EditorKeys.OctagonRotation);
+    public string OctagonFlat => Text(EditorKeys.OctagonFlat);
+    public string OctagonVertex => Text(EditorKeys.OctagonVertex);
+    public string OctagonGuide => Text(EditorKeys.OctagonGuide);
+    public string OctagonAxes => Text(EditorKeys.OctagonAxes);
     public string SectionHeading => Text(EditorKeys.SectionHeading);
     public string SectionPresetType => Text(EditorKeys.SectionPresetType);
     public string SectionLengthUnit => Text(EditorKeys.SectionLengthUnit);

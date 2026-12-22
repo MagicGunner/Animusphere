@@ -38,6 +38,23 @@ public static class EditorKeys
     public const string MaterialExplicitGCheck = "editor.material.explicit_g_check";
     public const string MaterialExplicitG = "editor.material.explicit_g";
 
+    public const string SectionRoundedSquareTube = "editor.section.rounded_square_tube";
+    public const string SectionRectangularTube = "editor.section.rectangular_tube";
+    public const string OctagonRegular = "editor.octagon.regular";
+    public const string OctagonChamfered = "editor.octagon.chamfered";
+    public const string OctagonAcrossFlats = "editor.octagon.acrossflats";
+    public const string OctagonRadius = "editor.octagon.radius";
+    public const string OctagonHorizontal = "editor.octagon.horizontal";
+    public const string OctagonVertical = "editor.octagon.vertical";
+    public const string OctagonLink = "editor.octagon.link";
+    public const string OctagonRotation = "editor.octagon.rotation";
+    public const string OctagonFlat = "editor.octagon.flat";
+    public const string OctagonVertex = "editor.octagon.vertex";
+    public const string OctagonGuide = "editor.octagon.guide";
+    public const string OctagonAxes = "editor.octagon.axes";
+    public const string OctagonArea = "editor.octagon.area";
+    public const string OctagonFlatRegion = "editor.octagon.flatregion";
+    public const string OctagonArcRegion = "editor.octagon.arcregion";
     public const string SectionHeading = "editor.section.heading";
     public const string SectionPresetType = "editor.section.preset_type";
     public const string SectionLengthUnit = "editor.section.length_unit";
@@ -288,6 +305,7 @@ public static class EditorKeys
     public const string K2ServiceUnavailable = "editor.k2.service_unavailable";
     public const string K2ReadOnlyBlocked = "editor.k2.read_only_blocked";
     public const string K2InputInvalidNotice = "editor.k2.input_invalid_notice";
+    public const string ShortWaveWarning = "editor.k2.short_wave_warning";
     public const string K2ReadyShort = "editor.k2.ready_short";
     public const string K2AdmissionAllowedFormat = "editor.k2.admission_allowed_format";
     public const string K2AdmissionRejectedFormat = "editor.k2.admission_rejected_format";
@@ -438,7 +456,7 @@ public static class EditorCatalog
             "主轴弯矩（M11/M22）已锁定，待 A-01 核验完成（analysis/stresgen.m 与 helpers/stresgen.m 的 M11 符号及角度单位由任务 E/N 复核）。目前只能使用形心几何轴弯矩（Mx、Mz）。",
             EditorDiagnosticCodes.A01LockNotice),
         (EditorKeys.NoticePresetOnly,
-            "首版仅提供预设截面参数编辑（槽形、卷边槽形、矩形管、圆角方管 / ST170）。不提供通用的手工节点—条带编辑器。",
+            "首版仅提供预设截面参数编辑（槽形、卷边槽形、矩形管、圆角方管 / ST170、正八角管、非正八角管）。不提供通用的手工节点—条带编辑器。",
             EditorDiagnosticCodes.PresetOnlyEditorNotice),
         (EditorKeys.NoticeSt170,
             "ST170x170 R40 采用标准化算法假设（170x170 外包络、外圆角 R40、壁厚均匀、同心圆角、忽略焊缝）。真实工程验收仍被阻塞，待 E1 图纸。",
@@ -471,6 +489,23 @@ public static class EditorCatalog
         (EditorKeys.MaterialExplicitGCheck, "校验显式剪切模量 G（检查一致性）", "Verify explicit shear modulus G (consistency checked)"),
         (EditorKeys.MaterialExplicitG, "显式 G（{0}）", "Explicit G ({0})"),
 
+        (EditorKeys.SectionRoundedSquareTube, "圆角方管", "Rounded Square Tube"),
+        (EditorKeys.SectionRectangularTube, "矩形管", "Rectangular Tube"),
+        (EditorKeys.OctagonRegular, "正八角管", "Regular Octagonal Tube"),
+        (EditorKeys.OctagonChamfered, "非正八角管", "Chamfered Octagonal Tube"),
+        (EditorKeys.OctagonAcrossFlats, "外对边距 D", "Across flats D"),
+        (EditorKeys.OctagonRadius, "外圆角 Ro（{0}）", "Outer Ro ({0})"),
+        (EditorKeys.OctagonHorizontal, "水平切角 Cx", "Horizontal cut Cx"),
+        (EditorKeys.OctagonVertical, "竖向切角 Cy", "Vertical cut Cy"),
+        (EditorKeys.OctagonLink, "联动正八角形尺寸（以 H 为准）", "Link regular dimensions to H"),
+        (EditorKeys.OctagonRotation, "转角 θ（°）", "Rotation θ (°)"),
+        (EditorKeys.OctagonFlat, "平边朝上 0°", "Flat up 0°"),
+        (EditorKeys.OctagonVertex, "尖角朝上 22.5°", "Vertex up 22.5°"),
+        (EditorKeys.OctagonGuide, "输入旋转前外尺寸。Δx、Δz 为旋转后中线网格范围。Ro = 0 表示尖角。θ 从 +x 转向 +z，荷载轴固定。", "Use outer dimensions before rotation. Δx and Δz span the rotated midline mesh. Ro = 0 gives sharp corners. θ rotates +x toward +z with load axes fixed."),
+        (EditorKeys.OctagonAxes, "正八角管的主轴方向不唯一。局部弦段细分可打破网格对称性，荷载始终按形心 x、z 轴输入。", "Regular octagons have no unique principal direction. Local chord edits can break mesh symmetry. Loads stay on centroidal x and z axes."),
+        (EditorKeys.OctagonArea, "解析面积 {0:F3} mm² · 网格面积 {1:F3} mm²（{2:F4}%）。FSM 按圆弧弦段计算。", "Analytic area {0:F3} mm² · mesh area {1:F3} mm² ({2:F4}%). FSM uses arc chords."),
+        (EditorKeys.OctagonFlatRegion, "直板 {0}", "Flat {0}"),
+        (EditorKeys.OctagonArcRegion, "圆角 {0}", "Corner {0}"),
         (EditorKeys.SectionHeading, "2. 预设截面几何与网格离散", "2. Preset Section Geometry & Mesh Discretization"),
         (EditorKeys.SectionPresetType, "预设截面类型", "Preset Section Type"),
         (EditorKeys.SectionLengthUnit, "几何长度单位", "Geometry Length Unit"),
@@ -480,8 +515,8 @@ public static class EditorCatalog
         (EditorKeys.SectionLipLength, "外侧卷边长度 D（{0}）", "Outer Lip Length D ({0})"),
         (EditorKeys.SectionCornerRadius, "圆角半径 R（{0}）", "Corner Radius R ({0})"),
         (EditorKeys.SectionCornerBasis, "圆角半径基准", "Corner Radius Basis"),
-        (EditorKeys.SectionStraightSubdivisions, "直段细分数（>= 1）", "Straight Subdivisions (>= 1)"),
-        (EditorKeys.SectionCornerSubdivisions, "圆角细分数", "Corner Subdivisions"),
+        (EditorKeys.SectionStraightSubdivisions, "直板分段 Ns ≥ 1", "Flat divisions Ns ≥ 1"),
+        (EditorKeys.SectionCornerSubdivisions, "圆角细分数 Nr", "Corner Subdivisions Nr"),
         (EditorKeys.SectionSt170Index, "ST170 厚度指数（20..60 => 2.0..6.0 mm）：", "ST170 Thickness Index (20..60 => 2.0..6.0 mm):"),
         (EditorKeys.SectionSt170Apply, "应用标准化 ST170", "Apply Standardized ST170"),
         (EditorKeys.SectionMeshCoarse, "粗", "Coarse"),
@@ -846,6 +881,7 @@ public static class EditorCatalog
         (EditorKeys.K2InputInvalidNotice,
             "当前编辑器输入无效，请先修正校验错误。",
             "Current editor input is invalid; fix validation errors first."),
+        (EditorKeys.ShortWaveWarning, "最低认证值位于下边界，可能遗漏更短半波。", "Lowest certified sample at lower boundary. Shorter waves may be missing."),
         (EditorKeys.K2ReadyShort, "可计算", "Ready"),
         (EditorKeys.K2AdmissionAllowedFormat,
             "准入通过（{0}）：{1}",

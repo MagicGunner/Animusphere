@@ -62,6 +62,12 @@ internal static partial class ProductCheck
             image.Render(win);
             image.Save(Path.Combine(directory,name+".png"),new PngBitmapEncoderOptions());
         }
+        if (suite == "octagons")
+        {
+            await VerifyOctagons(shell, directory, Shot);
+            win.Hide();
+            return;
+        }
         if (projectFile != null)
         {
             await VerifyBending(shell, projectFile, directory, suite, Shot);

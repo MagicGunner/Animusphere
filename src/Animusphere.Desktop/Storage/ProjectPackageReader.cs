@@ -217,8 +217,13 @@ internal static class ProjectPackageReader
 
         bool hasPlateDraft = draft.CustomPlates is not null;
         bool plateSchema = manifest.PackageSchemaVersion == ProjectPackageFormat.PlateDraftPackageSchemaVersion;
+        bool octagonSchema = manifest.PackageSchemaVersion == ProjectPackageFormat.OctagonPackageSchemaVersion;
+        if (!draft.HasConsistentOctagonDraft() || octagonSchema != (draft.Octagon is not null))
+            throw new StoragePackageException(StorageDiagnosticCodes.PackageSchemaInvalid,
+                "Octagonal preset, draft fields and package version must agree.");
+
         bool cFsmSchema = manifest.PackageSchemaVersion == ProjectPackageFormat.CfsmAnnotationPackageSchemaVersion;
-        bool adaptiveSchema = cFsmSchema || manifest.PackageSchemaVersion == ProjectPackageFormat.K2AdaptivePackageSchemaVersion;
+        bool adaptiveSchema = octagonSchema || cFsmSchema || manifest.PackageSchemaVersion == ProjectPackageFormat.K2AdaptivePackageSchemaVersion;
         bool r3Schema = adaptiveSchema || manifest.PackageSchemaVersion == ProjectPackageFormat.K2LoadingPackageSchemaVersion;
         if ((!r3Schema && (hasPlateDraft != plateSchema || draft.K2Loading is not null ||
                 input?.FixedAxialForceN is not null)) ||
@@ -356,7 +361,7 @@ internal static class ProjectPackageReader
             manifest.EigenvectorEntries, manifest.Notes);
 
         bool hasAnnotationEntry = contents.TryGetValue(ProjectPackageFormat.CfsmAnnotationEntry, out var annotationBytes);
-        if (hasAnnotationEntry != cFsmSchema)
+        if (!octagonSchema && hasAnnotationEntry != cFsmSchema)
             throw new StoragePackageException(StorageDiagnosticCodes.PackageSchemaInvalid,
                 "The manual cFSM annotation entry and package version disagree.");
 
@@ -424,11 +429,11 @@ internal static class ProjectPackageReader
         string? value = version.GetString();
         if (value is not (ProjectPackageFormat.PackageSchemaVersion or ProjectPackageFormat.PlateDraftPackageSchemaVersion
                 or ProjectPackageFormat.K2LoadingPackageSchemaVersion or ProjectPackageFormat.K2AdaptivePackageSchemaVersion
-                or ProjectPackageFormat.CfsmAnnotationPackageSchemaVersion))
+                or ProjectPackageFormat.CfsmAnnotationPackageSchemaVersion or ProjectPackageFormat.OctagonPackageSchemaVersion))
         {
             throw new StoragePackageException(
                 StorageDiagnosticCodes.PackageUnknownVersion,
-                $"Package schema version '{value}' is not supported (this build reads '{ProjectPackageFormat.PackageSchemaVersion}' or '{ProjectPackageFormat.PlateDraftPackageSchemaVersion}' '{ProjectPackageFormat.K2LoadingPackageSchemaVersion}' or '{ProjectPackageFormat.K2AdaptivePackageSchemaVersion}' or '{ProjectPackageFormat.CfsmAnnotationPackageSchemaVersion}').");
+                $"Package schema version '{value}' is not supported (this build reads '{ProjectPackageFormat.PackageSchemaVersion}' or '{ProjectPackageFormat.PlateDraftPackageSchemaVersion}' '{ProjectPackageFormat.K2LoadingPackageSchemaVersion}' or '{ProjectPackageFormat.K2AdaptivePackageSchemaVersion}' or '{ProjectPackageFormat.CfsmAnnotationPackageSchemaVersion}' or '{ProjectPackageFormat.OctagonPackageSchemaVersion}').");
         }
 
         if (doc.RootElement.TryGetProperty(nameof(PackageManifestDto.ContractSchemaVersion), out JsonElement contract) &&

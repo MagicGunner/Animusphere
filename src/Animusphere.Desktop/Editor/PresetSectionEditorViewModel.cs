@@ -6,8 +6,7 @@ using Animusphere.Cufsm.Geometry;
 namespace Animusphere.Desktop.Editor;
 
 /// <summary>
-/// Editor ViewModel for the four v1 preset sections (Channel, Lipped Channel, Rectangular Tube,
-/// Rounded-Corner Square Tube / ST170) and mesh discretization subdivisions.
+/// Preset geometry and mesh subdivision editor.
 /// Delegates midline geometry generation and topological validation directly to <see cref="SectionMeshBuilder"/>.
 /// Does not provide a general manual node-strip editor.
 /// </summary>
@@ -16,6 +15,8 @@ public sealed class PresetSectionEditorViewModel : ObservableEditorObject
     private static readonly IReadOnlyList<PresetSectionKind> SupportedPresets = Array.AsReadOnly([
         PresetSectionKind.RoundedCornerSquareTube,
         PresetSectionKind.RectangularTube,
+        PresetSectionKind.RegularOctagonalTube,
+        PresetSectionKind.ChamferedOctagonalTube,
         PresetSectionKind.Channel,
         PresetSectionKind.LippedChannel
     ]);
@@ -25,9 +26,11 @@ public sealed class PresetSectionEditorViewModel : ObservableEditorObject
         PresetSectionKind.LippedChannel
     ]);
 
-    private static readonly IReadOnlyList<PresetSectionKind> SupportedClosedPresets = Array.AsReadOnly([
+    private static readonly System.Collections.ObjectModel.ReadOnlyCollection<PresetSectionKind> SupportedClosedPresets = Array.AsReadOnly([
         PresetSectionKind.RoundedCornerSquareTube,
-        PresetSectionKind.RectangularTube
+        PresetSectionKind.RectangularTube,
+        PresetSectionKind.RegularOctagonalTube,
+        PresetSectionKind.ChamferedOctagonalTube
     ]);
 
     private static readonly IReadOnlyList<CornerRadiusBasis> SupportedCornerBases = Array.AsReadOnly([
@@ -50,6 +53,10 @@ public sealed class PresetSectionEditorViewModel : ObservableEditorObject
     // Shared / preset-specific dimension text fields (in active LengthUnit)
     private string _primaryHeightOrSideText = "170";
     private string _secondaryWidthText = "100";
+    private string _chamferXText = "35";
+    private string _chamferYText = "30";
+    private string _rotationDegreesText = "0";
+    private bool _linkRegularDimensions;
     private string _lipLengthText = "20";
     private string _thicknessText = "4";
     private string _cornerRadiusText = "40";
@@ -75,6 +82,8 @@ public sealed class PresetSectionEditorViewModel : ObservableEditorObject
     {
         _labels = labels ?? new EditorLabels();
         _labels.PropertyChanged += OnLabelsChanged;
+        FlatUpCommand = new EditorRelayCommand(() => RotationDegreesText = "0");
+        VertexUpCommand = new EditorRelayCommand(() => RotationDegreesText = "22.5");
         ApplySt170Command = new EditorRelayCommand(ApplySt170FromIndexField);
         ApplyCoarseMeshCommand = DensityCommand(() => _choices.Coarse);
         ApplyStandardMeshCommand = DensityCommand(() => _choices.Standard);
@@ -90,7 +99,91 @@ public sealed class PresetSectionEditorViewModel : ObservableEditorObject
 
     public IReadOnlyList<PresetSectionKind> AvailableClosedPresets => SupportedClosedPresets;
 
-    public bool IsClosedPreset => _selectedPreset is PresetSectionKind.RectangularTube or PresetSectionKind.RoundedCornerSquareTube;
+    public bool IsClosedPreset => SupportedClosedPresets.Contains(_selectedPreset);
+
+    public int ClosedPresetIndex
+    {
+        get => SupportedClosedPresets.IndexOf(_selectedPreset);
+        set
+        {
+            if (value >= 0 && value < SupportedClosedPresets.Count)
+                SelectedPreset = SupportedClosedPresets[value];
+        }
+    }
+
+    public bool IsChamfered => _selectedPreset == PresetSectionKind.ChamferedOctagonalTube;
+    public bool IsOctagon => IsChamfered || _selectedPreset == PresetSectionKind.RegularOctagonalTube;
+    public bool HasRegularGeometry => IsOctagon && (!IsChamfered || LinkRegularDimensions);
+    public EditorRelayCommand FlatUpCommand { get; }
+    public EditorRelayCommand VertexUpCommand { get; }
+
+    public string CornerRadiusLabel => IsOctagon ? _labels.Text(EditorKeys.OctagonRadius) : _labels.SectionCornerRadius;
+
+    public string OctagonDimensions => _validatedSectionDefinition?.PresetParameters switch
+    {
+        RegularOctagonalTubeSectionParameters p => FormattableString.Invariant(
+            $"D {p.OuterAcrossFlatsMm:G6} · t {p.ThicknessMm:G6} · Ro {p.OuterCornerRadiusMm:G6} mm · θ {p.RotationDegrees:G6}°"),
+        ChamferedOctagonalTubeSectionParameters p => FormattableString.Invariant(
+            $"B×H {p.OuterWidthMm:G6}×{p.OuterHeightMm:G6} · Cx×Cy {p.ChamferXMm:G6}×{p.ChamferYMm:G6} · t {p.ThicknessMm:G6} · Ro {p.OuterCornerRadiusMm:G6} mm · θ {p.RotationDegrees:G6}°"),
+        _ => string.Empty
+    };
+
+    public string OctagonAreaSummary
+    {
+        get
+        {
+            if (_validatedSectionDefinition?.PresetParameters is not OctagonalTubeSectionParameters p ||
+                _topologyReport is null)
+                return string.Empty;
+
+            double area = p.AnalyticAreaMm2;
+            double meshArea = p.ThicknessMm * _topologyReport.TotalMidlineLengthMm;
+            return _labels.Format(EditorKeys.OctagonArea, area, meshArea, 100 * (meshArea - area) / area);
+        }
+    }
+
+    public bool LinkRegularDimensions
+    {
+        get => _linkRegularDimensions;
+        set
+        {
+            if (SetProperty(ref _linkRegularDimensions, IsChamfered && value))
+            {
+                RaisePresetVisibilityProperties();
+                Revalidate(true, "Regular dimension link changed.");
+            }
+        }
+    }
+
+    public string ChamferXText
+    {
+        get => _chamferXText;
+        set
+        {
+            if (SetProperty(ref _chamferXText, value ?? string.Empty))
+                Revalidate(true, "Horizontal chamfer changed.");
+        }
+    }
+
+    public string ChamferYText
+    {
+        get => _chamferYText;
+        set
+        {
+            if (SetProperty(ref _chamferYText, value ?? string.Empty))
+                Revalidate(true, "Vertical chamfer changed.");
+        }
+    }
+
+    public string RotationDegreesText
+    {
+        get => _rotationDegreesText;
+        set
+        {
+            if (SetProperty(ref _rotationDegreesText, value ?? string.Empty))
+                Revalidate(true, "Section rotation changed.");
+        }
+    }
 
     internal void NotifyExternalSectionDraftModified(string reason)
     {
@@ -181,6 +274,8 @@ public sealed class PresetSectionEditorViewModel : ObservableEditorObject
             {
                 ConvertLengthField(ref _primaryHeightOrSideText, previousUnit, value, nameof(PrimaryHeightOrSideText));
                 ConvertLengthField(ref _secondaryWidthText, previousUnit, value, nameof(SecondaryWidthText));
+                ConvertLengthField(ref _chamferXText, previousUnit, value, nameof(ChamferXText));
+                ConvertLengthField(ref _chamferYText, previousUnit, value, nameof(ChamferYText));
                 ConvertLengthField(ref _lipLengthText, previousUnit, value, nameof(LipLengthText));
                 ConvertLengthField(ref _thicknessText, previousUnit, value, nameof(ThicknessText));
                 ConvertLengthField(ref _cornerRadiusText, previousUnit, value, nameof(CornerRadiusText));
@@ -198,6 +293,7 @@ public sealed class PresetSectionEditorViewModel : ObservableEditorObject
 
     public string PrimaryDimensionLabel => _selectedPreset switch
     {
+        PresetSectionKind.RegularOctagonalTube => _labels.Text(EditorKeys.OctagonAcrossFlats),
         PresetSectionKind.Channel => _labels.Text(EditorKeys.SectionDimOuterDepthH),
         PresetSectionKind.LippedChannel => _labels.Text(EditorKeys.SectionDimOuterDepthH),
         PresetSectionKind.RectangularTube => _labels.Text(EditorKeys.SectionDimOuterHeightH),
@@ -213,7 +309,8 @@ public sealed class PresetSectionEditorViewModel : ObservableEditorObject
         _ => _labels.Text(EditorKeys.SectionDimOuterWidthB)
     };
 
-    public bool ShowSecondaryWidth => _selectedPreset != PresetSectionKind.RoundedCornerSquareTube;
+    public bool ShowSecondaryWidth => _selectedPreset is not
+        (PresetSectionKind.RoundedCornerSquareTube or PresetSectionKind.RegularOctagonalTube);
 
     public bool ShowLipLength => _selectedPreset == PresetSectionKind.LippedChannel;
 
@@ -419,6 +516,7 @@ public sealed class PresetSectionEditorViewModel : ObservableEditorObject
             {
                 _regionSubdivisions = null;
             }
+            _linkRegularDimensions = false;
             _selectedPreset = PresetSectionKind.RoundedCornerSquareTube;
             _sectionId = $"sec-st170-t{thicknessTenthsMm.ToString(CultureInfo.InvariantCulture)}";
             _sectionName = $"ST170x170x{st170.ThicknessMm.ToString("F1", CultureInfo.InvariantCulture)} R40";
@@ -548,6 +646,7 @@ public sealed class PresetSectionEditorViewModel : ObservableEditorObject
         try
         {
             _regionSubdivisions = null;
+            _linkRegularDimensions = false;
             switch (preset)
             {
                 case PresetSectionKind.Channel:
@@ -571,6 +670,25 @@ public sealed class PresetSectionEditorViewModel : ObservableEditorObject
                     _cornerRadiusText = FormatFromMm(5.0);
                     _straightSubdivisionsText = "4";
                     _cornerSubdivisionsText = "4";
+                    break;
+
+                case PresetSectionKind.RegularOctagonalTube:
+                case PresetSectionKind.ChamferedOctagonalTube:
+                    _sectionId = IsChamfered ? "sec-octagon-chamfered" : "sec-octagon-regular";
+                    _sectionName = IsChamfered ? "Chamfered Octagonal Tube" : "Regular Octagonal Tube";
+                    _primaryHeightOrSideText = FormatFromMm(IsChamfered ? 150 : 160);
+                    _secondaryWidthText = FormatFromMm(IsChamfered ? 170 : 160);
+                    _chamferXText = FormatFromMm(35);
+                    _chamferYText = FormatFromMm(30);
+                    _rotationDegreesText = "0";
+                    _thicknessText = FormatFromMm(IsChamfered ? 2.5 : 2);
+                    _cornerRadiusText = FormatFromMm(IsChamfered ? 8 : 6);
+                    _cornerRadiusBasis = CornerRadiusBasis.OuterRadius;
+                    _straightSubdivisionsText = "4";
+                    _cornerSubdivisionsText = "2";
+                    OnPropertyChanged(nameof(ChamferXText));
+                    OnPropertyChanged(nameof(ChamferYText));
+                    OnPropertyChanged(nameof(RotationDegreesText));
                     break;
 
                 case PresetSectionKind.RectangularTube:
@@ -636,6 +754,8 @@ public sealed class PresetSectionEditorViewModel : ObservableEditorObject
 
     private void OnLabelsChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
+        OnPropertyChanged(nameof(OctagonAreaSummary));
+        OnPropertyChanged(nameof(CornerRadiusLabel));
         OnPropertyChanged(nameof(PresetOnlyNotice));
         OnPropertyChanged(nameof(St170AssumptionNotice));
         OnPropertyChanged(nameof(MeshConvergenceNotice));
@@ -649,6 +769,12 @@ public sealed class PresetSectionEditorViewModel : ObservableEditorObject
     {
         OnPropertyChanged(nameof(PrimaryDimensionLabel));
         OnPropertyChanged(nameof(SecondaryDimensionLabel));
+        OnPropertyChanged(nameof(ClosedPresetIndex));
+        OnPropertyChanged(nameof(IsOctagon));
+        OnPropertyChanged(nameof(IsChamfered));
+        OnPropertyChanged(nameof(HasRegularGeometry));
+        OnPropertyChanged(nameof(LinkRegularDimensions));
+        OnPropertyChanged(nameof(CornerRadiusLabel));
         OnPropertyChanged(nameof(ShowSecondaryWidth));
         OnPropertyChanged(nameof(ShowLipLength));
         OnPropertyChanged(nameof(ShowCornerRadiusBasis));
@@ -671,6 +797,28 @@ public sealed class PresetSectionEditorViewModel : ObservableEditorObject
         }
 
         double primaryMm = ParsePositiveLength(_primaryHeightOrSideText, PrimaryDimensionLabel, nameof(PrimaryHeightOrSideText), fieldErrors, diagnostics);
+        double rotationDegrees = 0;
+        if (IsOctagon && !EditorInputParsing.TryParseFiniteDouble(
+                _rotationDegreesText, "θ (°)", out rotationDegrees, out Diagnostic? rotationError) && rotationError is not null)
+            AddFieldError(fieldErrors, diagnostics, nameof(RotationDegreesText), rotationError);
+
+        // In regular mode the horizontal flat has length H tan(π/8). Derive both
+        // cuts in canonical units so that formatting the fields never perturbs the mesh.
+        double cx = 0, cy = 0;
+        if (IsChamfered && LinkRegularDimensions)
+        {
+            cx = cy = primaryMm * ((1 - Math.Tan(Math.PI / 8)) / 2);
+            string cut = primaryMm > 0 ? FormatFromMm(cx) : string.Empty;
+            SetProperty(ref _chamferXText, cut, nameof(ChamferXText));
+            SetProperty(ref _chamferYText, cut, nameof(ChamferYText));
+            SetProperty(ref _secondaryWidthText, _primaryHeightOrSideText, nameof(SecondaryWidthText));
+        }
+        else if (IsChamfered)
+        {
+            cx = ParsePositiveLength(_chamferXText, "Cx", nameof(ChamferXText), fieldErrors, diagnostics);
+            cy = ParsePositiveLength(_chamferYText, "Cy", nameof(ChamferYText), fieldErrors, diagnostics);
+        }
+
         double secondaryMm = ShowSecondaryWidth
             ? ParsePositiveLength(_secondaryWidthText, SecondaryDimensionLabel, nameof(SecondaryWidthText), fieldErrors, diagnostics)
             : 0.0;
@@ -739,6 +887,14 @@ public sealed class PresetSectionEditorViewModel : ObservableEditorObject
                         straightSubdivisions: straightSubdivisions,
                         cornerSubdivisions: cornerSubdivisions),
 
+                    PresetSectionKind.RegularOctagonalTube => new RegularOctagonalTubeSectionParameters(
+                        primaryMm, thicknessMm, _materialId, cornerRadiusMm, rotationDegrees,
+                        straightSubdivisions, cornerSubdivisions),
+
+                    PresetSectionKind.ChamferedOctagonalTube => new ChamferedOctagonalTubeSectionParameters(
+                        secondaryMm, primaryMm, cx, cy, thicknessMm, _materialId, cornerRadiusMm, rotationDegrees,
+                        straightSubdivisions, cornerSubdivisions),
+
                     PresetSectionKind.RectangularTube => new RectangularTubeSectionParameters(
                         outerWidthMm: secondaryMm,
                         outerHeightMm: primaryMm,
@@ -798,6 +954,8 @@ public sealed class PresetSectionEditorViewModel : ObservableEditorObject
         _diagnostics = Array.AsReadOnly(diagnostics.ToArray());
         ReplaceErrors(fieldErrors);
 
+        OnPropertyChanged(nameof(OctagonAreaSummary));
+        OnPropertyChanged(nameof(OctagonDimensions));
         OnPropertyChanged(nameof(ValidatedSectionDefinition));
         OnPropertyChanged(nameof(BuiltMesh));
         OnPropertyChanged(nameof(TopologyReport));

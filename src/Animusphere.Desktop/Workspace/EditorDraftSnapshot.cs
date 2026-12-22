@@ -5,6 +5,12 @@ using Animusphere.Desktop.Editor;
 
 namespace Animusphere.Desktop.Workspace;
 
+public sealed record OctagonDraft(
+    string RotationDegreesText,
+    string ChamferXText,
+    string ChamferYText,
+    bool LinkRegularDimensions);
+
 public sealed record NodalStressDraftEntry(int NodeId, string StressMpaText);
 
 /// <summary>
@@ -67,6 +73,17 @@ public sealed record EditorDraftSnapshot(
     string SymmetryToleranceText,
     string PositiveEigenvalueFloorText)
 {
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public OctagonDraft? Octagon { get; init; }
+
+    internal bool HasConsistentOctagonDraft() => SelectedPreset switch
+    {
+        PresetSectionKind.RegularOctagonalTube or PresetSectionKind.ChamferedOctagonalTube =>
+            Octagon is { RotationDegreesText: not null, ChamferXText: not null, ChamferYText: not null } &&
+            (!Octagon.LinkRegularDimensions || SelectedPreset == PresetSectionKind.ChamferedOctagonalTube),
+        _ => Octagon is null
+    };
+
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public CustomPlateDraft? CustomPlates { get; init; }
 
@@ -202,6 +219,10 @@ public sealed record EditorDraftSnapshot(
             SymmetryToleranceText: editor.AnalysisMode.SymmetryToleranceText,
             PositiveEigenvalueFloorText: editor.AnalysisMode.PositiveEigenvalueFloorText)
         {
+            Octagon = editor.Section.IsOctagon
+                ? new OctagonDraft(editor.Section.RotationDegreesText, editor.Section.ChamferXText,
+                    editor.Section.ChamferYText, editor.Section.LinkRegularDimensions)
+                : null,
             CustomPlates = editor.CaptureCustomPlateDraft(),
             RegionSubdivisions = editor.Section.RegionSubdivisions,
             K2Loading = editor.CaptureK2LoadingDraft()
@@ -230,6 +251,13 @@ public sealed record EditorDraftSnapshot(
         editor.Section.SelectedPreset = SelectedPreset;
         editor.Section.SectionId = SectionId;
         editor.Section.SectionName = SectionName;
+        if (Octagon is { } octagon)
+        {
+            editor.Section.LinkRegularDimensions = false;
+            editor.Section.RotationDegreesText = octagon.RotationDegreesText;
+            editor.Section.ChamferXText = octagon.ChamferXText;
+            editor.Section.ChamferYText = octagon.ChamferYText;
+        }
         editor.Section.PrimaryHeightOrSideText = PrimaryHeightOrSideText;
         editor.Section.SecondaryWidthText = SecondaryWidthText;
         editor.Section.LipLengthText = LipLengthText;
@@ -240,6 +268,7 @@ public sealed record EditorDraftSnapshot(
         editor.Section.CornerSubdivisionsText = CornerSubdivisionsText;
         editor.Section.St170ThicknessTenthsText = St170ThicknessTenthsText;
 
+        editor.Section.LinkRegularDimensions = Octagon?.LinkRegularDimensions ?? false;
         editor.Section.ApplyRegionSubdivisions(RegionSubdivisions);
         editor.RestoreCustomPlateDraft(CustomPlates);
 

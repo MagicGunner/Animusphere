@@ -18,6 +18,7 @@
         </StackPanel>
         <TextBlock Text="{Binding Labels.Hint}" FontSize="12" Opacity="0.75" TextWrapping="Wrap" />
         <TextBlock Text="{Binding SignatureSweepSummary}" IsVisible="{Binding CanShowSignature}" FontSize="12" TextWrapping="Wrap" />
+        <TextBlock Text="{Binding ShortWaveWarning}" IsVisible="{Binding HasShortWaveWarning}" Foreground="DarkOrange" FontSize="12" TextWrapping="Wrap" />
         <TextBlock Text="{Binding SignaturePassSummary}" IsVisible="{Binding CanShowSignature}" FontSize="12" TextWrapping="Wrap" />
       </StackPanel>
 
@@ -88,6 +89,11 @@
                 <TextBlock Text="{Binding SelectedTotalCriticalStressText}" FontSize="10.5" FontWeight="SemiBold" FontFamily="Consolas, Menlo, monospace" TextWrapping="Wrap" />
               </StackPanel>
             </Border>
+            <Expander Header="{Binding NodalStressHeading}" IsVisible="{Binding HasSelectedStressBreakdown}" HorizontalAlignment="Stretch">
+              <ScrollViewer MaxHeight="180">
+                <SelectableTextBlock Text="{Binding SelectedNodalStressText}" FontFamily="Consolas, Menlo, monospace" FontSize="12" />
+              </ScrollViewer>
+            </Expander>
             <Border AutomationProperties.AutomationId="CurvesSelectedLongWavePanel"
                     BorderBrush="#0D9488"
                     BorderThickness="1"
