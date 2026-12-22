@@ -30,6 +30,7 @@ public partial class ShellWorkspaceView : UserControl
     private readonly ProjectStorageOptions _storage = ProjectStorageOptions.CreateDefault();
     private readonly List<ToolbarEntryConfig> _overflowEntries = [];
     private ShellViewModel? _boundShell;
+    private bool _toolbarRebuildQueued;
 
     private static readonly FilePickerFileType ProjectFile = new("Animusphere")
     {
@@ -75,32 +76,60 @@ public partial class ShellWorkspaceView : UserControl
 
     private void OnShellPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
-        if (string.IsNullOrEmpty(e.PropertyName)
+        bool needsToolbar = string.IsNullOrEmpty(e.PropertyName)
             || e.PropertyName is nameof(ShellViewModel.IsEnglish)
             or nameof(ShellViewModel.ActiveSlot)
             or nameof(ShellViewModel.IsCalculationRunning)
             or nameof(ShellViewModel.IsResultStale)
-            or nameof(ShellViewModel.IsStatusOrderExceeded)
-            or nameof(ShellViewModel.CleanStatusText)
+            or nameof(ShellViewModel.HasCurrentResult)
+            or nameof(ShellViewModel.CanUndoInActiveContext)
+            or nameof(ShellViewModel.CanRedoInActiveContext)
+            or nameof(ShellViewModel.CanDeleteSelectionInActiveContext)
             or nameof(ShellViewModel.IsThemeDarkSelected)
             or nameof(ShellViewModel.IsThemeLightSelected)
-            or nameof(ShellViewModel.IsThemeSystemSelected))
+            or nameof(ShellViewModel.IsThemeSystemSelected);
+
+        bool needsStatus = needsToolbar
+            || e.PropertyName is nameof(ShellViewModel.IsCalculationFailed)
+            or nameof(ShellViewModel.IsCalculationCancelled)
+            or nameof(ShellViewModel.IsStatusOrderExceeded)
+            or nameof(ShellViewModel.StatusSeverity)
+            or nameof(ShellViewModel.HasActionableStatusDetails)
+            or nameof(ShellViewModel.CleanStatusText);
+
+        if (needsStatus)
         {
-            Dispatcher.UIThread.Post(() =>
-            {
-                RebuildToolbar();
+            if (Dispatcher.UIThread.CheckAccess())
                 UpdateQuickControlsAndStatusIndicator();
-            });
+            else
+                Dispatcher.UIThread.Post(UpdateQuickControlsAndStatusIndicator);
+        }
+
+        if (needsToolbar)
+        {
+            ScheduleToolbarRebuild();
         }
     }
 
     private void OnUiPreferencesChanged(object? sender, EventArgs e)
     {
+        if (Dispatcher.UIThread.CheckAccess())
+            UpdateQuickControlsAndStatusIndicator();
+        else
+            Dispatcher.UIThread.Post(UpdateQuickControlsAndStatusIndicator);
+        ScheduleToolbarRebuild();
+    }
+
+    private void ScheduleToolbarRebuild()
+    {
+        if (_toolbarRebuildQueued) return;
+        _toolbarRebuildQueued = true;
         Dispatcher.UIThread.Post(() =>
         {
+            _toolbarRebuildQueued = false;
             RebuildToolbar();
             UpdateQuickControlsAndStatusIndicator();
-        });
+        }, DispatcherPriority.Loaded);
     }
 
     #region Custom Title Bar Interactions
@@ -337,11 +366,13 @@ public partial class ShellWorkspaceView : UserControl
         ToolbarOverflowButton.IsVisible = _overflowEntries.Count > 0;
     }
 
-    private void OnToolbarOverflowClick(object? sender, RoutedEventArgs e)
+    internal void RefreshToolbarOverflowNow() => UpdateToolbarOverflow();
+
+    internal IReadOnlyList<MenuItem> BuildOverflowMenuItems()
     {
-        if (_boundShell is not { } shell || _overflowEntries.Count == 0) return;
-        bool isEn = shell.IsEnglish;
         var items = new List<MenuItem>();
+        if (_boundShell is not { } shell || _overflowEntries.Count == 0) return items;
+        bool isEn = shell.IsEnglish;
         foreach (ToolbarEntryConfig entry in _overflowEntries)
         {
             if (!ToolbarCommandCatalog.ById.TryGetValue(entry.CommandId, out ToolbarCommandDescriptor? desc)) continue;
@@ -349,11 +380,27 @@ public partial class ShellWorkspaceView : UserControl
             var mi = new MenuItem
             {
                 Header = desc.GetLabel(isEn),
+                Tag = desc.Id,
                 IsEnabled = canExec
             };
             mi.Click += async (_, _) => await ExecuteToolbarCommandAsync(desc.Id);
             items.Add(mi);
         }
+
+        return items;
+    }
+
+    internal Task ExecuteToolbarCommandForTestAsync(string commandId) => ExecuteToolbarCommandAsync(commandId);
+
+    internal (bool CanExecute, bool IsActive, string? UnavailableReason) EvaluateToolbarCommandForTest(string commandId)
+        => _boundShell is { } shell
+            ? EvaluateCommandState(shell, commandId, shell.IsEnglish)
+            : (false, false, null);
+
+    private void OnToolbarOverflowClick(object? sender, RoutedEventArgs e)
+    {
+        IReadOnlyList<MenuItem> items = BuildOverflowMenuItems();
+        if (items.Count == 0) return;
 
         var cm = new ContextMenu { ItemsSource = items };
         cm.Open(ToolbarOverflowButton);
@@ -460,14 +507,14 @@ public partial class ShellWorkspaceView : UserControl
         return commandId switch
         {
             "file.new" or "file.open" or "file.save" or "file.saveAs" => (true, false, null),
-            "edit.undo" => (editable && editor.UndoMeshEditCommand.CanExecute(null), false,
-                isEn ? "Available after modifying mesh subdivisions in Mesh Edit mode." : "仅在网格编辑模式下修改分段后可用。"),
-            "edit.redo" => (editable && editor.RedoMeshEditCommand.CanExecute(null), false,
-                isEn ? "Available after undoing a mesh edit." : "仅在撤销网格编辑后可用。"),
-            "edit.copyToCustom" => (editable && editor.CopyPresetToCustomCommand.CanExecute(null), false,
-                isEn ? "Requires a valid preset section mesh." : "需要有效的预设截面网格。"),
-            "edit.delete" => (editable && editor.IsCustomSectionMode && (editor.SelectedNodeId is not null || editor.SelectedStripId is not null), false,
-                isEn ? "Select a node or strip in Custom Section mode." : "仅在自定义截面模式下选中节点或单元后可用。"),
+            "edit.undo" => (shell.CanUndoInActiveContext, false,
+                isEn ? "Available in Section Editor after modifying mesh subdivisions." : "仅在截面编辑页修改网格分段后可用。"),
+            "edit.redo" => (shell.CanRedoInActiveContext, false,
+                isEn ? "Available in Section Editor after undoing a mesh edit." : "仅在截面编辑页撤销网格编辑后可用。"),
+            "edit.copyToCustom" => (shell.CanCopyToCustomInActiveContext, false,
+                isEn ? "Requires a valid preset section mesh in Section Editor." : "需在截面编辑页选中有效的预设截面网格。"),
+            "edit.delete" => (shell.CanDeleteSelectionInActiveContext, false,
+                isEn ? "Select a node or strip in Section Editor (Custom mode)." : "仅在截面编辑页的自定义模式下选中节点或单元后可用。"),
             "section.open" => (editable, editor.IsOpenPresetMode, null),
             "section.closed" => (editable, editor.IsClosedPresetMode, null),
             "section.custom" => (editable, editor.IsCustomSectionMode, null),
@@ -518,16 +565,17 @@ public partial class ShellWorkspaceView : UserControl
                 await RunFileDialogAsync("SaveAs");
                 break;
             case "edit.undo":
-                editor.UndoMeshEditCommand.Execute(null);
+                shell.TryExecuteUndoInActiveContext();
                 break;
             case "edit.redo":
-                editor.RedoMeshEditCommand.Execute(null);
+                shell.TryExecuteRedoInActiveContext();
                 break;
             case "edit.copyToCustom":
-                editor.CopyPresetToCustomCommand.Execute(null);
+                if (shell.CanCopyToCustomInActiveContext)
+                    editor.CopyPresetToCustomCommand.Execute(null);
                 break;
             case "edit.delete":
-                DeleteSelectedCustomEntity(shell);
+                shell.TryExecuteDeleteSelectionInActiveContext();
                 break;
             case "section.open":
                 await shell.ShowEditorCommand.ExecuteAsync();
@@ -600,7 +648,7 @@ public partial class ShellWorkspaceView : UserControl
             case "result.exportPng":
                 if (shell.IsMode3DSlotActive && shell.ActiveHostedControl is Mode3DWorkspaceView mv)
                 {
-                    try { _ = mv.ExportViewportPng(); } catch { }
+                    mv.TryExportViewportPngWithFeedback(shell);
                 }
                 else
                 {
@@ -645,11 +693,22 @@ public partial class ShellWorkspaceView : UserControl
         RichToolTipBuilder.Apply(CloseButton, isEn ? "Close" : "关闭");
 
         // Status dot & order limit color
-        string dotBrushKey = shell.IsCalculationRunning ? "AccentBrush"
-            : shell.IsStatusOrderExceeded || !shell.Editor.IsInputValid ? "DangerBrush"
-            : shell.IsResultStale ? "WarningBrush"
-            : "SuccessBrush";
+        string dotBrushKey = shell.StatusSeverity switch
+        {
+            ShellStatusSeverity.Accent => "AccentBrush",
+            ShellStatusSeverity.Error => "DangerBrush",
+            ShellStatusSeverity.Warning => "WarningBrush",
+            _ => "SuccessBrush"
+        };
         StatusDot.Bind(Avalonia.Controls.Shapes.Shape.FillProperty, StatusDot.GetResourceObservable(dotBrushKey));
+
+        string msgBrushKey = shell.StatusSeverity switch
+        {
+            ShellStatusSeverity.Error => "DangerTextBrush",
+            ShellStatusSeverity.Warning => "WarningTextBrush",
+            _ => "StatusBarFgBrush"
+        };
+        StatusMessageBlock.Bind(TextBlock.ForegroundProperty, StatusMessageBlock.GetResourceObservable(msgBrushKey));
 
         StatusOrderBlock.Bind(TextBlock.ForegroundProperty,
             StatusOrderBlock.GetResourceObservable(shell.IsStatusOrderExceeded ? "DangerBrush" : "TextSecondaryBrush"));
@@ -659,7 +718,7 @@ public partial class ShellWorkspaceView : UserControl
 
     #region Global Keyboard Shortcuts
 
-    public bool TryHandleGlobalShortcut(KeyEventArgs e, bool isTextEditing)
+    public bool TryHandleGlobalShortcut(KeyEventArgs e, bool isTextEditing, bool isNonTargetDeleteFocus = false)
     {
         if (_boundShell is not { } shell) return false;
         bool ctrl = e.KeyModifiers.HasFlag(KeyModifiers.Control);
@@ -678,20 +737,22 @@ public partial class ShellWorkspaceView : UserControl
 
         if (isTextEditing) return false;
 
-        if (ctrl && !shift && e.Key == Key.Z && shell.Editor.UndoMeshEditCommand.CanExecute(null))
+        if (ctrl && !shift && e.Key == Key.Z)
         {
-            shell.Editor.UndoMeshEditCommand.Execute(null);
-            return true;
+            return shell.TryExecuteUndoInActiveContext();
         }
-        if (ctrl && !shift && e.Key == Key.Y && shell.Editor.RedoMeshEditCommand.CanExecute(null))
+        if (ctrl && !shift && e.Key == Key.Y)
         {
-            shell.Editor.RedoMeshEditCommand.Execute(null);
-            return true;
+            return shell.TryExecuteRedoInActiveContext();
         }
         if (e.Key == Key.Delete)
         {
-            DeleteSelectedCustomEntity(shell);
-            return true;
+            if (isNonTargetDeleteFocus)
+            {
+                return false;
+            }
+
+            return shell.TryExecuteDeleteSelectionInActiveContext();
         }
         if (e.Key == Key.F && !ctrl && !shift)
         {
@@ -700,9 +761,18 @@ public partial class ShellWorkspaceView : UserControl
         }
         if (e.Key == Key.Escape)
         {
-            if (shell.Editor.IsMeshEditing) shell.Editor.IsMeshEditing = false;
-            else shell.Editor.ActiveCanvasTool = Editor.SectionCanvasTool.Select;
-            return true;
+            if (shell.IsEditorSlotActive)
+            {
+                if (shell.Editor.IsMeshEditing) shell.Editor.IsMeshEditing = false;
+                else shell.Editor.ActiveCanvasTool = Editor.SectionCanvasTool.Select;
+                return true;
+            }
+            if (shell.IsCurvesSlotActive && shell.ActiveHostedControl is CurvesWorkspaceView cvEsc && cvEsc.ViewModel is { HasSelection: true } cvm)
+            {
+                cvm.ClearSelection();
+                return true;
+            }
+            return false;
         }
 
         return false;
@@ -721,19 +791,6 @@ public partial class ShellWorkspaceView : UserControl
         else if (shell.IsMode3DSlotActive && shell.ActiveHostedControl is Mode3DWorkspaceView mv)
         {
             mv.Viewport.ResetView();
-        }
-    }
-
-    private static void DeleteSelectedCustomEntity(ShellViewModel shell)
-    {
-        if (!shell.IsEditorInteractive || !shell.Editor.IsCustomSectionMode) return;
-        if (shell.Editor.SelectedNodeId is int nodeId)
-        {
-            shell.Editor.HandleCanvasCustomNodeDeleteRequested(nodeId);
-        }
-        else if (shell.Editor.SelectedStripId is int stripId)
-        {
-            shell.Editor.HandleCanvasCustomStripDeleteRequested(stripId);
         }
     }
 
@@ -798,12 +855,19 @@ public partial class ShellWorkspaceView : UserControl
         _boundShell?.ResetDefaultLayout();
     }
 
+    private void OnUndoEdit(object? sender, RoutedEventArgs e)
+    {
+        _boundShell?.TryExecuteUndoInActiveContext();
+    }
+
+    private void OnRedoEdit(object? sender, RoutedEventArgs e)
+    {
+        _boundShell?.TryExecuteRedoInActiveContext();
+    }
+
     private void OnDeleteSelected(object? sender, RoutedEventArgs e)
     {
-        if (_boundShell is { } shell)
-        {
-            DeleteSelectedCustomEntity(shell);
-        }
+        _boundShell?.TryExecuteDeleteSelectionInActiveContext();
     }
 
     private async void OnOpenLog(object? sender, RoutedEventArgs e)
@@ -845,7 +909,21 @@ public partial class ShellWorkspaceView : UserControl
         var analysis = shell.Editor.InternalAnalysis;
         if (analysis.CanRunInternalAnalysis)
         {
+            shell.ClearStatusNotice();
             await analysis.RunInternalAnalysisAsync();
+        }
+        else if (!analysis.IsRunning)
+        {
+            string reason = !shell.Editor.IsInputValid
+                ? shell.Localization.GetString("shell.status.invalid")
+                : shell.Editor.IsMatrixOrderExceeded
+                    ? shell.Localization.GetString("shell.status.orderExceeded")
+                    : analysis.LiveAdmission is { IsAllowed: false } rejected
+                        ? rejected.Reason
+                        : analysis.AdmissionSummaryText;
+            bool hasPrior = shell.Workspace.CurrentSnapshot.ActiveResult is not null;
+            string key = hasPrior ? "shell.status.rejectedKeepPriorFormat" : "shell.status.rejectedFormat";
+            shell.PostStatusNotice(shell.Localization.Format(key, reason), ShellStatusSeverity.Error);
         }
     }
 

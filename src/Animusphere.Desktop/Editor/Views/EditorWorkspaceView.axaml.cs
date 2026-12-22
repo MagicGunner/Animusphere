@@ -159,7 +159,11 @@ public partial class EditorWorkspaceView : UserControl
         AdvancedSolverExpander.Header = isEn ? "Precision & Notes" : "求解精度与说明";
         RightPropertiesTab.Header = isEn ? "Properties" : "属性";
         PropsHeadingText.Text = isEn ? "Section Properties" : "截面几何属性";
-        PropAreaLabel.Text = isEn ? "Area A" : "截面面积 A";
+        PropAreaLabel.Text = isEn ? "Mesh Area A" : "网格面积 A";
+        OctagonAreaExpander.Header = isEn ? "Analytic Area & Deviation" : "解析面积与网格偏差";
+        PropAnalyticAreaLabel.Text = isEn ? "Analytic Area" : "解析面积";
+        PropMeshAreaDetailLabel.Text = isEn ? "Mesh Area" : "网格面积";
+        PropAreaDeviationLabel.Text = isEn ? "Deviation" : "离散偏差";
         PropCentroidLabel.Text = isEn ? "Centroid (x, z)" : "形心 (x, z)";
         PropIxxLabel.Text = isEn ? "Inertia Ixx" : "惯性矩 Ixx";
         PropIzzLabel.Text = isEn ? "Inertia Izz" : "惯性矩 Izz";

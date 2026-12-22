@@ -44,6 +44,14 @@ public sealed class ShellAsyncCommand : ICommand
     public void RaiseCanExecuteChanged() => CanExecuteChanged?.Invoke(this, EventArgs.Empty);
 }
 
+public enum ShellStatusSeverity
+{
+    Normal = 0,
+    Accent = 1,
+    Warning = 2,
+    Error = 3
+}
+
 public sealed record ShellDiagnosticLogEntry(
     string TimestampUtc,
     string SeverityBadge,
@@ -88,6 +96,8 @@ public sealed class ShellViewModel : ObservableEditorObject, IDisposable
     private Control? _activeHostedControl;
     private ShellModuleSlotDescriptor _activeSlotDescriptor;
     private string _lastFeedbackMessage = string.Empty;
+    private string? _transientNoticeText;
+    private ShellStatusSeverity _transientNoticeSeverity = ShellStatusSeverity.Normal;
     private bool _disposed;
 
     public ShellViewModel(
@@ -276,7 +286,15 @@ public sealed class ShellViewModel : ObservableEditorObject, IDisposable
 
     private void PersistUiPreferences()
     {
-        _uiPreferencesStore.Save(new UiPreferencesSnapshot(_toolbarConfiguration, _layoutSettings));
+        bool saved = _uiPreferencesStore.Save(new UiPreferencesSnapshot(_toolbarConfiguration, _layoutSettings));
+        if (!saved)
+        {
+            string reason = string.IsNullOrWhiteSpace(_uiPreferencesStore.LastSaveError)
+                ? (_localization.CurrentCultureCode == ShellStringResources.En ? "Storage write failed" : "写入配置失败")
+                : _uiPreferencesStore.LastSaveError!;
+            PostStatusNotice(_localization.Format("shell.notice.prefsSaveFailedFormat", reason), ShellStatusSeverity.Warning);
+        }
+
         OnPropertyChanged(nameof(ToolbarConfiguration));
         OnPropertyChanged(nameof(LayoutSettings));
         OnPropertyChanged(nameof(ShowToolbar));
@@ -286,12 +304,133 @@ public sealed class ShellViewModel : ObservableEditorObject, IDisposable
         UiPreferencesChanged?.Invoke(this, EventArgs.Empty);
     }
 
+    public void PostStatusNotice(string message, ShellStatusSeverity severity = ShellStatusSeverity.Normal)
+    {
+        if (string.IsNullOrWhiteSpace(message))
+        {
+            return;
+        }
+
+        _transientNoticeText = message.Trim();
+        _transientNoticeSeverity = severity;
+        DiagnosticSeverity logSeverity = severity switch
+        {
+            ShellStatusSeverity.Error => DiagnosticSeverity.Error,
+            ShellStatusSeverity.Warning => DiagnosticSeverity.Warning,
+            _ => DiagnosticSeverity.Info
+        };
+        AppendLog(logSeverity, "UI.NOTICE", _transientNoticeText);
+        NotifyStatusPropertiesChanged();
+    }
+
+    public void ClearStatusNotice()
+    {
+        if (_transientNoticeText is null && _transientNoticeSeverity == ShellStatusSeverity.Normal)
+        {
+            return;
+        }
+
+        _transientNoticeText = null;
+        _transientNoticeSeverity = ShellStatusSeverity.Normal;
+        NotifyStatusPropertiesChanged();
+    }
+
+    // Unified Edit Command Scoping (shared by Menu, Toolbar, and Keyboard Shortcuts)
+    public bool CanUndoInActiveContext => IsEditorSlotActive && IsEditorInteractive && _workspace.Editor.UndoMeshEditCommand.CanExecute(null);
+    public bool CanRedoInActiveContext => IsEditorSlotActive && IsEditorInteractive && _workspace.Editor.RedoMeshEditCommand.CanExecute(null);
+    public bool CanCopyToCustomInActiveContext => IsEditorSlotActive && IsEditorInteractive && _workspace.Editor.CopyPresetToCustomCommand.CanExecute(null);
+    public bool CanDeleteSelectionInActiveContext =>
+        IsEditorSlotActive &&
+        IsEditorInteractive &&
+        _workspace.Editor.IsCustomSectionMode &&
+        (_workspace.Editor.SelectedNodeId.HasValue || _workspace.Editor.SelectedStripId.HasValue);
+
+    public bool TryExecuteUndoInActiveContext()
+    {
+        if (!CanUndoInActiveContext)
+        {
+            return false;
+        }
+
+        _workspace.Editor.UndoMeshEditCommand.Execute(null);
+        NotifyEditContextPropertiesChanged();
+        return true;
+    }
+
+    public bool TryExecuteRedoInActiveContext()
+    {
+        if (!CanRedoInActiveContext)
+        {
+            return false;
+        }
+
+        _workspace.Editor.RedoMeshEditCommand.Execute(null);
+        NotifyEditContextPropertiesChanged();
+        return true;
+    }
+
+    public bool TryExecuteDeleteSelectionInActiveContext()
+    {
+        if (!CanDeleteSelectionInActiveContext)
+        {
+            return false;
+        }
+
+        if (_workspace.Editor.SelectedNodeId is int nodeId)
+        {
+            _workspace.Editor.HandleCanvasCustomNodeDeleteRequested(nodeId);
+            NotifyEditContextPropertiesChanged();
+            return true;
+        }
+
+        if (_workspace.Editor.SelectedStripId is int stripId)
+        {
+            _workspace.Editor.HandleCanvasCustomStripDeleteRequested(stripId);
+            NotifyEditContextPropertiesChanged();
+            return true;
+        }
+
+        return false;
+    }
+
     // Clean Titlebar & Status Bar Properties
     public string ProjectDisplayName => _workspace.CurrentSnapshot.ProjectName;
     public bool IsProjectDirty => _workspace.CurrentSnapshot.IsDirty;
     public bool IsResultStale => _workspace.CurrentSnapshot.ActiveResult is not null && _workspace.CurrentSnapshot.ResultStaleness != ResultStalenessState.Current;
     public bool HasCurrentResult => _workspace.CurrentSnapshot.ActiveResult is not null && _workspace.CurrentSnapshot.ResultStaleness == ResultStalenessState.Current;
     public bool IsCalculationRunning => _workspace.Editor.InternalAnalysis.IsRunning;
+    public bool IsCalculationFailed => !IsCalculationRunning && _workspace.Editor.InternalAnalysis.RunState == K2RunLifecycleState.Failed;
+    public bool IsCalculationRejected => IsCalculationFailed && _workspace.Editor.InternalAnalysis.IsLastRunRejected;
+    public bool IsCalculationCancelled => !IsCalculationRunning && _workspace.Editor.InternalAnalysis.RunState == K2RunLifecycleState.Cancelled;
+    public string StaleBadgeText => _localization.GetString("shell.status.stale");
+    public string StatusDetailsButtonText => _localization.GetString("shell.status.detailsBtn");
+
+    public bool HasActionableStatusDetails =>
+        IsCalculationFailed ||
+        IsCalculationCancelled ||
+        IsStatusOrderExceeded ||
+        !_workspace.Editor.IsInputValid ||
+        (_transientNoticeSeverity == ShellStatusSeverity.Error && !string.IsNullOrWhiteSpace(_transientNoticeText));
+
+    public ShellStatusSeverity StatusSeverity
+    {
+        get
+        {
+            if (IsCalculationRunning)
+                return ShellStatusSeverity.Accent;
+            if (IsCalculationFailed)
+                return ShellStatusSeverity.Error;
+            if (IsCalculationCancelled)
+                return ShellStatusSeverity.Warning;
+            if (!string.IsNullOrWhiteSpace(_transientNoticeText))
+                return _transientNoticeSeverity;
+            if (IsStatusOrderExceeded || !_workspace.Editor.IsInputValid)
+                return ShellStatusSeverity.Error;
+            if (IsResultStale)
+                return ShellStatusSeverity.Warning;
+            return ShellStatusSeverity.Normal;
+        }
+    }
 
     public string CleanStatusText
     {
@@ -299,6 +438,22 @@ public sealed class ShellViewModel : ObservableEditorObject, IDisposable
         {
             if (IsCalculationRunning)
                 return $"{_localization.GetString("shell.status.running")} {_workspace.Editor.InternalAnalysis.ProgressPercent:F0}%";
+            if (IsCalculationFailed)
+            {
+                string reason = _workspace.Editor.InternalAnalysis.LastFailureReason;
+                bool hasPriorResult = _workspace.CurrentSnapshot.ActiveResult is not null;
+                string key = IsCalculationRejected
+                    ? (hasPriorResult ? "shell.status.rejectedKeepPriorFormat" : "shell.status.rejectedFormat")
+                    : (hasPriorResult ? "shell.status.failedKeepPriorFormat" : "shell.status.failedFormat");
+                return _localization.Format(key, reason);
+            }
+            if (IsCalculationCancelled)
+            {
+                bool hasPriorResult = _workspace.CurrentSnapshot.ActiveResult is not null;
+                return _localization.GetString(hasPriorResult ? "shell.status.cancelledKeepPrior" : "shell.status.cancelled");
+            }
+            if (!string.IsNullOrWhiteSpace(_transientNoticeText))
+                return _transientNoticeText!;
             if (_workspace.Editor.IsMeshEditing)
                 return _workspace.Editor.MeshRegionSummary;
             if (_workspace.Editor.IsMatrixOrderExceeded)
@@ -914,6 +1069,8 @@ public sealed class ShellViewModel : ObservableEditorObject, IDisposable
 
     private void OnWorkspaceChanged(object? sender, WorkspaceChangedEventArgs e)
     {
+        _transientNoticeText = null;
+        _transientNoticeSeverity = ShellStatusSeverity.Normal;
         AppendLog(DiagnosticSeverity.Info, "WORKSPACE", e.Reason);
         RefreshCollectionsAndDerivedState();
     }
@@ -925,7 +1082,8 @@ public sealed class ShellViewModel : ObservableEditorObject, IDisposable
 
     private void OnEditorPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
-        if (e.PropertyName is nameof(DesktopEditorViewModel.ActiveNodeCount)
+        if (string.IsNullOrEmpty(e.PropertyName)
+            || e.PropertyName is nameof(DesktopEditorViewModel.ActiveNodeCount)
             or nameof(DesktopEditorViewModel.ActiveStripCount)
             or nameof(DesktopEditorViewModel.ActiveMatrixOrder)
             or nameof(DesktopEditorViewModel.IsMatrixOrderExceeded)
@@ -933,13 +1091,18 @@ public sealed class ShellViewModel : ObservableEditorObject, IDisposable
             or nameof(DesktopEditorViewModel.IsMeshEditing)
             or nameof(DesktopEditorViewModel.MeshRegionSummary)
             or nameof(DesktopEditorViewModel.ActiveSectionMode)
+            or nameof(DesktopEditorViewModel.IsCustomSectionMode)
+            or nameof(DesktopEditorViewModel.SelectedNodeId)
+            or nameof(DesktopEditorViewModel.SelectedStripId)
+            or nameof(DesktopEditorViewModel.CanEditMesh)
             or nameof(DesktopEditorViewModel.ShowGrid)
             or nameof(DesktopEditorViewModel.ShowNodeIds)
             or nameof(DesktopEditorViewModel.ShowStripIds)
             or nameof(DesktopEditorViewModel.ShowCentroidAndDims)
             or nameof(DesktopEditorViewModel.ShowStressPreview))
         {
-            OnPropertyChanged(nameof(CleanStatusText));
+            NotifyStatusPropertiesChanged();
+            NotifyEditContextPropertiesChanged();
             OnPropertyChanged(nameof(StatusNodesText));
             OnPropertyChanged(nameof(StatusStripsText));
             OnPropertyChanged(nameof(StatusOrderText));
@@ -950,14 +1113,48 @@ public sealed class ShellViewModel : ObservableEditorObject, IDisposable
 
     private void OnAnalysisPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
-        if (e.PropertyName is nameof(K2InternalAnalysisViewModel.IsRunning)
+        if (string.IsNullOrEmpty(e.PropertyName)
+            || e.PropertyName is nameof(K2InternalAnalysisViewModel.IsRunning)
             or nameof(K2InternalAnalysisViewModel.ProgressPercent)
-            or nameof(K2InternalAnalysisViewModel.CanRunInternalAnalysis))
+            or nameof(K2InternalAnalysisViewModel.CanRunInternalAnalysis)
+            or nameof(K2InternalAnalysisViewModel.RunState)
+            or nameof(K2InternalAnalysisViewModel.LastExecutionStatus)
+            or nameof(K2InternalAnalysisViewModel.IsLastRunRejected)
+            or nameof(K2InternalAnalysisViewModel.LastFailureReason)
+            or nameof(K2InternalAnalysisViewModel.ProgressSummaryText)
+            or nameof(K2InternalAnalysisViewModel.IsAdmissionAllowed))
         {
-            OnPropertyChanged(nameof(IsCalculationRunning));
-            OnPropertyChanged(nameof(CleanStatusText));
+            if (IsCalculationRunning)
+            {
+                _transientNoticeText = null;
+                _transientNoticeSeverity = ShellStatusSeverity.Normal;
+            }
+
+            NotifyStatusPropertiesChanged();
             UiPreferencesChanged?.Invoke(this, EventArgs.Empty);
         }
+    }
+
+    private void NotifyStatusPropertiesChanged()
+    {
+        OnPropertyChanged(nameof(IsCalculationRunning));
+        OnPropertyChanged(nameof(IsCalculationFailed));
+        OnPropertyChanged(nameof(IsCalculationRejected));
+        OnPropertyChanged(nameof(IsCalculationCancelled));
+        OnPropertyChanged(nameof(IsResultStale));
+        OnPropertyChanged(nameof(HasCurrentResult));
+        OnPropertyChanged(nameof(HasActionableStatusDetails));
+        OnPropertyChanged(nameof(StatusSeverity));
+        OnPropertyChanged(nameof(CleanStatusText));
+        OnPropertyChanged(nameof(StaleBadgeText));
+    }
+
+    private void NotifyEditContextPropertiesChanged()
+    {
+        OnPropertyChanged(nameof(CanUndoInActiveContext));
+        OnPropertyChanged(nameof(CanRedoInActiveContext));
+        OnPropertyChanged(nameof(CanCopyToCustomInActiveContext));
+        OnPropertyChanged(nameof(CanDeleteSelectionInActiveContext));
     }
 
     private void OnCultureChanged(object? sender, ShellCultureChangedEventArgs e)

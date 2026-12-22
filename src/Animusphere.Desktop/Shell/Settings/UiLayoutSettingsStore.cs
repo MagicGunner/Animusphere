@@ -71,17 +71,17 @@ public sealed record ToolbarConfiguration(
             new("section.open"),
             new("section.closed"),
             new("section.custom"),
-            new("section.meshEdit"),
+            new("section.meshEdit", IsVisible: false),
             new("section.meshRestore", IsVisible: false),
             ToolbarEntryConfig.Separator(),
             new("view.zoomIn"),
             new("view.zoomOut"),
             new("view.fit"),
-            new("view.grid"),
-            new("view.nodes"),
-            new("view.strips"),
-            new("view.dims"),
-            new("view.stress"),
+            new("view.grid", IsVisible: false),
+            new("view.nodes", IsVisible: false),
+            new("view.strips", IsVisible: false),
+            new("view.dims", IsVisible: false),
+            new("view.stress", IsVisible: false),
             ToolbarEntryConfig.Separator(),
             new("analysis.run", IsVisible: false),
             new("analysis.cancel", IsVisible: false),
@@ -116,8 +116,8 @@ public sealed record WorkspaceLayoutSettings(
         ShowStatusBar: true,
         IsEditorLeftPanelVisible: true,
         IsEditorRightPanelVisible: true,
-        EditorLeftPanelWidth: 312,
-        EditorRightPanelWidth: 296,
+        EditorLeftPanelWidth: 340,
+        EditorRightPanelWidth: 300,
         IsCurvesRightPanelVisible: true,
         CurvesRightPanelWidth: 300,
         IsMode3DRightPanelVisible: true,
@@ -135,6 +135,7 @@ public sealed record UiPreferencesSnapshot(
 public interface IUiPreferencesStore
 {
     string FilePath { get; }
+    string? LastSaveError { get; }
     UiPreferencesSnapshot Load();
     bool Save(UiPreferencesSnapshot snapshot);
 }
@@ -156,6 +157,7 @@ public sealed class JsonUiPreferencesStore : IUiPreferencesStore
     }
 
     public string FilePath { get; }
+    public string? LastSaveError { get; private set; }
 
     public static string GetDefaultPath()
     {
@@ -209,10 +211,12 @@ public sealed class JsonUiPreferencesStore : IUiPreferencesStore
             string json = JsonSerializer.Serialize(snapshot, JsonOptions);
             File.WriteAllText(tempPath, json, new UTF8Encoding(false));
             File.Move(tempPath, FilePath, overwrite: true);
+            LastSaveError = null;
             return true;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
         {
+            LastSaveError = ex.Message;
             try { if (File.Exists(tempPath)) File.Delete(tempPath); } catch { }
             return false;
         }

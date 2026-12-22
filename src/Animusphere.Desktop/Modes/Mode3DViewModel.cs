@@ -135,6 +135,7 @@ public sealed class Mode3DViewModel : ObservableEditorObject, IDisposable
     private string? _lastExportedPath;
     private bool _lastExportWasViewport;
     private string? _lastExportErrorCode;
+    private string? _lastExportErrorDetail;
 
     public Mode3DViewModel(
         IWorkspaceResultAccessor workspace,
@@ -880,13 +881,19 @@ public sealed class Mode3DViewModel : ObservableEditorObject, IDisposable
             _lastPick.TransverseEta.ToString("F2", CultureInfo.InvariantCulture),
             _lastPick.RelativeDisplacementMagnitude.ToString("F3", CultureInfo.InvariantCulture));
 
+    public bool HasExportStatus => !string.IsNullOrWhiteSpace(_lastExportErrorCode) || !string.IsNullOrWhiteSpace(_lastExportedPath);
+    public bool IsLastExportError => !string.IsNullOrWhiteSpace(_lastExportErrorCode);
+
     public string ExportStatusText
     {
         get
         {
             if (!string.IsNullOrWhiteSpace(_lastExportErrorCode))
             {
-                return _localization.Get(ModesKeys.ErrorKeyFor(_lastExportErrorCode));
+                string baseText = _localization.Get(ModesKeys.ErrorKeyFor(_lastExportErrorCode));
+                return string.IsNullOrWhiteSpace(_lastExportErrorDetail)
+                    ? baseText
+                    : $"{baseText} ({_lastExportErrorDetail})";
             }
 
             if (!string.IsNullOrWhiteSpace(_lastExportedPath))
@@ -968,14 +975,20 @@ public sealed class Mode3DViewModel : ObservableEditorObject, IDisposable
     public void RecordExportSuccess(string path, bool isViewport)
     {
         _lastExportErrorCode = null;
+        _lastExportErrorDetail = null;
         _lastExportedPath = path;
         _lastExportWasViewport = isViewport;
+        OnPropertyChanged(nameof(HasExportStatus));
+        OnPropertyChanged(nameof(IsLastExportError));
         OnPropertyChanged(nameof(ExportStatusText));
     }
 
-    public void RecordExportFailure(string diagnosticCode)
+    public void RecordExportFailure(string diagnosticCode, string? detail = null)
     {
         _lastExportErrorCode = diagnosticCode;
+        _lastExportErrorDetail = string.IsNullOrWhiteSpace(detail) ? null : detail.Trim();
+        OnPropertyChanged(nameof(HasExportStatus));
+        OnPropertyChanged(nameof(IsLastExportError));
         OnPropertyChanged(nameof(ExportStatusText));
     }
 

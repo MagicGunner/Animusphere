@@ -104,7 +104,7 @@
                 <TextBlock Grid.Row="4" Text="{Binding LegendMinText}" FontSize="10.5" FontFamily="{StaticResource AppMonoFontFamily}" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Bottom" />
               </Grid>
             </Grid>
-            <TextBlock Text="{Binding LegendRelativeNote}" FontSize="9.5" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Center" />
+            <TextBlock Text="{Binding LegendRelativeNote}" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Center" />
           </StackPanel>
         </Border>
 
@@ -275,6 +275,19 @@
                 <Button Grid.Column="0" Name="ModeExportViewportBtn" Content="导出视口" Click="OnExportViewportPng" IsEnabled="{Binding CanExportPng}" HorizontalAlignment="Stretch" FontSize="11" Padding="4,4" />
                 <Button Grid.Column="1" Name="ModeExportPanelBtn" Content="导出视图" Click="OnExportPanelPng" IsEnabled="{Binding CanExportPng}" HorizontalAlignment="Stretch" FontSize="11" Padding="4,4" />
               </Grid>
+
+              <!-- Visible 3D Export Feedback (Path on success, explicit reason on failure) -->
+              <Border IsVisible="{Binding HasExportStatus}"
+                      Background="{DynamicResource SurfaceSubtleBrush}"
+                      BorderBrush="{DynamicResource BorderSubtleBrush}"
+                      BorderThickness="1" CornerRadius="3" Padding="7,5" Margin="0,2,0,0">
+                <SelectableTextBlock Name="Mode3DExportStatusBlock"
+                                     AutomationProperties.AutomationId="Mode3DExportStatusText"
+                                     Text="{Binding ExportStatusText}"
+                                     FontSize="10.5"
+                                     TextWrapping="Wrap"
+                                     Foreground="{DynamicResource TextPrimaryBrush}" />
+              </Border>
             </StackPanel>
           </Expander>
 
@@ -347,7 +360,7 @@
                   <ItemsControl ItemsSource="{Binding CfsmEvidence.Diagnostics}">
                     <ItemsControl.ItemTemplate>
                       <DataTemplate x:DataType="modes:ModeCfsmDiagnosticItem">
-                        <TextBlock Text="{Binding SummaryLine}" FontSize="9.5" Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding SummaryLine}" FontSize="10.5" Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap" />
                       </DataTemplate>
                     </ItemsControl.ItemTemplate>
                   </ItemsControl>

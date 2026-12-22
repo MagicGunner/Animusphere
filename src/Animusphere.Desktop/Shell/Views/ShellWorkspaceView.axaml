@@ -59,13 +59,17 @@
 
           <!-- Edit -->
           <MenuItem Header="{Binding MenuEditHeader}" IsEnabled="{Binding IsEditorInteractive}">
-            <MenuItem Header="{Binding MenuEditUndoText}" InputGesture="Ctrl+Z" Command="{Binding Editor.UndoMeshEditCommand}" />
-            <MenuItem Header="{Binding MenuEditRedoText}" InputGesture="Ctrl+Y" Command="{Binding Editor.RedoMeshEditCommand}" />
+            <MenuItem Name="MenuEditUndoItem" Header="{Binding MenuEditUndoText}" InputGesture="Ctrl+Z"
+                      Click="OnUndoEdit" IsEnabled="{Binding CanUndoInActiveContext}" />
+            <MenuItem Name="MenuEditRedoItem" Header="{Binding MenuEditRedoText}" InputGesture="Ctrl+Y"
+                      Click="OnRedoEdit" IsEnabled="{Binding CanRedoInActiveContext}" />
             <Separator />
             <MenuItem AutomationProperties.AutomationId="K1CopyToCustomBtn"
                       Header="{Binding MenuEditCopyCustomText}"
-                      Command="{Binding Editor.CopyPresetToCustomCommand}" />
-            <MenuItem Header="{Binding MenuEditDeleteText}" InputGesture="Delete" Click="OnDeleteSelected" />
+                      Command="{Binding Editor.CopyPresetToCustomCommand}"
+                      IsEnabled="{Binding CanCopyToCustomInActiveContext}" />
+            <MenuItem Name="MenuEditDeleteItem" Header="{Binding MenuEditDeleteText}" InputGesture="Delete"
+                      Click="OnDeleteSelected" IsEnabled="{Binding CanDeleteSelectionInActiveContext}" />
           </MenuItem>
 
           <!-- View -->
@@ -285,7 +289,7 @@
                   Background="{DynamicResource WarningBgBrush}"
                   BorderBrush="{DynamicResource WarningBorderBrush}"
                   BorderThickness="1" CornerRadius="3" Padding="7,2" VerticalAlignment="Center">
-            <TextBlock Text="{Binding CleanStatusText}" FontSize="11" FontWeight="Medium"
+            <TextBlock Text="{Binding StaleBadgeText}" FontSize="11" FontWeight="Medium"
                        Foreground="{DynamicResource WarningTextBrush}" />
           </Border>
 
@@ -326,19 +330,28 @@
             BorderThickness="0,1,0,0"
             Padding="10,0">
       <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="14">
-        <!-- Left: Quiet Status + Live Progress -->
-        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-          <Ellipse Name="StatusDot" Width="7" Height="7" Fill="{DynamicResource SuccessBrush}" VerticalAlignment="Center" />
-          <TextBlock Text="{Binding CleanStatusText}"
+        <!-- Left: Quiet Status + Live Progress + Actionable Details Link -->
+        <Grid Grid.Column="0" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="8" VerticalAlignment="Center">
+          <Ellipse Grid.Column="0" Name="StatusDot" Width="7" Height="7" Fill="{DynamicResource SuccessBrush}" VerticalAlignment="Center" />
+          <TextBlock Grid.Column="1" Name="StatusMessageBlock"
+                     Text="{Binding CleanStatusText}"
+                     ToolTip.Tip="{Binding CleanStatusText}"
                      FontSize="11"
                      Foreground="{DynamicResource StatusBarFgBrush}"
                      TextTrimming="CharacterEllipsis"
                      VerticalAlignment="Center" />
-          <ProgressBar IsVisible="{Binding IsCalculationRunning}"
+          <Button Grid.Column="2" Name="StatusBarDetailsBtn"
+                  AutomationProperties.AutomationId="StatusBarDetailsBtn"
+                  Content="{Binding StatusDetailsButtonText}"
+                  IsVisible="{Binding HasActionableStatusDetails}"
+                  Click="OnCalculationDetails"
+                  FontSize="10.5" FontWeight="SemiBold"
+                  Padding="6,1" MinHeight="18" VerticalAlignment="Center" />
+          <ProgressBar Grid.Column="3" IsVisible="{Binding IsCalculationRunning}"
                        Minimum="0" Maximum="100"
                        Value="{Binding Editor.InternalAnalysis.ProgressPercent}"
                        Width="96" Height="5" VerticalAlignment="Center" />
-        </StackPanel>
+        </Grid>
 
         <!-- Center: Nodes / Strips / Matrix Order -->
         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">

@@ -1,6 +1,9 @@
 using System.Diagnostics;
+using Animusphere.Desktop.Shell;
+using Animusphere.Desktop.Shell.Views;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.LogicalTree;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
@@ -83,8 +86,13 @@ public sealed partial class Mode3DWorkspaceView : UserControl
             {
                 ApplyLocalizedChromeAndToolTips();
             }
+            if (string.IsNullOrEmpty(e.PropertyName) || e.PropertyName == nameof(Mode3DViewModel.IsLastExportError))
+            {
+                UpdateExportStatusBrush();
+            }
         };
         ApplyLocalizedChromeAndToolTips();
+        UpdateExportStatusBrush();
         if (viewModel.ActiveScene is { } initialScene)
         {
             Viewport3D.SetScene(initialScene, fitCamera: true);
@@ -116,11 +124,83 @@ public sealed partial class Mode3DWorkspaceView : UserControl
             vm.RecordExportSuccess(reservedPath, isViewport: true);
             return reservedPath;
         }
-        catch
+        catch (Exception ex)
         {
-            vm.RecordExportFailure(ModesDiagnosticCodes.ExportFailed);
+            vm.RecordExportFailure(ModesDiagnosticCodes.ExportFailed, ex.Message);
             throw;
         }
+    }
+
+    public bool TryExportViewportPngWithFeedback(ShellViewModel? shell = null, string? directoryOverride = null)
+    {
+        ShellViewModel? resolvedShell = shell ?? FindShellViewModel();
+        Mode3DViewModel vm = ViewModel;
+        if (!vm.HasActiveScene)
+        {
+            vm.RecordExportFailure(ModesDiagnosticCodes.ExportNoScene);
+            resolvedShell?.PostStatusNotice(
+                resolvedShell.Localization.GetString("shell.notice.export3dNoScene"),
+                ShellStatusSeverity.Error);
+            return false;
+        }
+
+        try
+        {
+            string savedPath = ExportViewportPng(directoryOverride);
+            resolvedShell?.PostStatusNotice(
+                resolvedShell.Localization.Format("shell.notice.export3dSuccessFormat", savedPath),
+                ShellStatusSeverity.Normal);
+            return true;
+        }
+        catch (Exception ex)
+        {
+            vm.RecordExportFailure(ModesDiagnosticCodes.ExportFailed, ex.Message);
+            resolvedShell?.PostStatusNotice(
+                resolvedShell.Localization.Format("shell.notice.export3dFailedFormat", ex.Message),
+                ShellStatusSeverity.Error);
+            return false;
+        }
+    }
+
+    public bool TryExportPanelPngWithFeedback(ShellViewModel? shell = null, string? directoryOverride = null)
+    {
+        ShellViewModel? resolvedShell = shell ?? FindShellViewModel();
+        Mode3DViewModel vm = ViewModel;
+        if (!vm.HasActiveScene)
+        {
+            vm.RecordExportFailure(ModesDiagnosticCodes.ExportNoScene);
+            resolvedShell?.PostStatusNotice(
+                resolvedShell.Localization.GetString("shell.notice.export3dNoScene"),
+                ShellStatusSeverity.Error);
+            return false;
+        }
+
+        try
+        {
+            string savedPath = ExportPanelPng(directoryOverride);
+            resolvedShell?.PostStatusNotice(
+                resolvedShell.Localization.Format("shell.notice.export3dSuccessFormat", savedPath),
+                ShellStatusSeverity.Normal);
+            return true;
+        }
+        catch (Exception ex)
+        {
+            vm.RecordExportFailure(ModesDiagnosticCodes.ExportFailed, ex.Message);
+            resolvedShell?.PostStatusNotice(
+                resolvedShell.Localization.Format("shell.notice.export3dFailedFormat", ex.Message),
+                ShellStatusSeverity.Error);
+            return false;
+        }
+    }
+
+    private ShellViewModel? FindShellViewModel()
+        => this.FindLogicalAncestorOfType<ShellWorkspaceView>()?.DataContext as ShellViewModel;
+
+    private void UpdateExportStatusBrush()
+    {
+        if (Mode3DExportStatusBlock is null || _viewModel is null) return;
+        string brushKey = _viewModel.IsLastExportError ? "DangerTextBrush" : "AccentTextBrush";
+        Mode3DExportStatusBlock.Bind(TextBlock.ForegroundProperty, Mode3DExportStatusBlock.GetResourceObservable(brushKey));
     }
 
     public string ExportPanelPng(
@@ -154,9 +234,9 @@ public sealed partial class Mode3DWorkspaceView : UserControl
             vm.RecordExportSuccess(reservedPath, isViewport: false);
             return reservedPath;
         }
-        catch
+        catch (Exception ex)
         {
-            vm.RecordExportFailure(ModesDiagnosticCodes.ExportFailed);
+            vm.RecordExportFailure(ModesDiagnosticCodes.ExportFailed, ex.Message);
             throw;
         }
     }
@@ -343,26 +423,12 @@ public sealed partial class Mode3DWorkspaceView : UserControl
 
     private void OnExportViewportPng(object? sender, RoutedEventArgs e)
     {
-        try
-        {
-            _ = ExportViewportPng();
-        }
-        catch
-        {
-            // Diagnostic status already recorded on ViewModel.
-        }
+        _ = TryExportViewportPngWithFeedback();
     }
 
     private void OnExportPanelPng(object? sender, RoutedEventArgs e)
     {
-        try
-        {
-            _ = ExportPanelPng();
-        }
-        catch
-        {
-            // Diagnostic status already recorded on ViewModel.
-        }
+        _ = TryExportPanelPngWithFeedback();
     }
 
     private void OnCfsmClusterMemberClicked(object? sender, RoutedEventArgs e)

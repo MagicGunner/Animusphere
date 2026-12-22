@@ -1,6 +1,8 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Input;
+using Avalonia.VisualTree;
 
 namespace Animusphere.Desktop.Bootstrap;
 
@@ -56,11 +58,48 @@ public partial class MainWindow : Window
             return;
         }
 
-        // Preserve native text editing / copy / paste / undo / delete whenever a text field has focus.
-        bool isTextEditing = FocusManager?.GetFocusedElement() is TextBox or SelectableTextBlock;
-        if (_shellView.TryHandleGlobalShortcut(e, isTextEditing))
+        // Preserve native text editing / copy / paste / undo / delete whenever a text field has focus,
+        // and never steal Delete from non-target interactive chrome controls (menus, combos, sliders, buttons).
+        IInputElement? focused = FocusManager?.GetFocusedElement();
+        bool isTextEditing = IsTextInputElement(focused);
+        bool isNonTargetDeleteFocus = isTextEditing || IsNonTargetDeleteElement(focused);
+        if (_shellView.TryHandleGlobalShortcut(e, isTextEditing, isNonTargetDeleteFocus))
         {
             e.Handled = true;
         }
+    }
+
+    private static bool IsTextInputElement(IInputElement? element)
+    {
+        if (element is TextBox or SelectableTextBlock or NumericUpDown)
+        {
+            return true;
+        }
+
+        if (element is Visual visual)
+        {
+            return visual.FindAncestorOfType<TextBox>() is not null
+                || visual.FindAncestorOfType<SelectableTextBlock>() is not null
+                || visual.FindAncestorOfType<NumericUpDown>() is not null;
+        }
+
+        return false;
+    }
+
+    private static bool IsNonTargetDeleteElement(IInputElement? element)
+    {
+        if (element is ComboBox or ComboBoxItem or Menu or MenuItem or Slider or CheckBox or RadioButton or ToggleButton or Button)
+        {
+            return true;
+        }
+
+        if (element is Visual visual)
+        {
+            return visual.FindAncestorOfType<ComboBox>() is not null
+                || visual.FindAncestorOfType<MenuBase>() is not null
+                || visual.FindAncestorOfType<Slider>() is not null;
+        }
+
+        return false;
     }
 }

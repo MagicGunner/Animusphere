@@ -155,6 +155,8 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
     private int _discardedLateResultCount;
 
     private Guid _activeResultProjectId;
+    private Guid _lastObservedProjectId;
+    private bool _lastRunWasRejected;
     private string? _activeRunResultId;
     private string? _activeRunDigestSha256;
     private string? _activeRunBoundInputHash;
@@ -246,6 +248,24 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
 
     public K2RunLifecycleState RunState => _runState;
     public ExecutionStatus LastExecutionStatus => _lastExecutionStatus;
+    public bool IsLastRunRejected => _runState == K2RunLifecycleState.Failed && (_lastRunWasRejected || _liveAdmission is { IsAllowed: false });
+    public string LastFailureReason
+    {
+        get
+        {
+            if (!string.IsNullOrWhiteSpace(_progressDetail))
+            {
+                return _progressDetail.Trim();
+            }
+
+            if (RunDiagnostics.Count > 0 && !string.IsNullOrWhiteSpace(RunDiagnostics[0].Reason))
+            {
+                return RunDiagnostics[0].Reason.Trim();
+            }
+
+            return _labels.Text(EditorKeys.K2StatusFailedDefault);
+        }
+    }
     public AnalysisStage CurrentStage => _currentStage;
     public double ProgressFraction => _progressFraction;
     public double ProgressPercent => Math.Round(_progressFraction * 100.0, 1);
@@ -674,6 +694,7 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
         {
             await DispatchToUiAsync(() =>
             {
+                _lastRunWasRejected = true;
                 SetFailedState(
                     [Diagnostic.Create(
                         NotSupportedCode,
@@ -736,7 +757,11 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
                     string.IsNullOrWhiteSpace(admission.Reason) ? "Input rejected by K2 internal admission." : admission.Reason,
                     caseId: input.CaseId)];
 
-            await DispatchToUiAsync(() => SetFailedState(rejectionDiags, $"{admission.Code}: {admission.Reason}")).ConfigureAwait(false);
+            await DispatchToUiAsync(() =>
+            {
+                _lastRunWasRejected = true;
+                SetFailedState(rejectionDiags, $"{admission.Code}: {admission.Reason}");
+            }).ConfigureAwait(false);
             return ExecutionStatus.Failed;
         }
 
@@ -768,6 +793,7 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
         await DispatchToUiAsync(() =>
         {
             _runState = K2RunLifecycleState.Running;
+            _lastRunWasRejected = false;
             _lastExecutionStatus = ExecutionStatus.NotRun;
             _currentStage = AnalysisStage.InputValidation;
             _progressFraction = 0.0;
@@ -1407,9 +1433,11 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
         }
         else if (_workspace is not null &&
                  (_workspace.ActiveResult is null || _workspace.ActiveResult.Provenance.SourceKind != ResultSourceKind.Autonomous) &&
-                 _runState is K2RunLifecycleState.Completed or K2RunLifecycleState.Stale)
+                 (_runState is K2RunLifecycleState.Completed or K2RunLifecycleState.Stale ||
+                  (_workspace.CurrentSnapshot.ProjectId != _lastObservedProjectId && _runState is K2RunLifecycleState.Failed or K2RunLifecycleState.Cancelled)))
         {
             _runState = K2RunLifecycleState.Idle;
+            _lastRunWasRejected = false;
             _progressFraction = 0.0;
             SetProgressMessage();
             _activeRunResultId = null;
@@ -1417,6 +1445,11 @@ public sealed class K2InternalAnalysisViewModel : ObservableEditorObject, IDispo
             _activeRunBoundInputHash = null;
             _activeRunBoundMeshHash = null;
             SameRunPointItems.Clear();
+        }
+
+        if (_workspace is not null)
+        {
+            _lastObservedProjectId = _workspace.CurrentSnapshot.ProjectId;
         }
     }
 

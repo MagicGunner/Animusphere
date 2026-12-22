@@ -52,6 +52,26 @@ public sealed record CurveEigenpairOption(
         ? string.Create(CultureInfo.InvariantCulture, $"#{DisplayLengthOrdinal} a={LengthMm:G6} mm · M{OriginalModeNumber} · λ={LoadFactorLambda:G6}")
         : string.Create(CultureInfo.InvariantCulture, $"#{DisplayLengthOrdinal} L={LengthMm:G6} mm · M{OriginalModeNumber} · λ={LoadFactorLambda:G6}");
 
+    public string CleanSecondaryLine
+    {
+        get
+        {
+            if (!string.IsNullOrWhiteSpace(CriticalLoadsDisplay))
+            {
+                return CriticalLoadsDisplay;
+            }
+
+            string stress = CriticalStressMpa is { } s
+                ? string.Create(CultureInfo.InvariantCulture, $" · σcr={s:G6} MPa")
+                : string.Empty;
+            double absN = Math.Abs(CriticalAxialForceN);
+            string axial = absN >= 1000.0
+                ? string.Create(CultureInfo.InvariantCulture, $"Ncr={CriticalAxialForceN / 1000.0:G6} kN")
+                : string.Create(CultureInfo.InvariantCulture, $"Ncr={CriticalAxialForceN:G6} N");
+            return $"{axial}{stress}";
+        }
+    }
+
     public string SecondaryLine
     {
         get

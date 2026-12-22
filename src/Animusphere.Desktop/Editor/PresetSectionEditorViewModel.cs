@@ -600,9 +600,27 @@ public sealed class PresetSectionEditorViewModel : ObservableEditorObject
     public string StandardMeshLabel => MeshLabel(_labels.SectionMeshStandard, _choices.Standard);
     public string FineMeshLabel => MeshLabel(_labels.SectionMeshFine, _choices.Fine);
 
+    public string CoarseMeshShortLabel => MeshShortLabel(_labels.SectionMeshCoarse, _choices.Coarse);
+    public string StandardMeshShortLabel => MeshShortLabel(_labels.SectionMeshStandard, _choices.Standard);
+    public string FineMeshShortLabel => MeshShortLabel(_labels.SectionMeshFine, _choices.Fine);
+
+    public string CoarseMeshDofLabel => MeshDofLabel(_choices.Coarse);
+    public string StandardMeshDofLabel => MeshDofLabel(_choices.Standard);
+    public string FineMeshDofLabel => MeshDofLabel(_choices.Fine);
+
     private string MeshLabel(string name, MeshDensity? density) => density is null
         ? $"{name} —"
         : _labels.Format(EditorKeys.MeshChoice, name, density.Straight, density.Corner, density.Order);
+
+    private static string MeshShortLabel(string name, MeshDensity? density) => density is null
+        ? $"{name} —"
+        : $"{name} {density.Straight}/{density.Corner}";
+
+    private string MeshDofLabel(MeshDensity? density) => density is null
+        ? "—"
+        : (_labels.K1TabGeometry == "Section"
+            ? $"{density.Order} DOF"
+            : $"{density.Order} 阶");
 
     internal MeshDensity? SuggestedDensity => _choices.Standard ?? _choices.Coarse;
 
@@ -632,6 +650,12 @@ public sealed class PresetSectionEditorViewModel : ObservableEditorObject
         OnPropertyChanged(nameof(CoarseMeshLabel));
         OnPropertyChanged(nameof(StandardMeshLabel));
         OnPropertyChanged(nameof(FineMeshLabel));
+        OnPropertyChanged(nameof(CoarseMeshShortLabel));
+        OnPropertyChanged(nameof(StandardMeshShortLabel));
+        OnPropertyChanged(nameof(FineMeshShortLabel));
+        OnPropertyChanged(nameof(CoarseMeshDofLabel));
+        OnPropertyChanged(nameof(StandardMeshDofLabel));
+        OnPropertyChanged(nameof(FineMeshDofLabel));
     }
 
     private EditorRelayCommand DensityCommand(Func<MeshDensity?> getChoice) =>

@@ -54,6 +54,12 @@ public static class Program
             return ProductCheck.Run(target);
         if (args is ["--verify-ui-redesign", var uiOut, var uiExamples])
             return UiRedesignCheck.Run(uiOut, uiExamples);
+        if (args is ["--verify-p1-probe", var p1Out, var p1Examples])
+            return UiRedesignBehaviorCheck.RunP1BaselineProbe(p1Out, p1Examples);
+        if (args is ["--verify-ui-behavior", var behOut, var behExamples])
+            return UiRedesignBehaviorCheck.RunFullBehaviorSuite(behOut, behExamples);
+        if (args is ["--verify-ui-toolbar-child", var tbPrefs, var tbOut])
+            return UiRedesignBehaviorCheck.RunToolbarChildProcessVerify(tbPrefs, tbOut);
         if (args is ["--verify-shell", var output])
             return ShellCheck.Run(output);
 

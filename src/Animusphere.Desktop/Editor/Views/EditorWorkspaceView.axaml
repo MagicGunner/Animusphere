@@ -59,7 +59,7 @@
     </StackPanel>
 
     <!-- Main 3-Pane CAD Workstation: Left Properties | Center 2D Section Canvas | Right Tables & Properties -->
-    <Grid Name="EditorMainGrid" ColumnDefinitions="312,3,*,3,296">
+    <Grid Name="EditorMainGrid" ColumnDefinitions="340,3,*,3,300">
 
       <!-- LEFT PANE: Property Editor -->
       <Border Name="LeftPaneBorder" Grid.Column="0"
@@ -95,7 +95,7 @@
 
                   <!-- Group 1: Type & Dimensions -->
                   <Expander Classes="PropertyGroup" IsExpanded="True" Name="GeometryGroupExpander" Header="截面尺寸">
-                    <Grid ColumnDefinitions="112,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="6" Margin="0,4,0,0">
+                    <Grid ColumnDefinitions="120,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="6" Margin="0,4,0,0">
                       <TextBlock Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Text="{Binding Labels.SectionPresetType}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
                       <ComboBox Grid.Row="0" Grid.Column="1"
                                 AutomationProperties.AutomationId="K1OpenPresetTypeCombo"
@@ -116,7 +116,7 @@
                         </ComboBox.ItemTemplate>
                       </ComboBox>
 
-                      <TextBlock Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" Text="{Binding Labels.SectionLengthUnit}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                      <TextBlock Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" Text="{Binding Labels.SectionLengthUnit}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
                       <ComboBox Grid.Row="1" Grid.Column="1"
                                 ItemsSource="{Binding Section.AvailableLengthUnits}"
                                 SelectedItem="{Binding Section.LengthUnit}"
@@ -240,9 +240,30 @@
                       </Grid>
 
                       <Grid ColumnDefinitions="*,*,*" ColumnSpacing="4">
-                        <Button Grid.Column="0" Name="MeshCoarseBtn" Classes="SegmentBtn" FontSize="10" Padding="2,4" Content="{Binding Section.CoarseMeshLabel}" Command="{Binding Section.ApplyCoarseMeshCommand}" HorizontalAlignment="Stretch" />
-                        <Button Grid.Column="1" Name="MeshStandardBtn" Classes="SegmentBtn" FontSize="10" Padding="2,4" Content="{Binding Section.StandardMeshLabel}" Command="{Binding Section.ApplyStandardMeshCommand}" HorizontalAlignment="Stretch" />
-                        <Button Grid.Column="2" Name="MeshFineBtn" Classes="SegmentBtn" FontSize="10" Padding="2,4" Content="{Binding Section.FineMeshLabel}" Command="{Binding Section.ApplyFineMeshCommand}" HorizontalAlignment="Stretch" />
+                        <Button Grid.Column="0" Name="MeshCoarseBtn" Classes="SegmentBtn" Padding="4,4"
+                                ToolTip.Tip="{Binding Section.CoarseMeshLabel}"
+                                Command="{Binding Section.ApplyCoarseMeshCommand}" HorizontalAlignment="Stretch">
+                          <StackPanel Spacing="1" HorizontalAlignment="Center">
+                            <TextBlock Text="{Binding Section.CoarseMeshShortLabel}" FontSize="11" FontWeight="Medium" HorizontalAlignment="Center" />
+                            <TextBlock Text="{Binding Section.CoarseMeshDofLabel}" FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center" />
+                          </StackPanel>
+                        </Button>
+                        <Button Grid.Column="1" Name="MeshStandardBtn" Classes="SegmentBtn" Padding="4,4"
+                                ToolTip.Tip="{Binding Section.StandardMeshLabel}"
+                                Command="{Binding Section.ApplyStandardMeshCommand}" HorizontalAlignment="Stretch">
+                          <StackPanel Spacing="1" HorizontalAlignment="Center">
+                            <TextBlock Text="{Binding Section.StandardMeshShortLabel}" FontSize="11" FontWeight="Medium" HorizontalAlignment="Center" />
+                            <TextBlock Text="{Binding Section.StandardMeshDofLabel}" FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center" />
+                          </StackPanel>
+                        </Button>
+                        <Button Grid.Column="2" Name="MeshFineBtn" Classes="SegmentBtn" Padding="4,4"
+                                ToolTip.Tip="{Binding Section.FineMeshLabel}"
+                                Command="{Binding Section.ApplyFineMeshCommand}" HorizontalAlignment="Stretch">
+                          <StackPanel Spacing="1" HorizontalAlignment="Center">
+                            <TextBlock Text="{Binding Section.FineMeshShortLabel}" FontSize="11" FontWeight="Medium" HorizontalAlignment="Center" />
+                            <TextBlock Text="{Binding Section.FineMeshDofLabel}" FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center" />
+                          </StackPanel>
+                        </Button>
                       </Grid>
 
                       <!-- Over-Budget Warning ONLY when matrix order exceeds 240 -->
@@ -1004,7 +1025,7 @@
                         <TextBlock Grid.Column="1" Text="{Binding ConnectivityLabel}" FontFamily="{StaticResource AppMonoFontFamily}" FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}" />
                         <TextBlock Grid.Column="2" Text="{Binding ThicknessLabel}" FontSize="10.5" FontFamily="{StaticResource AppMonoFontFamily}" />
                         <TextBlock Grid.Column="3" Text="{Binding LengthLabel}" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" FontFamily="{StaticResource AppMonoFontFamily}" />
-                        <TextBlock Grid.Column="4" Text="{Binding RegionKind}" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Grid.Column="4" Text="{Binding RegionKind}" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" />
                       </Grid>
                     </Border>
                   </DataTemplate>
@@ -1050,9 +1071,13 @@
                         BorderThickness="1" CornerRadius="4" Padding="10,8">
                   <StackPanel Spacing="6">
                     <TextBlock Name="PropsHeadingText" Text="截面几何属性" FontSize="12" FontWeight="SemiBold" />
-                    <Grid ColumnDefinitions="92,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="5">
-                      <TextBlock Grid.Row="0" Grid.Column="0" Name="PropAreaLabel" Text="截面面积 A" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
-                      <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding LiveAreaText}" FontFamily="{StaticResource AppMonoFontFamily}" FontSize="11.5" HorizontalAlignment="Right" />
+                    <Grid ColumnDefinitions="98,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="5">
+                      <TextBlock Grid.Row="0" Grid.Column="0" Name="PropAreaLabel" Text="网格面积 A" FontSize="11.5"
+                                 Foreground="{DynamicResource TextSecondaryBrush}"
+                                 ToolTip.Tip="{Binding LiveOctagonAreaTooltipText}" />
+                      <TextBlock Grid.Row="0" Grid.Column="1" Name="PropAreaValue" Text="{Binding LiveAreaText}"
+                                 FontFamily="{StaticResource AppMonoFontFamily}" FontSize="11.5" HorizontalAlignment="Right"
+                                 ToolTip.Tip="{Binding LiveOctagonAreaTooltipText}" />
 
                       <TextBlock Grid.Row="1" Grid.Column="0" Name="PropCentroidLabel" Text="形心 (x, z)" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
                       <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding LiveCentroidText}" FontFamily="{StaticResource AppMonoFontFamily}" FontSize="11.5" HorizontalAlignment="Right" />
@@ -1069,6 +1094,30 @@
                       <TextBlock Grid.Row="5" Grid.Column="0" Name="PropStressLabel" Text="参考应力 σ" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
                       <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding LiveStressRangeText}" FontFamily="{StaticResource AppMonoFontFamily}" FontSize="11" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" />
                     </Grid>
+
+                    <!-- Octagonal Tube Analytical vs Mesh Area Check (Collapsed by default; hover above also shows full summary) -->
+                    <Expander Name="OctagonAreaExpander"
+                              AutomationProperties.AutomationId="OctagonAreaExpander"
+                              Classes="PropertyGroup"
+                              IsVisible="{Binding HasOctagonAreaComparison}"
+                              IsExpanded="False"
+                              Header="解析面积与网格偏差"
+                              Margin="0,4,0,0">
+                      <Grid ColumnDefinitions="88,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="4" Margin="0,4,0,0">
+                        <TextBlock Grid.Row="0" Grid.Column="0" Name="PropAnalyticAreaLabel" Text="解析面积" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <TextBlock Grid.Row="0" Grid.Column="1" AutomationProperties.AutomationId="OctagonAnalyticAreaValue"
+                                   Text="{Binding LiveOctagonAnalyticAreaText}" FontFamily="{StaticResource AppMonoFontFamily}" FontSize="11" HorizontalAlignment="Right" />
+
+                        <TextBlock Grid.Row="1" Grid.Column="0" Name="PropMeshAreaDetailLabel" Text="网格面积" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <TextBlock Grid.Row="1" Grid.Column="1" AutomationProperties.AutomationId="OctagonMeshAreaValue"
+                                   Text="{Binding LiveOctagonMeshAreaDetailText}" FontFamily="{StaticResource AppMonoFontFamily}" FontSize="11" HorizontalAlignment="Right" />
+
+                        <TextBlock Grid.Row="2" Grid.Column="0" Name="PropAreaDeviationLabel" Text="离散偏差" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <TextBlock Grid.Row="2" Grid.Column="1" AutomationProperties.AutomationId="OctagonAreaDeviationValue"
+                                   Text="{Binding LiveOctagonAreaDeviationText}" FontFamily="{StaticResource AppMonoFontFamily}" FontSize="11" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource AccentTextBrush}" HorizontalAlignment="Right" />
+                      </Grid>
+                    </Expander>
                   </StackPanel>
                 </Border>
 
@@ -1122,9 +1171,9 @@
                     <TextBlock AutomationProperties.AutomationId="K2R32CurrentPointStatusCard" Text="{Binding InternalAnalysis.CurrentPointStatusSummary}" FontSize="10.5" FontFamily="{StaticResource AppMonoFontFamily}" TextWrapping="Wrap" />
                     <Expander AutomationProperties.AutomationId="K2R2ScopeCard" Header="{Binding Labels.K2R2ScopeHeading}" Padding="2,4" FontSize="11">
                       <StackPanel Spacing="3">
-                        <TextBlock Text="{Binding Labels.K2R2ScopeSectionLine}" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" />
-                        <TextBlock Text="{Binding Labels.K2R2ScopeMeshLine}" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" />
-                        <TextBlock Text="{Binding InternalAnalysis.AdmissionSummaryText}" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding Labels.K2R2ScopeSectionLine}" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding Labels.K2R2ScopeMeshLine}" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding InternalAnalysis.AdmissionSummaryText}" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" />
                       </StackPanel>
                     </Expander>
                   </StackPanel>

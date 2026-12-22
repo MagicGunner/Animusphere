@@ -262,6 +262,50 @@ public sealed class DesktopEditorViewModel : ObservableEditorObject, ICustomPlat
 
     public string LiveAreaText => _livePreviewData is { HasProperties: true } d
         ? $"{d.AreaMm2.ToString("F2", CultureInfo.InvariantCulture)} mm²" : "—";
+    public bool HasOctagonAreaComparison =>
+        IsPresetMode &&
+        Section.ValidatedSectionDefinition?.PresetParameters is OctagonalTubeSectionParameters &&
+        _livePreviewData is { HasProperties: true };
+    public double? LiveOctagonAnalyticAreaMm2 =>
+        HasOctagonAreaComparison && Section.ValidatedSectionDefinition?.PresetParameters is OctagonalTubeSectionParameters p
+            ? p.AnalyticAreaMm2
+            : null;
+    public double? LiveOctagonMeshAreaMm2 =>
+        HasOctagonAreaComparison && _livePreviewData is { HasProperties: true } d
+            ? d.AreaMm2
+            : null;
+    public double? LiveOctagonAreaDeviationPercent =>
+        LiveOctagonAnalyticAreaMm2 is { } a and > 0.0 && LiveOctagonMeshAreaMm2 is { } m
+            ? 100.0 * (m - a) / a
+            : null;
+    public string LiveOctagonAnalyticAreaText =>
+        LiveOctagonAnalyticAreaMm2 is { } a
+            ? $"{a.ToString("F4", CultureInfo.InvariantCulture)} mm²"
+            : "—";
+    public string LiveOctagonMeshAreaDetailText =>
+        LiveOctagonMeshAreaMm2 is { } m
+            ? $"{m.ToString("F4", CultureInfo.InvariantCulture)} mm²"
+            : "—";
+    public string LiveOctagonAreaDeviationText =>
+        LiveOctagonAreaDeviationPercent is { } dev
+            ? $"{dev.ToString("+0.0000;-0.0000;0.0000", CultureInfo.InvariantCulture)}%"
+            : "—";
+    public string LiveOctagonAreaTooltipText
+    {
+        get
+        {
+            if (LiveOctagonAnalyticAreaMm2 is { } a &&
+                LiveOctagonMeshAreaMm2 is { } m &&
+                LiveOctagonAreaDeviationPercent is { } dev)
+            {
+                return Labels.Format(EditorKeys.OctagonArea, a, m, dev);
+            }
+
+            return Labels.K1TabGeometry == "Section"
+                ? "Cross-section area integrated from the active finite-strip midline mesh."
+                : "由当前有限条中线网格积分计算的截面面积。";
+        }
+    }
     public string LiveCentroidText => _livePreviewData is { HasProperties: true } d
         ? $"({d.CentroidXMm.ToString("F2", CultureInfo.InvariantCulture)}, {d.CentroidZMm.ToString("F2", CultureInfo.InvariantCulture)}) mm" : "—";
     public string LiveIxxText => _livePreviewData is { HasProperties: true } d
@@ -1479,6 +1523,14 @@ public sealed class DesktopEditorViewModel : ObservableEditorObject, ICustomPlat
         OnPropertyChanged(nameof(ActiveMatrixOrder));
         OnPropertyChanged(nameof(IsMatrixOrderExceeded));
         OnPropertyChanged(nameof(LiveAreaText));
+        OnPropertyChanged(nameof(HasOctagonAreaComparison));
+        OnPropertyChanged(nameof(LiveOctagonAnalyticAreaMm2));
+        OnPropertyChanged(nameof(LiveOctagonMeshAreaMm2));
+        OnPropertyChanged(nameof(LiveOctagonAreaDeviationPercent));
+        OnPropertyChanged(nameof(LiveOctagonAnalyticAreaText));
+        OnPropertyChanged(nameof(LiveOctagonMeshAreaDetailText));
+        OnPropertyChanged(nameof(LiveOctagonAreaDeviationText));
+        OnPropertyChanged(nameof(LiveOctagonAreaTooltipText));
         OnPropertyChanged(nameof(LiveCentroidText));
         OnPropertyChanged(nameof(LiveIxxText));
         OnPropertyChanged(nameof(LiveIzzText));
@@ -1613,6 +1665,7 @@ public sealed class DesktopEditorViewModel : ObservableEditorObject, ICustomPlat
     {
         // Language switches refresh display labels only; never re-validate, mutate drafts, or touch dirty/hash state.
         OnPropertyChanged(nameof(MeshBudgetSummary));
+        OnPropertyChanged(nameof(LiveOctagonAreaTooltipText));
         OnPropertyChanged(nameof(MeshRegionSummary));
         OnPropertyChanged(nameof(SolverLockNotice));
         OnPropertyChanged(nameof(A01LockNotice));
