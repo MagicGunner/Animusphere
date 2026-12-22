@@ -5,6 +5,14 @@ using Animusphere.Cufsm.Geometry;
 
 namespace Animusphere.Desktop.Editor;
 
+// Keep the option identity stable across language changes. Avalonia snapshots
+// the selected ComboBoxItem content when it is a string.
+public sealed class ClosedPresetOption(EditorLabels labels, string key) : ObservableEditorObject
+{
+    public string Title => labels.Text(key);
+    internal void Refresh() => OnPropertyChanged(nameof(Title));
+}
+
 /// <summary>
 /// Preset geometry and mesh subdivision editor.
 /// Delegates midline geometry generation and topological validation directly to <see cref="SectionMeshBuilder"/>.
@@ -81,6 +89,14 @@ public sealed class PresetSectionEditorViewModel : ObservableEditorObject
     public PresetSectionEditorViewModel(EditorLabels? labels = null)
     {
         _labels = labels ?? new EditorLabels();
+        ClosedOptions = SupportedClosedPresets.Select(kind => new ClosedPresetOption(_labels, kind switch
+        {
+            PresetSectionKind.RoundedCornerSquareTube => EditorKeys.SectionRoundedSquareTube,
+            PresetSectionKind.RectangularTube => EditorKeys.SectionRectangularTube,
+            PresetSectionKind.RegularOctagonalTube => EditorKeys.OctagonRegular,
+            PresetSectionKind.ChamferedOctagonalTube => EditorKeys.OctagonChamfered,
+            _ => throw new ArgumentOutOfRangeException(nameof(kind))
+        })).ToArray();
         _labels.PropertyChanged += OnLabelsChanged;
         FlatUpCommand = new EditorRelayCommand(() => RotationDegreesText = "0");
         VertexUpCommand = new EditorRelayCommand(() => RotationDegreesText = "22.5");
@@ -100,6 +116,8 @@ public sealed class PresetSectionEditorViewModel : ObservableEditorObject
     public IReadOnlyList<PresetSectionKind> AvailableClosedPresets => SupportedClosedPresets;
 
     public bool IsClosedPreset => SupportedClosedPresets.Contains(_selectedPreset);
+
+    public IReadOnlyList<ClosedPresetOption> ClosedOptions { get; }
 
     public int ClosedPresetIndex
     {
@@ -754,6 +772,7 @@ public sealed class PresetSectionEditorViewModel : ObservableEditorObject
 
     private void OnLabelsChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
+        foreach (var option in ClosedOptions) option.Refresh();
         OnPropertyChanged(nameof(OctagonAreaSummary));
         OnPropertyChanged(nameof(CornerRadiusLabel));
         OnPropertyChanged(nameof(PresetOnlyNotice));

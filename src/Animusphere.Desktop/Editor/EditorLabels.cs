@@ -98,10 +98,6 @@ public sealed class EditorLabels : INotifyPropertyChanged, IDisposable
     public string MaterialExplicitGCheck => Text(EditorKeys.MaterialExplicitGCheck);
     public string MaterialExplicitG => Text(EditorKeys.MaterialExplicitG);
 
-    public string SectionRoundedSquareTube => Text(EditorKeys.SectionRoundedSquareTube);
-    public string SectionRectangularTube => Text(EditorKeys.SectionRectangularTube);
-    public string OctagonRegular => Text(EditorKeys.OctagonRegular);
-    public string OctagonChamfered => Text(EditorKeys.OctagonChamfered);
     public string OctagonHorizontal => Text(EditorKeys.OctagonHorizontal);
     public string OctagonVertical => Text(EditorKeys.OctagonVertical);
     public string OctagonLink => Text(EditorKeys.OctagonLink);

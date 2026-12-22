@@ -146,12 +146,14 @@
                     <ComboBox Grid.Row="0" Grid.Column="1"
                               AutomationProperties.AutomationId="K1ClosedPresetTypeCombo"
                               IsVisible="{Binding IsClosedPresetMode}"
+                              ItemsSource="{Binding Section.ClosedOptions}"
                               SelectedIndex="{Binding Section.ClosedPresetIndex, Mode=TwoWay}"
                               HorizontalAlignment="Stretch">
-                      <ComboBoxItem Content="{Binding Labels.SectionRoundedSquareTube}" />
-                      <ComboBoxItem Content="{Binding Labels.SectionRectangularTube}" />
-                      <ComboBoxItem Content="{Binding Labels.OctagonRegular}" />
-                      <ComboBoxItem Content="{Binding Labels.OctagonChamfered}" />
+                      <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="editor:ClosedPresetOption">
+                          <TextBlock Text="{Binding Title}" TextWrapping="Wrap" MaxWidth="115" />
+                        </DataTemplate>
+                      </ComboBox.ItemTemplate>
                     </ComboBox>
 
                     <TextBlock Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" Text="{Binding Labels.SectionLengthUnit}" FontSize="12" TextWrapping="Wrap" />
