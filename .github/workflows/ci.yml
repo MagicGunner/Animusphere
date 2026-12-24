@@ -73,6 +73,11 @@ jobs:
       - name: Run core & contract tests (Release)
         run: dotnet test tests/Animusphere.Cufsm.Tests/Animusphere.Cufsm.Tests.csproj -c Release --no-build --verbosity normal
 
+      - name: Windows desktop behavior (built-in examples)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./tests/Reliability/UiBehavior.ps1
+
       - name: Desktop bootstrap smoke test
         run: dotnet run --project src/Animusphere.Desktop/Animusphere.Desktop.csproj -c Release --no-build -- --smoke-test
 

@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Reflection;
 
 namespace Animusphere.Desktop.Shell.Localization;
 
@@ -9,6 +10,9 @@ namespace Animusphere.Desktop.Shell.Localization;
 /// </summary>
 public static class ShellStringResources
 {
+    private static readonly string ProductVersion = typeof(ShellStringResources).Assembly
+        .GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion.Split('+')[0];
+
     public const string ZhCn = "zh-CN";
     public const string En = "en";
 
@@ -119,7 +123,7 @@ public static class ShellStringResources
             ["about.empty"] = "尚未计算",
             ["about.current"] = "结果有效",
             ["about.stale"] = "结果已过期，请重算",
-            ["shell.banner.lockTitle"] = "Animusphere V1.1.0-rc3 · 结构有限条弹性屈曲分析",
+            ["shell.banner.lockTitle"] = $"Animusphere V{ProductVersion} · 结构有限条弹性屈曲分析",
             ["shell.banner.lockDetail"] = "计算前核对当前工况的适用范围。结果用于弹性屈曲分析，不作设计合格判定。",
             ["shell.banner.projectFormat"] = "活动工程：{0} · {1} · 版本 v{2} · {3}",
             ["shell.banner.access.editable"] = "可编辑工程",
@@ -314,7 +318,7 @@ public static class ShellStringResources
             ["about.empty"] = "No result",
             ["about.current"] = "Current result",
             ["about.stale"] = "Stale result, recalculate",
-            ["shell.banner.lockTitle"] = "Animusphere V1.1.0-rc3 · Finite Strip Buckling Analysis",
+            ["shell.banner.lockTitle"] = $"Animusphere V{ProductVersion} · Finite Strip Buckling Analysis",
             ["shell.banner.lockDetail"] = "Check case eligibility before calculating. Results describe elastic buckling and do not establish design compliance.",
             ["shell.banner.projectFormat"] = "Active Project: {0} · {1} · Version v{2} · {3}",
             ["shell.banner.access.editable"] = "Editable Project",

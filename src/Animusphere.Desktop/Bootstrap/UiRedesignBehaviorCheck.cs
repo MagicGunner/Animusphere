@@ -93,7 +93,9 @@ internal static class UiRedesignBehaviorCheck
         try
         {
             Program.BuildAvaloniaApp().SetupWithoutStarting();
-            Task work = RunFullBehaviorSuiteAsync(Path.GetFullPath(outputDir), Path.GetFullPath(examplesDir));
+            string? examples = string.Equals(examplesDir, "builtin", StringComparison.OrdinalIgnoreCase)
+                ? null : Path.GetFullPath(examplesDir);
+            Task work = RunFullBehaviorSuiteAsync(Path.GetFullPath(outputDir), examples);
             var frame = new DispatcherFrame();
             _ = work.ContinueWith(_ => Dispatcher.UIThread.Post(() => frame.Continue = false), TaskScheduler.Default);
             Dispatcher.UIThread.PushFrame(frame);
@@ -230,7 +232,7 @@ internal static class UiRedesignBehaviorCheck
         return (p11Pass && p12Pass) ? 0 : 1;
     }
 
-    private static async Task RunFullBehaviorSuiteAsync(string outputDir, string examplesDir)
+    private static async Task RunFullBehaviorSuiteAsync(string outputDir, string? examplesDir)
     {
         Directory.CreateDirectory(outputDir);
         string temp = Directory.CreateTempSubdirectory("Animusphere-ui-behavior-").FullName;
@@ -316,9 +318,10 @@ internal static class UiRedesignBehaviorCheck
         // =========================================================================
         async Task LoadOctagonBAsync()
         {
-            string diskPath = Path.Combine(examplesDir, "Octagon-B.animusphere");
-            if (File.Exists(diskPath))
+            if (examplesDir is not null)
             {
+                string diskPath = Path.Combine(examplesDir, "Octagon-B.animusphere");
+                Require(File.Exists(diskPath), $"Missing example: {diskPath}");
                 Require((await workspace.OpenProjectAsync(diskPath)).IsSuccess, "Open Octagon-B.animusphere");
                 return;
             }
@@ -326,10 +329,11 @@ internal static class UiRedesignBehaviorCheck
             await shell.FileNewCommand.ExecuteAsync();
             await shell.ShowEditorCommand.ExecuteAsync();
             editor.SwitchToClosedPresetCommand.Execute(null);
+            // Octagon-B geometry, docs/V1.1-OCTAGONAL-TRIAL.md. Use a short sweep for UI checks.
             editor.Section.SelectedPreset = PresetSectionKind.RegularOctagonalTube;
-            editor.Section.PrimaryHeightOrSideText = "150";
-            editor.Section.ThicknessText = "2.5";
-            editor.Section.CornerRadiusText = "8";
+            editor.Section.PrimaryHeightOrSideText = "160";
+            editor.Section.ThicknessText = "2";
+            editor.Section.CornerRadiusText = "6";
             editor.Section.StraightSubdivisionsText = "4";
             editor.Section.CornerSubdivisionsText = "2";
             editor.Section.RotationDegreesText = "0";
@@ -341,9 +345,10 @@ internal static class UiRedesignBehaviorCheck
 
         async Task LoadOctagonFAsync()
         {
-            string diskPath = Path.Combine(examplesDir, "Octagon-F.animusphere");
-            if (File.Exists(diskPath))
+            if (examplesDir is not null)
             {
+                string diskPath = Path.Combine(examplesDir, "Octagon-F.animusphere");
+                Require(File.Exists(diskPath), $"Missing example: {diskPath}");
                 Require((await workspace.OpenProjectAsync(diskPath)).IsSuccess, "Open Octagon-F.animusphere");
                 return;
             }
@@ -723,6 +728,7 @@ internal static class UiRedesignBehaviorCheck
         var summary = new
         {
             verifiedAtUtc = DateTimeOffset.UtcNow,
+            exampleSource = examplesDir is null ? "builtin" : "files",
             usedRealNativeG3 = hasNativeG3,
             p1_1_deleteAndUndoRedoContextScoping = "Passed",
             p1_2_failureRejectionCancelPriorStaleRetry = "Passed",
