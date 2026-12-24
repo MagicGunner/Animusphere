@@ -1,31 +1,73 @@
-# Animusphere · 结构工程软件路线图与 CUFSM 首版规划
+# Animusphere
 
-[阶段路线](docs/07-roadmap.md) · [第一阶段需求](docs/01-requirements.md) · [P3 准入决策](docs/adr/ADR-0010-p3.md) · [当前任务](docs/NEXT_TASKS.md)。当前目标为可独立运行的 Windows x64 弹性屈曲分析软件，按 [V1.0 交付范围与共享契约](docs/V1-DELIVERY.md)推进通用截面、实际构件边界、正常桌面流程和批量导出。
+**Open-source finite strip analysis for elastic buckling of thin-walled steel sections**
 
-[Alpha 2 Windows x64 内部试用](docs/reviews/alpha2/PRODUCT-TRIAL.md)已交付。自主 FSM 和公开主轴入口仍锁定。[项目状态](docs/PROJECT_STATUS.md)记录独立验收与工程状态。Windows x64 是当前唯一主交付平台。macOS ARM64 桌面与 Linux x64 无界面核心保留为后续独立计划。
+English · [简体中文](README.zh-CN.md) · [Download for Windows x64](https://github.com/MagicGunner/Animusphere/releases/download/v1.0.1-win-x64/Animusphere-V1.0.1-Windows-x64.zip) · [v1.0.1 release](https://github.com/MagicGunner/Animusphere/releases/tag/v1.0.1-win-x64) · [MIT](LICENSE)
 
-根解决方案为 Animusphere.slnx。换机与进度见[协作指南](docs/handoff.md)。
+How does a lipped channel buckle as the half-wavelength changes? Animusphere lets you select a point on the buckling curve and inspect the corresponding 3D mode, critical load and numerical checks together. The desktop application uses C# and Avalonia. The finite strip solver runs locally without MATLAB.
 
-## 阅读与执行
+![3D mode of a lipped channel with the undeformed outline and relative displacement scale](docs/tasks/ALPHA-M/screenshots/02-len020-en.png)
 
-- [仓库规则](AGENTS.md)
-- [项目需求](docs/01-requirements.md)
-- [总体架构与决策](docs/02-architecture.md)
-- [CUFSM 源码与算法移植](docs/03-port.md)
-- [三维模态重构与显示技术验证](docs/04-visualization.md)
-- [工程数据模型与接口契约](docs/05-contracts.md)
-- [MATLAB 对标与工程验收](docs/06-validation.md)
-- [阶段交付、任务清单和依赖](docs/07-roadmap.md)
-- [待核验事项、风险和许可证](docs/08-risks.md)
-- [17 份独立任务书及首批可复制指令](docs/agents/README.md)
-- [原始 CUFSM 许可证与版权](reference/licenses/CUFSM-MIT.txt)
+*Archived Alpha viewer showing a frozen CUFSM reference mode at 95.63 mm half-wavelength. Color indicates relative displacement. The v1.0.1 interface differs.*
 
-## 关键验收边界
+## Run your first analysis
 
-先复现官方 MATLAB 原例，再对标 ST170 标准化工况。纯弯 861 组、轴压 27 组、三档压弯各 27 组，共 969 组。实际工程内力与图纸另建验收集。算法对标、离散收敛、工程验收和模态分类分别记录。
+1. Download the [portable ZIP](https://github.com/MagicGunner/Animusphere/releases/download/v1.0.1-win-x64/Animusphere-V1.0.1-Windows-x64.zip) and [SHA-256 file](https://github.com/MagicGunner/Animusphere/releases/download/v1.0.1-win-x64/Animusphere-V1.0.1-Windows-x64.zip.sha256). Run the command below in your download directory. Compare the hash before extracting the entire archive.
+2. On Windows x64 with the Microsoft Visual C++ x64 Runtime installed, launch `Editor/Animusphere.Desktop.exe`. Keep the surrounding directories intact.
+3. Open `examples/卷边C型钢_纯压.animusphere` (lipped channel under axial compression). Click **计算** on the toolbar. On the curve page, select a point that passed the solver checks.
+4. Read the critical axial force in N and compressive stress in MPa. Select a longer half-wavelength and compare the mode shapes. Save a copy and reopen it. Changing the inputs makes previous results stale, so rerun the analysis.
+5. To compare load paths on the same section, open the three `ST170` examples for compression, bending and proportional combined loading. Export results as CSV or JSON, or save a plot.
 
-已验证构建与契约。MATLAB 已完成冻结矩阵分层对标，端到端组装、求解和工程验收待办。未完成工程验证不得作为正式工程设计功能。ST170 可在分类未验证时发布其余通过项，明确标记“未分类”。
+```powershell
+Get-FileHash .\Animusphere-V1.0.1-Windows-x64.zip -Algorithm SHA256
+```
 
-## 协作基点
+`35d2e984a9f5bef4157ca58c44bb56216e2714de8f2385bbb4950978b9e2ad1c`
 
-Git 中版本化的文档是实施依据。[规划页](https://chatgpt.com/space/page_01365a2507608191ac15708dc202a351)保留讨论与评审摘要。实施中的决策变更先记录 ADR 再同步摘要。E、H 已阶段集成，G1、GR1 仅供实验，正式求解未通过。按状态页启动后续任务。
+If a native library fails to load, check the runtime and extraction first. For solver failures, open **视图 → 打开计算日志文件夹**. Keep diagnostic archives private as they may contain model data. See the bundled `START.md` and [Windows guide in Chinese](docs/V1-WINDOWS-USER.md).
+
+## What the results mean
+
+The finite strip method (FSM) divides a section into longitudinal strips. At each sampled half-wavelength, the solver computes load factors and mode shapes. A point on the signature curve therefore has both a critical value and a deformation pattern.
+
+![Signature curve from the archived reference viewer](docs/tasks/ALPHA-UI/screenshots/04-curves-official-frozen-en-dark-zoomed.png)
+
+*Alpha viewer with frozen reference data. A curve minimum alone cannot establish a mode family.*
+
+| Analysis | Verified scope in v1.0.1 |
+| --- | --- |
+| Half-wavelength scan | Connected open paths or single closed cells. Simply supported ends, one longitudinal term, 40–10,000 mm, 2–60 initial points, matrix order up to 240. |
+| Loading | Compression, positive Mx bending and supported combinations with proportional loading or fixed axial force. Default steel has E = 210,000 MPa and ν = 0.30. |
+| Physical member length | Limited to validated presets. Half-wavelength and member length are distinct inputs. |
+| Classification | Constrained FSM participation is available for selected sharp-cornered equal-flange lipped channels and load cases. Unclassified modes remain visible. Automatic local, distortional and global critical values are unavailable. |
+
+**Use these results for elastic buckling studies.** Design resistance and code compliance require separate checks. Clean offline Windows, macOS and Linux were outside this release’s acceptance tests.
+
+## Numerical validation
+
+The [v1.0.1 comparison report](docs/reviews/v1.0.1/generality.md) records independent section reconstruction and assembly using MATLAB R2025b and CUFSM. The study covered **384 sample points and 3,840 modes** across 20 runs with 19 distinct inputs, including a repeated case.
+
+| Reference solution | Maximum relative error bound |
+| --- | ---: |
+| Symmetric reciprocal formulation | 4.478 × 10⁻⁶ |
+| Generalized QZ | 3.060 × 10⁻⁶ |
+
+These comparisons use matching models. Refining one channel mesh from order 132 to 184 changed the first root by up to 0.118% at shared points. Check mesh convergence separately.
+
+For the theory behind general boundary conditions and constrained finite strips, see [Li & Schafer (2010)](https://scholarsmine.mst.edu/isccss/20iccfss/20iccfss-session1/2/) in the CCFSS proceedings.
+
+[Algorithm notes](docs/03-port.md) · [Validation methodology](docs/06-validation.md) · [Release notes](CHANGELOG.md) · [Roadmap](docs/07-roadmap.md)
+
+## Build and contribute
+
+Use the [.NET 10 SDK specified in global.json](global.json) from the repository root. These [CI commands](.github/workflows/ci.yml) build the solution and run the core and contract tests. For a ready-to-run desktop environment with native dependencies, use the release ZIP.
+
+```powershell
+dotnet restore Animusphere.slnx --locked-mode
+dotnet build Animusphere.slnx -c Release --no-restore
+dotnet test tests/Animusphere.Cufsm.Tests/Animusphere.Cufsm.Tests.csproj -c Release --no-build --verbosity normal
+```
+
+[Report an issue](https://github.com/MagicGunner/Animusphere/issues) with the version, OS, steps and a synthetic example. For numerical differences include units, mesh, boundary conditions, loading and an independent reference. Read the [contribution rules](AGENTS.md) and [project index](README.zh-CN.md#项目文档) before changing code.
+
+Original work is covered by the [MIT License](LICENSE). Credit to Benjamin W. Schafer and the CUFSM contributors for the reference implementation. See [CUFSM’s license](reference/licenses/CUFSM-MIT.txt) and [third-party notices](THIRD_PARTY_NOTICES.md).
